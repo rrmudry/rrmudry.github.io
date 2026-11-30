@@ -21,7 +21,7 @@ Students transition from forces and kinematics into an energy-accounting framewo
 4. **EQ4 (System Accounting):** How can an energy balance sheet (`PE_i + KE_i + W_ext = PE_f + KE_f`) predict final speed and maximum hill height on any roller coaster without calculating forces along curved tracks?
 
 ### Class Differentiation Framework
-- **Periods 1–3 (Conceptual Physics):** Emphasize qualitative LOL energy bar charts, proportional data tables (doubling mass doubles KE; doubling speed quadruples KE), and visual/experimental ramp measurements using g = 10 m/s² without square-root algebra or trigonometry.
+- **Periods 1–3 (Conceptual Physics):** Emphasize qualitative energy bar charts, proportional data tables (doubling mass doubles KE; doubling speed quadruples KE), and visual/experimental ramp measurements using g = 10 m/s² without square-root algebra or trigonometry.
 - **Periods 4–6 (CP Physics):** Apply stacked single-formula problem solving (`PE_g = m · g · h`, `KE = ½ · m · v²`, `W = F · d`), structured calculator steps, and guided unit verification (`J`, `W`, `N/m`, `m/s`).
 - **Period 0 (Honors Physics):** Derive speed from energy conservation (`v = √(2 · g · Δh)`), account for non-conservative negative work by friction (`W_f = -F_f · d`), work with `W = F · d · cos(θ)` for angled pulls, and linearize squared experimental graphs (`PE_s` vs. `x²`, `KE` vs. `v²`).
 
@@ -112,29 +112,14 @@ Students transition from forces and kinematics into an energy-accounting framewo
 
 #### Day 5 — Fri, Nov 20, 2026
 - **Title:** Staircase Power Lab (`P = W ÷ t`) & Week 1 Mastery Check
-- **Type:** Lab Activity & Formative Assessment
-- **DOK:** DOK 3
+#### Day 5 — Fri, Nov 20, 2026
+- **Title:** Missing Work Catch-Up & Thanksgobbling
+- **Type:** Catch-Up & Seasonal Reward
+- **DOK:** DOK 2
 - **Standards:** HS-PS3-1
 - **Essential Question:** EQ1
-- **Bell-Ringer:** Two `60 kg` students (`Weight = 600 N`) climb a `3.0 m` staircase; Student A takes `6.0 s` and Student B takes `3.0 s`. Compare their total vertical work (`1,800 J` each) and mechanical power (`300 W` vs. `600 W`).
-- **Lesson Focus:** Measure real mechanical Power (`P = W ÷ t`) in Watts (`1 W = 1 J/s`) and horsepower (`746 W = 1 hp`), observe the inverse relationship between climb time and power (`P ∝ 1/t`), and verify Week 1 mastery before Thanksgiving Break.
-- **Lab Protocol & Reference Table:**
-  1. **Measure Vertical Elevation:** Measure single riser height `h_step` (m) × total stairs climbed (`N`) = `h_total` (e.g., `0.15 m × 20 steps = 3.00 m`; indoor alternative: `5` step-ups onto a calibrated `0.40 m` platform = `2.00 m`).
-  2. **Compute Lifting Weight & Work:** Convert body mass (`lb ÷ 2.2 = kg`, or use standard `60.0 kg` pack/reference option for student comfort), compute `F_g = m · 10` (`N`), and calculate vertical work `W = F_g · h_total` (`J`).
-  3. **Run 3 Safe Timed Paces:** Time **Slow Walk**, **Normal Brisk Walk**, and **Fast Climb** (no skipping steps; hand near rail), compute `P = W ÷ t` (`W`) and `hp = P ÷ 746`, and benchmark against a `60 W` lamp, `746 W` (`1 hp`) horse/motor, and `1,500 W` hair dryer.
-
-| Trial Pace (`60 kg`, `h = 3.00 m`, `W = 1,800 J`) | Time `t` (s) | Mechanical Work `W` (J) | Power Output `P = W ÷ t` (W) | Horsepower (`P ÷ 746`) |
-| :--- | :---: | :---: | :---: | :---: |
-| **Trial 1: Slow Walk** | `9.0` | `1,800` | `200 W` | `0.27 hp` |
-| **Trial 2: Normal Brisk** | `6.0` | `1,800` | `300 W` | `0.40 hp` |
-| **Trial 3: Fast Climb** | `4.0` | `1,800` | `450 W` | `0.60 hp` |
-
-- **Activity & Completion Requirement:** *Staircase Power Lab Sheet + 6-Item Week 1 Mastery Checkpoint* — partners log 3 safe timed trials, finish Watts/hp comparisons, and complete the individual 6-item quiz (`≥ 5/6` target covering `W = F · d`, `W = m · g · h`, `F–d` graph area, and `P = W ÷ t`) before leaving for Thanksgiving Break.
-- **Differentiation:**
-  - *P1–3:* Option to use `60 kg` reference card (`F_g = 600 N`) with pre-computed `W = 1,800 J` box so focus stays on `P = W ÷ t` inverse time trends + formula/unit bank on the 6-item check.
-  - *P4–6:* Full step-riser height measurement, unit conversion, Watts + horsepower calculations, and standard 6-item Week 1 checkpoint (`g = 10 m/s²`).
-  - *P0:* Derives `P = (F · d) ÷ t = F · v_y` for steady vertical climbs, sketches `P` vs. `t` curve from lab data, and solves a `400 kg` elevator cable tension + constant speed (`2.5 m/s` → `10,000 W`) problem on the check.
-- **Links:** [Day 5 Staircase Power Lab & Week 1 Check (PDF)](worksheets/Day5_Staircase_Power_Lab_and_Check.pdf) · [Print View (HTML)](worksheets/Day5_Staircase_Power_Lab_and_Check.html)
+- **Lesson Focus:** Students complete and submit any outstanding Unit 3 Week 1 studio work (Days 1–4) before Thanksgiving Break, then unlock Thanksgobbling as a pre-break reward.
+- **Links:** [Thanksgobbling](../thanksgobbling/index.html)
 
 ---
 
@@ -145,19 +130,15 @@ Students transition from forces and kinematics into an energy-accounting framewo
 ### Week 2: Gravitational & Elastic Potential Energy (Nov 30 – Dec 4, 2026)
 
 #### Day 6 — Mon, Nov 30, 2026
-- **Title:** Gravitational Potential Energy & Reference Heights
-- **Type:** Concept Intro / Guided Practice
-- **DOK:** DOK 1–2
+- **Title:** Gravitational Potential Energy Studio (P1–3) & Staircase Power Lab (P0, P4–6)
+- **Type:** Guided Studio & Hands-On Lab with Live Data Audit
+- **DOK:** DOK 2–3
 - **Standards:** HS-PS3-1, HS-PS3-2
-- **Essential Question:** EQ2
-- **Bell-Ringer:** Welcome-back check: A 2 kg drone hovers 5 m above the floor and 2 m above a lab bench. Does it have one absolute height, or does stored energy depend on where we set `h = 0`?
-- **Lesson Focus:** Introduce `PE_g = m · g · h` (`g = 10 m/s²`), clarify why only changes in vertical elevation (`Δh`) alter `ΔPE_g`, and examine hydroelectric dam head height vs. shelf height.
-- **Activity & Completion Requirement:** *Reference Frame Mystery Stations* — students calculate `PE_g` of classroom objects relative to `h = 0` at the floor, tabletop, and ceiling, then prove `ΔPE_g` remains invariant across all 3 reference points (`6/6` reference table check).
-- **Differentiation:**
-  - *P1–3:* Use integer masses (`1 kg`, `2 kg`, `5 kg`) and floor-only `h = 0` bar graphs first, then compare to a bench line.
-  - *P4–6:* Calculate `PE_g` and `ΔPE_g` for vertical drops and multi-story climbs with `g = 10 m/s²`.
-  - *P0:* Solve negative potential energy scenarios below datum (`h < 0` in mine shafts/wells) and verify invariance of `ΔPE_g`.
-- **Links:** None yet
+- **Essential Question:** EQ1, EQ2
+- **Lesson Focus:**
+  - *Periods 1–3:* Gravitational Potential Energy (`PE_g = m · g · h`, `g = 10 m/s²`) and `h = 0` reference-height invariance in the interactive Gravitational Potential Energy Studio.
+  - *Periods 0 & 4–6:* Real staircase mechanical power (`P = W ÷ t`, Watts & horsepower) recorded on the 1-page clipboard lab sheet and verified in real time via the Staircase Power Lab Audit webpage (flagging unit errors, pace-order errors, and math errors for student self-correction).
+- **Links:** [Gravitational Potential Energy Studio (P1–3)](pe_studio/index.html) · [Staircase Power Lab Audit (P0, P4–6)](staircase_power_lab/index.html) · [Staircase Power Lab 1-Page Sheet (PDF)](worksheets/Staircase_Power_Lab.pdf)
 
 #### Day 7 — Tue, Dec 1, 2026
 - **Title:** Hooke's Law: Measuring Spring Stiffness (`k`)
@@ -196,22 +177,22 @@ Students transition from forces and kinematics into an energy-accounting framewo
 - **Standards:** HS-PS3-2, HS-ETS1-2
 - **Essential Question:** EQ2, EQ4
 - **Bell-Ringer:** If a compressed pop-up toy stores `0.40 J` of elastic potential energy and has mass `0.020 kg`, predict how high (`h`) it could ideally bounce (`g = 10 m/s²`).
-- **Lesson Focus:** Couple elastic storage to gravitational height (`PE_s → PE_g`, `½ · k · x² = m · g · h`) and practice building before/after LOL energy bar charts.
+- **Lesson Focus:** Couple elastic storage to gravitational height (`PE_s → PE_g`, `½ · k · x² = m · g · h`) and practice building before/after energy bar charts.
 - **Activity & Completion Requirement:** *Target Shelf Launcher* — teams calibrate a spring-loaded ramp or vertical popper to launch a foam/plastic projectile onto an assigned target shelf height, predict the required stretch `x` BEFORE releasing, and log percent error across 2 official trials.
 - **Differentiation:**
-  - *P1–3:* Use given `PE_s` card values and test which stretch notch hits Target A (`0.4 m`) or Target B (`0.8 m`) using LOL bar matching.
+  - *P1–3:* Use given `PE_s` card values and test which stretch notch hits Target A (`0.4 m`) or Target B (`0.8 m`) using energy bar matching.
   - *P4–6:* Measure mass `m` and target `h`, compute needed `PE_g = m · g · h`, and match to tabulated spring stretch values.
   - *P0:* Solve analytically for exact compression `x = √(2 · m · g · h / k)` before touching the launcher and account for launch-tube offset.
 - **Links:** None yet
 
 #### Day 10 — Fri, Dec 4, 2026
-- **Title:** Week 2 Potential Energy Quiz & LOL Chart Mastery
+- **Title:** Week 2 Potential Energy Quiz & Energy Conservation Mastery
 - **Type:** Summative Quiz (Mid-Unit Check)
 - **DOK:** DOK 1–3
 - **Standards:** HS-PS3-1, HS-PS3-2
 - **Essential Question:** EQ2
 - **Bell-Ringer:** 3-question rapid diagnostic comparing `PE_g`, `PE_s`, and work units (`J`).
-- **Lesson Focus:** Assess conceptual and quantitative mastery of gravitational and elastic potential energy, Hooke's Law graphs, and LOL accounting models.
+- **Lesson Focus:** Assess conceptual and quantitative mastery of gravitational and elastic potential energy, Hooke's Law graphs, and energy conservation models.
 - **Activity & Completion Requirement:** *Mid-Unit Potential Energy Assessment* — individual quiz covering conceptual bar charts, `F` vs. `x` slope reading, and quantitative `PE_g` / `PE_s` problems (`g = 10 m/s²`), submitted before end of period.
 - **Differentiation:**
   - *P1–3:* Visual bar-chart completion, proportionality tables, and single-step `PE_g` calculations with scaffolded formula grid.
@@ -355,7 +336,7 @@ Students transition from forces and kinematics into an energy-accounting framewo
 - **Essential Question:** EQ1, EQ2, EQ3, EQ4
 - **Bell-Ringer:** 2-minute formula & unit check (`W`, `P`, `PE_g`, `PE_s`, `KE`, `g = 10 m/s²`) before testing begins.
 - **Lesson Focus:** Evaluate full Unit 3 mastery scaled cleanly to fit the Semester 1 HS Minimum Day schedule (35-minute core testing block).
-- **Activity & Completion Requirement:** *Unit 3 Summative Exam* — streamlined, high-signal assessment covering LOL bar accounting, `F–x` / `F–d` graph interpretation, Work/Power, `PE_g`/`PE_s`/`KE`, Work–Energy Theorem, and Coaster Conservation.
+- **Activity & Completion Requirement:** *Unit 3 Summative Exam* — streamlined, high-signal assessment covering energy conservation accounting, `F–x` / `F–d` graph interpretation, Work/Power, `PE_g`/`PE_s`/`KE`, Work–Energy Theorem, and Coaster Conservation.
 - **Differentiation:**
   - *P1–3:* Visual bar matching, proportional scaling tables, and provided formula sheet with `g = 10 m/s²` (`12` streamlined items).
   - *P4–6:* Mixed conceptual and quantitative 1–2 step problems (`14` streamlined items).

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Staircase Mechanical Power Lab — Class Progress &amp; Data Audit Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/unit3-favicon.svg">
+  <!-- Source page. Edit this file, then run: node scripts/inline-studio.js admin/staircase_power_lab_monitor.src.html -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569; --line: #cbd5e1;
+      --accent: #0284c7; --good: #15803d; --bad: #be123c; --warn: #b45309;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #070d19; --card: #0f172a; --text: #f8fafc; --muted: #cbd5e1; --line: #334155; --accent: #38bdf8; --good: #34d399; --bad: #fb7185; --warn: #fbbf24; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; line-height: 1.45; }
+    [hidden] { display: none !important; }
+    header { background: var(--card); border-bottom: 2px solid var(--line); padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.2rem; }
+    .sub { margin: 0.1rem 0 0; font-size: 0.85rem; color: var(--muted); }
+    .filters { display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; }
+    select, button { font: inherit; padding: 0.35rem 0.65rem; border-radius: 0.5rem; border: 1.5px solid var(--line); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
+    main { max-width: 82rem; margin: 0 auto; padding: 1rem 1.25rem 2.5rem; display: grid; gap: 1rem; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; }
+    .tile { background: var(--card); border: 1.5px solid var(--line); border-radius: 0.75rem; padding: 0.8rem 1rem; }
+    .tile .lbl { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .tile .val { font-size: 1.6rem; font-weight: 800; margin-top: 0.15rem; }
+    .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 0.85rem; padding: 1rem 1.1rem; }
+    .card h2 { margin: 0 0 0.65rem; font-size: 1.05rem; }
+    .mistake-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+    .mistake-row:last-child { border-bottom: none; }
+    .m-tip { font-size: 0.8rem; color: var(--muted); }
+    .m-cnt { font-weight: 800; color: var(--bad); white-space: nowrap; }
+    .table-wrap { overflow: auto; max-inline-size: 100%; border: 1px solid var(--line); border-radius: 0.6rem; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.88rem; }
+    thead th { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 2px solid var(--line); padding: 0.55rem 0.6rem; text-align: left; white-space: nowrap; }
+    tbody th { position: sticky; left: 0; z-index: 1; background: var(--card); border-bottom: 1px solid var(--line); padding: 0.5rem 0.65rem; text-align: left; white-space: nowrap; }
+    tbody td { border-bottom: 1px solid var(--line); padding: 0.5rem 0.6rem; white-space: nowrap; }
+    .pill { display: inline-block; padding: 0.12rem 0.45rem; border-radius: 999px; font-size: 0.75rem; font-weight: 800; margin-right: 0.2rem; }
+    .pill-ok { background: rgba(21,128,61,0.16); color: var(--good); }
+    .pill-wait { background: rgba(148,163,184,0.2); color: var(--muted); }
+    .pill-err { background: rgba(190,18,60,0.16); color: var(--bad); }
+    .gate { text-align: center; padding: 3rem 1rem; }
+    .demo { background: var(--warn); color: #fff; font-weight: 800; text-align: center; padding: 0.3rem; }
+    .err { color: var(--bad); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="demoBanner" class="demo" hidden>Sample data, not real students (localhost only)</div>
+  <header>
+    <div>
+      <h1>🪜 Staircase Mechanical Power Lab — Live Audit Monitor</h1>
+      <p class="sub">Unit 3 · Live student measurements, calculations, audit flags &amp; self-corrections</p>
+    </div>
+    <div class="filters" id="filters" hidden>
+      <a href="sprint_progress_3d.html?assignment=unit3_staircase_power_lab" style="font:inherit;font-weight:700;color:var(--text);background:var(--card);border:1.5px solid var(--line);border-radius:0.5rem;padding:0.35rem 0.65rem;text-decoration:none;">🏟️ 3D 100m Dash</a>
+      <label><input type="checkbox" id="onlyFlagged"> Only students with active audit errors</label>
+      <label>Period <select id="period"><option value="all">All periods</option></select></label>
+      <button id="btnSignOut" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <section id="gate" class="gate">
+    <p id="gateMsg">Checking teacher sign-in…</p>
+    <button id="btnSignIn" type="button" hidden>Sign in with Google</button>
+    <p id="gateErr" class="err"></p>
+  </section>
+
+  <main id="main" hidden>
+    <section class="tiles" id="tiles"></section>
+    <section class="card">
+      <h2>Most Common Data &amp; Calculation Errors (Reteach These First)</h2>
+      <div id="mistakes"></div>
+    </section>
+    <section class="card">
+      <h2>Students</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Student staircase lab audit table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              <th scope="col">Per.</th>
+              <th scope="col">Grade /10</th>
+              <th scope="col">Sections</th>
+              <th scope="col">Mass (kg)</th>
+              <th scope="col">h<sub>total</sub> (m)</th>
+              <th scope="col">Work (J)</th>
+              <th scope="col">Fast P (W)</th>
+              <th scope="col">Self-Fixes</th>
+              <th scope="col">Active Audit Issues</th>
+              <th scope="col">Last Active</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="../Unit_3/staircase_power_lab/js/audit.js"></script>
+  <script>
+    // firestore-audit: teacher-only
+    const ASSIGNMENT_ID = 'unit3_staircase_power_lab';
+    const TEACHER_IDS = ['rmudry', 'ryan.mudry', 'ryanmudry'];
+    const TEACHER_EMAILS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
+    const Audit = window.StairAudit;
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+
+    let allDocs = [];
+
+    function relTime(ts) {
+      if (!ts) return '—';
+      const ms = typeof ts === 'number' ? ts : (ts.toMillis ? ts.toMillis() : 0);
+      if (!ms) return '—';
+      const mins = Math.max(0, Math.round((Date.now() - ms) / 60000));
+      return mins < 1 ? 'just now' : mins < 60 ? `${mins}m ago` : `${Math.round(mins / 60)}h ago`;
+    }
+
+    function render() {
+      const per = $('period').value;
+      const onlyFlag = $('onlyFlagged').checked;
+
+      const list = allDocs.filter(d => {
+        if (per !== 'all' && String(d.period) !== per) return false;
+        const a = Audit.auditAll(d.state || {}, d.tier || 'cp');
+        d._audit = a;
+        if (onlyFlag && a.allErrors.length === 0) return false;
+        return true;
+      }).sort((a, b) => (b.points || 0) - (a.points || 0));
+
+      const total = list.length;
+      const complete = list.filter(d => d._audit.complete).length;
+      const avgPts = total ? (list.reduce((s, d) => s + (d.points || 0), 0) / total).toFixed(1) : '0.0';
+      const totalFixes = list.reduce((s, d) => s + (d.audit_fixes || 0), 0);
+      const activeFlagged = list.filter(d => d._audit.allErrors.length > 0).length;
+
+      $('tiles').innerHTML = [
+        ['Students Started', total],
+        ['Fully Verified (10/10)', complete],
+        ['Average Grade', `${avgPts} / 10`],
+        ['Self-Corrected Errors', totalFixes],
+        ['Still Fixing Flags', activeFlagged]
+      ].map(([l, v]) => `<div class="tile"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('');
+
+      const mTotals = {};
+      list.forEach(d => {
+        const m = d.mistakes || {};
+        Object.keys(m).forEach(k => { mTotals[k] = (mTotals[k] || 0) + m[k]; });
+      });
+      const topM = Object.entries(mTotals).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      $('mistakes').innerHTML = topM.length
+        ? topM.map(([k, cnt]) => {
+            const info = Audit.MISTAKES[k] || [k, 'Check student calculation.'];
+            return `<div class="mistake-row"><div><strong>${esc(info[0])}</strong><div class="m-tip">${esc(info[1])}</div></div><span class="m-cnt">${cnt}×</span></div>`;
+          }).join('')
+        : '<p style="margin:0;color:var(--muted);">No audit errors logged yet.</p>';
+
+      $('rows').innerHTML = list.map(d => {
+        const a = d._audit;
+        const pills = [
+          ['P1', a.p1.ok, a.p1.errors.length > 0],
+          ['T1', a.trials.ok, a.trials.errors.length > 0],
+          ['P2', a.analysis.ok, a.analysis.errors.length > 0]
+        ].map(([lbl, ok, err]) => `<span class="pill ${ok ? 'pill-ok' : err ? 'pill-err' : 'pill-wait'}">${lbl}</span>`).join('');
+        const p3 = a.trials.rows[2].vals.P;
+        const issues = a.allErrors.length ? `${a.allErrors.length} flag(s): ${esc(a.allErrors[0].mistake)}` : '✓ Clean';
+        return `<tr>
+          <th scope="row">${esc(d.student_name || d.student_id)}</th>
+          <td>${esc(d.period || '—')}</td>
+          <td><strong>${(d.points || 0).toFixed(1)}</strong></td>
+          <td>${pills}</td>
+          <td>${Audit.fmt(a.p1.vals.m, 1)}</td>
+          <td>${Audit.fmt(a.p1.vals.hTotal, 2)}</td>
+          <td>${Audit.fmt(a.p1.vals.W, 0)}</td>
+          <td>${Audit.fmt(p3, 0)}</td>
+          <td>${d.audit_fixes || 0}</td>
+          <td style="color:${a.allErrors.length ? 'var(--bad)' : 'var(--good)'};font-weight:700;">${issues}</td>
+          <td>${relTime(d.updatedAt || d.timestamp)}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="11" style="text-align:center;color:var(--muted);">No student submissions yet.</td></tr>';
+    }
+
+    function populatePeriods() {
+      const sel = $('period'), cur = sel.value;
+      const ps = Array.from(new Set(allDocs.map(d => String(d.period || '')).filter(Boolean))).sort((a, b) => Number(a) - Number(b));
+      sel.innerHTML = '<option value="all">All periods</option>' + ps.map(p => `<option value="${esc(p)}">Period ${esc(p)}</option>`).join('');
+      if (ps.includes(cur)) sel.value = cur;
+    }
+
+    function startDemo() {
+      $('demoBanner').hidden = false;
+      $('gate').hidden = true;
+      $('filters').hidden = false;
+      $('main').hidden = false;
+      const good = Audit.sampleData();
+      allDocs = [
+        { student_id: 'demo1', student_name: 'Maya Chen', period: '0', tier: 'honors', points: 10, audit_fixes: 1, mistakes: { hstep_cm: 1 }, state: good, updatedAt: Date.now() - 120000 },
+        { student_id: 'demo2', student_name: 'Lucas Ortiz', period: '4', tier: 'cp', points: 10, audit_fixes: 2, mistakes: { used_98: 1, p_inverted: 1 }, state: good, updatedAt: Date.now() - 300000 },
+        {
+          student_id: 'demo3', student_name: 'Jordan Patel', period: '5', tier: 'cp', points: 4.5, audit_fixes: 0, mistakes: { hstep_cm: 1, pace_order: 1 },
+          state: {
+            part1: { m: '60', Fg: '600', hStep: '18', N: '20', hTotal: '360', W: '216000' },
+            trials: [{ W: '2160', t: '5', P: '432', hp: '0.58' }, { W: '2160', t: '6', P: '360', hp: '0.48' }, { W: '2160', t: '8', P: '270', hp: '0.36' }],
+            analysis: { samePick: '', incPick: '', explain: '', bulbs: '' }
+          },
+          updatedAt: Date.now() - 60000
+        }
+      ];
+      populatePeriods();
+      render();
+    }
+
+    $('period').addEventListener('change', render);
+    $('onlyFlagged').addEventListener('change', render);
+
+    const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (isLocal && new URLSearchParams(location.search).has('demo')) {
+      startDemo();
+    } else if (typeof firebase !== 'undefined' && firebase.auth) {
+      const auth = firebase.auth(), db = firebase.firestore();
+      $('btnSignIn').addEventListener('click', () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()));
+      $('btnSignOut').addEventListener('click', () => auth.signOut().then(() => location.reload()));
+      auth.onAuthStateChanged(user => {
+        if (!user) {
+          $('gateMsg').textContent = 'Teacher Google sign-in required.';
+          $('btnSignIn').hidden = false;
+          return;
+        }
+        const e = String(user.email || '').toLowerCase();
+        if (!TEACHER_EMAILS.includes(e) && !TEACHER_IDS.includes(e.split('@')[0])) {
+          $('gateErr').textContent = 'This monitor is for teachers only.';
+          return;
+        }
+        $('gate').hidden = true; $('filters').hidden = false; $('main').hidden = false;
+        db.collection('student_results').doc(ASSIGNMENT_ID).collection('students').onSnapshot(snap => {
+          allDocs = snap.docs.map(doc => Object.assign({ student_id: doc.id }, doc.data()));
+          populatePeriods();
+          render();
+        }, err => { $('gate').hidden = false; $('gateErr').textContent = err.message; });
+      });
+    }
+  </script>
+</body>
+</html>

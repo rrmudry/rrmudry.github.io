@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Gravitational Potential Energy Studio Class Progress</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/unit3-favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Built from pe_studio_monitor.src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f1f5f9; --card: #ffffff; --line: #cbd5e1; --line-soft: #e2e8f0;
+      --text: #0f172a; --muted: #475569; --bar: #0284c7; --good: #15803d; --warn: #b45309; --bad: #be123c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #070d19; --card: #0f172a; --line: #334155; --line-soft: #1e293b; --text: #f8fafc; --muted: #cbd5e1; --bar: #38bdf8; --good: #34d399; --warn: #fbbf24; --bad: #fb7185; }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Outfit, system-ui, sans-serif; line-height: 1.4; }
+    header { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: var(--card); border-bottom: 1px solid var(--line); }
+    h1 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    h2 { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 800; }
+    .sub { margin: 0; color: var(--muted); font-size: 0.85rem; }
+    main { padding: 1rem; max-width: 92rem; margin: 0 auto; display: grid; gap: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 0.8rem; padding: 0.9rem; min-width: 0; }
+    select, button { font: inherit; font-weight: 700; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.3rem 0.6rem; }
+    button { cursor: pointer; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; }
+    .tile strong { display: block; font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+    .tile span { font-size: 0.85rem; color: var(--muted); }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1rem; }
+    .bar-row { display: grid; grid-template-columns: 12.5rem 1fr 3.5rem; gap: 0.5rem; align-items: center; margin: 0.3rem 0; font-size: 0.9rem; }
+    .bar { height: 0.8rem; background: var(--line-soft); border-radius: 999px; overflow: hidden; }
+    .bar span { display: block; height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+    .val { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .mistake { padding: 0.35rem 0; border-bottom: 1px solid var(--line-soft); font-size: 0.9rem; }
+    .mistake:last-child { border: 0; }
+    .mistake b { margin-right: 0.35rem; font-variant-numeric: tabular-nums; }
+    .mistake small { display: block; color: var(--muted); }
+    .table-wrap { overflow: auto; max-inline-size: 100%; max-block-size: min(650px, 75vh); container-type: inline-size; }
+    table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.88rem; }
+    thead { position: sticky; inset-block-start: 0; z-index: 2; background: var(--card); }
+    th { text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); padding: 0.35rem 0.5rem; border-bottom: 2px solid var(--line); white-space: nowrap; background: var(--card); }
+    td { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+    tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--card); font-weight: 700; font-size: 0.88rem; text-transform: none; letter-spacing: normal; color: var(--text); border-bottom: 1px solid var(--line-soft); }
+    td.num { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pill { display: inline-block; min-width: 1.5rem; text-align: center; margin-right: 0.15rem; border: 1px solid var(--line); border-radius: 0.3rem; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 0 0.25rem; }
+    .pill.on { border-color: var(--good); color: var(--good); }
+    .weak { color: var(--warn); font-size: 0.82rem; white-space: normal; min-width: 10rem; }
+    .none { color: var(--muted); }
+    td.low { color: var(--warn); }
+    .flag { color: var(--warn); font-size: 0.75rem; }
+    .filters { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .only-flagged { font-weight: 700; font-size: 0.9rem; }
+    .note { margin: 0 0 0.5rem; font-size: 0.85rem; color: var(--muted); }
+    .check { white-space: normal; min-width: 14rem; font-size: 0.82rem; color: var(--bad); font-weight: 600; }
+    .check div { margin: 0.1rem 0; }
+    tr.flagged th { color: var(--bad); }
+    .gate { text-align: center; padding: 3rem 1rem; }
+    .demo { background: var(--warn); color: #fff; font-weight: 700; text-align: center; padding: 0.25rem; }
+    .err { color: var(--bad); font-weight: 700; }
+    sub { font-size: 0.72em; }
+  </style>
+</head>
+<body>
+  <div id="demoBanner" class="demo" hidden>Sample data, not real students</div>
+  <header>
+    <div>
+      <h1>🏗️ Gravitational Potential Energy Studio Class Progress</h1>
+      <p class="sub">Unit 3 · Day 6 · Updates live as students work</p>
+    </div>
+    <div class="filters" id="filters" hidden>
+      <a href="sprint_progress_3d.html?assignment=unit3_day6_pe_studio" style="font:inherit;font-weight:700;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:0.5rem;padding:0.3rem 0.6rem;text-decoration:none;">🏟️ 3D 100m Dash</a>
+      <label class="only-flagged"><input type="checkbox" id="onlyFlagged"> Only records to check</label>
+      <label>Class <select id="course"><option value="all">All classes</option><option value="honors">Honors</option><option value="cp">CP</option><option value="conceptual">Conceptual</option></select></label>
+      <label>Period <select id="period"><option value="all">All periods</option></select></label>
+      <button id="btnSignOut" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <section id="gate" class="gate">
+    <p id="gateMsg">Checking sign-in…</p>
+    <button id="btnSignIn" type="button" hidden>Sign in with Google</button>
+    <p id="gateErr" class="err"></p>
+  </section>
+
+  <main id="main" hidden>
+    <section class="tiles" id="tiles"></section>
+    <div class="two">
+      <section class="card">
+        <h2>Skills on each student's latest Mastery Check</h2>
+        <div id="skills"></div>
+      </section>
+      <section class="card">
+        <h2>Most common mistakes (reteach these first)</h2>
+        <div id="mistakes"></div>
+      </section>
+    </div>
+    <section class="card">
+      <h2>Students</h2>
+      <p class="note">⚠ means a record is worth a look. It is not proof of cheating, and a careful cheater may not be flagged. A short in-person check settles it.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Student progress table">
+        <table>
+          <thead><tr><th scope="col">Student</th><th scope="col">Per.</th><th scope="col">Class</th><th scope="col">Grade /10</th><th scope="col" title="Questions answered correctly on the first try">First try</th><th scope="col" title="Trials recorded in the data table">Trials</th><th scope="col">Min.</th><th scope="col">Parts</th><th scope="col">Check record</th><th scope="col">Mastery best</th><th scope="col">Attempts</th><th scope="col">Needs work</th><th scope="col">Last active</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+// === Unit_2/vector_decomposition_studio/js/engine.js ===
+// Vector Decomposition Studio — Physics, scenario generators, answer checking, diagnostics, quiz builder
+// Angle θ is measured up from the ground unless a scenario says fromVertical.
+// Every wrong answer is compared against known mistakes so the student hears WHY, not just "wrong".
+// Questions are plain JSON so an unfinished Mastery Check can be saved and resumed with the same numbers.
+
+(function () {
+  const rad = d => d * Math.PI / 180;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  const Phys = {
+    vx: (v0, th) => v0 * Math.cos(rad(th)),
+    vy: (v0, th) => v0 * Math.sin(rad(th)),
+    speed: (x, y) => Math.hypot(x, y),
+    angle: (x, y) => Math.atan2(y, x) * 180 / Math.PI
+  };
+
+  function fmt(v, d) {
+    const s = Number(v).toFixed(d);
+    return /^-0\.?0*$/.test(s) ? s.slice(1) : s;
+  }
+  // Answers students compute: 1 decimal, 2 when small
+  const fmtAns = v => fmt(v, Math.abs(v) < 10 ? 2 : 1);
+
+  const near = (v, target, rel = 0.02, abs = 0.1) => Math.abs(v - target) <= Math.max(Math.abs(target) * rel, abs);
+
+  function parseNum(raw) {
+    const v = parseFloat(String(raw).replace(',', '.').replace(/[−–]/g, '-').replace(/[^0-9.\-eE]/g, ''));
+    return isFinite(v) ? v : null;
+  }
+
+  // ---------- Scenario contexts: the words never contain the numbers (those live on the picture) ----------
+  const THINGS = [
+    { icon: '⚽', name: 'soccer ball', verb: 'is kicked' },
+    { icon: '🏀', name: 'basketball', verb: 'is shot' },
+    { icon: '🏈', name: 'football', verb: 'is punted' },
+    { icon: '⛳', name: 'golf ball', verb: 'is hit' },
+    { icon: '🎾', name: 'tennis ball', verb: 'is lobbed' },
+    { icon: '🐸', name: 'frog', verb: 'jumps' },
+    { icon: '💣', name: 'cannonball', verb: 'is fired' },
+    { icon: '🚀', name: 'toy rocket', verb: 'is launched' }
+  ];
+
+  // No angles close to 45° in calculations: sin and cos must give clearly different answers.
+  const EASY_ANGLES = [30, 60];
+  const ALL_ANGLES = [15, 20, 25, 30, 35, 37, 40, 50, 53, 55, 60, 65, 70, 75];
+  const FIVE_ANGLES = [20, 25, 30, 35, 40, 50, 55, 60, 65, 70];
+  const EASY_SPEEDS = [10, 20, 30, 40];
+  const ALL_SPEEDS = [12, 14, 15, 16, 18, 20, 22, 24, 25, 26, 28, 30, 32, 35, 36, 40, 45, 50];
+
+  function launch(level = 2, not) {
+    let sc;
+    do {
+      sc = {
+        v0: pick(level <= 1 ? EASY_SPEEDS : ALL_SPEEDS),
+        th: pick(level <= 1 ? EASY_ANGLES : level === 'five' ? FIVE_ANGLES : ALL_ANGLES),
+        thing: Math.floor(Math.random() * THINGS.length)
+      };
+    } while (not && not.v0 === sc.v0 && not.th === sc.th);
+    sc.x = Phys.vx(sc.v0, sc.th);
+    sc.y = Phys.vy(sc.v0, sc.th);
+    return sc;
+  }
+
+  // Whole-number arrows that land exactly on grid corners, for reading squares with no trig
+  const TRIPLES = [[8, 6], [6, 8], [12, 5], [5, 12], [12, 9], [9, 12], [15, 8], [8, 15], [4, 3], [3, 4], [16, 12], [12, 16]];
+  function gridArrow(scales = [1], not) {
+    let sc;
+    do {
+      const [gx, gy] = pick(TRIPLES);
+      const scale = pick(scales);
+      sc = { gx, gy, scale, x: gx * scale, y: gy * scale, v0: Math.hypot(gx, gy) * scale, thing: Math.floor(Math.random() * THINGS.length) };
+    } while (not && not.gx === sc.gx && not.gy === sc.gy && not.scale === sc.scale);
+    sc.th = Phys.angle(sc.x, sc.y);
+    return sc;
+  }
+
+  // ---------- Worked solutions ----------
+  const fn = asked => asked === 'x' ? 'cos' : 'sin';
+  const sym = asked => asked === 'x' ? 'v_0x' : 'v_0y';
+  const work = (asked, sc) =>
+    `${sym(asked)} = v_0 × ${fn(asked)}(θ) = ${sc.v0} m/s × ${fn(asked)}(${sc.th}°) = ${fmtAns(asked === 'x' ? sc.x : sc.y)} m/s`;
+
+  // ---------- Diagnostics: [id, test(v, sc), message(sc)] — first match wins. Ids feed the teacher monitor. ----------
+  function calcMistakes(asked) {
+    const f = asked === 'x' ? Math.cos : Math.sin;
+    const part = asked === 'x' ? 'sideways' : 'upward';
+    const other = asked === 'x' ? 'upward' : 'sideways';
+    const value = sc => f(rad(sc.th));
+    return [
+      ['swap', (v, s) => near(v, asked === 'x' ? s.y : s.x),
+        () => `You found the ${other} part. The ${part} part is the side that ${asked === 'x' ? 'touches' : 'is across from'} θ, so it uses ${fn(asked)}.`],
+      ['radians', (v, s) => near(v, s.v0 * f(s.th)) || near(v, f(s.th)),
+        () => `Your calculator is in radian mode. Switch it to degrees (DEG) and try again.`],
+      ['no_speed', (v, s) => near(v, value(s), 0.03, 0.01),
+        s => `${fn(asked)}(${s.th}°) only tells how much of the speed, as a decimal. Multiply it by v_0 to get m/s.`],
+      ['divided', (v, s) => near(v, s.v0 / value(s)),
+        () => `You divided. A part can never be bigger than the whole speed. Multiply v_0 by the decimal.`],
+      ['tan', (v, s) => near(v, s.v0 * Math.tan(rad(s.th))),
+        () => `That is tangent. Use sin or cos, because v_0 is the long side (the hypotenuse) of the triangle.`],
+      ['no_trig', (v, s) => near(v, s.v0 * s.th),
+        () => `You multiplied by the angle itself. Multiply by ${fn(asked)} of the angle.`],
+      ['added', (v, s) => near(v, s.v0 + value(s)),
+        () => `You added. Multiply the speed by the decimal: v_0 × ${fn(asked)}(θ).`],
+      ['whole_speed', (v, s) => near(v, s.v0),
+        () => `That is the whole launch speed v_0. Only part of it goes ${asked === 'x' ? 'sideways' : 'up'}.`],
+      ['angle_read', (v, s) => near(v, s.th),
+        () => `That is the angle. The answer is a speed in m/s. Use v_0 × ${fn(asked)}(θ).`],
+      ['decimal', (v, s) => { const t = asked === 'x' ? s.x : s.y; return near(v, t * 10) || near(v, t / 10); },
+        () => `Your digits are right but the decimal point moved. Check your typing.`]
+    ];
+  }
+
+  // Check a calculated component. Returns { ok, msg, mistake }.
+  function checkCalc(asked, raw, sc) {
+    const v = parseNum(raw);
+    if (v === null) return { ok: null, msg: 'Type a number first.' };
+    const target = asked === 'x' ? sc.x : sc.y;
+    if (near(v, target)) return { ok: true, msg: `<span class="formula">${work(asked, sc)}</span>` };
+    const hit = calcMistakes(asked).find(([, test]) => test(v, sc));
+    const why = hit ? hit[2](sc) : 'Not quite. Check each step: which function, then multiply by v_0.';
+    return {
+      ok: false,
+      mistake: hit ? hit[0] : 'other',
+      msg: `${why}<br><span class="worked">The right way: <span class="formula">${work(asked, sc)}</span></span>`
+    };
+  }
+
+  // ---------- Mastery Check questions ----------
+  // Each is plain JSON: { kind, skill, sc, asked?, order? }. QUESTION[kind] knows how to show and grade it.
+  const SKILLS = {
+    read: { label: 'Read parts off a grid' },
+    concept: { label: 'Angle and the parts' },
+    choose: { label: 'Choose sin or cos' },
+    calc_x: { label: 'Calculate v_0x' },
+    calc_y: { label: 'Calculate v_0y' },
+    sense: { label: 'Does the answer make sense?' },
+    honors: { label: 'Honors challenges' }
+  };
+
+  function shuffled(n) {
+    const a = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const QUESTION = {
+    // Read one part off a grid (the scale changes, so students must read the key)
+    read: {
+      make: () => ({ kind: 'read', skill: 'read', asked: pick(['x', 'y']), sc: gridArrow([1, 2, 5]) }),
+      type: 'num',
+      text: q => `Use the grid. Read the scale first. How fast is the ${q.asked === 'x' ? 'sideways' : 'upward'} part, ${sym(q.asked)}?`,
+      scene: q => ({ mode: 'grid', sc: q.sc, showArrow: true, showX: q.asked === 'x', showY: q.asked === 'y', keyLabel: true }),
+      unit: 'm/s',
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const t = q.asked === 'x' ? q.sc.x : q.sc.y;
+        if (v === null) return { ok: false, msg: `No answer. ${sym(q.asked)} = ${t} m/s.`, mistake: 'blank' };
+        if (near(v, t, 0, 0.01)) return { ok: true, msg: `${sym(q.asked)} = ${t} m/s.` };
+        const squares = q.asked === 'x' ? q.sc.gx : q.sc.gy;
+        if (near(v, squares, 0, 0.01) && q.sc.scale !== 1) {
+          return { ok: false, mistake: 'scale', msg: `You counted ${squares} squares, but each square is worth ${q.sc.scale} m/s here. ${squares} × ${q.sc.scale} = ${t} m/s.` };
+        }
+        if (near(v, q.asked === 'x' ? q.sc.y : q.sc.x, 0, 0.01)) {
+          return { ok: false, mistake: 'swap', msg: `You read the other part. ${q.asked === 'x' ? 'Sideways is along the ground' : 'Upward is the height of the tip'}. ${sym(q.asked)} = ${t} m/s.` };
+        }
+        return { ok: false, mistake: 'read', msg: `Count squares, then multiply by the scale. ${sym(q.asked)} = ${t} m/s.` };
+      }
+    },
+
+    // Which part is bigger at this angle?
+    concept: {
+      make: () => {
+        const th = pick([15, 20, 30, 45, 60, 70, 75]);
+        return { kind: 'concept', skill: 'concept', sc: { v0: pick([20, 30, 40]), th, thing: Math.floor(Math.random() * THINGS.length) }, order: shuffled(3) };
+      },
+      type: 'mc',
+      text: () => 'Look at the launch angle. Which part of the launch velocity is bigger?',
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: false, showY: false, labelV0: false }),
+      options: () => [{ t: 'The sideways part, v_0x', id: 'x' }, { t: 'The upward part, v_0y', id: 'y' }, { t: 'They are equal', id: 'eq' }],
+      grade: (q, id) => {
+        const right = q.sc.th === 45 ? 'eq' : q.sc.th < 45 ? 'x' : 'y';
+        const why = q.sc.th === 45 ? 'At 45° the speed splits evenly.' : q.sc.th < 45 ? 'A low angle aims mostly sideways, so v_0x is bigger.' : 'A steep angle aims mostly up, so v_0y is bigger.';
+        return { ok: id === right, msg: why, mistake: id === right ? null : 'angle_concept' };
+      }
+    },
+
+    // Pick the correct setup from symbols
+    choose: {
+      make: () => ({ kind: 'choose', skill: 'choose', asked: pick(['x', 'y']), sc: launch(2), order: shuffled(4) }),
+      type: 'mc',
+      text: q => `Which setup finds the part marked with "?" in the picture?`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: q.asked === 'x', showY: q.asked === 'y', mark: q.asked }),
+      options: () => [
+        { t: 'v_0 × cos(θ)', id: 'x', formula: true }, { t: 'v_0 × sin(θ)', id: 'y', formula: true },
+        { t: 'v_0 ÷ cos(θ)', id: 'dc', formula: true }, { t: 'v_0 × tan(θ)', id: 't', formula: true }
+      ],
+      grade: (q, id) => {
+        const ok = id === q.asked;
+        return {
+          ok,
+          mistake: ok ? null : (id === 'x' || id === 'y') ? 'swap' : id === 't' ? 'tan' : 'divided',
+          msg: q.asked === 'x' ? 'The sideways side touches θ (adjacent), so it uses cos.' : 'The upward side is across from θ (opposite), so it uses sin.'
+        };
+      }
+    },
+
+    calc_x: {
+      make: () => ({ kind: 'calc_x', skill: 'calc_x', asked: 'x', sc: launch(2) }),
+      type: 'num',
+      text: q => `A ${THINGS[q.sc.thing].name} ${THINGS[q.sc.thing].verb}. Use the picture to find the sideways part, v_0x.`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: true, showY: false, mark: 'x' }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, q.sc.th] }),
+      grade: (q, raw) => gradeCalc('x', raw, q.sc)
+    },
+
+    calc_y: {
+      make: () => ({ kind: 'calc_y', skill: 'calc_y', asked: 'y', sc: launch(2) }),
+      type: 'num',
+      text: q => `A ${THINGS[q.sc.thing].name} ${THINGS[q.sc.thing].verb}. Use the picture to find the upward part, v_0y.`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: false, showY: true, mark: 'y' }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, q.sc.th] }),
+      grade: (q, raw) => gradeCalc('y', raw, q.sc)
+    },
+
+    // A claimed answer: possible or not, and why?
+    sense: {
+      make: () => {
+        const sc = launch(2);
+        const bad = Math.random() < 0.5;
+        const asked = pick(['x', 'y']);
+        // Bad claims are bigger than the launch speed, a mistake students can catch without a calculator
+        const claim = bad ? Math.round(sc.v0 * pick([1.2, 1.4, 1.5])) : Math.round(asked === 'x' ? sc.x : sc.y);
+        return { kind: 'sense', skill: 'sense', asked, sc, claim, bad, order: shuffled(3) };
+      },
+      type: 'mc',
+      text: q => `A student says the ${q.asked === 'x' ? 'sideways' : 'upward'} part of this launch is ${q.claim} m/s. Without calculating, could that be right?`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: q.asked === 'x', showY: q.asked === 'y', mark: q.asked }),
+      options: () => [
+        { t: 'No. A part cannot be bigger than the launch speed.', id: 'no' },
+        { t: 'Yes. It could be right, because it is smaller than the launch speed.', id: 'yes' },
+        { t: 'Yes. Parts are always bigger than the launch speed.', id: 'bigger' }
+      ],
+      grade: (q, id) => {
+        const right = q.bad ? 'no' : 'yes';
+        return {
+          ok: id === right,
+          mistake: id === right ? null : 'part_bigger',
+          msg: q.bad ? `v_0 is the long side of the triangle, so each part must be smaller than ${q.sc.v0} m/s.` : `${q.claim} m/s is smaller than ${q.sc.v0} m/s, so it passes the check.`
+        };
+      }
+    },
+
+    // ---------- Honors (Period 0 only) ----------
+    h_vertical: {
+      make: () => ({ kind: 'h_vertical', skill: 'honors', asked: pick(['x', 'y']), sc: Object.assign(launch(2), {}) }),
+      type: 'num',
+      text: q => `Careful: this angle is measured from the vertical, not the ground. Find ${sym(q.asked)}.`,
+      hints: () => ['Look at which side touches the marked angle. Here it is the upward side.', 'The side that touches the angle uses cos. The side across from it uses sin.'],
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: q.asked === 'x', showY: q.asked === 'y', mark: q.asked, fromVertical: true }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, 90 - q.sc.th] }),
+      // sc.th is the angle from the GROUND; the picture shows 90° − th from the vertical.
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const t = q.asked === 'x' ? q.sc.x : q.sc.y;
+        const shown = 90 - q.sc.th;
+        const right = `${sym(q.asked)} = ${q.sc.v0} m/s × ${q.asked === 'x' ? 'sin' : 'cos'}(${shown}°) = ${fmtAns(t)} m/s`;
+        if (v !== null && near(v, t)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const flipped = v !== null && near(v, q.asked === 'x' ? q.sc.y : q.sc.x);
+        return {
+          ok: false,
+          mistake: flipped ? 'vertical_angle' : 'other',
+          msg: `${flipped ? `You used the ground rule. Here the UPWARD side touches the angle, so cos goes with v_0y and sin goes with v_0x.<br>` : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>`
+        };
+      }
+    },
+
+    h_down: {
+      make: () => ({ kind: 'h_down', skill: 'honors', asked: 'y', sc: launch(2) }),
+      type: 'num',
+      text: () => 'This launch aims BELOW the horizontal. Up is positive and down is negative. Calculate how fast the vertical part is. Then choose its direction.',
+      signed: true,
+      hints: () => ['Use v_0 × sin(θ) in the calculator. You do not need a minus sign there.', 'Look at the arrow. Which way does the vertical part point? Choose Up or Down.'],
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: false, showY: true, mark: 'y', downward: true }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, q.sc.th] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const t = -q.sc.y;
+        const right = `v_0y = −(${q.sc.v0} m/s × sin(${q.sc.th}°)) = ${fmtAns(t).replace('-', '−')} m/s`;
+        if (v !== null && near(v, t)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const noSign = v !== null && near(v, q.sc.y);
+        return { ok: false, mistake: noSign ? 'sign' : 'other', msg: `${noSign ? 'Right size, wrong sign. Downward is negative.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    },
+
+    h_speed: {
+      make: () => ({ kind: 'h_speed', skill: 'honors', sc: gridArrow([1, 2]) }),
+      type: 'num',
+      text: () => 'Work backward. Read both parts off the grid, then find the launch speed v_0.',
+      hints: () => ['The parts are at a right angle, so use the Pythagorean theorem.', 'On the calculator: press the √ button. Inside it, type the first part, press a², press +, type the second part, press a².'],
+      scene: q => ({ mode: 'grid', sc: q.sc, showArrow: true, showX: true, showY: true, keyLabel: true }),
+      unit: 'm/s',
+      needs: q => ({ fn: 'sqrt', nums: [q.sc.x, q.sc.y] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const right = `v_0 = √(v_0x² + v_0y²) = √(${q.sc.x}² + ${q.sc.y}²) = ${fmtAns(q.sc.v0)} m/s`;
+        if (v !== null && near(v, q.sc.v0)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const added = v !== null && near(v, q.sc.x + q.sc.y);
+        return { ok: false, mistake: added ? 'added_parts' : 'other', msg: `${added ? 'You added the parts. They are at a right angle, so use the Pythagorean theorem.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    },
+
+    h_angle: {
+      make: () => ({ kind: 'h_angle', skill: 'honors', sc: gridArrow([1, 2]) }),
+      type: 'num',
+      text: () => 'Work backward. Read both parts off the grid, then find the launch angle θ above the ground.',
+      hints: () => ['Use θ = tan⁻¹(v_0y ÷ v_0x).', 'The tan⁻¹ button is on the calculator\'s func tab. Press func, then tan⁻¹.', 'Press main to get the numbers back. Type the upward part, press ÷, then type the sideways part.'],
+      scene: q => ({ mode: 'grid', sc: q.sc, showArrow: true, showX: true, showY: true, keyLabel: true }),
+      unit: '°',
+      needs: q => ({ fn: 'atan', nums: [q.sc.x, q.sc.y] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const right = `θ = tan⁻¹(v_0y ÷ v_0x) = tan⁻¹(${q.sc.y} ÷ ${q.sc.x}) = ${fmt(q.sc.th, 1)}°`;
+        if (v !== null && Math.abs(v - q.sc.th) <= 1) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const flipped = v !== null && Math.abs(v - (90 - q.sc.th)) <= 1;
+        return { ok: false, mistake: flipped ? 'vertical_angle' : 'other', msg: `${flipped ? 'That angle is from the vertical. Divide up by sideways.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    },
+
+    h_back: {
+      make: () => ({ kind: 'h_back', skill: 'honors', sc: launch(2) }),
+      type: 'num',
+      text: () => 'The picture gives v_0x and θ. Work backward to find the launch speed v_0.',
+      hints: () => ['Normally v_0x = v_0 × cos(θ). Here you know v_0x, so divide instead.', 'On the calculator: type v_0x, press ÷, then press cos and type the angle.'],
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: true, showY: false, labelV0: false, giveX: true }),
+      unit: 'm/s',
+      needs: q => ({ fn: 'cos', nums: [Number(fmt(q.sc.x, 1)), q.sc.th] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const shownX = Number(fmt(q.sc.x, 1));
+        const t = shownX / Math.cos(rad(q.sc.th));
+        const right = `v_0 = v_0x ÷ cos(θ) = ${fmt(shownX, 1)} ÷ cos(${q.sc.th}°) = ${fmtAns(t)} m/s`;
+        if (v !== null && near(v, t)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const times = v !== null && near(v, shownX * Math.cos(rad(q.sc.th)));
+        return { ok: false, mistake: times ? 'multiplied' : 'other', msg: `${times ? 'You multiplied, so your answer came out smaller than v_0x. The whole speed must be bigger. Divide.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    }
+  };
+
+  function gradeCalc(asked, raw, sc) {
+    const r = checkCalc(asked, raw, sc);
+    if (r.ok === null) return { ok: false, mistake: 'blank', msg: `No answer. <span class="formula">${work(asked, sc)}</span>` };
+    return r;
+  }
+
+  // Mastery Check: one blueprint so every retake tests the same skills with new numbers.
+  function buildQuiz(honors) {
+    const list = ['read', 'concept', 'choose', 'calc_x', 'calc_x', 'calc_y', 'calc_y', 'sense'];
+    if (honors) list.push(pick(['h_speed', 'h_angle']), pick(['h_vertical', 'h_down', 'h_back']));
+    return list.map(kind => QUESTION[kind].make());
+  }
+
+  function gradeQuiz(questions, answers) {
+    const results = questions.map((q, i) => {
+      const r = QUESTION[q.kind].grade(q, answers[i]);
+      return { skill: q.skill, ok: !!r.ok, msg: r.msg, mistake: r.mistake || null };
+    });
+    const correct = results.filter(r => r.ok).length;
+    const skills = {};
+    results.forEach(r => {
+      skills[r.skill] = skills[r.skill] || { right: 0, total: 0 };
+      skills[r.skill].total++;
+      if (r.ok) skills[r.skill].right++;
+    });
+    return { results, correct, total: questions.length, pct: Math.round(100 * correct / questions.length), skills };
+  }
+
+  // ---------- Reading the Desmos scientific calculator ----------
+  // Its API reports what was typed (LaTeX) but not the result, so this evaluates the LaTeX itself.
+  // It also records which numbers and functions were used, so "17.3" alone can't pass as work.
+  function parseCalc(latex, degrees, prev) {
+    let src = String(latex)
+      .replace(/\\left|\\right/g, '').replace(/\\cdot|\\times/g, '*').replace(/\\div/g, '/')
+      .replace(/\\operatorname\{([a-z]+)\}/g, '\\$1').replace(/\\ /g, '').replace(/\s+/g, '')
+      .replace(/−/g, '-').replace(/\^\{?\\circ\}?|°/g, '°');
+    let i = 0;
+    const nums = [], fns = [];
+    const peek = t => src.startsWith(t, i);
+    const take = t => (peek(t) ? (i += t.length, true) : false);
+    const fail = () => { throw new Error('unreadable'); };
+    const need = t => { if (!take(t)) fail(); };
+    const group = () => { need('{'); const v = expr(); need('}'); return v; };
+
+    const FN = { sin: Math.sin, cos: Math.cos, tan: Math.tan };
+    const INV = { sin: Math.asin, cos: Math.acos, tan: Math.atan };
+    const toRad = x => (degrees ? rad(x) : x);
+    const fromRad = x => (degrees ? x * 180 / Math.PI : x);
+
+    function funcCall() {
+      for (const name of ['arcsin', 'arccos', 'arctan', 'sin', 'cos', 'tan']) {
+        if (!take('\\' + name)) continue;
+        const base = name.replace('arc', '');
+        let inverse = name.startsWith('arc');
+        if (take('^{-1}')) inverse = true;
+        const arg = unary();
+        fns.push((inverse ? 'a' : '') + base);
+        return inverse ? fromRad(INV[base](arg)) : FN[base](toRad(arg));
+      }
+      return null;
+    }
+
+    function atom() {
+      if (take('(')) { const v = expr(); need(')'); return v; }
+      if (take('\\frac')) { const a = group(); const b = group(); return a / b; }
+      if (take('\\sqrt')) {
+        let n = 2;
+        if (take('[')) { n = expr(); need(']'); }
+        fns.push('sqrt');
+        return Math.pow(group(), 1 / n);
+      }
+      if (take('\\pi')) return Math.PI;
+      if (take('ans') || take('\\ans')) {
+        if (!prev) fail();
+        nums.push(...prev.nums); fns.push(...prev.fns);
+        return prev.value;
+      }
+      const m = src.slice(i).match(/^(\d+\.?\d*|\.\d+)/);
+      if (m) { i += m[0].length; const v = parseFloat(m[0]); nums.push(v); return v; }
+      const f = funcCall();
+      if (f !== null) return f;
+      return fail();
+    }
+
+    function postfix() {
+      let v = atom();
+      for (;;) {
+        if (take('°')) { if (!degrees) v = rad(v); }
+        else if (take('\\%')) v /= 100;
+        else if (take('^')) {
+          if (peek('{')) v = Math.pow(v, group());
+          else { const m = src.slice(i).match(/^\d/); if (!m) fail(); i++; v = Math.pow(v, Number(m[0])); }
+        } else return v;
+      }
+    }
+    function unary() { return take('-') ? -unary() : postfix(); }
+    function term() {
+      let v = unary();
+      for (;;) {
+        if (take('*')) v *= unary();
+        else if (take('/')) v /= unary();
+        else if (i < src.length && /[\d(\\.a]/.test(src[i])) v *= unary();   // 20\cos(30)
+        else return v;
+      }
+    }
+    function expr() {
+      let v = term();
+      for (;;) {
+        if (take('+')) v += term();
+        else if (take('-')) v -= term();
+        else return v;
+      }
+    }
+
+    try {
+      const value = expr();
+      if (i !== src.length || !isFinite(value)) return null;
+      return { value, nums, fns, latex };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // state = desmos.getState(). Uses the student's latest line, as the calculator itself would show it.
+  function readCalculator(state) {
+    const list = (state && state.expressions && state.expressions.list) || [];
+    const degrees = !state || !state.settings || state.settings.degreeMode !== false;
+    let prev = null, last = null, unreadable = false;
+    list.forEach(item => {
+      if (!item || !item.latex) return;
+      const parsed = parseCalc(item.latex, degrees, prev);
+      unreadable = !parsed;
+      last = item.latex;
+      if (parsed) prev = parsed;
+    });
+    if (last === null) return { empty: true };
+    if (unreadable) return { unreadable: true };
+    return prev;
+  }
+
+  // needs = { nums: [...], fn: 'sin' | 'cos' | 'sqrt' | 'atan', trig: true }. Returns a message, or null when it is real work.
+  // These stop a looked-up answer without costing a streak, so a real mistake still gets its diagnosis at Check.
+  function checkWork(work, needs = {}) {
+    if (!work.fns.length && work.nums.length <= 1) {
+      return 'Type the whole calculation into the calculator, not just the answer.';
+    }
+    if (needs.fn && !work.fns.includes(needs.fn)) {
+      const names = { sin: 'the sin button', cos: 'the cos button', sqrt: 'the square root button', atan: 'the tan⁻¹ button' };
+      return `Your calculation needs to use ${names[needs.fn]}.`;
+    }
+    if (needs.trig && !work.fns.some(f => ['sin', 'cos', 'tan'].includes(f))) {
+      return 'Your calculation needs to use the sin or cos button.';
+    }
+    const missing = (needs.nums || []).filter(n => !work.nums.some(w => Math.abs(w - Math.abs(n)) < 1e-6));
+    if (missing.length) return `Your calculation needs to use the numbers from the problem. Look for ${missing.join(' and ')}.`;
+    return null;
+  }
+
+  window.Engine = { parseCalc, readCalculator, checkWork, Phys, THINGS, SKILLS, QUESTION, fmt, fmtAns, near, parseNum, pick, shuffled, rad, launch, gridArrow, work, fn, sym, checkCalc, buildQuiz, gradeQuiz };
+})();
+
+// === Unit_3/pe_studio/js/physics.js ===
+// Gravitational Potential Energy Studio — physics, instrument checks, the graph, and grading.
+// The big idea: lifting an object stores gravitational potential energy PE_g = m × g × h (in joules).
+// Absolute PE_g depends on where we set h = 0, while changes ΔPE_g = m × g × Δh stay identical for everyone.
+//   conceptual (P1–3): reads the pattern from the table: twice the height, twice the PE_g. No division.
+//   cp (P4–6):         finds the slope of PE_g against h, divides by g = 10 m/s² to match the mass scale.
+//   honors (P0):       tests a lander rig on a mystery world (Moon, Mars, Venus, or Jupiter) and finds g = slope ÷ m.
+// Every wrong answer is compared against known mistakes, so the student hears WHY. Mistake ids feed the teacher monitor.
+
+(function () {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+  };
+  const round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
+
+  // Whole numbers stay whole, then 1 decimal, 2 when small
+  function fmt(v) {
+    const s = Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : Math.abs(v) < 10 ? String(round(v, 2)) : String(round(v, 1));
+    return s.replace(/^-/, '−');   // a real minus sign
+  }
+  const near = (v, target, rel = 0.02, abs = 0.05) => Math.abs(v - target) <= Math.max(Math.abs(target) * rel, abs);
+  function parseNum(raw) {
+    const v = parseFloat(String(raw).replace(',', '.').replace(/[−–]/g, '-').replace(/[^0-9.\-eE]/g, ''));
+    return isFinite(v) ? v : null;
+  }
+
+  // ---------- The apparatus: a hoist tower with mass scale, vertical tape measure, and energy meter ----------
+  const G = 10;                                       // m/s², on Earth, in this class
+  const DIAL = { max: 10, tol: 0.12 };                // mass scale in kg; 0.2 kg per small mark
+  const TRACK = { max: 8 };                           // vertical tape measure runs from 0 to 8 m
+  const TRIALS = { conceptual: 5, cp: 5, honors: 6 };
+  const TEST_H = { conceptual: 8, cp: 7.5, honors: 7.5 };   // never offered during trials, so the prediction is new
+  const H_RANGE = { conceptual: { min: 1, max: 6, step: 1 }, cp: { min: 0.8, max: 6.2, step: 0.1 }, honors: { min: 0.8, max: 6.2, step: 0.1 } };
+
+  const WORLDS = [
+    { id: 'moon', name: 'Moon', g: 1.6, masses: [4.0, 5.0, 6.0] },
+    { id: 'mars', name: 'Mars', g: 3.7, masses: [3.0, 4.0, 5.0] },
+    { id: 'venus', name: 'Venus', g: 8.9, masses: [2.4, 3.0, 3.6] },
+    { id: 'jupiter', name: 'Jupiter', g: 24.8, masses: [1.2, 1.6, 2.0] }
+  ];
+
+  // Each student gets their own mass (and mystery world in Honors), so neighboring tables differ.
+  const RIGS = {
+    conceptual: [2, 3, 4, 5, 6].map(m => ({ m, g: G, world: 'Earth', worldId: 'earth' })),
+    cp: [2.2, 2.6, 3.2, 3.4, 3.8, 4.2, 4.6, 5.2, 5.6, 6.4].map(m => ({ m, g: G, world: 'Earth', worldId: 'earth' })),
+    honors: WORLDS.reduce((all, w) => all.concat(w.masses.map(m => ({ m, g: w.g, world: w.name, worldId: w.id }))), [])
+  };
+  function newRig(tier) {
+    return Object.assign({}, pick(RIGS[tier] || RIGS.cp));
+  }
+
+  const slopeOf = rig => rig.m * rig.g;               // J per m (= weight in N)
+  const peAt = (rig, h) => rig.m * rig.g * h;
+  const meter = (rig, h) => round(peAt(rig, h), 1);   // the PE meter displays one decimal place
+
+  // Which height each trial asks for. Periods 1–3 use 1, 2, 3, 4, 5 m so doubling and tripling sit in the table.
+  const WORDS = ['', '', 'twice', '3 times'];
+  function heightRule(tier, n, table = []) {
+    const used = table.slice(0, n - 1).map(r => r.set);
+    if (tier === 'conceptual') {
+      if (n === 1) return { text: 'Set the lift height to 1 m.', ok: s => s === 1, why: 'Trial 1 uses 1 m. Slide the height to 1 m.' };
+      if (n === 2 || n === 3) return { text: `Set the height to ${WORDS[n]} as high as Trial 1.`, ok: s => s === n, why: `Trial 1 was 1 m. ${WORDS[n][0].toUpperCase() + WORDS[n].slice(1)} as high is ${n} × 1 m.` };
+      if (n === 4) return { text: 'Set the height to twice as high as Trial 2.', ok: s => s === 4, why: 'Trial 2 was 2 m. Twice as high is 2 × 2 m.' };
+      return { text: 'Set the lift height to 5 m.', ok: s => s === 5, why: 'This trial uses 5 m.' };
+    }
+    if (n === 1) return { text: 'Start low: a lift of 2 m or less.', ok: s => s <= 2.0001, why: 'Start with a low lift: 2 m or less. Watch the orange stop marker on the tape.' };
+    if (n === 2) return { text: 'Now go high: a lift of 5 m or more.', ok: s => s >= 4.9999, why: 'This trial needs a high lift: 5 m or more.' };
+    return {
+      text: 'Pick a height in between, not close to one you tried.',
+      ok: s => used.every(u => Math.abs(u - s) >= 0.45),
+      why: 'That is too close to a height already in your table. Move the orange stop marker at least half a meter away from the others.'
+    };
+  }
+
+  // Simulated trial table for teacher/preview inspection of Graph It without running every trial
+  const SAMPLE_SETS = { conceptual: [1, 2, 3, 4, 5], cp: [1.5, 5.5, 3.2, 2.4, 4.3], honors: [1.2, 5.6, 2.5, 3.4, 4.4, 6.2] };
+  function sampleTable(tier, rig) {
+    return (SAMPLE_SETS[tier] || SAMPLE_SETS.cp).map(set => ({ set, h: set, m: rig.m, PE: meter(rig, set) }));
+  }
+
+  // ---------- Reading the three instruments. Never says the value or leaks which way to go. ----------
+  const isAbout = (x, v, tol) => typeof v === 'number' && Math.abs(x - v) <= tol;
+  function checkMass(raw, m, h, PE) {
+    const x = parseNum(raw);
+    if (x === null) return { ok: false, mistake: 'blank', msg: 'Read the mass scale dial and type the mass.' };
+    if (Math.abs(x - m) <= DIAL.tol) return { ok: true };
+    if (isAbout(x, PE, 0.6)) return { ok: false, mistake: 'mass_gave_pe', msg: 'That is the energy meter, in joules (J). The mass is on the round scale dial, in kilograms (kg).' };
+    if (isAbout(x, h, 0.051) && Math.abs(m - h) > 0.15) return { ok: false, mistake: 'mass_gave_h', msg: 'That is the height on the tape. The mass is on the round scale dial.' };
+    if (isAbout(x, m * G, 0.6)) return { ok: false, mistake: 'mass_gave_weight', msg: 'That looks like the weight in newtons (m × 10). The round dial measures mass in kilograms (kg).' };
+    if (near(x, m * 10, 0.03) || near(x, m / 10, 0.03)) return { ok: false, mistake: 'mass_scale', msg: 'Check the size of the marks. The numbers on the dial go up by 1 kg, and each small mark is 0.2 kg.' };
+    if (Math.abs(x - m) <= 0.85) return { ok: false, mistake: 'mass_close', msg: 'Close. Find the last numbered mark the needle has passed, then count the small marks after it. Each small mark is 0.2 kg. Use the close-up.' };
+    return { ok: false, mistake: 'mass_far', msg: 'That does not match the dial. Find the two whole numbers the needle is between. Each small mark between them is 0.2 kg.' };
+  }
+  function checkHeight(raw, h, m, PE) {
+    const x = parseNum(raw);
+    if (x === null) return { ok: false, mistake: 'blank', msg: 'Read the vertical tape measure at the red pointer and type the height.' };
+    if (Math.abs(x - h) <= 0.051) return { ok: true };
+    if (isAbout(x, m, 0.12) && Math.abs(m - h) > 0.15) return { ok: false, mistake: 'h_gave_mass', msg: 'That is the mass in kg. The height is on the vertical tape measure, in meters (m).' };
+    if (isAbout(x, PE, 0.6)) return { ok: false, mistake: 'h_gave_pe', msg: 'That is the energy meter. The height is on the vertical tape measure beside the crate.' };
+    if (near(x, h * 100, 0.01, 0.6)) return { ok: false, mistake: 'h_cm', msg: 'That is in centimeters. Record the height in meters: the big numbers on the tape are meters.' };
+    if (Math.abs(x - h) <= 0.35) return { ok: false, mistake: 'h_close', msg: 'Close. Find the last big number below the red pointer. Then count the small marks above it: each one is 0.1 m. Use the tape close-up.' };
+    return { ok: false, mistake: 'h_far', msg: 'That does not match the tape. Look where the red pointer on the crate meets the vertical tape.' };
+  }
+  function checkPE(raw, PE, m, h) {
+    const x = parseNum(raw);
+    if (x === null) return { ok: false, mistake: 'blank', msg: 'Read the potential energy meter and type the energy.' };
+    if (Math.abs(x - PE) <= 0.55) return { ok: true };
+    if (isAbout(x, m, 0.12)) return { ok: false, mistake: 'pe_gave_mass', msg: 'That is the mass in kg. Read the green energy meter, in joules (J).' };
+    if (isAbout(x, h, 0.051)) return { ok: false, mistake: 'pe_gave_h', msg: 'That is the height in m. Read the green energy meter, in joules (J).' };
+    return { ok: false, mistake: 'pe_far', msg: 'That does not match the energy meter. Copy the number shown on the meter.' };
+  }
+
+  // ---------- The graph: potential energy against height ----------
+  const BOX = { x0: 96, x1: 724, y0: 436, y1: 36 };
+  const X_AXIS = { key: 'h', sym: 'h', label: 'height above h = 0, h (m)', max: 8, step: 1, minor: 0.5 };
+  // Tall enough for 8 m, in clean counting steps
+  function peAxis(slope) {
+    const top = slope * TRACK.max * 1.02;
+    const max = [50, 100, 150, 200, 250, 300, 400, 500, 600].find(m => m >= top) || 600;
+    const step = max <= 100 ? 10 : max <= 200 ? 25 : max <= 400 ? 50 : 100;
+    return { sym: 'PE_g', label: 'potential energy, PE_g (J)', max, step, minor: step / 5 };
+  }
+  function graphSpec(rig) { return { x: Object.assign({}, X_AXIS), y: peAxis(slopeOf(rig)), box: BOX }; }
+  const specFor = slope => ({ x: Object.assign({}, X_AXIS), y: peAxis(slope), box: BOX });
+  const toPx = (spec, x, y) => ({
+    x: spec.box.x0 + (x / spec.x.max) * (spec.box.x1 - spec.box.x0),
+    y: spec.box.y0 - (y / spec.y.max) * (spec.box.y0 - spec.box.y1)
+  });
+  const fromPx = (spec, px, py) => ({
+    x: ((px - spec.box.x0) / (spec.box.x1 - spec.box.x0)) * spec.x.max,
+    y: ((spec.box.y0 - py) / (spec.box.y0 - spec.box.y1)) * spec.y.max
+  });
+  const rowXY = row => ({ x: row.h, y: row.PE });
+  const PLOT_TOL = 14;
+  function checkPlot(spec, click, target) {
+    const t = toPx(spec, target.x, target.y);
+    const dx = Math.abs(click.x - t.x), dy = Math.abs(click.y - t.y);
+    if (Math.hypot(dx, dy) <= PLOT_TOL) return { ok: true };
+    if (dx <= PLOT_TOL) return { ok: false, mistake: 'plot_y', msg: `You are above the right spot on the bottom axis. Now check the energy: go up to PE_g = ${fmt(target.y)} J.` };
+    if (dy <= PLOT_TOL) return { ok: false, mistake: 'plot_x', msg: `The energy height is right. Now slide sideways to h = ${fmt(target.x)} m on the bottom axis.` };
+    return { ok: false, mistake: 'plot_off', msg: `Start on the bottom axis at h = ${fmt(target.x)} m. Go straight up until you are level with PE_g = ${fmt(target.y)} J.` };
+  }
+  const farApart = (spec, p, q) => Math.abs(p.x - q.x) >= spec.x.max * 0.2;
+
+  // A height for reading the line: between the student's trials, not in the table
+  function readSpot(table) {
+    const used = table.map(r => r.h);
+    const options = [1.5, 2.5, 3.5, 4.5, 5.5].filter(x => used.every(u => Math.abs(u - x) >= 0.3));
+    return options.length ? pick(options) : 2.75;
+  }
+
+  // ---------- Showing and checking Desmos calculator work ----------
+  function workProblem(work, needs = {}) {
+    if (!work.fns.length && work.nums.length <= 1 && !/\\pi/.test(work.latex || '')) return 'Type the whole calculation into the calculator, not just the answer.';
+    if (needs.fn && !work.fns.includes(needs.fn)) return `Your calculation needs to use the ${needs.label || needs.fn} button.`;
+    const has = n => work.nums.some(w => Math.abs(w - Math.abs(n)) <= Math.max(Math.abs(n) * 0.015, 0.0051));
+    const routes = needs.routes || [];
+    if (routes.length && !routes.some(r => r.every(has))) {
+      return `Your calculation needs to use ${needs.from || 'the numbers from this problem'}. Look for ${routes[0].map(n => fmt(Math.abs(n))).join(' and ')}.`;
+    }
+    return null;
+  }
+
+  // One step per line with equals signs lined up, never chained
+  function stack(calc) {
+    const [sym, ...steps] = calc.split(' = ');
+    if (!steps.length) return `<span class="formula">${calc}</span>`;
+    return `<span class="calc-stack">${steps.map(s => `<span class="calc-sym">${sym}</span><span>=</span><span>${s}</span>`).join('')}</span>`;
+  }
+
+  function grade(q, raw) {
+    const v = parseNum(raw);
+    const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
+    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
+    if (near(v, q.target, q.rel === undefined ? 0.02 : q.rel, q.abs === undefined ? 0.05 : q.abs)) return { ok: true, msg: q.right ? stack(q.right) : '' };
+    const hit = q.mistake ? q.mistake(v) : null;
+    if (q.own || (hit && hit[2])) return { ok: false, retry: true, mistake: hit ? hit[0] : 'other', msg: hit ? hit[1] : 'Not quite. Check the numbers you used.' };
+    return { ok: false, mistake: hit ? hit[0] : 'other', msg: (hit ? hit[1] : 'Not quite.') + worked };
+  }
+
+  window.PEcore = {
+    pick, shuffle, round, fmt, near, parseNum, G, DIAL, TRACK, TRIALS, TEST_H, H_RANGE, WORLDS, RIGS, newRig,
+    slopeOf, peAt, meter, heightRule, sampleTable, checkMass, checkHeight, checkPE,
+    BOX, X_AXIS, peAxis, graphSpec, specFor, toPx, fromPx, rowXY, PLOT_TOL, checkPlot, farApart, readSpot,
+    workProblem, stack, grade
+  };
+})();
+
+// === Unit_3/pe_studio/js/questions.js ===
+// Gravitational Potential Energy Studio — every number question, built from the student's own table or from a new problem.
+// Each question: { id, sym, unit, calc (needs Desmos), own (student's own data: a miss keeps the numbers), ask, formula,
+//                  hints, target, rel, abs, needs → { routes, fn }, mistake(v) → [id, msg, retry?], right }.
+
+(function () {
+  const C = window.PEcore;
+  const { fmt, near, round, pick, G, WORLDS } = C;
+
+  // A ratio table from the student's own numbers: the height row shows the jump, the PE_g row has the blank.
+  const ratio = (h1, h2, hm, pe1, pe2, pem) => `<div class="ratio"><span class="r-lab pe-h-text">height</span><span class="r-val">${h1} m</span><span class="r-op">× ${hm} →</span><span class="r-val">${h2} m</span>`
+    + `<span class="r-lab pe-pe-text">PE_g</span><span class="r-val">${pe1} J</span><span class="r-op ${pem === '?' ? 'r-ask' : ''}">× ${pem} →</span><span class="r-val ${pe2 === '?' ? 'r-ask' : ''}">${pe2}${pe2 === '?' ? '' : ' J'}</span></div>`;
+
+  // ---------- Questions about the student's own data ----------
+  const Q = {
+    // Periods 1–3: how many times as much PE_g, straight from two rows of the table
+    factor(table, a, b, mult) {
+      const lo = table[a - 1], hi = table[b - 1];
+      return {
+        id: `factor_${a}_${b}`, sym: 'PE_g ×', noEq: true, unit: '', own: true, target: mult, rel: 0, abs: 0.25, skill: 'pattern',
+        ask: `Trial ${b} lifted ${mult === 2 ? 'twice' : `${mult} times`} as high as Trial ${a}. What was the potential energy multiplied by?`,
+        visual: ratio(fmt(lo.h), fmt(hi.h), mult, fmt(lo.PE), fmt(hi.PE), '?'),
+        hints: [`Try it on the calculator: ${fmt(lo.PE)} × 2, then ${fmt(lo.PE)} × 3. Which one lands on ${fmt(hi.PE)}?`],
+        mistake: v => {
+          if (near(v, mult * mult, 0, 0.01) && mult > 1) return ['factor_squared', `Check your table. ${fmt(lo.PE)} J × ${mult * mult} is ${fmt(lo.PE * mult * mult)} J. That is more than your Trial ${b} potential energy.`];
+          if (near(v, hi.PE, 0, 0.6)) return ['factor_gave_pe', `That is the potential energy itself. The question is how many TIMES as much as Trial ${a}.`];
+          if (near(v, hi.PE - lo.PE, 0, 0.6)) return ['factor_subtracted', `That is how much MORE energy. "Times as much" asks what you multiply Trial ${a} by.`];
+          return ['factor_other', `Not yet. What do you multiply ${fmt(lo.PE)} J by to get about ${fmt(hi.PE)} J?`];
+        }
+      };
+    },
+    // Periods 1–3: the pattern carried to a height that was never tested
+    pfactor(table) {
+      return {
+        id: 'pfactor', sym: 'PE_g ×', noEq: true, unit: '', own: true, target: 2, rel: 0, abs: 0.01, skill: 'pattern',
+        ask: `You never tested ${C.TEST_H.conceptual} m. It is twice as high as Trial 4. What will the potential energy be multiplied by?`,
+        visual: ratio(4, C.TEST_H.conceptual, 2, fmt(table[3].PE), '?', '?'),
+        hints: ['You already found this pattern going from Trial 1 to Trial 2.'],
+        mistake: v => (near(v, 4, 0, 0.01)
+          ? ['factor_squared', 'Potential energy did not grow that fast in your table. Look at Trial 1 and Trial 2 again.']
+          : ['factor_other', 'Use the pattern from your table: Trial 2 went twice as high as Trial 1.'])
+      };
+    },
+    predictC(table) {
+      const PE4 = table[3].PE, H = C.TEST_H.conceptual;
+      return {
+        id: 'predict', sym: 'PE_g', unit: 'J', calc: true, own: true, target: PE4 * 2, skill: 'predict',
+        ask: `Predict the potential energy at h = ${H} m.`,
+        visual: ratio(4, H, 2, fmt(PE4), '?', 2),
+        hints: ['Your Trial 4 potential energy is in your table.', `In the calculator: ${fmt(PE4)} × 2`],
+        needs: { routes: [[PE4, 2], [table[1].PE, 4], [table[0].PE, 8]], from: 'your own potential energy numbers' },
+        mistake: v => (near(v, PE4 * 4)
+          ? ['predict_squared', 'Twice the height needs twice the potential energy, not 4 times.']
+          : near(v, PE4 + 2) ? ['predict_added', 'You added 2. "Twice as much" means multiply by 2.']
+            : ['predict_other', 'Multiply your Trial 4 potential energy by how many times as much it will be.'])
+      };
+    },
+    // Read a value off the line, at a height that is not in the table
+    readLine(x, slope, spec) {
+      const PE = slope * x;
+      return {
+        id: 'readline', sym: 'PE_g', unit: 'J', own: true, target: PE, rel: 0, abs: Math.max(2, spec.y.max * 0.03), skill: 'graph',
+        ask: `Your table has no trial at h = ${fmt(x)} m. Use the line on your graph: about how much potential energy would a ${fmt(x)} m lift store?`,
+        formula: 'up from h to the line, then across to PE_g',
+        hints: [`Find ${fmt(x)} m on the bottom axis. Go straight up to the line, then straight across to the PE_g axis.`, `Each small square up the side is ${fmt(spec.y.minor)} J.`],
+        mistake: v => {
+          if (near(v, x, 0, 0.01)) return ['read_gave_h', 'That is the height. Go up from that height to the line, then across to the potential energy.'];
+          if (near(v, slope, 0.05)) return ['read_gave_slope', 'That is the slope (the weight in N). Read the PE_g axis where the line is at this height.'];
+          return ['read_other', 'Not quite. Go straight up from the height to the line, then straight across to the PE_g axis and read it.'];
+        }
+      };
+    },
+    // Slope from two of the student's own plotted points
+    slope(p, q) {
+      const s = (q.y - p.y) / (q.x - p.x);
+      return {
+        id: 'slope', sym: 'slope', unit: 'J per m', calc: true, own: true, target: s, rel: 0.02, abs: 0.02, skill: 'graph',
+        ask: 'Find the slope of your line from the two points you picked.',
+        formula: 'slope = (PE_2 − PE_1) ÷ (h_2 − h_1)',
+        hints: ['Rise over run: how far up, divided by how far across.', `In the calculator: (${fmt(q.y)} − ${fmt(p.y)}) ÷ (${fmt(q.x)} − ${fmt(p.x)})`],
+        needs: { routes: [[p.y, q.y, p.x, q.x], [round(q.y - p.y, 1), round(q.x - p.x, 2)]], from: 'your two points, or the ΔPE_g and Δh on the graph' },
+        mistake: v => {
+          if (near(v, 1 / s, 0.03)) return ['slope_flip', 'That is run ÷ rise. Slope is rise ÷ run: the PE_g numbers go on top.'];
+          if (near(v, q.y - p.y, 0.02)) return ['slope_rise', 'That is only the rise. Divide it by the run.'];
+          if (near(v, q.y / q.x, 0.02) || near(v, p.y / p.x, 0.02)) return ['slope_one_point', 'Use both points: subtract the two PE_g values, subtract the two h values, then divide.'];
+          return ['slope_other', 'Not quite. Subtract the two PE_g values. Subtract the two h values in the same order. Then divide.'];
+        }
+      };
+    },
+    // Periods 4–6: convert slope (weight = mass × g) into mass = slope ÷ 10 (avoid bare "m" next to "slope")
+    slopeMass(slope) {
+      const m = slope / G;
+      return {
+        id: 'slope_mass', sym: 'mass', unit: 'kg', calc: true, own: true, target: m, rel: 0.03, abs: 0.15, skill: 'graph',
+        ask: 'The slope of your PE_g vs. h graph equals the crate\'s weight (mass × g). Divide your slope by g = 10 m/s² to calculate the crate\'s mass.',
+        formula: 'mass = slope ÷ g',
+        hints: ['Your slope is shown on the graph. Divide it by g = 10 m/s².', `In the calculator: ${fmt(round(slope, 2))} ÷ 10`],
+        needs: { routes: [[round(slope, 2), G], [round(slope, 1), G]], from: 'your slope and g = 10' },
+        mistake: v => {
+          if (near(v, slope * G, 0.03)) return ['slope_times_g', 'You multiplied by 10. Since slope = mass × g, divide the slope by 10.'];
+          if (near(v, slope, 0.03)) return ['slope_kept', 'That is the slope (the weight in newtons). Divide by g = 10 m/s² to get kilograms.'];
+          if (near(v, slope / 9.8, 0.015) && !near(v, m, 0.015)) return ['g98', 'In this class, g = 10 m/s². Divide by 10.'];
+          return ['slope_mass_other', 'Divide your slope by g = 10 m/s².'];
+        }
+      };
+    },
+    // Period 0: slope is mass × g on a mystery world, so g = slope ÷ mass
+    gravity(slope, rig) {
+      const gFound = slope / rig.m;
+      return {
+        id: 'gravity', sym: 'g', unit: 'm/s²', calc: true, own: true, target: gFound, rel: 0.035, abs: 0.15, skill: 'graph',
+        ask: 'The mass on the dial does not match Earth! Since slope equals weight (mass × g), divide your slope by the crate\'s mass to find the gravity g in this test bay.',
+        formula: 'g = slope ÷ mass',
+        hints: ['Read the crate\'s mass on the scale dial and your slope from the graph.', `In the calculator: ${fmt(round(slope, 2))} ÷ ${fmt(rig.m)}`],
+        needs: { routes: [[round(slope, 2), rig.m], [round(slope, 1), rig.m]], from: 'your slope and the mass' },
+        mistake: v => {
+          if (near(v, slope * rig.m, 0.03)) return ['grav_times_m', 'You multiplied. Since slope = mass × g, divide the slope by the mass.'];
+          if (near(v, slope, 0.03)) return ['grav_kept_slope', 'That is the slope (mass × g). Divide it by the mass to isolate g.'];
+          if (near(v, rig.m / slope, 0.03)) return ['grav_flip', 'That is mass ÷ slope. Divide the slope by the mass: g = slope ÷ mass.'];
+          return ['grav_other', 'Divide your slope by the mass on the dial.'];
+        }
+      };
+    },
+    // Periods 4–6 and 0: potential energy at a height that was never tested, from the student's own slope
+    predict(slope, rig, tier) {
+      const H = C.TEST_H[tier], realSlope = rig.m * rig.g;
+      const rel = Math.max(0.03, Math.abs(slope - realSlope) / realSlope + 0.01);
+      const target = slope * H;
+      return {
+        id: 'predict', sym: 'PE_g', unit: 'J', calc: true, own: true, target, rel, abs: 0.5, skill: 'predict',
+        ask: `You never lifted to ${H} m. Predict what the energy meter will show.`,
+        formula: tier === 'honors' ? 'PE_g = slope × h' : 'PE_g = m × g × h',
+        hints: [tier === 'honors' ? 'Your slope is the energy gained per meter of height (m × g). Multiply it by the new height.' : 'Your slope is m × g. Multiply it by the new height.', `In the calculator: ${fmt(round(slope, 2))} × ${H}`],
+        needs: { routes: [[round(slope, 2), H], [round(slope, 1), H], [rig.m, rig.g, H], [rig.m, round(slope / rig.m, 2), H], [rig.m, round(slope / rig.m, 1), H]], from: 'your slope (or m × g) and the new height' },
+        mistake: x => {
+          if (near(x, slope + H, 0.02)) return ['predict_added', 'You added. Potential energy is slope TIMES height.'];
+          if (tier === 'honors' && near(x, rig.m * G * H, 0.02)) return ['used_earth_g', 'This test bay is not on Earth (g is not 10 m/s²). Use your own slope × height!'];
+          if (near(x, slope / H, 0.03) || near(x, H / slope, 0.03)) return ['predict_divide', 'Multiply your slope by the height. Do not divide.'];
+          return ['predict_other', 'Not quite. Multiply your slope by the new height.'];
+        }
+      };
+    }
+  };
+
+  // ---------- New problems (How Much? and Mastery Check). Plain JSON so they resume with the same numbers. ----------
+  function peProblem(two) {
+    const m = pick([2, 3, 4, 5, 6, 8, 10, 12]), h = pick([1, 1.5, 2, 2.5, 3, 4, 5]);
+    return { kind: two ? 'peC' : 'peDirect', m, h, Fg: m * G, PE: round(m * G * h, 2) };
+  }
+  function zeroHProblem() {
+    const m = pick([3, 4, 5, 6, 8, 10]), altH = pick([1.5, 2, 2.5, 3, 4]);
+    return { kind: 'zeroH', m, altH };
+  }
+  function refChoiceProblem() {
+    const m = pick([2, 3, 4, 5, 6, 8]), hBench = pick([1, 1.5, 2]), hAbove = pick([1, 1.5, 2, 2.5, 3]);
+    return { kind: 'refChoice', m, hBench, hAbove, hTotal: round(hBench + hAbove, 2), PE: round(m * G * hAbove, 2) };
+  }
+  function deltaUpProblem(two) {
+    const m = pick([2, 3, 4, 5, 6, 8]), h1 = pick([1, 1.5, 2]), dh = pick([1.5, 2, 2.5, 3, 4]);
+    const h2 = round(h1 + dh, 2);
+    return { kind: two ? 'deltaUpC' : 'deltaUp', m, h1, h2, dh, dPE: round(m * G * dh, 2) };
+  }
+  function deltaDownProblem() {
+    const m = pick([2, 3, 4, 5, 6, 8]), h2 = pick([0.5, 1, 1.5, 2]), drop = pick([1.5, 2, 2.5, 3, 4]);
+    const h1 = round(h2 + drop, 2), dh = -drop;
+    return { kind: 'deltaDown', m, h1, h2, dh, dPE: round(m * G * dh, 2) };
+  }
+  function deltaCrossProblem() {
+    const m = pick([2, 3, 4, 5, 6]), h1 = pick([2, 3, 4]), h2 = -pick([1, 2, 3]);
+    const dh = h2 - h1;
+    return { kind: 'deltaDown', m, h1, h2, dh, dPE: round(m * G * dh, 2) };
+  }
+  function revHProblem() {
+    const m = pick([2, 4, 5, 8, 10]), h = pick([1.5, 2, 2.5, 3, 4, 5, 6]);
+    return { kind: 'revH', m, h, Fg: m * G, PE: round(m * G * h, 2) };
+  }
+  function revMProblem() {
+    const m = pick([2, 3, 4, 5, 6, 8, 10, 12]), h = pick([1.5, 2, 2.5, 3, 4, 5]);
+    return { kind: 'revM', m, h, PE: round(m * G * h, 2) };
+  }
+  function workLinkProblem() {
+    const m = pick([3, 4, 5, 6, 8, 10]), h = pick([1.5, 2, 2.5, 3, 4]);
+    return { kind: 'workLink', m, h, Fg: m * G, PE: round(m * G * h, 2) };
+  }
+  function negDatumProblem() {
+    const m = pick([2, 4, 5, 6, 8]), depth = pick([2, 2.5, 3, 4, 5]);
+    return { kind: 'negDatum', m, depth, h: -depth, PE: round(-m * G * depth, 2) };
+  }
+  function planetPEProblem() {
+    const w = pick(WORLDS), m = pick(w.masses), h = pick([2, 2.5, 3, 4, 5]);
+    return { kind: 'planetPE', world: w.name, g: w.g, m, h, PE: round(m * w.g * h, 2) };
+  }
+  function invarianceProblem() {
+    const m = pick([2, 3, 4, 5, 6]), h1s = pick([1, 2]), dh = pick([2, 3, 4]), base = pick([2, 3, 4]);
+    return { kind: 'invariance', m, h1s, h2s: h1s + dh, base, h1b: h1s + base, h2b: h1s + dh + base, dh, dPE: round(m * G * dh, 2) };
+  }
+
+  const P = {
+    // Periods 1–3, Box 1 of 2
+    weight(sc) {
+      return {
+        id: 'weight', sym: 'F_g', unit: 'N', calc: true, target: sc.Fg, skill: 'calc',
+        ask: 'Box 1: To lift the crate, first find its weight.',
+        formula: 'F_g = m × g',
+        hints: ['The mass is on the crate. On Earth, g = 10 m/s².', `In the calculator: ${fmt(sc.m)} × 10`],
+        needs: { routes: [[sc.m, G]] },
+        mistake: x => {
+          if (near(x, sc.m * 9.8)) return ['g98', 'In this class, g = 10 m/s². Multiply the mass by 10.'];
+          if (near(x, sc.m + G)) return ['added', 'You added. Weight is mass TIMES 10.'];
+          return null;
+        },
+        right: `F_g = m × g = ${fmt(sc.m)} kg × 10 m/s² = ${fmt(sc.Fg)} N`
+      };
+    },
+    // Periods 1–3, Box 2 of 2
+    peFromWeight(sc) {
+      return {
+        id: 'peFromWeight', sym: 'PE_g', unit: 'J', calc: true, target: sc.PE, skill: 'calc',
+        ask: 'Box 2: Now find the gravitational potential energy stored at this height.',
+        formula: 'PE_g = F_g × h',
+        hints: ['Use the weight from Box 1 and the height above h = 0 on the picture.', `In the calculator: ${fmt(sc.Fg)} × ${fmt(sc.h)}`],
+        needs: { routes: [[sc.Fg, sc.h], [sc.m, G, sc.h]] },
+        mistake: x => {
+          if (near(x, sc.m * sc.h)) return ['forgot_g', 'That used the mass. Multiply the weight (from Box 1) by the height.'];
+          if (near(x, sc.Fg + sc.h)) return ['added', 'You added. Potential energy is weight TIMES height.'];
+          return null;
+        },
+        right: `PE_g = F_g × h = ${fmt(sc.Fg)} N × ${fmt(sc.h)} m = ${fmt(sc.PE)} J`
+      };
+    },
+    peDirect(sc) {
+      return {
+        id: 'peDirect', sym: 'PE_g', unit: 'J', calc: true, target: sc.PE, skill: 'calc',
+        ask: 'How much gravitational potential energy does the crate store above h = 0?',
+        formula: 'PE_g = m × g × h',
+        hints: ['On Earth, g = 10 m/s². Multiply mass, gravity, and height.', `In the calculator: ${fmt(sc.m)} × 10 × ${fmt(sc.h)}`],
+        needs: { routes: [[sc.m, G, sc.h], [sc.Fg || sc.m * G, sc.h]] },
+        mistake: x => {
+          if (near(x, sc.m * sc.h)) return ['forgot_g', 'That is m × h. Do not forget gravity: multiply by g = 10 m/s².'];
+          if (near(x, sc.m * 9.8 * sc.h)) return ['g98', 'In this class, g = 10 m/s².'];
+          if (near(x, sc.m * G)) return ['weight_only', 'That is the weight (m × g). Multiply by the height too.'];
+          return null;
+        },
+        right: `PE_g = m × g × h = ${fmt(sc.m)} kg × 10 m/s² × ${fmt(sc.h)} m = ${fmt(sc.PE)} J`
+      };
+    },
+    zeroH(sc) {
+      return {
+        id: 'zeroH', sym: 'PE_g', unit: 'J', target: 0, rel: 0, abs: 0.01, skill: 'calc',
+        ask: 'Notice where the purple h = 0 line is set. How much gravitational potential energy does this crate have right now?',
+        formula: 'PE_g = m × g × h',
+        hints: ['Look at the crate: it sits right on the purple h = 0 line, so h = 0 m.'],
+        mistake: x => {
+          if (near(x, sc.m * G * sc.altH) || near(x, sc.m * sc.altH)) return ['used_other_h', 'That shelf height is where there is no crate. The crate itself is sitting at h = 0 m.'];
+          if (near(x, sc.m * G)) return ['weight_only', 'That is the weight. Multiply by h = 0 m!'];
+          return null;
+        },
+        right: `PE_g = m × g × h = ${fmt(sc.m)} kg × 10 m/s² × 0 m = 0 J`
+      };
+    },
+    refChoice(sc) {
+      return {
+        id: 'refChoice', sym: 'PE_g', unit: 'J', calc: true, target: sc.PE, skill: 'calc',
+        ask: 'Using the purple h = 0 line shown on the picture, how much gravitational potential energy does the crate have?',
+        formula: 'PE_g = m × g × h  (measure h from the h = 0 line)',
+        hints: ['Look closely at where the purple h = 0 line sits: measure from that line up to the crate.', `In the calculator: ${fmt(sc.m)} × 10 × ${fmt(sc.hAbove)}`],
+        needs: { routes: [[sc.m, G, sc.hAbove], [sc.m * G, sc.hAbove]] },
+        mistake: x => {
+          if (near(x, sc.m * G * sc.hTotal)) return ['wrong_ref_floor', `That measured all the way from the floor (${fmt(sc.hTotal)} m). Here h = 0 is set on the bench!`];
+          if (near(x, sc.m * sc.hAbove)) return ['forgot_g', 'Multiply by g = 10 m/s² too.'];
+          if (near(x, sc.m * 9.8 * sc.hAbove)) return ['g98', 'In this class, g = 10 m/s².'];
+          if (near(x, sc.m * G)) return ['weight_only', 'That is the weight. Multiply by the height above h = 0.'];
+          return null;
+        },
+        right: `PE_g = m × g × h = ${fmt(sc.m)} kg × 10 m/s² × ${fmt(sc.hAbove)} m = ${fmt(sc.PE)} J`
+      };
+    },
+    // Periods 1–3, 2-box deltaUp
+    dh(sc) {
+      return {
+        id: 'dh', sym: 'Δh', unit: 'm', calc: true, target: sc.dh, skill: 'delta',
+        ask: 'Box 1: Find how many meters higher the crate went.',
+        formula: 'Δh = h_2 − h_1',
+        hints: ['Subtract the starting height from the ending height.', `In the calculator: ${fmt(sc.h2)} − ${fmt(sc.h1)}`],
+        needs: { routes: [[sc.h2, sc.h1]] },
+        mistake: x => (near(x, sc.h1 + sc.h2) ? ['added', 'Subtract the starting height from the ending height. Do not add them.'] : null),
+        right: `Δh = h_2 − h_1 = ${fmt(sc.h2)} m − ${fmt(sc.h1)} m = ${fmt(sc.dh)} m`
+      };
+    },
+    dpeFromDh(sc) {
+      return {
+        id: 'dpeFromDh', sym: 'ΔPE_g', unit: 'J', calc: true, target: sc.dPE, skill: 'delta',
+        ask: 'Box 2: Now find how much the potential energy changed.',
+        formula: 'ΔPE_g = m × g × Δh',
+        hints: ['Use the mass, g = 10 m/s², and Δh from Box 1.', `In the calculator: ${fmt(sc.m)} × 10 × ${fmt(sc.dh)}`],
+        needs: { routes: [[sc.m, G, sc.dh], [sc.m, G, sc.h2, sc.h1]] },
+        mistake: x => {
+          if (near(x, sc.m * G * sc.h2) || near(x, sc.m * G * sc.h1)) return ['wrong_ref_floor', 'Use the change in height Δh from Box 1, not the full height from the floor.'];
+          if (near(x, sc.m * sc.dh)) return ['forgot_g', 'Do not forget g = 10 m/s².'];
+          return null;
+        },
+        right: `ΔPE_g = m × g × Δh = ${fmt(sc.m)} kg × 10 m/s² × ${fmt(sc.dh)} m = ${fmt(sc.dPE)} J`
+      };
+    },
+    deltaUp(sc) {
+      return {
+        id: 'deltaUp', sym: 'ΔPE_g', unit: 'J', calc: true, target: sc.dPE, skill: 'delta',
+        ask: 'The crate is lifted from h_1 up to h_2. How much did its gravitational potential energy change?',
+        formula: 'ΔPE_g = m × g × (h_2 − h_1)',
+        hints: ['First find how much the height changed (h_2 − h_1), then multiply by m × 10.', `In the calculator: ${fmt(sc.m)} × 10 × (${fmt(sc.h2)} − ${fmt(sc.h1)})`],
+        needs: { routes: [[sc.m, G, sc.h2, sc.h1], [sc.m, G, sc.dh]] },
+        mistake: x => {
+          if (near(x, sc.m * G * sc.h2)) return ['wrong_ref_floor', 'That is the final PE_g from h = 0. The question asks for the CHANGE ΔPE_g from h_1 to h_2.'];
+          if (near(x, sc.m * sc.dh)) return ['forgot_g', 'Multiply by g = 10 m/s² too.'];
+          return null;
+        },
+        right: `ΔPE_g = m × g × (h_2 − h_1) = ${fmt(sc.m)} kg × 10 m/s² × (${fmt(sc.h2)} m − ${fmt(sc.h1)} m) = ${fmt(sc.dPE)} J`
+      };
+    },
+    deltaDown(sc) {
+      return {
+        id: 'deltaDown', sym: 'ΔPE_g', unit: 'J', calc: true, target: sc.dPE, skill: 'delta',
+        ask: 'The crate is lowered from h_1 down to h_2. Find the change in potential energy, keeping its sign.',
+        formula: 'ΔPE_g = m × g × (h_2 − h_1)',
+        hints: ['Lowering takes energy away, so Δh and ΔPE_g are negative.', `In the calculator: ${fmt(sc.m)} × 10 × (${fmt(sc.h2)} − ${fmt(sc.h1)})`],
+        needs: { routes: [[sc.m, G, sc.h2, sc.h1], [sc.m, G, Math.abs(sc.dh)]] },
+        mistake: x => {
+          if (near(x, -sc.dPE)) return ['sign', 'The crate moved DOWN, so it lost potential energy. Keep the minus sign.', true];
+          if (sc.h2 < 0 && near(x, -(sc.m * G * (sc.h1 + sc.h2)))) return ['cross_subtract', 'Check the minus sign on h_2: going from +h_1 to −|h_2| drops by h_1 + |h_2|.'];
+          if (near(x, sc.m * G * sc.h1) || near(x, -sc.m * G * sc.h1)) return ['wrong_ref_floor', 'Use both heights: Δh = h_2 − h_1.'];
+          if (near(x, sc.m * sc.dh) || near(x, -sc.m * sc.dh)) return ['forgot_g', 'Multiply by g = 10 m/s² too.'];
+          return null;
+        },
+        right: `ΔPE_g = m × g × (h_2 − h_1) = ${fmt(sc.m)} kg × 10 m/s² × (${fmt(sc.h2)} m − ${fmt(sc.h1)} m) = ${fmt(sc.dPE)} J`
+      };
+    },
+    revH(sc) {
+      return {
+        id: 'revH', sym: 'h', unit: 'm', calc: true, target: sc.h, skill: 'delta',
+        ask: 'The energy meter shows how much PE_g the crate stores above h = 0. How high is it?',
+        formula: 'h = PE_g ÷ (m × g)',
+        hints: ['First find the weight (m × 10). Then divide the potential energy by the weight.', `In the calculator: ${fmt(sc.PE)} ÷ (${fmt(sc.m)} × 10)`],
+        needs: { routes: [[sc.PE, sc.m, G], [sc.PE, sc.Fg]] },
+        mistake: x => {
+          if (near(x, sc.PE / sc.m)) return ['forgot_g', 'That divided by the mass. Divide by the weight, m × g.'];
+          if (near(x, sc.PE * sc.Fg) || near(x, sc.PE * sc.m * G)) return ['times_h', 'Divide the potential energy by the weight. Do not multiply.'];
+          return null;
+        },
+        right: `h = PE_g ÷ (m × g) = ${fmt(sc.PE)} J ÷ (${fmt(sc.m)} kg × 10 m/s²) = ${fmt(sc.h)} m`
+      };
+    },
+    revM(sc) {
+      return {
+        id: 'revM', sym: 'm', unit: 'kg', calc: true, target: sc.m, skill: 'calc',
+        ask: 'The energy meter shows the stored PE_g at this height. What is the mass of the crate?',
+        formula: 'm = PE_g ÷ (g × h)',
+        hints: ['Divide the potential energy by (10 × h).', `In the calculator: ${fmt(sc.PE)} ÷ (10 × ${fmt(sc.h)})`],
+        needs: { routes: [[sc.PE, G, sc.h], [sc.PE, G * sc.h]] },
+        mistake: x => {
+          if (near(x, sc.PE / sc.h)) return ['forgot_g', 'That gave the weight in newtons. Divide by g = 10 m/s² as well to get mass in kg.'];
+          if (near(x, sc.PE * G * sc.h)) return ['times_h', 'Divide the potential energy by (g × h). Do not multiply.'];
+          return null;
+        },
+        right: `m = PE_g ÷ (g × h) = ${fmt(sc.PE)} J ÷ (10 m/s² × ${fmt(sc.h)} m) = ${fmt(sc.m)} kg`
+      };
+    },
+    workLink(sc) {
+      return {
+        id: 'workLink', sym: 'W', unit: 'J', calc: true, target: sc.PE, skill: 'calc',
+        ask: 'A hoist lifts this crate from h = 0 at a steady speed. How much lifting work W must the hoist do to store that PE_g?',
+        formula: 'W = ΔPE_g = m × g × h',
+        hints: ['Remember from Day 2: lifting work equals weight times height, which becomes stored PE_g!', `In the calculator: ${fmt(sc.m)} × 10 × ${fmt(sc.h)}`],
+        needs: { routes: [[sc.m, G, sc.h], [sc.Fg, sc.h]] },
+        mistake: x => (near(x, sc.m * sc.h) ? ['forgot_g', 'Multiply by g = 10 m/s² too: the lifting force is m × g.'] : near(x, sc.Fg) ? ['weight_only', 'That is the lifting force (weight). Multiply by the height!'] : null),
+        right: `W = m × g × h = ${fmt(sc.m)} kg × 10 m/s² × ${fmt(sc.h)} m = ${fmt(sc.PE)} J`
+      };
+    },
+    negDatum(sc) {
+      return {
+        id: 'negDatum', sym: 'PE_g', unit: 'J', calc: true, target: sc.PE, skill: 'calc',
+        ask: 'Ground level is set as h = 0, and this crate rests below ground in a shaft. What is its PE_g? Keep its sign.',
+        formula: 'PE_g = m × g × h  (h is negative below h = 0)',
+        hints: ['Heights below the h = 0 line are negative, so PE_g is negative.', `In the calculator: ${fmt(sc.m)} × 10 × (−${fmt(sc.depth)})`],
+        needs: { routes: [[sc.m, G, sc.depth]] },
+        mistake: x => {
+          if (near(x, -sc.PE)) return ['sign', 'The crate is BELOW the h = 0 line, so its height and PE_g are negative. Keep the minus sign.', true];
+          if (near(x, sc.m * sc.depth) || near(x, -sc.m * sc.depth)) return ['forgot_g', 'Multiply by g = 10 m/s² too.'];
+          return null;
+        },
+        right: `PE_g = m × g × h = ${fmt(sc.m)} kg × 10 m/s² × (−${fmt(sc.depth)} m) = ${fmt(sc.PE)} J`
+      };
+    },
+    planetPE(sc) {
+      return {
+        id: 'planetPE', sym: 'PE_g', unit: 'J', calc: true, target: sc.PE, skill: 'calc',
+        ask: `This rover probe is on ${sc.world}, not Earth. Use the gravity shown on the picture to find its PE_g.`,
+        formula: 'PE_g = m × g × h',
+        hints: [`Use g = ${fmt(sc.g)} m/s² for ${sc.world}, not 10.`, `In the calculator: ${fmt(sc.m)} × ${fmt(sc.g)} × ${fmt(sc.h)}`],
+        needs: { routes: [[sc.m, sc.g, sc.h]] },
+        mistake: x => {
+          if (near(x, sc.m * G * sc.h)) return ['used_earth_g', `That used Earth's g = 10 m/s². Look at the picture: on ${sc.world}, g = ${fmt(sc.g)} m/s².`];
+          if (near(x, sc.m * sc.h)) return ['forgot_g', 'Multiply by the gravity g shown on the picture too.'];
+          return null;
+        },
+        right: `PE_g = m × g × h = ${fmt(sc.m)} kg × ${fmt(sc.g)} m/s² × ${fmt(sc.h)} m = ${fmt(sc.PE)} J`
+      };
+    },
+    invStreet(sc) {
+      return {
+        id: 'invStreet', sym: 'ΔPE_g', unit: 'J', calc: true, target: sc.dPE, skill: 'delta',
+        ask: 'Box 1: With h = 0 at street level, find ΔPE_g as the crate moves from h_1 to h_2.',
+        formula: 'ΔPE_g = m × g × (h_2 − h_1)',
+        hints: ['Use the street-level heights shown on the picture.', `In the calculator: ${fmt(sc.m)} × 10 × (${fmt(sc.h2s)} − ${fmt(sc.h1s)})`],
+        needs: { routes: [[sc.m, G, sc.h2s, sc.h1s], [sc.m, G, sc.dh]] },
+        mistake: x => (near(x, sc.m * G * sc.h2s) ? ['wrong_ref_floor', 'Subtract the starting height h_1 from h_2 first.'] : null),
+        right: `ΔPE_g = m × g × (h_2 − h_1) = ${fmt(sc.m)} kg × 10 m/s² × (${fmt(sc.h2s)} m − ${fmt(sc.h1s)} m) = ${fmt(sc.dPE)} J`
+      };
+    },
+    invBase(sc) {
+      return {
+        id: 'invBase', sym: 'ΔPE_g', unit: 'J', calc: true, target: sc.dPE, skill: 'delta',
+        ask: `Box 2: Now move h = 0 down to the basement floor (${fmt(sc.base)} m lower). Using the NEW heights h_1 and h_2, find ΔPE_g again.`,
+        formula: 'ΔPE_g = m × g × (h_2 − h_1)',
+        hints: ['Plug the new basement heights into the calculator to prove ΔPE_g stays the same.', `In the calculator: ${fmt(sc.m)} × 10 × (${fmt(sc.h2b)} − ${fmt(sc.h1b)})`],
+        needs: { routes: [[sc.m, G, sc.h2b, sc.h1b]], from: 'the new basement heights h_1 and h_2' },
+        mistake: x => (near(x, sc.m * G * sc.h2b) ? ['wrong_ref_floor', 'Subtract the starting height h_1 from h_2. Both shifted by the same amount!'] : null),
+        right: `ΔPE_g = m × g × (h_2 − h_1) = ${fmt(sc.m)} kg × 10 m/s² × (${fmt(sc.h2b)} m − ${fmt(sc.h1b)} m) = ${fmt(sc.dPE)} J`
+      };
+    }
+  };
+
+  const STEPS = {
+    peC: ['weight', 'peFromWeight'],
+    peDirect: ['peDirect'],
+    zeroH: ['zeroH'],
+    refChoice: ['refChoice'],
+    deltaUpC: ['dh', 'dpeFromDh'],
+    deltaUp: ['deltaUp'],
+    deltaDown: ['deltaDown'],
+    revH: ['revH'],
+    revM: ['revM'],
+    workLink: ['workLink'],
+    negDatum: ['negDatum'],
+    planetPE: ['planetPE'],
+    invariance: ['invStreet', 'invBase']
+  };
+  const stepsOf = sc => STEPS[sc.kind].map(k => P[k](sc));
+  const GEN = {
+    peC: () => peProblem(true),
+    peDirect: () => peProblem(false),
+    zeroH: zeroHProblem,
+    refChoice: refChoiceProblem,
+    deltaUpC: () => deltaUpProblem(true),
+    deltaUp: () => deltaUpProblem(false),
+    deltaDown: deltaDownProblem,
+    deltaCross: deltaCrossProblem,
+    revH: revHProblem,
+    revM: revMProblem,
+    workLink: workLinkProblem,
+    negDatum: negDatumProblem,
+    planetPE: planetPEProblem,
+    invariance: invarianceProblem
+  };
+
+  window.PEq = {
+    Q, P, STEPS, stepsOf, GEN,
+    peProblem, zeroHProblem, refChoiceProblem, deltaUpProblem, deltaDownProblem, deltaCrossProblem,
+    revHProblem, revMProblem, workLinkProblem, negDatumProblem, planetPEProblem, invarianceProblem
+  };
+})();
+
+// === Unit_3/pe_studio/js/concepts.js ===
+// Gravitational Potential Energy Studio — energy change check (+ΔPE_g, −ΔPE_g, or 0 J) and the Mastery Check.
+
+(function () {
+  const C = window.PEcore, QS = window.PEq;
+  const { pick, shuffle, fmt, near, round, G, WORLDS } = C;
+
+  // ---------- Energy change check: watch the motion, tap +ΔPE_g, 0 J, or −ΔPE_g on the meter, then Play ----------
+  // Motion direction along vertical: 'up' -> +ΔPE_g, 'down' -> -ΔPE_g, 'flat' or 'none' -> 0 J.
+  const WORD = { up: 'upward (gaining height)', down: 'downward (losing height)', flat: 'horizontally at the same height', none: 'nowhere: it stays still' };
+  function categoryOf(motion) {
+    if (motion === 'up') return 'pos';
+    if (motion === 'down') return 'neg';
+    return 'zero';
+  }
+  const CATS = [
+    { id: 'pos', t: '+ΔPE_g', short: '+ΔPE_g (gains potential energy)' },
+    { id: 'zero', t: '0 J', short: '0 J (no height change)' },
+    { id: 'neg', t: '−ΔPE_g', short: '−ΔPE_g (loses potential energy)' }
+  ];
+
+  // m (kg), dh (m, signed), caption
+  const sc = (title, obj, motion, m, dh, caption) => ({ title, obj, motion, m, dh, dPE: m * G * dh, caption });
+  const SCENES = {
+    lift_up: sc('Hoisting a crate to a shelf', 'crate', 'up', 5, 2, 'The worker hoists the 5 kg crate 2 m straight up onto a high shelf.'),
+    carry_flat: sc('Carrying a box across the floor', 'box', 'flat', 4, 0, 'The worker carries the 4 kg box 4 m sideways across the room at the exact same height.'),
+    lower_down: sc('Lowering a crate to the floor', 'crate', 'down', 6, -2, 'The hoist slowly lowers the 6 kg crate 2 m down toward the floor.'),
+    stairs_up: sc('Carrying a pack up stairs', 'pack', 'up', 4, 3, 'A hiker carries a 4 kg backpack up a flight of stairs, climbing 3 m higher.'),
+    shelf_rest: sc('Crate resting on a high shelf', 'crate', 'none', 8, 0, 'An 8 kg crate sits completely still on a shelf for 30 seconds.'),
+    ramp_down: sc('Cart coasting down a ramp', 'cart', 'down', 5, -1.5, 'A 5 kg cart rolls down a ramp, dropping 1.5 m in elevation.'),
+    // Mastery Check only
+    ski_lift: sc('Ski chairlift climbing the slope', 'chairlift', 'up', 80, 3, 'A chairlift carries a skier up the mountain, gaining 3 m in height.'),
+    parachutist: sc('Supply crate floating down', 'crate', 'down', 10, -4, 'A supply crate floats downward on a parachute, dropping 4 m closer to the ground.'),
+    zip_flat: sc('Zipline trolley gliding level', 'trolley', 'flat', 6, 0, 'A 6 kg trolley glides sideways along a horizontal track with zero change in height.'),
+    shelf_still: sc('Book resting high on a bookcase', 'book', 'none', 3, 0, 'A 3 kg physics book sits motionless on the top shelf for one minute.')
+  };
+
+  const MAIN_SCENES = ['lift_up', 'carry_flat', 'lower_down'];
+  const EXTRA_SCENES = ['stairs_up', 'shelf_rest', 'ramp_down'];
+  const QUIZ_SCENES = { sign: ['ski_lift', 'parachutist'], zero: ['zip_flat', 'shelf_still'] };
+
+  function nextScene(seen = [], last) {
+    const lastCat = last ? categoryOf(SCENES[last].motion) : null;
+    const pool = EXTRA_SCENES.concat(MAIN_SCENES).filter(id => !seen.includes(id));
+    const open = pool.filter(id => categoryOf(SCENES[id].motion) !== lastCat);
+    return pick(open.length ? open : pool.length ? pool : EXTRA_SCENES.filter(id => id !== last));
+  }
+
+  const changeOf = s => s.dPE;
+  const RULE = {
+    pos: 'moves upward, so height increases and ΔPE_g is positive (+ΔPE_g).',
+    neg: 'moves downward, so height decreases and ΔPE_g is negative (−ΔPE_g).',
+    zero_flat: 'moves horizontally at the same height. Δh = 0 m, so ΔPE_g = 0 J.',
+    zero_still: 'does not change height at all. Δh = 0 m, so ΔPE_g = 0 J.'
+  };
+  const ruleOf = s => {
+    const c = categoryOf(s.motion);
+    return `The ${s.obj} ${c === 'zero' ? (s.motion === 'none' ? RULE.zero_still : RULE.zero_flat) : RULE[c]}`;
+  };
+  const mistakeFor = s => {
+    const c = categoryOf(s.motion);
+    return c === 'zero' ? (s.motion === 'none' ? 'pe_still' : 'pe_flat') : c === 'neg' ? 'pe_neg' : 'pe_pos';
+  };
+
+  function checkPreds(id, preds) {
+    const s = SCENES[id], want = categoryOf(s.motion), got = preds && preds[0];
+    if (got === want) return { ok: true, results: [{ ok: true, dPE: s.dPE, msg: ruleOf(s) }], msg: ruleOf(s) };
+    return {
+      ok: false,
+      results: [{ ok: false, dPE: s.dPE, msg: ruleOf(s) }],
+      mistake: mistakeFor(s),
+      msg: `The ${s.obj} moves ${WORD[s.motion]}. ${ruleOf(s)}`
+    };
+  }
+
+  // ---------- Mastery Check: new situations. Plain JSON so it resumes with the same numbers. ----------
+  const QUIZ_SKILLS = {
+    sign: 'Sign of energy change (+ΔPE_g or −ΔPE_g)',
+    zero: 'When ΔPE_g = 0 J',
+    calc: 'Potential energy & reference heights',
+    graph: 'Reading a PE_g against h graph',
+    delta: 'Solving for ΔPE_g or height'
+  };
+
+  function buildQuiz(tier) {
+    const items = [
+      { type: 'dir', skill: 'sign', scene: pick(QUIZ_SCENES.sign) },
+      { type: 'dir', skill: 'zero', scene: pick(QUIZ_SCENES.zero) }
+    ];
+    if (tier === 'honors') items.push({ type: 'calc', skill: 'calc', sc: pick([QS.negDatumProblem(), QS.planetPEProblem()]) });
+    else items.push({ type: 'calc', skill: 'calc', sc: QS.refChoiceProblem() });
+
+    if (tier === 'conceptual') {
+      items.push({ type: 'graph', skill: 'graph', kind: 'read', m: pick([2, 3, 4, 5, 6]), g: G, x: pick([2.5, 3.5, 4.5]) });
+    } else if (tier === 'cp') {
+      items.push({ type: 'graph', skill: 'graph', kind: 'mass', m: pick([2.5, 3, 4, 4.5, 5, 6]), g: G });
+    } else {
+      const w = pick(WORLDS), m = pick(w.masses);
+      items.push({ type: 'graph', skill: 'graph', kind: 'grav', m, g: w.g, world: w.name });
+    }
+
+    if (tier === 'conceptual') items.push({ type: 'calc', skill: 'delta', sc: QS.deltaUpProblem(false) });
+    else if (tier === 'cp') items.push({ type: 'calc', skill: 'delta', sc: pick([QS.revHProblem(), QS.deltaDownProblem()]) });
+    else items.push({ type: 'calc', skill: 'delta', sc: QS.deltaCrossProblem() });
+
+    return shuffle(items.slice(0, 2)).concat(items.slice(2));
+  }
+
+  function quizGraph(item) {
+    const slope = item.m * item.g;
+    return { slope, points: [1, 2, 3, 4, 5, 6].map(x => ({ x, y: round(slope * x, 1) })) };
+  }
+
+  function quizQuestion(item) {
+    if (item.type === 'calc') {
+      const sc0 = item.sc;
+      const key = sc0.kind === 'deltaUp' ? 'deltaUp' : sc0.kind === 'deltaDown' ? 'deltaDown' : sc0.kind;
+      const q = QS.P[key](sc0);
+      return Object.assign(q, { hints: [], skill: item.skill });
+    }
+    const g = quizGraph(item);
+    if (item.kind === 'read') {
+      const PE = g.slope * item.x;
+      return {
+        id: 'q_read', sym: 'PE_g', unit: 'J', target: PE, rel: 0, abs: Math.max(3, C.specFor(g.slope).y.max * 0.03), skill: 'graph',
+        ask: `This graph is for a different lift. Use it: about how much PE_g does a ${fmt(item.x)} m height store?`, hints: [],
+        mistake: v => (near(v, item.x, 0, 0.01) ? ['read_gave_h', 'That is the height. Go up from that height to the line, then across to PE_g.'] : null),
+        right: `PE_g = about ${fmt(PE)} J`
+      };
+    }
+    if (item.kind === 'mass') {
+      return {
+        id: 'q_mass', sym: 'mass', unit: 'kg', calc: true, target: item.m, rel: 0.04, abs: 0.2, skill: 'graph',
+        ask: 'This graph is for a different crate lifted on Earth (g = 10 m/s²). Since slope equals weight (mass × g), use the slope to find the crate\'s mass.',
+        formula: 'mass = slope ÷ g', hints: [], needs: {},
+        mistake: v => (near(v, g.slope, 0.04) ? ['slope_kept', 'That is the slope (the weight in N). Divide by g = 10 m/s² to get kg.'] : near(v, 1 / g.slope, 0.08) ? ['slope_flip', 'Slope is rise ÷ run: PE_g on top, h on bottom.'] : null),
+        right: `mass = slope ÷ g = ${fmt(g.slope)} J/m ÷ 10 m/s² = ${fmt(item.m)} kg`
+      };
+    }
+    return {
+      id: 'q_grav', sym: 'g', unit: 'm/s²', calc: true, target: item.g, rel: 0.04, abs: 0.2, skill: 'graph',
+      ask: 'This graph is for a lander test on another world, using the crate mass shown on the graph. Divide the slope by the mass to find gravity g.',
+      formula: 'g = slope ÷ mass', hints: [], needs: {},
+      mistake: v => (near(v, g.slope, 0.04) ? ['grav_kept_slope', 'That is the slope (mass × g). Divide by the mass shown on the graph.'] : near(v, item.m / g.slope, 0.05) ? ['grav_flip', 'Slope is mass × g, so g = slope ÷ mass.'] : null),
+      right: `g = slope ÷ mass = ${fmt(round(g.slope, 1))} J/m ÷ ${fmt(item.m)} kg = ${fmt(item.g)} m/s²`
+    };
+  }
+
+  function gradeQuizItem(item, ans) {
+    const a = ans || {};
+    if (item.type === 'dir') {
+      const s0 = SCENES[item.scene];
+      if (!a.cat) return { ok: false, mistake: 'blank', msg: `No answer was given. ${ruleOf(s0)}` };
+      const r = checkPreds(item.scene, [a.cat]);
+      return r.ok ? r : { ok: false, mistake: r.mistake, msg: `${s0.title}: ${r.msg}` };
+    }
+    return C.grade(quizQuestion(item), a.value === undefined ? '' : a.value);
+  }
+
+  function gradeQuiz(items, answers) {
+    const results = items.map((it, i) => Object.assign({ skill: it.skill }, gradeQuizItem(it, answers[i])));
+    const score = results.filter(r => r.ok).length;
+    const skills = {};
+    results.forEach(r => { skills[r.skill] = r.ok ? 1 : 0; });
+    return { results, score, total: items.length, percent: Math.round((score / items.length) * 100), skills, mistakes: results.filter(r => !r.ok && r.mistake).map(r => r.mistake) };
+  }
+
+  window.PE = Object.assign({}, C, QS, {
+    WORD, categoryOf, CATS, SCENES, MAIN_SCENES, EXTRA_SCENES, QUIZ_SCENES, nextScene, changeOf, ruleOf, checkPreds,
+    QUIZ_SKILLS, buildQuiz, quizGraph, quizQuestion, gradeQuizItem, gradeQuiz
+  });
+})();
+
+// === Unit_3/pe_studio/js/lesson.js ===
+// Gravitational Potential Energy Studio — the order of the lesson for each class.
+// Every page ends with something to do: predict, move h = 0 and read the meter, classify energy change, measure, plot, or calculate.
+// Page kinds are drawn and checked by the app-*.js files.
+
+(function () {
+  const PE = window.PE;
+  const PARTS = [
+    { id: 'ref', name: 'Reference Check', icon: '📏', weight: 1 },
+    { id: 'measure', name: 'Measure', icon: '🏗️', weight: 2 },
+    { id: 'graph', name: 'Graph It', icon: '📈', weight: 2 },
+    { id: 'much', name: 'How Much?', icon: '🧮', weight: 2 },
+    { id: 'quiz', name: 'Mastery Check', icon: '🏁', weight: 0 }
+  ];
+  const PART_POINTS = 6, QUIZ_POINTS = 4;
+  const TOTAL_WEIGHT = PARTS.reduce((s, p) => s + p.weight, 0);
+
+  const REF = [
+    { id: 'r_predict', kind: 'choose', ungraded: true, title: 'Predict: how much potential energy?' },
+    { id: 'r_floor', kind: 'demo', act: 'floor', title: 'Test it: set h = 0 at the floor' },
+    { id: 'r_bench', kind: 'demo', act: 'bench', title: 'Test it: move h = 0 to the workbench' },
+    { id: 'r_drop', kind: 'demo', act: 'change', title: 'Test it: compare how much PE_g changes' }
+  ].concat(PE.MAIN_SCENES.map(s => ({ id: `r_${s}`, kind: 'dir', sc: s, title: 'Does PE_g increase, decrease, or stay 0 J?' })));
+
+  const trials = tier => Array.from({ length: PE.TRIALS[tier] }, (_, i) => ({ id: `t${i + 1}`, kind: 'trial', n: i + 1, title: `Trial ${i + 1}` }));
+  const plots = tier => Array.from({ length: PE.TRIALS[tier] }, (_, i) => ({ id: `pl${i + 1}`, kind: 'plot', n: i + 1, title: `Plot Trial ${i + 1}` }));
+
+  // Before plotting: the height is what you chose, the potential energy depended on it. So h goes on x and PE_g goes on y.
+  const AXES = { id: 'g_axes', kind: 'axes', title: 'Which goes on which axis?' };
+  const GRAPH = {
+    conceptual: [
+      { id: 'g_factor2', kind: 'ask', q: 'factor2', pic: 'graph', title: 'Twice as high' },
+      { id: 'g_factor3', kind: 'ask', q: 'factor3', pic: 'graph', title: '3 times as high' },
+      { id: 'g_read', kind: 'ask', q: 'readLine', pic: 'graph', title: 'Read your line' },
+      { id: 'g_pfactor', kind: 'ask', q: 'pfactor', pic: 'graph', title: 'A height you did not test' },
+      { id: 'g_predict', kind: 'ask', q: 'predictC', pic: 'lab', title: 'Make your prediction' },
+      { id: 'g_test', kind: 'test', title: 'Test your prediction' }
+    ],
+    cp: [
+      { id: 'g_slope', kind: 'slope', title: 'Find the slope' },
+      { id: 'g_match', kind: 'match', title: 'What does the slope tell you?' },
+      { id: 'g_read', kind: 'ask', q: 'readLine', pic: 'graph', title: 'Read your line' },
+      { id: 'g_predict', kind: 'ask', q: 'predict', pic: 'lab', title: 'A height you did not test' },
+      { id: 'g_test', kind: 'test', title: 'Test your prediction' }
+    ],
+    honors: [
+      { id: 'g_slope', kind: 'slope', title: 'Find the slope' },
+      { id: 'g_match', kind: 'match', title: 'Slope against the mass scale' },
+      { id: 'g_grav', kind: 'ask', q: 'gravity', pic: 'lab', title: 'Find the local gravity g' },
+      { id: 'g_predict', kind: 'ask', q: 'predict', pic: 'lab', title: 'A height you did not test' },
+      { id: 'g_test', kind: 'test', title: 'Test your prediction' }
+    ]
+  };
+
+  const prob = (id, gen) => ({ id, kind: 'problem', gen, title: 'How much potential energy?' });
+  // More calculation practice. Periods 1–3 get no division and multi-step problems split into boxes.
+  const MUCH = {
+    conceptual: [prob('m1', 'peC'), prob('m2', 'peC'), prob('m3', 'peDirect'), prob('m4', 'zeroH'), prob('m5', 'deltaUpC'), prob('m6', 'refChoice')],
+    cp: [prob('m1', 'peDirect'), prob('m2', 'refChoice'), prob('m3', 'zeroH'), prob('m4', 'revH'), prob('m5', 'revM'), prob('m6', 'deltaUp'), prob('m7', 'deltaDown'), prob('m8', 'workLink')],
+    honors: [prob('m1', 'peDirect'), prob('m2', 'refChoice'), prob('m3', 'revH'), prob('m4', 'revM'), prob('m5', 'deltaUp'), prob('m6', 'deltaDown'), prob('m7', 'negDatum'), prob('m8', 'planetPE'), prob('m9', 'invariance')]
+  };
+
+  function pages(partId, tier) {
+    if (partId === 'ref') return REF;
+    if (partId === 'measure') return trials(tier);
+    if (partId === 'graph') return [AXES].concat(plots(tier), GRAPH[tier]);
+    if (partId === 'much') return MUCH[tier];
+    return [];
+  }
+
+  const partProgress = (st, id, tier) => {
+    const p = st.parts[id];
+    if (!p) return 0;
+    if (p.done) return 1;
+    const n = pages(id, tier).length;
+    return n ? Math.min(1, (p.far || 0) / n) : 0;
+  };
+  function earnedPoints(st, tier) {
+    const guided = PARTS.reduce((s, p) => s + (p.weight / TOTAL_WEIGHT) * PART_POINTS * partProgress(st, p.id, tier), 0);
+    return guided + QUIZ_POINTS * ((st.quiz && st.quiz.best) || 0) / 100;
+  }
+
+  window.Lesson = { PARTS, PART_POINTS, QUIZ_POINTS, pages, partProgress, earnedPoints };
+})();
+
+// === Unit_3/pe_studio/js/integrity.js ===
+// Gravitational Potential Energy Studio — looks for records that don't add up, for the teacher's Class Progress page.
+// A flag means "worth a look," not proof: everything here comes from the browser.
+
+(function () {
+  const FAST_SECONDS = 60;
+
+  function check(doc) {
+    try {
+      return checkRecord(doc);
+    } catch (e) {
+      return ['This record could not be checked. It may have been edited.'];
+    }
+  }
+
+  function checkRecord(doc) {
+    const flags = [];
+    const st = doc.studioState;
+    const score = doc.score || 0;
+    if (!st || typeof st !== 'object' || !st.parts || !st.quiz) {
+      if (score > 0) flags.push('Score on record, but no saved work.');
+      return flags;
+    }
+    const tier = ['conceptual', 'cp', 'honors'].includes(doc.track) ? doc.track : 'cp';
+    const supported = window.Lesson.earnedPoints(st, tier);
+    if (score > supported + 0.15) flags.push(`Score of ${score} is higher than the saved work supports (about ${supported.toFixed(1)}).`);
+
+    const attempts = st.quiz.attempts || [];
+    const best = st.quiz.best || 0;
+    if (doc.quiz_best !== undefined && doc.quiz_best !== best) flags.push('Mastery Check score on record does not match the saved work.');
+    if (best > 0) {
+      if (!attempts.length || Math.max(...attempts.map(a => a.pct)) !== best) flags.push('Best Mastery Check score does not match any attempt.');
+      const last = st.quiz.last;
+      if (!last || !Array.isArray(last.items) || !Array.isArray(last.answers)) flags.push('Mastery Check score, but no saved questions.');
+      else checkLast(last, attempts[attempts.length - 1], flags);
+    }
+    const need = window.PE.TRIALS[tier];
+    const graphDone = st.parts.graph && st.parts.graph.done;
+    if (graphDone && (st.table || []).length < need) flags.push(`Graph part finished with ${(st.table || []).length} of ${need} trials recorded.`);
+    return flags;
+  }
+
+  function checkLast(last, attempt, flags) {
+    const graded = window.PE.gradeQuiz(last.items, last.answers);
+    if (attempt && graded.percent !== attempt.pct) flags.push(`Latest Mastery Check says ${attempt.pct}%, but its saved answers grade to ${graded.percent}%.`);
+    if (attempt && attempt.secs !== null && attempt.secs !== undefined && attempt.secs < FAST_SECONDS && attempt.pct >= 75) {
+      flags.push(`Scored ${attempt.pct}% on the Mastery Check in ${attempt.secs} seconds.`);
+    }
+  }
+
+  window.Integrity = { check };
+})();
+
+</script>
+<script>
+    // firestore-audit: teacher-only
+    const ASSIGNMENT_ID = 'unit3_day6_pe_studio';
+    const TEACHER_IDS = ['rmudry', 'ryan.mudry', 'ryanmudry'];
+    const TEACHER_EMAILS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
+    const PART_PILLS = [['ref', 'Ref'], ['measure', 'Measure'], ['graph', 'Graph'], ['much', 'Much'], ['quiz', 'MC']];
+    const COURSE = { honors: 'Honors', cp: 'CP', conceptual: 'Conceptual' };
+    const courseForPeriod = p => (String(p) === '0' ? 'honors' : ['1', '2', '3'].includes(String(p)) ? 'conceptual' : 'cp');
+    const SKILLS = window.PE.QUIZ_SKILLS;
+    const MISTAKES = {
+      ref_wrong_zero: ['Measured height from the wrong h = 0 line', 'Point to the purple h = 0 line on the picture before measuring height.'],
+      ref_end_only: ['Reported ending PE_g instead of ΔPE_g', 'Subtract Start PE_g from End PE_g to get the change.'],
+      demo_gave_h: ['Typed height (m) instead of PE_g (J) in Reference Check', 'Read the green energy meter in joules.'],
+      demo_misread: ['Misread the green PE_g meter in Reference Check', 'Copy the big number on the meter.'],
+      pe_pos: ['Missed positive energy gain (+ΔPE_g)', 'Moving upward gains height, so ΔPE_g is positive.'],
+      pe_neg: ['Missed negative energy change (−ΔPE_g)', 'Moving downward loses height, so ΔPE_g is negative.'],
+      pe_flat: ['Gave energy change for sideways motion at the same height', 'If height does not change (Δh = 0), ΔPE_g = 0 J.'],
+      pe_still: ['Gave energy change when an object stayed still', 'Resting on a shelf means Δh = 0, so ΔPE_g = 0 J.'],
+      h_gave_mass: ['Typed the mass (kg) where height (m) goes', 'Read the vertical tape measure beside the crate.'],
+      h_gave_pe: ['Typed PE_g (J) where height (m) goes', 'Read the vertical tape measure beside the crate.'],
+      h_cm: ['Recorded height in centimeters instead of meters', 'Big numbers on the vertical tape are meters.'],
+      h_close: ['Read the vertical tape a mark or two off', 'Last big number below the red pointer, then count 0.1 m ticks up.'],
+      h_far: ['Height reading far from the red pointer', 'Find the red pointer on the bottom edge of the crate.'],
+      mass_gave_pe: ['Typed PE_g (J) where mass (kg) goes', 'Read the round mass scale dial in kilograms.'],
+      mass_gave_h: ['Typed height (m) where mass (kg) goes', 'Read the round mass scale dial in kilograms.'],
+      mass_gave_weight: ['Typed weight (N) instead of mass (kg)', 'The round dial measures mass in kg, not weight m × 10.'],
+      mass_scale: ['Read the mass dial 10× off', 'Numbers go up by 1 kg; each small tick is 0.2 kg.'],
+      mass_close: ['Read the mass dial a tick or two off', 'Last whole number passed, then count 0.2 kg small marks.'],
+      mass_far: ['Mass scale reading far from the needle', 'Find the two numbers the needle sits between.'],
+      pe_gave_mass: ['Typed mass (kg) where PE_g (J) goes', 'Copy the green energy meter in joules.'],
+      pe_gave_h: ['Typed height (m) where PE_g (J) goes', 'Copy the green energy meter in joules.'],
+      pe_far: ['Energy meter copied wrong', 'Copy the number shown on the green meter.'],
+      axes_swapped: ['Put PE_g on the x-axis', 'Height (chosen) goes on x; PE_g (depends on height) goes on y.'],
+      plot_x: ['Plotted at the right energy height, wrong h position', 'Find height h along the bottom axis first, then go up.'],
+      plot_y: ['Plotted above the right h, wrong PE_g height', 'Go straight up until level with PE_g on the side axis.'],
+      plot_off: ['Plotted far from the point', 'Model one point: right to h, then straight up to PE_g.'],
+      factor_squared: ['Thought PE_g grows with h² instead of linearly', 'Compare Trials 1 and 2: twice as high gives twice the PE_g.'],
+      factor_gave_pe: ['Gave the PE_g value when asked for the multiplier', '"Times as much" asks what you multiply Trial 1 by.'],
+      factor_subtracted: ['Subtracted two PE_g values instead of finding the multiplier', '"Times as much" asks what you multiply by.'],
+      factor_other: ['Could not identify the linear pattern in the table', 'Compare two rows where height doubled.'],
+      predict_squared: ['Predicted 4× PE_g when height doubled', 'Twice the height gives twice the PE_g (linear).'],
+      predict_added: ['Added instead of multiplying in the prediction', 'Multiply slope (or Trial 4 PE_g) by the height factor.'],
+      predict_divide: ['Divided instead of multiplying in the prediction', 'PE_g = slope × h.'],
+      predict_other: ['Could not predict PE_g at an untested height', 'Use slope × new height.'],
+      prediction_missed: ['Prediction did not match the test lift', 'Check how the prediction was computed from the graph/table.'],
+      read_gave_h: ['Gave height h when asked to read PE_g off the line', 'Go up from h to the line, then across to PE_g.'],
+      read_gave_slope: ['Gave the slope instead of reading PE_g off the line', 'Read the y-axis (PE_g) at the marked height.'],
+      read_other: ['Misread a value off the graph line', 'Go up from h to the line, then across to the y-axis.'],
+      slope_flip: ['Inverted slope (run ÷ rise instead of rise ÷ run)', 'PE_g goes on top, height h on the bottom.'],
+      slope_rise: ['Gave only ΔPE_g for the slope', 'Divide ΔPE_g by Δh.'],
+      slope_one_point: ['Used one point instead of two differences for slope', 'Subtract two PE_g values, subtract two h values, then divide.'],
+      slope_other: ['Slope arithmetic off', 'Subtract in the same order on top and bottom: (PE_2 − PE_1) ÷ (h_2 − h_1).'],
+      slope_times_g: ['Multiplied slope by g = 10 instead of dividing', 'Slope = m × g, so m = slope ÷ 10.'],
+      slope_kept: ['Forgot to divide slope (weight) by g = 10 to get mass', 'Slope is F_g in N; divide by 10 to get mass in kg.'],
+      slope_mass_other: ['Could not extract mass from PE_g vs h slope', 'Divide slope by g = 10 m/s².'],
+      grav_times_m: ['Multiplied slope by mass instead of dividing to get g', 'Slope = m × g, so g = slope ÷ m.'],
+      grav_kept_slope: ['Gave slope instead of g = slope ÷ m', 'Divide slope by the mass on the dial.'],
+      grav_flip: ['Divided m ÷ slope instead of slope ÷ m', 'g = slope ÷ m.'],
+      grav_other: ['Could not solve for unknown gravity g', 'Divide slope by the dial mass m.'],
+      used_earth_g: ['Used Earth g = 10 m/s² on an off-world test', 'Use the gravity g for that world (or your off-world slope).'],
+      forgot_g: ['Forgot g = 10 m/s² (calculated m × h instead of m × g × h)', 'Multiply by gravity g = 10 m/s².'],
+      g98: ['Used g = 9.8 instead of 10', 'This class uses g = 10 m/s².'],
+      weight_only: ['Stopped after weight (m × g) without multiplying by h', 'Multiply weight by height h.'],
+      added: ['Added quantities instead of multiplying or subtracting', 'Check the operation in the formula box.'],
+      wrong_ref_floor: ['Measured height from the floor instead of the given h = 0 line (or forgot Δh)', 'Measure height starting from the purple h = 0 line (or use h_2 − h_1).'],
+      used_other_h: ['Used the empty shelf height when crate was at h = 0', 'Check where the crate itself sits relative to h = 0.'],
+      sign: ['Dropped the minus sign on downward ΔPE_g or negative h', 'Lowering or sitting below h = 0 gives negative energy/change.'],
+      cross_subtract: ['Sign error crossing h = 0 (h_2 − h_1)', 'From +h_1 down to −|h_2|, subtract carefully: h_2 − h_1 = −(h_1 + |h_2|).'],
+      times_h: ['Multiplied instead of dividing when solving backward for h or m', 'Isolate h or m by dividing PE_g.']
+    };
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+    let roster = new Map(), docs = [], unsubscribe = null;
+
+    function render() {
+      const period = $('period').value, course = $('course').value;
+      const merged = new Map();
+      roster.forEach((r, id) => merged.set(id, { id, name: r.name, period: r.period, started: false }));
+      docs.forEach(d => {
+        const r = roster.get(d.id);
+        merged.set(d.id, Object.assign({}, d, {
+          started: true,
+          name: (r && r.name) || d.student_name || d.id,
+          period: d.class_period !== null && d.class_period !== undefined ? String(d.class_period) : (r ? r.period : '?')
+        }));
+      });
+      const all = [...merged.values()].filter(s => !TEACHER_IDS.includes(s.id));
+      all.forEach(s => { s.course = s.track || courseForPeriod(s.period); });
+      const periods = [...new Set(all.map(s => s.period))].filter(p => p !== '' && p !== undefined).sort((a, b) => Number(a) - Number(b));
+      $('period').innerHTML = '<option value="all">All periods</option>' + periods.map(p => `<option value="${esc(p)}">Period ${esc(p)}</option>`).join('');
+      $('period').value = periods.includes(period) ? period : 'all';
+      const isDemo = !$('demoBanner').hidden;
+      all.forEach(s => { s.flags = s.started && (!isDemo || s.studioState) ? Integrity.check(s) : []; });
+      const inView = all.filter(s => ($('period').value === 'all' || s.period === $('period').value) && (course === 'all' || s.course === course));
+      const list = inView
+        .filter(s => !$('onlyFlagged').checked || s.flags.length)
+        .sort((a, b) => Number(a.period) - Number(b.period) || String(a.name).localeCompare(String(b.name)));
+
+      const started = inView.filter(s => s.started);
+      const tookQuiz = started.filter(s => (s.quiz_history || []).length);
+      const avgOf = a => (a.length ? (a.reduce((t, x) => t + x, 0) / a.length) : null);
+      const avgGrade = avgOf(started.map(s => s.score || 0));
+      const avgFirst = avgOf(started.filter(s => typeof s.first_try === 'number').map(s => s.first_try));
+      const avgBest = avgOf(tookQuiz.map(s => s.quiz_best || 0));
+      $('tiles').innerHTML = [
+        [`${started.length}/${inView.length}`, 'students started'],
+        [avgGrade === null ? '—' : avgGrade.toFixed(1), 'average grade so far (of 10)'],
+        [avgFirst === null ? '—' : `${Math.round(avgFirst)}%`, 'right on the first try'],
+        [String(tookQuiz.length), 'took the Mastery Check'],
+        [avgBest === null ? '—' : `${Math.round(avgBest)}%`, 'average best Mastery score'],
+        [String(inView.filter(s => s.flags.length).length), 'records to check']
+      ].map(([n, l]) => `<div class="card tile"><strong>${n}</strong><span>${l}</span></div>`).join('');
+
+      const totals = {};
+      tookQuiz.forEach(s => Object.entries(s.quiz_skills || {}).forEach(([k, v]) => {
+        totals[k] = totals[k] || { right: 0, total: 0 };
+        totals[k].right += (typeof v === 'number' ? v : (v.right || 0));
+        totals[k].total += (typeof v === 'number' ? 1 : (v.total || 1));
+      }));
+      const skillKeys = Object.keys(SKILLS).filter(k => totals[k]);
+      $('skills').innerHTML = skillKeys.length ? skillKeys.map(k => {
+        const p = Math.round(100 * totals[k].right / totals[k].total);
+        return `<div class="bar-row" title="${totals[k].right} of ${totals[k].total} correct"><span>${SKILLS[k]}</span><span class="bar"><span style="width:${p}%"></span></span><span class="val">${p}%</span></div>`;
+      }).join('') : '<p class="none">No Mastery Checks yet.</p>';
+
+      const counts = {};
+      started.forEach(s => Object.entries(s.mistakes || {}).forEach(([k, v]) => { if (MISTAKES[k]) counts[k] = (counts[k] || 0) + v; }));
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      $('mistakes').innerHTML = top.length
+        ? top.map(([k, v]) => `<div class="mistake"><b>${v}×</b>${MISTAKES[k][0]}<small>${MISTAKES[k][1]}</small></div>`).join('')
+        : '<p class="none">No mistakes recorded yet.</p>';
+
+      $('rows').innerHTML = list.map(s => {
+        const hist = s.quiz_history || [];
+        const pills = PART_PILLS.map(([k, label]) => {
+          const pct = (s.parts_progress || {})[k];
+          const partial = pct > 0 && pct < 100;
+          return `<span class="pill ${(s.parts_done || []).includes(k) ? 'on' : ''}">${label}${partial ? ` ${pct}%` : ''}</span>`;
+        }).join('');
+        const weak = Object.entries(s.quiz_skills || {}).filter(([, v]) => (typeof v === 'number' ? v < 1 : v.right < v.total)).map(([k]) => SKILLS[k]).filter(Boolean).join(', ');
+        const when = s.timestamp && s.timestamp.toDate ? s.timestamp.toDate().toLocaleString([], { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+        return `<tr class="${s.flags.length ? 'flagged' : ''}"><th scope="row">${esc(s.name)}${s.certificate_code ? ` <span title="Certificate ${esc(s.certificate_code)}">🎓</span>` : ''}${s.calc_unavailable ? ' <span class="flag" title="Desmos did not load for this student, so they could type answers">⚠ typed</span>' : ''}</th><td>${esc(s.period)}</td><td>${COURSE[s.course] || ''}</td><td class="num">${s.started ? Number(s.score || 0).toFixed(1) : '<span class="none">—</span>'}</td>
+          <td class="num ${typeof s.first_try === 'number' && s.first_try < 60 ? 'low' : ''}" title="${s.questions || 0} questions answered">${typeof s.first_try === 'number' ? `${s.first_try}%` : ''}</td><td class="num">${s.started ? (s.trials || 0) : ''}</td><td class="num">${s.minutes || ''}</td>
+          <td>${s.started ? pills : '<span class="none">Not started</span>'}</td>
+          <td class="check">${s.flags.map(f => `<div>⚠ ${esc(f)}</div>`).join('')}</td>
+          <td class="num">${hist.length ? `${s.quiz_best}%` : '<span class="none">—</span>'}</td>
+          <td class="num">${hist.length ? hist.map(p => `${p}%`).join(' → ') : ''}</td>
+          <td class="weak">${weak}</td><td>${esc(when)}</td></tr>`;
+      }).join('');
+    }
+
+    function showGate(msg, err) {
+      if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+      roster = new Map(); docs = [];
+      $('main').hidden = true;
+      $('filters').hidden = true;
+      $('rows').innerHTML = '';
+      $('gate').hidden = false;
+      $('gateMsg').textContent = msg;
+      $('gateErr').textContent = err || '';
+      $('btnSignIn').hidden = false;
+    }
+
+    function start() {
+      $('gate').hidden = true;
+      $('main').hidden = false;
+      $('filters').hidden = false;
+      const db = firebase.firestore();
+      db.collection('roster').get().then(snap => {
+        snap.forEach(doc => {
+          const d = doc.data();
+          roster.set(doc.id, {
+            name: d.name || d.full_name || `${d.first_name || ''} ${d.last_name || ''}`.trim() || doc.id,
+            period: String(d.class_period ?? d.period ?? '')
+          });
+        });
+        render();
+      }).catch(e => console.warn('Roster not loaded:', e));
+      unsubscribe = db.collection('student_results').doc(ASSIGNMENT_ID).collection('students').onSnapshot(snap => {
+        docs = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        render();
+      }, e => { $('tiles').innerHTML = `<p class="err">Could not load results: ${esc(e.message)}</p>`; });
+    }
+
+    function demo() {
+      $('demoBanner').hidden = false;
+      $('gate').hidden = true;
+      $('main').hidden = false;
+      $('filters').hidden = false;
+      roster = new Map([['s9', { name: 'Sample Student I', period: '1' }]]);
+      const sk = (a, z, c, g, n) => ({ sign: a, zero: z, calc: c, graph: g, delta: n });
+      const all = ['ref', 'measure', 'graph', 'much', 'quiz'];
+      const parts = done => Object.fromEntries(['ref', 'measure', 'graph', 'much'].map(p => [p, { i: 0, far: 9, done }]));
+      docs = [
+        { id: 's1', student_name: 'Sample Student A', class_period: 1, track: 'conceptual', score: 8.7, first_try: 64, questions: 38, trials: 5, minutes: 39, parts_done: all, quiz_best: 80, quiz_history: [60, 80], quiz_skills: sk(1, 0, 1, 1, 1), mistakes: { ref_wrong_zero: 3, pe_flat: 2, h_close: 2 } },
+        { id: 's2', student_name: 'Sample Student B', class_period: 2, track: 'conceptual', score: 2.1, first_try: 71, questions: 7, trials: 2, minutes: 14, parts_done: ['ref'], parts_progress: { ref: 100, measure: 40 }, quiz_history: [], mistakes: { mass_gave_weight: 2, h_cm: 1 } },
+        { id: 's3', student_name: 'Sample Student C', class_period: 4, track: 'cp', score: 10, first_try: 90, questions: 34, trials: 5, minutes: 36, parts_done: all, quiz_best: 100, quiz_history: [80, 100], quiz_skills: sk(1, 1, 1, 1, 1), mistakes: { slope_flip: 1, sign: 1 }, certificate_code: 'SAMPLE' },
+        { id: 's5', student_name: 'Sample Student E', class_period: 5, track: 'cp', score: 10, first_try: 100, questions: 6, trials: 1, minutes: 2, parts_done: all, quiz_best: 100, quiz_history: [100], quiz_skills: sk(1, 1, 1, 1, 1),
+          studioState: { v: 1, parts: parts(true), pg: {}, table: [{ set: 2, h: 2, m: 3, PE: 60 }], graph: {}, quiz: { best: 100, attempts: [{ pct: 100, score: 5, total: 5, at: 1 }], last: null } } },
+        { id: 's4', student_name: 'Sample Student D', class_period: 0, track: 'honors', score: 9.2, first_try: 82, questions: 41, trials: 6, minutes: 44, parts_done: all, quiz_best: 80, quiz_history: [80], quiz_skills: sk(1, 1, 1, 0, 1), mistakes: { used_earth_g: 2, grav_kept_slope: 1, sign: 1 } }
+      ];
+      render();
+    }
+
+    $('period').addEventListener('change', render);
+    $('course').addEventListener('change', render);
+    $('onlyFlagged').addEventListener('change', render);
+    const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+    if (isLocal && new URLSearchParams(location.search).has('demo')) demo();
+    else {
+      $('btnSignIn').addEventListener('click', () => {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        firebase.auth().signInWithPopup(provider).catch(e => {
+          if (e.code === 'auth/popup-blocked') firebase.auth().signInWithRedirect(provider);
+          else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') $('gateErr').textContent = e.message;
+        });
+      });
+      $('btnSignOut').addEventListener('click', () => firebase.auth().signOut());
+      firebase.auth().getRedirectResult().catch(e => { $('gateErr').textContent = e.message; });
+      firebase.auth().onAuthStateChanged(user => {
+        const email = user && (user.email || '').toLowerCase();
+        if (user && TEACHER_EMAILS.includes(email)) start();
+        else if (user) {
+          firebase.auth().signOut();
+          showGate('Teacher sign-in required.', 'This page is for the teacher only.');
+        } else if (!$('gateErr').textContent) showGate('Teacher sign-in required.');
+      });
+    }
+  </script>
+</body>
+</html>

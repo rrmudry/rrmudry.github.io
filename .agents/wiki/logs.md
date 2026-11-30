@@ -3,6 +3,26 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-11-29 — Staircase Mechanical Power Lab (1-Page Worksheet + Live Data & Calculation Audit)
+**Patterns Followed**: `student-app-standards.md`, `low-stress-worksheet-skill.md`, `classroom-projection-and-high-contrast-theming.md`, `firebase-auth-gotchas.md`.
+**Patterns Added**: `staircase-power-lab.md`.
+**Files Added**: `Unit_3/worksheets/Staircase_Power_Lab.{html,pdf}`, `Unit_3/staircase_power_lab/` (`src.html`, `css/`, `js/`, built `index.html`), `admin/staircase_power_lab_monitor.{src.html,html}`, `tests/staircasePowerLab.test.js`, `.agents/wiki/patterns/staircase-power-lab.md`.
+**Files Updated**: `admin/sprint_progress_3d.html`, `assets/lessons-data.js`, `Unit_3/outline.md`, `partials/footer.html`, `.agents/wiki/patterns/assignment-registry.md`, `.agents/wiki/index.md`.
+**Notes**:
+- Created a clean 1-page printable clipboard lab sheet (`Staircase_Power_Lab.pdf`, dated Nov 30, 2026, zero Thanksgiving text, zero visible `Honors` label) paired with an interactive real-time audit webpage (`unit3_staircase_power_lab`) with floating Desmos Scientific Calculator for Periods 0 & 4–6 while Periods 1–3 run `Unit_3/pe_studio/`.
+- Audits both physical plausibility (lbs vs kg, cm vs m stair riser, integer step count, `0.8–180 s` climb time, `≤ 3.5 m/s` vertical speed, Slow > Normal > Fast pace order) and every student calculation (`F<sub>g</sub>`, `h<sub>total</sub>`, `W`, constant `W` across trials, `P = W ÷ t`, `hp = P ÷ 746`, LED bulbs, plus Period 0 `v<sub>y</sub>` & `F<sub>g</sub> · v<sub>y</sub>`) without auto-filling answers, logging mistakes and self-corrections to the live teacher monitor.
+- Scheduled in Classroom for Periods 0, 4, 5, 6 (Mon 11/30 Regular Bell Schedule starts, due Tue 12/01 6:00 PM PST) and passed `npm run verify -- --id unit3_staircase_power_lab --app Unit_3/staircase_power_lab`.
+
+## 2026-11-29 — Unit 3 Day 6 Gravitational Potential Energy Studio
+**Patterns Followed**: `student-app-standards.md`, `work-studio.md`, `cast-aligned-webapp-design.md`, `classroom-projection-and-high-contrast-theming.md`, `firebase-auth-gotchas.md`.
+**Patterns Added**: `pe-studio.md`.
+**Files Added**: `Unit_3/pe_studio/` (`src.html`, `css/`, `js/`, built `index.html`), `admin/pe_studio_monitor.{src.html,html}`, `tests/peStudio.test.js`, `.agents/wiki/patterns/pe-studio.md`.
+**Files Updated**: `admin/sprint_progress_3d.html`, `assets/lessons-data.js`, `Unit_3/outline.md`, `partials/footer.html`, `.agents/wiki/index.md`.
+**Notes**:
+- Built the three-tier investigation studio (`unit3_day6_pe_studio`) for `PE<sub>g</sub> = m × g × h` and `h = 0` reference-level invariance: interactive `h = 0` drag demos + `+ΔPE<sub>g</sub>` / `0 J` / `−ΔPE<sub>g</sub>` scenes, hoist trials reading the mass dial, vertical tape, and energy meter, `PE<sub>g</sub>` vs `h` graphing (ratio tables for Conceptual P1–3, slope → `mass` for CP P4–6, mystery-world lander slope → `g` for Honors P0), untested-height prediction & verification lift, 6/8/9 Desmos problems, Mastery Check, and `MUD-PE-` certificate.
+- Verified with Jest (`tests/peStudio.test.js`, 19/19 passed), headless Chrome E2E across all three tiers (`10.0/10`, `0` console errors, `0` overflow at `1366×650` and `1366×768`), `audit-firestore-rules-coverage.js`, `audit-web-filter-cdn.js`, and `npm run verify -- --id unit3_day6_pe_studio --app Unit_3/pe_studio`.
+- Scheduled in Classroom for Periods 1, 2, 3 (Mon 11/30 Regular Bell Schedule starts, due Tue 12/01 6:00 PM PST), linked on Day 6 in `assets/lessons-data.js` and `Unit_3/outline.md`, and saved OHS Monday/Friday Regular Bell Schedule in `assignment-registry.md`.
+
 ## 2026-11-20 — Thanksgobbling (`thanksgobbling/`) Stylized QR Join Card
 **Patterns Updated**: `thanksgobbling-game.md`.
 **Files Added/Updated**: `thanksgobbling/qr-join.svg`, `thanksgobbling/index.html`.

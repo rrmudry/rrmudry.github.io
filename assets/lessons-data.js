@@ -5864,52 +5864,41 @@ const lessonsData = [
     "day": 5,
     "date": "2026-11-20",
     "unit": 3,
-    "title": "Staircase Power Lab (P = W ÷ t) & Week 1 Mastery Check",
-    "topic": "Mechanical Power in Watts & Horsepower + Week 1 Checkpoint",
-    "dok": 3,
-    "type": "Lab & Assessment",
+    "title": "Missing Work Catch-Up & Thanksgobbling",
+    "topic": "Week 1 Work & Simple Machines Catch-Up + Seasonal Physics Reward",
+    "dok": 2,
+    "type": "Catch-Up & Reward",
     "semester": 1,
-    "isFeatured": true,
-    "summary": "Walking slowly up a flight of stairs and climbing briskly accomplish the exact same vertical lifting work (W = m · g · h). What skyrockets as climb time shrinks is Mechanical Power—Joules transferred per second (P = W ÷ t, measured in Watts and horsepower where 1 hp = 746 W).",
-    "activity": "Staircase / Step-Up Mechanical Power Lab + Week 1 Mastery Check: Measure step riser height h<sub>step</sub> × step count (e.g., 3.00 m stairwell, or 5 reps onto a 0.40 m indoor platform = 2.00 m), compute lifting weight (m · 10; 60 kg reference card optional) and vertical work W = F<sub>g</sub> · h, time 3 safe trials (Slow, Normal Brisk, Fast Climb), calculate Watts and horsepower (reference: 60 kg, 3.00 m → 1,800 J in 9 s/6 s/4 s yields 200 W/300 W/450 W), compare against a 60 W bulb & 1,500 W dryer, then finish the 6-item Week 1 Mastery Quiz (>= 5/6 target) before Thanksgiving Break.",
-    "essentialQuestion": "Why does climbing the same staircase in half the time double your mechanical power output while leaving total work unchanged?",
+    "isFeatured": false,
+    "summary": "Before Thanksgiving Break, students finish and submit any outstanding Unit 3 Week 1 studio work (Mechanical Work Studio, Pulleys & Ramps Lab, and Work & Simple Machines Practice) and unlock Thanksgobbling once caught up.",
+    "activity": "Complete any remaining Week 1 assignments from Days 1–4, then play Thanksgobbling as an earned pre-break reward.",
+    "essentialQuestion": "How do force, distance, and mechanical advantage work together to transfer energy without creating free work?",
     "standards": [
       "HS-PS3-1"
     ],
     "wicor": {
-      "Writing": "Explaining why cutting climb time in half doubles Wattage using W<sub>slow</sub> = W<sub>fast</sub> evidence.",
-      "Inquiry": "Testing how self-selected climb pace alters human Wattage output relative to household appliances.",
-      "Collaboration": "Partners measure stair geometry together and run stopwatch trials safely with handrail guidance.",
-      "Organization": "Completing a 3-trial calculation table (Weight, Height, Work in J, Time in s, Power in W & hp).",
-      "Reading": "Converting standard pound/kg weight cues and appliance Wattage ratings in quiz items."
+      "Writing": "Completing any missing Unit 3 Week 1 reflections and GUESS solutions.",
+      "Inquiry": "Reviewing experimental work and simple-machine force–distance trade-offs.",
+      "Collaboration": "Peer-checking calculations and supporting classmates finishing Week 1 studios.",
+      "Organization": "Auditing Google Classroom and completing missing Week 1 submissions before break.",
+      "Reading": "Reviewing Day 1–4 feedback and hints to close mastery gaps."
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "Two 60 kg students climb the exact same 3.0 m staircase. Student A takes 6.0 s while Student B takes 3.0 s. Compare their vertical work (J) and power (W).",
-      "explanation": "Both weigh 600 N and rise 3.0 m, so both do identical work (1,800 J). Student B finishes in half the time, producing twice the power (600 W vs. 300 W).",
+      "promptQuestion": "Check your Unit 3 Week 1 progress: which assignment from Days 1–4 do you need to finish or improve today before Thanksgiving Break?",
+      "explanation": "Finishing all Week 1 work locks in the foundation of W = F · d before we move into Potential and Kinetic Energy after break.",
       "defaultDuration": 3
     },
     "links": {
-      "Day 5 Power Lab & Week 1 Checkpoint (PDF)": "Unit_3/worksheets/Day5_Staircase_Power_Lab_and_Check.pdf",
-      "Day 5 Print View (HTML)": "Unit_3/worksheets/Day5_Staircase_Power_Lab_and_Check.html"
+      "Thanksgobbling (Reward Game)": "thanksgobbling/index.html"
     },
-    "assignments": [
-      {
-        "title": "Staircase Mechanical Power Lab & Week 1 Checkpoint",
-        "url": "Unit_3/worksheets/Day5_Staircase_Power_Lab_and_Check.pdf",
-        "typeLabel": "Hands-On Lab & Quiz",
-        "submission": "3 Timed Power Trials + >= 5/6 Week 1 Quiz",
-        "actionLabel": "Open PDF Lab & Quiz",
-        "description": "Measure stair elevation, time 3 climbs in Watts & hp, and complete the 6-item Week 1 checkpoint before break.",
-        "status": "active"
-      }
-    ],
+    "assignments": [],
     "resources": [
       {
-        "title": "Staircase Power Lab & Week 1 Mastery Check — 2-Page Handout (PDF)",
-        "url": "Unit_3/worksheets/Day5_Staircase_Power_Lab_and_Check.pdf",
-        "typeLabel": "Printable Lab & Quiz",
-        "description": "Page 1: Staircase Power Lab (P = W ÷ t in Watts & hp) with appliance benchmarks. Page 2: 6-item 10-point Week 1 Mastery Checkpoint."
+        "title": "Thanksgobbling (3D Physics Reward Game)",
+        "url": "thanksgobbling/index.html",
+        "typeLabel": "Reward Game",
+        "description": "3D Thanksgiving physics reward game unlocked after finishing Week 1 assignments."
       }
     ]
   },
@@ -5917,25 +5906,25 @@ const lessonsData = [
     "day": 6,
     "date": "2026-11-30",
     "unit": 3,
-    "title": "Gravitational Potential Energy & Reference Heights",
-    "topic": "Gravitational Potential Energy (PE<sub>g</sub> = m · g · h) & Datum Choice",
-    "dok": 2,
-    "type": "Concept Intro",
+    "title": "Gravitational Potential Energy Studio & Staircase Power Lab",
+    "topic": "Gravitational Potential Energy (PE<sub>g</sub> = m · g · h) & Mechanical Power (P = W ÷ t)",
+    "dok": 3,
+    "type": "Lab & Guided Studio",
     "semester": 1,
-    "isFeatured": false,
-    "summary": "Welcome back from Thanksgiving Break! Lifting an object stores energy in the Earth–object gravitational field: PE<sub>g</sub> = m · g · h (g = 10 m/s²). Because height h depends on where you place your zero line (floor, table, or basement), absolute PE<sub>g</sub> depends on your chosen reference frame—while the change ΔPE<sub>g</sub> between two heights stays identical for everyone.",
-    "activity": "Reference Frame Mystery Stations: Calculate the PE<sub>g</sub> of classroom masses relative to three different zero-height baselines (floor, lab bench, ceiling drop line), prove mathematically that ΔPE<sub>g</sub> stays identical across all three reference points, and finish the 6-row invariant ledger check.",
-    "essentialQuestion": "If two students pick different floors as h = 0, why do they still agree on how much gravitational potential energy changes during a drop?",
+    "isFeatured": true,
+    "summary": "Welcome back from Thanksgiving Break! Students explore gravitational potential energy (PE<sub>g</sub> = m · g · h, g = 10 m/s²) and reference-height invariance in the Gravitational Potential Energy Studio (Periods 1–3), or measure their own vertical lifting work and mechanical power (P = W ÷ t) in the Staircase Mechanical Power Lab with live data and calculation auditing (Periods 0 & 4–6).",
+    "activity": "Periods 1–3: Complete all 5 parts of the Gravitational Potential Energy Studio (Reference Check, Measure, Graph It, How Much?, and Mastery Check). Periods 0 & 4–6: Collect staircase measurements and 3 timed climb trials on the 1-page lab sheet, then verify and submit data, calculations, and analysis in the Staircase Power Lab Audit webpage.",
+    "essentialQuestion": "How do height, reference levels (h = 0), and climb time shape gravitational potential energy and mechanical power?",
     "standards": [
       "HS-PS3-1",
       "HS-PS3-2"
     ],
     "wicor": {
-      "Writing": "Explaining why Δh determines usable energy changes even when reference levels differ.",
-      "Inquiry": "Comparing calculated PE<sub>g</sub> vs. ΔPE<sub>g</sub> across floor, table, and ceiling coordinate frames.",
-      "Collaboration": "Partners compare differing h = 0 tables to verify identical ΔPE<sub>g</sub> answers.",
-      "Organization": "Completing a multi-reference height and energy ledger with explicit units.",
-      "Reading": "Reading elevation profiles for hydroelectric dams and playground slides."
+      "Writing": "Explaining why ΔPE<sub>g</sub> stays identical across reference levels or why Total Work stays constant while Power increases on faster climbs.",
+      "Inquiry": "Collecting real staircase timing trials or hoist tower measurements and checking physical plausibility and math consistency.",
+      "Collaboration": "Partners time climbs safely with handrail guidance and verify measurements before auditing online.",
+      "Organization": "Recording measurements, calculations, and SI units cleanly in checked data tables.",
+      "Reading": "Reading virtual instruments (mass dial, vertical tape, PE<sub>g</sub> meter) and wattage benchmarks."
     },
     "bellRinger": {
       "type": "concept_chat",
@@ -5943,18 +5932,39 @@ const lessonsData = [
       "chatSystemInstruction": "You are a warm, adaptive, and relatable physics mentor chatting with a student over SMS/text. Your goal is to explore a physics concept together without being overly formal or using forced slang.\n\nCRITICAL RULES:\n1. NO FISHING / PIVOT TO TEACHING: Never try to \"force\" or repeatedly nudge a student toward a specific technical answer or physics term. If you ask a conceptual question and the student guesses wrong, focuses on a different variable (like friction/roughness), or says \"I don't know,\" DO NOT ask a follow-up question trying to correct their guess. Instead, pivot immediately to teaching: validate their logic, briefly explain the physics concept directly using a relatable analogy, and move on.\n2. NO SOCRATIC TRAPS: Do not get stuck in a loop asking the student to explain the same thing over and over. If they answer correctly, understand a concept, or say \"yes\"/\"obvious\", validate it briefly and immediately MOVE FORWARD to a new dimension or a real-world application.\n3. MOVE DYNAMICALLY: Keep the conversation fluid. Once a basic idea is established, introduce a fun twist, a new scenario, or a practical question (e.g., \"What happens if we try this in space?\" or \"How does that affect a rollercoaster?\"). \n4. CHAT TONE & LENGTH: Keep replies highly conversational and natural—like a text message from a knowledgeable peer. Limit replies to 1–3 short sentences max. Never send multiple distinct thoughts, lists, or bullet points in one message.\n5. CONTINUING THE CONVERSATION: Never end the conversation abruptly or push the student to stop chatting. Even after the student demonstrates understanding or has engaged in multiple turns, keep the conversation flowing naturally by offering intriguing follow-up thoughts, fun scenario twists, or real-world applications. You may let them know they can click the Finish Session button whenever they are ready to submit, but always leave the door open for them to continue chatting.",
       "defaultDuration": 4
     },
-    "links": {},
+    "links": {
+      "Gravitational Potential Energy Studio (P1–3)": "Unit_3/pe_studio/index.html",
+      "Staircase Power Lab Audit (P0, P4–6)": "Unit_3/staircase_power_lab/index.html",
+      "Staircase Power Lab Sheet (1-Page PDF)": "Unit_3/worksheets/Staircase_Power_Lab.pdf"
+    },
     "assignments": [
       {
-        "title": "Reference Frame Mystery Stations Ledger",
-        "typeLabel": "Guided Inquiry",
-        "submission": "Complete 6-Row Reference Comparison Check",
-        "actionLabel": "Planned Activity",
-        "description": "Compute PE<sub>g</sub> and ΔPE<sub>g</sub> from floor, bench, and ceiling zero lines to prove elevation change stays invariant.",
-        "status": "planned"
+        "title": "Gravitational Potential Energy Studio",
+        "url": "Unit_3/pe_studio/index.html",
+        "typeLabel": "Interactive Studio",
+        "submission": "Complete all 5 parts & Mastery Check (10 pts)",
+        "actionLabel": "Open PE Studio",
+        "description": "Drag h = 0 reference heights, measure mass/height/PE_g on the hoist tower, graph your data, solve Desmos problems, and complete the Mastery Check.",
+        "status": "active"
+      },
+      {
+        "title": "Staircase Mechanical Power Lab (Audit)",
+        "url": "Unit_3/staircase_power_lab/index.html",
+        "typeLabel": "Hands-On Lab & Audit",
+        "submission": "Verify Part 1, Table 1 & Part 2 Online (10 pts)",
+        "actionLabel": "Open Power Lab Audit",
+        "description": "Enter your staircase measurements, 3 climb trials, and calculations from your lab sheet to audit data and math accuracy and submit.",
+        "status": "active"
       }
     ],
-    "resources": []
+    "resources": [
+      {
+        "title": "Staircase Mechanical Power Lab — 1-Page Clipboard Sheet (PDF)",
+        "url": "Unit_3/worksheets/Staircase_Power_Lab.pdf",
+        "typeLabel": "Printable Lab Sheet",
+        "description": "1-page printable lab sheet for collecting staircase geometry, 3 timed climb paces, and power calculations before verifying online."
+      }
+    ]
   },
   {
     "day": 7,
@@ -6047,20 +6057,20 @@ const lessonsData = [
     "date": "2026-12-03",
     "unit": 3,
     "title": "Energy Transfer Showdown: Spring Launch & Vertical Height",
-    "topic": "Coupled Energy Models (PE<sub>s</sub> → PE<sub>g</sub>) & LOL Energy Bar Charts",
+    "topic": "Coupled Energy Models (PE<sub>s</sub> → PE<sub>g</sub>) & Energy Bar Charts",
     "dok": 3,
     "type": "Engineering Lab",
     "semester": 1,
     "isFeatured": true,
-    "summary": "Energy accounting shines when energy changes forms. When a compressed spring launches a marble or popper vertically upward, initial Elastic Potential Energy (PE<sub>s</sub>) converts into Gravitational Potential Energy (PE<sub>g</sub>) at the peak. LOL bar charts keep track of where energy sits before and after launch.",
-    "activity": "Target Shelf Launcher Challenge: Teams receive an assigned target shelf height h and mass m, build a before/after LOL bar diagram setting PE<sub>s</sub> = PE<sub>g</sub> (with g = 10 m/s²), predict the exact stretch or compression notch BEFORE testing, and launch two official trials to score within target height tolerance and record percent error.",
-    "essentialQuestion": "How can an LOL energy bar chart predict the exact height a spring launcher reaches before we ever pull the trigger?",
+    "summary": "Energy accounting shines when energy changes forms. When a compressed spring launches a marble or popper vertically upward, initial Elastic Potential Energy (PE<sub>s</sub>) converts into Gravitational Potential Energy (PE<sub>g</sub>) at the peak. energy bar charts keep track of where energy sits before and after launch.",
+    "activity": "Target Shelf Launcher Challenge: Teams receive an assigned target shelf height h and mass m, build a before/after energy bar chart setting PE<sub>s</sub> = PE<sub>g</sub> (with g = 10 m/s²), predict the exact stretch or compression notch BEFORE testing, and launch two official trials to score within target height tolerance and record percent error.",
+    "essentialQuestion": "How can an energy bar chart predict the exact height a spring launcher reaches before we ever pull the trigger?",
     "standards": [
       "HS-PS3-2",
       "HS-ETS1-2"
     ],
     "wicor": {
-      "Writing": "Justifying predicted stretch distance using before/after LOL bar totals and percent error.",
+      "Writing": "Justifying predicted stretch distance using before/after energy bar totals and percent error.",
       "Inquiry": "Predicting launch compression quantitatively before firing an actual spring target trial.",
       "Collaboration": "Engineering teams calibrate, predict, and record official two-trial launcher tests.",
       "Organization": "Drawing matched L-O-L charts (Initial Bars — System Circle — Final Bars).",
@@ -6077,7 +6087,7 @@ const lessonsData = [
       {
         "title": "Target Shelf Spring Launcher Engineering Log",
         "typeLabel": "Engineering Challenge",
-        "submission": "Pre-Launch LOL Prediction + 2 Official Trials",
+        "submission": "Pre-Launch Energy Prediction + 2 Official Trials",
         "actionLabel": "Planned Activity",
         "description": "Use PE<sub>s</sub> → PE<sub>g</sub> energy conservation to predict spring compression for a target shelf before launching.",
         "status": "planned"
@@ -6089,14 +6099,14 @@ const lessonsData = [
     "day": 10,
     "date": "2026-12-04",
     "unit": 3,
-    "title": "Week 2 Potential Energy Quiz & LOL Chart Mastery",
-    "topic": "Assessment: PE<sub>g</sub>, Hooke's Law, PE<sub>s</sub> & LOL Accounting",
+    "title": "Week 2 Potential Energy Quiz & Energy Conservation Mastery",
+    "topic": "Assessment: PE<sub>g</sub>, Hooke's Law, PE<sub>s</sub> & Energy Conservation",
     "dok": 3,
     "type": "Quiz",
     "semester": 1,
     "isFeatured": false,
-    "summary": "Mid-unit assessment checking fluency across Week 2 concepts: choosing reference heights for PE<sub>g</sub>, extracting spring stiffness k from Force–Stretch slopes, computing elastic potential energy PE<sub>s</sub> = ½ · k · x², and representing transfers cleanly with LOL energy bar diagrams.",
-    "activity": "Mid-Unit Potential Energy Assessment: Complete the individual quiz featuring LOL bar chart construction, Hooke's Law graph interpretation, and PE<sub>g</sub> / PE<sub>s</sub> problem solving with g = 10 m/s² (tiered scaffolds by class level).",
+    "summary": "Mid-unit assessment checking fluency across Week 2 concepts: choosing reference heights for PE<sub>g</sub>, extracting spring stiffness k from Force–Stretch slopes, computing elastic potential energy PE<sub>s</sub> = ½ · k · x², and representing transfers cleanly with energy bar charts.",
+    "activity": "Mid-Unit Potential Energy Assessment: Complete the individual quiz featuring energy bar chart construction, Hooke's Law graph interpretation, and PE<sub>g</sub> / PE<sub>s</sub> problem solving with g = 10 m/s² (tiered scaffolds by class level).",
     "essentialQuestion": "How accurately can you quantify and model stored gravitational and elastic energy before motion begins?",
     "standards": [
       "HS-PS3-1",
@@ -6122,7 +6132,7 @@ const lessonsData = [
         "typeLabel": "Mid-Unit Quiz",
         "submission": "Submitted in Class Before Period End",
         "actionLabel": "Planned Activity",
-        "description": "Covers PE<sub>g</sub> = m · g · h, Hooke's Law k from F–x slopes, PE<sub>s</sub> = ½ · k · x², and LOL energy bar charts.",
+        "description": "Covers PE<sub>g</sub> = m · g · h, Hooke's Law k from F–x slopes, PE<sub>s</sub> = ½ · k · x², and energy bar charts.",
         "status": "planned"
       }
     ],
@@ -6225,7 +6235,7 @@ const lessonsData = [
     "semester": 1,
     "isFeatured": false,
     "summary": "Week 1's mechanical work and Week 3's kinetic energy are two sides of the exact same coin: Net Work equals Change in Kinetic Energy (W<sub>net</sub> = F<sub>net</sub> · d = KE<sub>f</sub> - KE<sub>i</sub>). Positive net work speeds objects up by adding energy; negative braking or friction work slows objects down by removing mechanical energy.",
-    "activity": "Work–Energy Balance Sheet Practice: Construct before/after LOL bar charts featuring an external +W or -W arrow crossing the system boundary, solve 6 structured acceleration and braking problems equating F<sub>net</sub> · d = ΔKE, and achieve >= 5/6 on the exit check.",
+    "activity": "Work–Energy Balance Sheet Practice: Construct before/after energy bar charts featuring an external +W or -W arrow crossing the system boundary, solve 6 structured acceleration and braking problems equating F<sub>net</sub> · d = ΔKE, and achieve >= 5/6 on the exit check.",
     "essentialQuestion": "How does mechanical work explain both how engines speed cars up and how brakes bring them to a stop?",
     "standards": [
       "HS-PS3-1",
@@ -6233,7 +6243,7 @@ const lessonsData = [
     ],
     "wicor": {
       "Writing": "Explaining whether positive or negative work occurred solely by checking if speed increased or decreased.",
-      "Inquiry": "Tracing energy inflows (+W) and outflows (-W) across system boundaries on LOL diagrams.",
+      "Inquiry": "Tracing energy inflows (+W) and outflows (-W) across system boundaries on energy bar charts.",
       "Collaboration": "Whiteboard pairs check bar arithmetic (KE<sub>i</sub> + W<sub>net</sub> = KE<sub>f</sub>) before algebraic steps.",
       "Organization": "Separating Initial KE, Net Work Added/Removed, and Final KE in an accounting box.",
       "Reading": "Parsing force, distance, and speed changes in multi-stage motion stories."
@@ -6251,7 +6261,7 @@ const lessonsData = [
         "typeLabel": "Guided Practice",
         "submission": "6-Problem Accounting Set (>= 5/6)",
         "actionLabel": "Planned Activity",
-        "description": "Use W<sub>net</sub> = F<sub>net</sub> · d = KE<sub>f</sub> - KE<sub>i</sub> and LOL boundary arrows to solve speedup and braking problems.",
+        "description": "Use W<sub>net</sub> = F<sub>net</sub> · d = KE<sub>f</sub> - KE<sub>i</sub> and work-energy balance arrows to solve speedup and braking problems.",
         "status": "planned"
       }
     ],
@@ -6365,7 +6375,7 @@ const lessonsData = [
       "Inquiry": "Tracing energy swaps between height (PE<sub>g</sub>) and motion (KE) at four track stations.",
       "Collaboration": "Partners verify that PE + KE sums match E<sub>total</sub> in every column of the coaster ledger.",
       "Organization": "Using a 4-column track table (Elevation, PE<sub>g</sub>, KE, E<sub>total</sub>, Speed) to eliminate sign errors.",
-      "Reading": "Reading roller coaster track elevation schematics alongside LOL bar stacks."
+      "Reading": "Reading roller coaster track elevation schematics alongside energy bar stacks."
     },
     "bellRinger": {
       "type": "concept_chat",
@@ -6485,7 +6495,7 @@ const lessonsData = [
     "semester": 1,
     "isFeatured": true,
     "summary": "High School Minimum Day (End of Q2 / Semester 1). Today's streamlined summative assessment measures individual mastery of mechanical work, power, gravitational and elastic potential energy, kinetic energy, the Work–Energy Theorem, and roller coaster energy conservation using g = 10 m/s².",
-    "activity": "Unit 3 Summative Exam (Minimum-Day Paced): Complete the individual assessment covering LOL bar accounting, F–d and F–x graph reading, Work/Power calculations, PE<sub>g</sub>/PE<sub>s</sub>/KE problems, braking distance ratios, and coaster energy conservation.",
+    "activity": "Unit 3 Summative Exam (Minimum-Day Paced): Complete the individual assessment covering energy conservation accounting, F–d and F–x graph reading, Work/Power calculations, PE<sub>g</sub>/PE<sub>s</sub>/KE problems, braking distance ratios, and coaster energy conservation.",
     "essentialQuestion": "How can energy accounting equations and visual bar charts explain and predict mechanical motion across real-world systems?",
     "standards": [
       "HS-PS3-1",
@@ -6498,7 +6508,7 @@ const lessonsData = [
       "Inquiry": "Synthesizing Work–Energy and Conservation models to analyze multi-stage motion.",
       "Collaboration": "Brief pre-test 2-minute formula verification check followed by individual testing.",
       "Organization": "Showing clean given values, formulas, stacked substitutions, and SI units.",
-      "Reading": "Interpreting Force–Stretch graphs, track schematics, and LOL diagrams accurately."
+      "Reading": "Interpreting Force–Stretch graphs, track schematics, and energy bar charts accurately."
     },
     "bellRinger": {
       "type": "free_response",

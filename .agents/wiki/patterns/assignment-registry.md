@@ -99,3 +99,9 @@ Assignments created manually in the Google Classroom web UI have `associatedWith
 - Registry system implemented 2026-09-21
 - Backfill successfully migrated 13 existing assignments
 - Solves Acceleration Studio Practice sync failure (student_results/unit2_day16_acceleration_studio → Classroom "Acceleration Studio Practice")
+
+## OHS Bell Schedules for `--schedule` Deploys (America/Los_Angeles)
+- **Monday & Friday (Regular Bell Schedule):**
+  - P0: `08:30` (8:30–9:15) · P1: `09:20` (9:20–10:10) · P2: `10:15` (10:15–11:10) · Break `11:10–11:20` · P3: `11:25` (11:25–12:15) · P4: `12:20` (12:20–1:10) · Lunch `1:10–1:40` · P5: `13:45` (1:45–2:35) · P6: `14:40` (2:40–3:30)
+- **Tuesday, Wednesday & Thursday (PRIDE TIME Bell Schedule):**
+  - P0: `08:30` · P1: `09:20` · P2: `10:10` · P3: `11:10` · P4: `12:35` · P5: `13:55` · P6: `14:45`

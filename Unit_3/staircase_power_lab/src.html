@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Staircase Mechanical Power Lab — Data &amp; Calculation Audit</title>
+  <meta name="description" content="Enter your Staircase Mechanical Power Lab measurements and calculations to audit data accuracy, catch unit or math errors, and submit.">
+  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js Unit_3/staircase_power_lab -->
+  <script>
+    try {
+      var m = document.querySelector('meta[name="color-scheme"]');
+      var saved = localStorage.getItem('spl_theme');
+      var fs = localStorage.getItem('spl_font');
+      if (fs === 'projector') {
+        document.documentElement.classList.add('projector');
+        if (m) m.content = 'light';
+      } else {
+        if (fs === 'large') document.documentElement.classList.add('fs-large');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('theme-dark');
+          if (m) m.content = 'dark';
+        } else if (m) {
+          m.content = 'light';
+        }
+      }
+    } catch (e) { /* storage blocked */ }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Firebase (compat SDK, same as the rest of the site) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  </script>
+  <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
+  <script src="../../assets/ngss-helper.js" defer></script>
+</head>
+<body>
+
+  <!-- Sign-in gate -->
+  <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <div class="gate-icon" aria-hidden="true">🪜</div>
+      <h1 id="gateTitle" class="gate-title">Staircase Mechanical Power Lab</h1>
+      <p class="gate-sub">Unit 3 · Work &amp; Power · Live Data &amp; Calculation Audit</p>
+      <p class="gate-text">Sign in with your <strong>@orangeusd.org</strong> Google account. Enter the measurements and calculations from your lab sheet to check for unit, timing, or math errors before submitting.</p>
+      <div class="gate-grading">
+        <div><span aria-hidden="true">📏</span> <strong>Part 1 (3.5 pts):</strong> Measurements &amp; Vertical Lifting Work (<em>W</em> = <em>F</em><sub>g</sub> × <em>h</em><sub>total</sub>)</div>
+        <div><span aria-hidden="true">⏱️</span> <strong>Table 1 (4.0 pts):</strong> 3-Trial Power &amp; Horsepower Log (<em>P</em> = <em>W</em> ÷ <em>t</em>)</div>
+        <div><span aria-hidden="true">💡</span> <strong>Part 2 (2.5 pts):</strong> Work vs. Power Analysis &amp; 10 W LED Benchmark</div>
+      </div>
+      <button type="button" id="btnGateSignIn" class="btn-google">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20">
+        Sign in with Google
+      </button>
+      <div class="gate-guest">
+        <button type="button" id="btnGateGuest" class="btn-guest">Continue as Guest</button>
+        <p class="gate-guest-note">Guest progress stays on this device only and is <strong>not graded</strong>.</p>
+      </div>
+      <p id="gateStatus" class="gate-status" aria-live="polite"></p>
+      <p id="gateError" class="gate-error" role="alert" hidden></p>
+      <div class="gate-ngss" data-ngss="HS-PS3-1"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="header-row">
+      <div class="header-left">
+        <span class="app-icon" aria-hidden="true">🪜</span>
+        <h1 class="app-title">Staircase Power Lab Audit</h1>
+      </div>
+      <div class="header-right">
+        <button type="button" id="btnSampleData" class="btn-tool" hidden title="Fill in realistic sample lab data for testing">🧪 Sample Data</button>
+        <button type="button" id="btnCalcToggle" class="btn-tool" title="Open or close the Desmos Scientific Calculator">🧮 Calculator</button>
+        <a id="btnMonitor" href="../../admin/staircase_power_lab_monitor.html" target="_blank" class="btn-tool" hidden>📊 Class Progress</a>
+        <a href="../worksheets/Staircase_Power_Lab.pdf" target="_blank" class="btn-tool" title="Open printable 1-page lab sheet">📄 Lab Sheet</a>
+        <button type="button" id="btn-font-size" class="btn-tool" title="Cycle text size: Normal, Large, Projector">🔤 Normal</button>
+        <button type="button" id="btn-theme-toggle" class="btn-tool" title="Toggle light / dark theme">🌙 Dark</button>
+        <a href="../../unit3-dashboard.html" class="btn-tool">🏠 Unit 3</a>
+        <div id="userChip" class="user-chip" hidden>
+          <span id="scoreChip" class="score-chip">0.0 / 10</span>
+          <span id="saveIndicator" class="save-indicator" aria-live="polite">Saved</span>
+          <span id="userName"></span>
+          <span id="userTrack"></span>
+          <button type="button" id="btnSignOut" class="btn-signout">Sign out</button>
+          <button type="button" id="btnChipSignIn" class="btn-signout" hidden>Sign in</button>
+        </div>
+      </div>
+    </div>
+    <nav class="step-strip" aria-label="Lab sections">
+      <a href="#sec-part1" id="pillPart1" class="step-pill-btn" style="text-decoration:none;"><span>1. Measurements &amp; Work</span><span class="step-badge" id="badgePart1">0/6</span></a>
+      <a href="#sec-table1" id="pillTable1" class="step-pill-btn" style="text-decoration:none;"><span>2. 3-Trial Power Table</span><span class="step-badge" id="badgeTable1">0/12</span></a>
+      <a href="#sec-part2" id="pillPart2" class="step-pill-btn" style="text-decoration:none;"><span>3. Analysis &amp; Submit</span><span class="step-badge" id="badgePart2">Pending</span></a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Top Row: Part 1 + Live Power Benchmark Visualizer -->
+    <div class="top-grid">
+      <section class="card" id="sec-part1">
+        <div class="card-head">
+          <h2>Part 1: Pre-Climb Measurements &amp; Vertical Lifting Work</h2>
+          <span class="card-tag" id="tagPart1">g = 10 m/s²</span>
+        </div>
+        <div class="card-body">
+          <div class="partner-row">
+            <label for="inPartner">Timer Partner Name (optional):</label>
+            <input type="text" id="inPartner" placeholder="Partner's first name" maxlength="40">
+          </div>
+          <div class="p1-grid">
+            <div class="field-box" id="box-m">
+              <label class="field-label" for="in-m"><span>1. Mass <em>m</em></span></label>
+              <span class="field-hint">lbs ÷ 2.2, or 60.0 kg card</span>
+              <div class="input-row"><input type="text" inputmode="decimal" class="num-in" id="in-m" placeholder="e.g. 60"><span class="unit-tag">kg</span></div>
+              <div class="field-msg" id="msg-m"></div>
+            </div>
+            <div class="field-box" id="box-Fg">
+              <label class="field-label" for="in-Fg"><span>2. Weight <em>F</em><sub>g</sub></span></label>
+              <span class="field-hint"><em>F</em><sub>g</sub> = <em>m</em> × 10</span>
+              <div class="input-row"><input type="text" inputmode="decimal" class="num-in" id="in-Fg" placeholder="m × 10"><span class="unit-tag">N</span></div>
+              <div class="field-msg" id="msg-Fg"></div>
+            </div>
+            <div class="field-box" id="box-hStep">
+              <label class="field-label" for="in-hStep"><span>3. 1 Step Riser <em>h</em><sub>step</sub></span></label>
+              <span class="field-hint">convert cm ÷ 100 → m</span>
+              <div class="input-row"><input type="text" inputmode="decimal" class="num-in" id="in-hStep" placeholder="e.g. 0.18"><span class="unit-tag">m</span></div>
+              <div class="field-msg" id="msg-hStep"></div>
+            </div>
+            <div class="field-box" id="box-N">
+              <label class="field-label" for="in-N"><span>4. Steps Climbed <em>N</em></span></label>
+              <span class="field-hint">whole number of risers</span>
+              <div class="input-row"><input type="text" inputmode="numeric" class="num-in" id="in-N" placeholder="e.g. 20"><span class="unit-tag">steps</span></div>
+              <div class="field-msg" id="msg-N"></div>
+            </div>
+            <div class="field-box" id="box-hTotal">
+              <label class="field-label" for="in-hTotal"><span>5. Total Height <em>h</em><sub>total</sub></span></label>
+              <span class="field-hint"><em>N</em> × <em>h</em><sub>step</sub></span>
+              <div class="input-row"><input type="text" inputmode="decimal" class="num-in" id="in-hTotal" placeholder="N × h_step"><span class="unit-tag">m</span></div>
+              <div class="field-msg" id="msg-hTotal"></div>
+            </div>
+            <div class="field-box" id="box-W">
+              <label class="field-label" for="in-W"><span>6. Vertical Work <em>W</em></span></label>
+              <span class="field-hint"><em>F</em><sub>g</sub> × <em>h</em><sub>total</sub></span>
+              <div class="input-row"><input type="text" inputmode="decimal" class="num-in" id="in-W" placeholder="F_g × h_total"><span class="unit-tag">J</span></div>
+              <div class="field-msg" id="msg-W"></div>
+            </div>
+          </div>
+          <div class="action-bar">
+            <button type="button" class="btn-primary" id="btnAudit1">🔍 Audit Part 1</button>
+            <span class="field-hint">Nothing is auto-filled — fix any flagged box on your paper and here!</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Power Comparison Chart -->
+      <section class="card" aria-label="Your Power Output vs Benchmarks">
+        <div class="card-head">
+          <h2>Live Power Output vs. Benchmarks</h2>
+          <span class="card-tag">1 hp = 746 W</span>
+        </div>
+        <div class="card-body">
+          <div id="vizHost"></div>
+          <p class="field-hint" style="margin:0.55rem 0 0;">As your trials pass audit, your Slow, Normal, and Fast wattage bars appear here compared to a 300 W kitchen blender and 746 W (1 horsepower).</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Table 1: 3-Trial Power Log -->
+    <section class="card" id="sec-table1">
+      <div class="card-head">
+        <h2>Table 1: 3-Trial Staircase Mechanical Power Data Log</h2>
+        <span class="card-tag" id="tagTable1">P = W ÷ t · hp = P ÷ 746</span>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="3-Trial Staircase Mechanical Power Data Table">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th scope="col">Climb Pace Trial</th>
+                <th scope="col">Vertical Work <em>W</em> (J)</th>
+                <th scope="col">Climb Time <em>t</em> (s)</th>
+                <th scope="col">Power <em>P</em> = <em>W</em> ÷ <em>t</em> (W)</th>
+                <th scope="col">Horsepower (hp)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Trial 1: Slow Steady Walk</th>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t0-W" aria-label="Trial 1 Work in joules"><div class="cell-msg" id="m0-W"></div></td>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t0-t" aria-label="Trial 1 Time in seconds"><div class="cell-msg" id="m0-t"></div></td>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t0-P" aria-label="Trial 1 Power in watts"><div class="cell-msg" id="m0-P"></div></td>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t0-hp" aria-label="Trial 1 Horsepower"><div class="cell-msg" id="m0-hp"></div></td>
+              </tr>
+              <tr>
+                <th scope="row">Trial 2: Normal Brisk Climb</th>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t1-W" aria-label="Trial 2 Work in joules"><div class="cell-msg" id="m1-W"></div></td>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t1-t" aria-label="Trial 2 Time in seconds"><div class="cell-msg" id="m1-t"></div></td>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t1-P" aria-label="Trial 2 Power in watts"><div class="cell-msg" id="m1-P"></div></td>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t1-hp" aria-label="Trial 2 Horsepower"><div class="cell-msg" id="m1-hp"></div></td>
+              </tr>
+              <tr>
+                <th scope="row">Trial 3: Fast Safe Climb</th>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t2-W" aria-label="Trial 3 Work in joules"><div class="cell-msg" id="m2-W"></div></td>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t2-t" aria-label="Trial 3 Time in seconds"><div class="cell-msg" id="m2-t"></div></td>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t2-P" aria-label="Trial 3 Power in watts"><div class="cell-msg" id="m2-P"></div></td>
+                <td><input type="text" inputmode="decimal" class="num-in" id="t2-hp" aria-label="Trial 3 Horsepower"><div class="cell-msg" id="m2-hp"></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="paceBanner" class="pace-banner">Enter all 3 trials and click <strong>Audit Table 1</strong> to check your pace order and math.</div>
+        <div class="action-bar">
+          <button type="button" class="btn-primary" id="btnAudit2">🔍 Audit Table 1</button>
+          <span class="field-hint">Tip: Check that Trial 1 (Slow) has the longest time and Trial 3 (Fast) has the shortest time.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 2: Lab Analysis & Benchmarks -->
+    <section class="card" id="sec-part2">
+      <div class="card-head">
+        <h2>Part 2: Power Lab Analysis &amp; Final Audit</h2>
+        <span class="card-tag" id="tagPart2">Use Trial 1 vs. Trial 3</span>
+      </div>
+      <div class="card-body analysis-grid">
+        <div class="q-block" id="blk-compare">
+          <p class="q-title">1. Compare Total Work (J) and Mechanical Power (W) between Slow Walk (Trial 1) and Fast Climb (Trial 3):</p>
+          <div class="choice-row">
+            <label for="selSame">Stayed the SAME:
+              <select id="selSame">
+                <option value="">Choose…</option>
+                <option value="work">Total Work (W)</option>
+                <option value="power">Mechanical Power (P)</option>
+                <option value="time">Climb Time (t)</option>
+              </select>
+            </label>
+            <label for="selInc">INCREASED dramatically:
+              <select id="selInc">
+                <option value="">Choose…</option>
+                <option value="power">Mechanical Power (P)</option>
+                <option value="work">Total Work (W)</option>
+                <option value="weight">Weight (F_g)</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-msg" id="msg-compare"></div>
+          <label for="inExplain" style="display:block;font-weight:700;font-size:0.86rem;margin:0.55rem 0 0.25rem;">Explain WHY one stayed constant while the other increased:</label>
+          <textarea id="inExplain" class="explain-box" placeholder="Write 1–2 clear sentences connecting your weight/height to Work, and your climb time to Power (P = W ÷ t)…"></textarea>
+          <div class="field-msg" id="msg-explain"></div>
+        </div>
+
+        <div class="q-block" id="blk-bulbs">
+          <p class="q-title">2. Benchmark — How many 10 W LED classroom bulbs equal your Trial 3 (Fast Climb) power?</p>
+          <div class="inline-pair">
+            <div class="mini-field">
+              <label for="inBulbs" class="field-hint"><em>P</em><sub>3</sub> ÷ 10 W</label>
+              <div class="input-row"><input type="text" inputmode="decimal" class="num-in" id="inBulbs" placeholder="e.g. 60"><span class="unit-tag">LED bulbs</span></div>
+            </div>
+          </div>
+          <div class="field-msg" id="msg-bulbs" style="margin-top:0.35rem;"></div>
+        </div>
+
+        <div class="q-block" id="blk-ext" hidden>
+          <p class="q-title" id="extTitle">3. Vertical Speed Verification (Trial 3): Calculate <em>v</em><sub>y</sub> = <em>h</em><sub>total</sub> ÷ <em>t</em><sub>3</sub> and verify <em>P</em> = <em>F</em><sub>g</sub> × <em>v</em><sub>y</sub></p>
+          <div class="inline-pair">
+            <div class="mini-field">
+              <label for="inVy" class="field-hint">Vertical speed <em>v</em><sub>y</sub> = <em>h</em><sub>total</sub> ÷ <em>t</em><sub>3</sub></label>
+              <div class="input-row"><input type="text" inputmode="decimal" class="num-in" id="inVy" placeholder="m/s"><span class="unit-tag">m/s</span></div>
+              <div class="field-msg" id="msg-vy"></div>
+            </div>
+            <div class="mini-field">
+              <label for="inPCheck" class="field-hint">Power check <em>P</em> = <em>F</em><sub>g</sub> × <em>v</em><sub>y</sub></label>
+              <div class="input-row"><input type="text" inputmode="decimal" class="num-in" id="inPCheck" placeholder="watts"><span class="unit-tag">W</span></div>
+              <div class="field-msg" id="msg-pCheck"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn-primary" id="btnAuditAll">✅ Run Full Lab Audit &amp; Submit</button>
+        </div>
+
+        <div id="auditSummary" class="audit-summary" hidden aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating draggable Desmos Scientific Calculator -->
+  <div id="calcPanel" class="calc-panel" hidden>
+    <div id="calcHead" class="calc-head" title="Drag to move the calculator">
+      <span><strong>🧮 Calculator</strong> <span class="calc-drag" aria-hidden="true">⠿ drag</span></span>
+      <button type="button" id="btnCalcClose" class="calc-close" aria-label="Close calculator">✕</button>
+    </div>
+    <div id="calcHost" class="calc-host"></div>
+  </div>
+
+  <script src="js/audit.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
