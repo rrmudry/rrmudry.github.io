@@ -300,6 +300,9 @@ $("#signout").onclick = async () => {
 
 // ---------- Live data ----------
 const ACTIVITY_NAMES = {
+  unit3_day6_pe_studio: "Gravitational Potential Energy Studio",
+  unit3_day6_staircase_power_lab: "Staircase Power Lab",
+  unit3_day4_machines_practice: "Work & Simple Machines Practice",
   unit3_day3_tradeoff_lab: "Pulleys & Ramps Lab",
   unit3_day2_work_studio: "Mechanical Work Studio",
   unit2_day54_highway_curve_lab: "Highway Curve Lab",
@@ -311,6 +314,37 @@ const ACTIVITY_NAMES = {
   unit2_day44_vector_decomposition_studio: "Vector Decomposition Studio",
   unit2_day42_horizontal_projectile_workbench: "Horizontal Projectile Workbench"
 };
+const ACRONYM_WORDS = { pe: "PE", ke: "KE", cer: "CER", ma: "MA", nsl: "Newton's 2nd Law", fbd: "FBD", cast: "CAST" };
+function formatActivityName(raw) {
+  const key = String(raw || "Activity").trim();
+  if (ACTIVITY_NAMES[key]) return ACTIVITY_NAMES[key];
+  // If it already looks like a clean human title (spaces, no underscores), keep it as-is.
+  if (!key.includes("_") && !/^unit\d+/i.test(key)) return key;
+  const cleaned = key
+    .replace(/^unit\d+[_-]+/i, "")
+    .replace(/^day\d+[_-]+/i, "")
+    .replace(/[_-]+/g, " ")
+    .trim();
+  if (!cleaned) return "Activity";
+  return cleaned.split(/\s+/).map(w => {
+    const low = w.toLowerCase();
+    if (ACRONYM_WORDS[low]) return ACRONYM_WORDS[low];
+    return low.charAt(0).toUpperCase() + low.slice(1);
+  }).join(" ");
+}
+let registryLoaded = false;
+async function loadActivityNames() {
+  if (registryLoaded) return;
+  try {
+    const { fs, db } = await loadFirebase();
+    const snap = await fs.getDocs(fs.collection(db, "assignment_registry"));
+    for (const d of snap.docs) {
+      const title = d.data()?.title;
+      if (title) ACTIVITY_NAMES[d.id] = String(title).trim();
+    }
+    registryLoaded = true;
+  } catch (e) { /* keep hardcoded + humanizer fallback */ }
+}
 const toMillis = ts => ts?.toMillis ? ts.toMillis() : (ts ? new Date(ts).getTime() : 0);
 // Only student_results/{assignment}/students/{student}; the collection group also holds practice_results.
 const isResultDoc = d => d.ref.parent.parent?.parent?.id === cfg.resultsRoot;
@@ -332,7 +366,7 @@ function toRecord(d) {
     studentId: String(x[F.studentId] ?? x.studentId ?? d.id),
     studentName: String(x[F.studentName] ?? x.studentName ?? x.displayName ?? "Student"),
     classId: x[F.classId] ?? x.period ?? "",
-    activity: (raw => ACTIVITY_NAMES[raw] || raw)(String(x.assignmentTitle ?? x.activityId ?? d.ref.parent.parent?.id ?? "Activity")),
+    activity: formatActivityName(x.assignmentTitle ?? x.activityId ?? d.ref.parent.parent?.id ?? "Activity"),
     pct, settled, quizHistory, minutes: Number(x.minutes ?? x.timeMinutes ?? 0) || 0, t
   };
 }
@@ -370,6 +404,7 @@ function stopLive() {
 async function startLive() {
   stopLive();
   liveDocs.clear(); lastSeen = 0;
+  await loadActivityNames();
   const lookback = () => Date.now() - cfg.lookbackDays * 864e5;
   skippedFields = await fetchSince(lookback());
   if (skippedFields.length === cfg.fields.timestamps.length) throw new Error(skippedFields.map(p => `${p.field}: ${p.why}`).join("; "));

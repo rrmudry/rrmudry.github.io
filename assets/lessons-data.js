@@ -5906,25 +5906,25 @@ const lessonsData = [
     "day": 6,
     "date": "2026-11-30",
     "unit": 3,
-    "title": "Gravitational Potential Energy Studio & Staircase Power Lab",
-    "topic": "Gravitational Potential Energy (PE<sub>g</sub> = m · g · h) & Mechanical Power (P = W ÷ t)",
+    "title": "Gravitational Potential Energy Studio",
+    "topic": "Gravitational Potential Energy (PE<sub>g</sub> = m · g · h) & Reference Heights (h = 0)",
     "dok": 3,
-    "type": "Lab & Guided Studio",
+    "type": "Guided Studio & Investigation",
     "semester": 1,
     "isFeatured": true,
-    "summary": "Welcome back from Thanksgiving Break! Students explore gravitational potential energy (PE<sub>g</sub> = m · g · h, g = 10 m/s²) and reference-height invariance in the Gravitational Potential Energy Studio (Periods 1–3), or measure their own vertical lifting work and mechanical power (P = W ÷ t) in the Staircase Mechanical Power Lab with live data and calculation auditing (Periods 0 & 4–6).",
-    "activity": "Periods 1–3: Complete all 5 parts of the Gravitational Potential Energy Studio (Reference Check, Measure, Graph It, How Much?, and Mastery Check). Periods 0 & 4–6: Collect staircase measurements and 3 timed climb trials on the 1-page lab sheet, then verify and submit data, calculations, and analysis in the Staircase Power Lab Audit webpage.",
-    "essentialQuestion": "How do height, reference levels (h = 0), and climb time shape gravitational potential energy and mechanical power?",
+    "summary": "Welcome back from Thanksgiving Break! Because of rain on our outdoor staircases, all classes are completing the Gravitational Potential Energy Studio today. Students investigate PE<sub>g</sub> = m · g · h (g = 10 m/s²), reference-height invariance (ΔPE<sub>g</sub> stays the same when h = 0 moves), hoist-tower measurements, graphing, and mystery-world gravity (Honors).",
+    "activity": "All classes (Periods 0–6): Complete all 5 parts of the Gravitational Potential Energy Studio (Reference Check, Measure, Graph It, How Much?, and Mastery Check) for 10 points. (Staircase Mechanical Power Lab postponed until stairs are dry.)",
+    "essentialQuestion": "How do mass, height, and your choice of reference level (h = 0) shape gravitational potential energy?",
     "standards": [
       "HS-PS3-1",
       "HS-PS3-2"
     ],
     "wicor": {
-      "Writing": "Explaining why ΔPE<sub>g</sub> stays identical across reference levels or why Total Work stays constant while Power increases on faster climbs.",
-      "Inquiry": "Collecting real staircase timing trials or hoist tower measurements and checking physical plausibility and math consistency.",
-      "Collaboration": "Partners time climbs safely with handrail guidance and verify measurements before auditing online.",
-      "Organization": "Recording measurements, calculations, and SI units cleanly in checked data tables.",
-      "Reading": "Reading virtual instruments (mass dial, vertical tape, PE<sub>g</sub> meter) and wattage benchmarks."
+      "Writing": "Explaining why ΔPE<sub>g</sub> stays identical across different h = 0 reference levels.",
+      "Inquiry": "Collecting hoist-tower mass, height, and PE<sub>g</sub> measurements to uncover the slope relationship and predict an untested height.",
+      "Collaboration": "Comparing reference-level shifts and graph slopes with table partners while working with individualized rig values.",
+      "Organization": "Recording measurements, calculations, and SI units cleanly in checked data tables and graphs.",
+      "Reading": "Reading virtual instruments (mass dial with loupe, vertical tape measure, and digital PE<sub>g</sub> meter)."
     },
     "bellRinger": {
       "type": "concept_chat",
@@ -5933,9 +5933,7 @@ const lessonsData = [
       "defaultDuration": 4
     },
     "links": {
-      "Gravitational Potential Energy Studio (P1–3)": "Unit_3/pe_studio/index.html",
-      "Staircase Power Lab Audit (P0, P4–6)": "Unit_3/staircase_power_lab/index.html",
-      "Staircase Power Lab Sheet (1-Page PDF)": "Unit_3/worksheets/Staircase_Power_Lab.pdf"
+      "Gravitational Potential Energy Studio (All Classes)": "Unit_3/pe_studio/index.html"
     },
     "assignments": [
       {
@@ -5944,27 +5942,11 @@ const lessonsData = [
         "typeLabel": "Interactive Studio",
         "submission": "Complete all 5 parts & Mastery Check (10 pts)",
         "actionLabel": "Open PE Studio",
-        "description": "Drag h = 0 reference heights, measure mass/height/PE_g on the hoist tower, graph your data, solve Desmos problems, and complete the Mastery Check.",
-        "status": "active"
-      },
-      {
-        "title": "Staircase Mechanical Power Lab (Audit)",
-        "url": "Unit_3/staircase_power_lab/index.html",
-        "typeLabel": "Hands-On Lab & Audit",
-        "submission": "Verify Part 1, Table 1 & Part 2 Online (10 pts)",
-        "actionLabel": "Open Power Lab Audit",
-        "description": "Enter your staircase measurements, 3 climb trials, and calculations from your lab sheet to audit data and math accuracy and submit.",
+        "description": "Drag h = 0 reference heights, measure mass/height/PE_g on the hoist tower, graph your data, solve Desmos problems, and complete the Mastery Check. Automatically adapts for Conceptual (P1–3), CP (P4–6), and Honors (P0).",
         "status": "active"
       }
     ],
-    "resources": [
-      {
-        "title": "Staircase Mechanical Power Lab — 1-Page Clipboard Sheet (PDF)",
-        "url": "Unit_3/worksheets/Staircase_Power_Lab.pdf",
-        "typeLabel": "Printable Lab Sheet",
-        "description": "1-page printable lab sheet for collecting staircase geometry, 3 timed climb paces, and power calculations before verifying online."
-      }
-    ]
+    "resources": []
   },
   {
     "day": 7,

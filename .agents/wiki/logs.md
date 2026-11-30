@@ -3,6 +3,12 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-11-30 — Unit 3 Day 6 Rain-Day Pivot: Gravitational Potential Energy Studio for All Classes
+**Patterns Updated**: `pe-studio.md`.
+**Files Updated**: `assets/lessons-data.js`, `Unit_3/outline.md`, `partials/footer.html`.
+**Notes**:
+- Postponed the outdoor Staircase Mechanical Power Lab due to rain and switched Day 6 (`2026-11-30`) on the Unit 3 dashboard and course outline to `Unit_3/pe_studio/index.html` for all classes (Periods 0–6). `Unit_3/pe_studio` already differentiates automatically across Conceptual (P1–3), CP (P4–6), and Honors (P0).
+
 ## 2026-11-29 — Staircase Mechanical Power Lab (1-Page Worksheet + Live Data & Calculation Audit)
 **Patterns Followed**: `student-app-standards.md`, `low-stress-worksheet-skill.md`, `classroom-projection-and-high-contrast-theming.md`, `firebase-auth-gotchas.md`.
 **Patterns Added**: `staircase-power-lab.md`.

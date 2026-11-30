@@ -130,15 +130,15 @@ Students transition from forces and kinematics into an energy-accounting framewo
 ### Week 2: Gravitational & Elastic Potential Energy (Nov 30 – Dec 4, 2026)
 
 #### Day 6 — Mon, Nov 30, 2026
-- **Title:** Gravitational Potential Energy Studio (P1–3) & Staircase Power Lab (P0, P4–6)
-- **Type:** Guided Studio & Hands-On Lab with Live Data Audit
+- **Title:** Gravitational Potential Energy Studio (All Classes — Rain Day Pivot)
+- **Type:** Guided Studio & Quantitative Investigation
 - **DOK:** DOK 2–3
 - **Standards:** HS-PS3-1, HS-PS3-2
 - **Essential Question:** EQ1, EQ2
 - **Lesson Focus:**
-  - *Periods 1–3:* Gravitational Potential Energy (`PE_g = m · g · h`, `g = 10 m/s²`) and `h = 0` reference-height invariance in the interactive Gravitational Potential Energy Studio.
-  - *Periods 0 & 4–6:* Real staircase mechanical power (`P = W ÷ t`, Watts & horsepower) recorded on the 1-page clipboard lab sheet and verified in real time via the Staircase Power Lab Audit webpage (flagging unit errors, pace-order errors, and math errors for student self-correction).
-- **Links:** [Gravitational Potential Energy Studio (P1–3)](pe_studio/index.html) · [Staircase Power Lab Audit (P0, P4–6)](staircase_power_lab/index.html) · [Staircase Power Lab 1-Page Sheet (PDF)](worksheets/Staircase_Power_Lab.pdf)
+  - *All Classes (P0–6):* Gravitational Potential Energy (`PE_g = m · g · h`, `g = 10 m/s²`), `h = 0` reference-height invariance (`ΔPE_g` unchanged), hoist-tower measurements, graphing, and Desmos problem solving in the interactive Gravitational Potential Energy Studio (automatically differentiated for P1–3 Conceptual, P4–6 CP, and P0 Honors Mystery-World).
+  - *Weather Note:* Outdoor Staircase Mechanical Power Lab (`staircase_power_lab/index.html`, `worksheets/Staircase_Power_Lab.pdf`) postponed due to rain.
+- **Links:** [Gravitational Potential Energy Studio (All Classes)](pe_studio/index.html)
 
 #### Day 7 — Tue, Dec 1, 2026
 - **Title:** Hooke's Law: Measuring Spring Stiffness (`k`)
