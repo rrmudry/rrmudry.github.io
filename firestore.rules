@@ -213,6 +213,37 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // 15. Broadside family naval battle (battleship/js/net.js)
+    // Players sign in anonymously (no school account). The game doc is shared; each player's
+    // ship layout lives in fleets/{uid}, readable only by that player. Anonymous users have no
+    // email, so none of the school/admin rules above ever match them.
+    match /battleship_games/{gameId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null &&
+                       request.resource.data.host.uid == request.auth.uid &&
+                       request.resource.data.uids == [request.auth.uid] &&
+                       request.resource.data.guest == null &&
+                       request.resource.data.status == 'waiting';
+      allow update: if request.auth != null && (
+        // a player in the game: who is playing never changes
+        (request.auth.uid in resource.data.uids &&
+         request.resource.data.host == resource.data.host &&
+         request.resource.data.guest == resource.data.guest &&
+         request.resource.data.uids == resource.data.uids) ||
+        // a second player claiming the open seat
+        (resource.data.status == 'waiting' && resource.data.guest == null &&
+         request.auth.uid != resource.data.host.uid &&
+         request.resource.data.guest.uid == request.auth.uid &&
+         request.resource.data.uids == [resource.data.host.uid, request.auth.uid] &&
+         request.resource.data.host == resource.data.host &&
+         request.resource.data.status == 'placing')
+      );
+      allow delete: if request.auth != null && request.auth.uid == resource.data.host.uid;
+    }
+    match /battleship_games/{gameId}/fleets/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
     // 14. Assignment Registry (catalog of interactive webapps & Classroom links; no student PII)
     match /assignment_registry/{assignmentId} {
       allow read: if isSchoolUser();

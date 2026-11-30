@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Broadside — Two-Player Fleet Battle</title>
+  <meta name="description" content="A two-player naval battle game: hide your fleet, then take turns firing across the water from separate devices." />
+  <link rel="icon" type="image/png" href="../head.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script>
+    // ?mock=1&user=NAME swaps in a local, two-tab test backend (no network).
+    if (new URLSearchParams(location.search).get('mock') === '1') document.write('<script src="js/mock-firebase.js"><\/script>');
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="world"></canvas>
+
+  <div id="topbar" class="hidden">
+    <a class="icon-btn" href="../games.html" title="All games" aria-label="All games">⌂</a>
+    <div id="status" class="status"></div>
+    <button id="muteBtn" class="icon-btn" title="Sound on/off" aria-label="Sound on/off">🔊</button>
+    <button id="leaveBtn" class="icon-btn hidden" title="Leave game" aria-label="Leave game">✕</button>
+  </div>
+
+  <!-- Boot / connecting -->
+  <section id="boot" class="panel center">
+    <h1 class="logo">BROADSIDE</h1>
+    <p id="bootMsg">Raising the anchor…</p>
+  </section>
+
+  <!-- Lobby -->
+  <section id="lobby" class="panel center hidden">
+    <h1 class="logo">BROADSIDE</h1>
+    <p class="tag">Hide your fleet. Hunt theirs. Two players, two devices.</p>
+    <label class="field">
+      <span>Your captain name</span>
+      <input id="nameInput" maxlength="16" autocomplete="off" placeholder="Captain…" />
+    </label>
+    <button id="createBtn" class="btn big primary">⚓ Start a new game</button>
+    <div class="divider"><span>or join a game</span></div>
+    <ul id="gameList" class="game-list"><li class="empty">Looking for open games…</li></ul>
+    <form id="codeForm" class="code-row">
+      <input id="codeInput" maxlength="5" autocomplete="off" placeholder="CODE" aria-label="Game code" />
+      <button class="btn">Join</button>
+    </form>
+    <p id="lobbyMsg" class="msg"></p>
+    <details class="how">
+      <summary>How to play</summary>
+      <ol>
+        <li>One captain starts a game. The other taps it in the list (or types the code) on their own device.</li>
+        <li>Each captain secretly places 5 ships on their own screen.</li>
+        <li>Take turns tapping a square on the enemy waters and pressing <b>FIRE</b>.</li>
+        <li>White buoy = miss. Fire and smoke = hit. Hit every square of a ship to sink it.</li>
+        <li>Sink the whole enemy fleet to win!</li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- Waiting for a challenger -->
+  <section id="waiting" class="panel center hidden">
+    <h2>Waiting for a challenger…</h2>
+    <p>On the other device, open this page and tap your game — or type this code:</p>
+    <div id="waitCode" class="big-code">-----</div>
+    <div class="spinner"></div>
+    <button id="cancelBtn" class="btn">Cancel</button>
+  </section>
+
+  <!-- Ship placement -->
+  <section id="placeHud" class="hud-bottom hidden">
+    <p class="hint" id="placeHint">Pick a ship, then tap the water to place it.</p>
+    <div id="tray" class="tray"></div>
+    <div class="row">
+      <button id="rotateBtn" class="btn">↻ Turn</button>
+      <button id="randomBtn" class="btn">🎲 Shuffle</button>
+      <button id="clearBtn" class="btn">Clear</button>
+      <button id="readyBtn" class="btn primary" disabled>Ready!</button>
+    </div>
+  </section>
+
+  <!-- Battle -->
+  <section id="battleHud" class="hidden">
+    <div class="fleets">
+      <div class="fleet-box"><span class="fleet-title">Your fleet</span><div id="myFleet" class="chips"></div></div>
+      <div class="fleet-box enemy"><span class="fleet-title" id="enemyTitle">Enemy fleet</span><div id="enemyFleet" class="chips"></div></div>
+    </div>
+    <div class="hud-bottom battle-controls">
+      <div class="seg">
+        <button id="viewMine" class="seg-btn">My fleet</button>
+        <button id="viewEnemy" class="seg-btn">Enemy waters</button>
+      </div>
+      <button id="fireBtn" class="btn fire" disabled>FIRE</button>
+    </div>
+  </section>
+
+  <div id="banner" class="banner"></div>
+
+  <!-- Game over -->
+  <section id="over" class="panel center hidden">
+    <h1 id="overTitle" class="logo">VICTORY</h1>
+    <p id="overMsg"></p>
+    <div class="row">
+      <button id="rematchBtn" class="btn primary">Rematch</button>
+      <button id="lobbyBtn" class="btn">Lobby</button>
+    </div>
+    <button id="lookBtn" class="btn ghost">Look at the battle</button>
+  </section>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
