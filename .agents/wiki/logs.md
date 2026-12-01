@@ -3,11 +3,22 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+<<<<<<< HEAD
 ## 2026-11-30 — Unit 3 Day 6 Rain-Day Pivot: Gravitational Potential Energy Studio for All Classes
 **Patterns Updated**: `pe-studio.md`.
 **Files Updated**: `assets/lessons-data.js`, `Unit_3/outline.md`, `partials/footer.html`.
 **Notes**:
 - Postponed the outdoor Staircase Mechanical Power Lab due to rain and switched Day 6 (`2026-11-30`) on the Unit 3 dashboard and course outline to `Unit_3/pe_studio/index.html` for all classes (Periods 0–6). `Unit_3/pe_studio` already differentiates automatically across Conceptual (P1–3), CP (P4–6), and Honors (P0).
+=======
+## 2026-11-30 — Classroom Chess Arena Open Lobby (No Google Login Required)
+**Patterns Followed**: `classroom-chess-arena.md`, `classroom-projection-and-high-contrast-theming.md`, `firebase-auth-gotchas.md`.
+**Patterns Updated**: `classroom-chess-arena.md`, `.agents/wiki/index.md`.
+**Files Updated**: `chess/index.html`, `chess/css/style.css`, `chess/js/app.js`, `chess/js/mock-firebase.js`, `firestore.rules`, `games.html`, `partials/footer.html`.
+**Notes**:
+- Removed the `@orangeusd.org` Google Sign-In gate, roster lookups, period filters, and `chess_players` leaderboard from `chess/`, rebuilding `#viewLounge` to mirror Broadside (`battleship/`): player display name (`localStorage`), **Start a New Game** with 5-letter room code Waiting Room, live **Open Games** list, 5-letter room code join form, **Live Games** watch/resume list, 15s heartbeats, auto-resume, and in-place rematch (`round` increment + swapped colors).
+- Switched online gameplay to an isolated named Firebase app (`'chess'`) with Anonymous Auth writing to a dedicated `chess_games/{code}` collection (Section 16 in `firestore.rules`), keeping legacy `chess_players` and `chess_matches` (which hold historical student PII) locked to `isSchoolUser()`/`isAdmin()`.
+- Updated `chess/js/mock-firebase.js` for anonymous two-tab testing with dot-path `update()` (`setPath`), and updated `games.html` + `partials/footer.html`.
+>>>>>>> ea75964f (Unit 3 Day 7: Rubber Band Stretch Lab (Hooke's Law))
 
 ## 2026-11-29 — Staircase Mechanical Power Lab (1-Page Worksheet + Live Data & Calculation Audit)
 **Patterns Followed**: `student-app-standards.md`, `low-stress-worksheet-skill.md`, `classroom-projection-and-high-contrast-theming.md`, `firebase-auth-gotchas.md`.
@@ -1969,3 +1980,8 @@ Append-only log tracking pattern changes across recent sessions.
 
 ## 2026-11-19 — Thanksgobbling game
 - New seasonal 3D game `thanksgobbling/`: the Gravy Boat circles an autumn town while students splat turkeys with cranberries, sweet potatoes and pumpkin pie (g = 10 m/s², real launch ballistics). Linked first on `games.html`. Checked with puppeteer play-throughs (desktop and phone landscape).
+
+## 2026-11-30 — Rubber Band Stretch Lab (`Unit_3/hookes_law_lab/`)
+- Created Unit 3 Day 7 hands-on data-gathering & analysis webapp (`unit3_day7_hookes_law_lab`) tailored for Size #18 rubber bands, cm rulers, and `0–5 N` / `0–10 N` / `0–20 N` spring scales, modeled on `work_studio` and `pe_studio`.
+- Built companion teacher monitor (`admin/hookes_law_lab_monitor.html`), added `unit3_day7_hookes_law_lab` to `admin/sprint_progress_3d.html`, updated Unit 3 Day 7 in `assets/lessons-data.js` and `Unit_3/outline.md`, and added `patterns/hookes-law-lab.md`.
+- Switched `Unit_3/hookes_law_lab/` from pull-to-stretch to pull-to-safe-force (`0.5–2.5 N` for 1 band, `1.0–3.0 N` for 2 bands, `3.0 N` for 3-band test) and measure stretch on the ruler, preventing snapped Size #18 bands while preserving 3-tier differentiation and `F` (y) vs. `x` (x) graphing.

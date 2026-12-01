@@ -5952,41 +5952,44 @@ const lessonsData = [
     "day": 7,
     "date": "2026-12-01",
     "unit": 3,
-    "title": "Hooke's Law: Measuring Spring Stiffness (k)",
-    "topic": "Spring Force & Stretch Distance (F<sub>s</sub> = k · x) from Lab Graphs",
+    "title": "Hooke's Law: Rubber Band Stretch Lab",
+    "topic": "Spring Force & Stretch Distance (F<sub>s</sub> = k · x) with Size #18 Rubber Bands",
     "dok": 3,
     "type": "Lab Activity",
     "semester": 1,
     "isFeatured": true,
-    "summary": "Unlike gravity near Earth's surface, a stretched spring does not pull with a constant force—the farther you stretch it from its resting length L<sub>0</sub>, the harder it pulls back. Measuring stretch Δx against hanging weight F = m · g lets you determine a spring's unique stiffness constant k (N/m) directly from the slope of an F vs. x graph.",
-    "activity": "Spring Calibration Lab: Hang calibrated masses (100 g to 500 g, weight calculated via g = 10 m/s²) from two color-coded springs, read extension length Δx cleanly to the nearest millimeter without parallax, convert centimeters to meters, plot Force (N) vs. Stretch (m), and calculate each spring's stiffness constant k within ±10% tolerance.",
-    "essentialQuestion": "How can we measure and graph the stiffness constant (k) that distinguishes a soft pen spring from a heavy car shock coil?",
+    "summary": "Unlike gravity near Earth's surface, a stretched rubber band does not pull with a constant force—the farther you stretch it from its resting length L<sub>0</sub>, the harder it pulls back. Using identical Size #18 rubber bands and spring scales, students pull gently to safe target forces (0.5–2.5 N), measure stretch x = L − L<sub>0</sub> on a ruler, compare 1 vs. 2 bands side-by-side, graph Force (N) vs. Stretch (m), and test an untested 3.0 N prediction live.",
+    "activity": "Rubber Band Stretch Lab (Unit_3/hookes_law_lab/index.html): Complete all 5 guided parts step by step—(1) Setup (safety check, choose 0–5 N / 0–10 N / 0–20 N scale, measure resting L<sub>0</sub>), (2) Measure (5 gentle force trials with 1 Size #18 band + 3 trials with 2 bands side-by-side, auditing cm → m and N vs. g), (3) Graph & Stiffness (plot your own points and find k<sub>1</sub> and k<sub>2</sub>; Honors adds end-to-end series k<sub>s</sub> and triangle area), (4) Predict & Test an untested 3.0 N pull (1 band for P1–6, 3 bands in 2 simple steps for P0), and (5) Mastery Check.",
+    "essentialQuestion": "How does the stretch of a rubber band relate to the pulling force, and how can we measure stiffness (k) to predict forces for multiple bands?",
     "standards": [
       "HS-PS3-1",
       "HS-PS3-2"
     ],
     "wicor": {
-      "Writing": "Explaining why subtracting resting length L<sub>0</sub> gives stretch x rather than total length.",
-      "Inquiry": "Collecting hanging-mass stretch data across five loads to uncover a linear Force–Stretch law.",
-      "Collaboration": "Partners verify zero-parallax meterstick alignment before recording every trial.",
-      "Organization": "Logging grams → kg → Newtons and cm → m cleanly in a calibration data table.",
-      "Reading": "Reading slope (rise over run = N/m) off a Force vs. Stretch scatter plot."
+      "Writing": "Explaining why subtracting resting length L<sub>0</sub> gives stretch x rather than total length and why steeper F vs. x lines mean stiffer bands.",
+      "Inquiry": "Collecting real Size #18 rubber band + spring scale measurements across 1-band and 2-band configurations and testing a 3-band prediction.",
+      "Collaboration": "Partners anchor the band flat along a cm ruler, ease scales back safely to 0 N, and verify readings together.",
+      "Organization": "Logging total length L (cm), stretch x (cm and m), and Force (N) cleanly in an auto-audited data table.",
+      "Reading": "Reading spring scale Newtons (not grams) and slope k = ΔF ÷ Δx (N/m) off a Force vs. Stretch graph."
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "A spring rests at 12 cm long with no weight. When you hang a 0.4 kg mass (weight = 4 N), it stretches to 20 cm long. What is x (stretch in meters), and what is k?",
-      "explanation": "Stretch is Δx = 20 cm - 12 cm = 8 cm = 0.08 m. Spring constant k = F ÷ x = 4 N ÷ 0.08 m = 50 N/m.",
+      "promptQuestion": "If 1 Size #18 rubber band takes 2 N to stretch 10 cm, how much force will 2 identical bands side-by-side take to stretch the same 10 cm? What if you loop them end-to-end?",
+      "explanation": "Side-by-side (parallel), each band stretches 10 cm and pulls with 2 N, giving 4 N total (twice the stiffness). End-to-end (series), each band only stretches half as far (5 cm), so the chain pulls with about 1 N (half the stiffness).",
       "defaultDuration": 3
     },
-    "links": {},
+    "links": {
+      "Interactive: Rubber Band Stretch Lab": "Unit_3/hookes_law_lab/index.html"
+    },
     "assignments": [
       {
-        "title": "Hooke's Law Spring Calibration Lab",
-        "typeLabel": "Quantitative Lab",
-        "submission": "2 Graphed Springs + Verified k (N/m) Within ±10%",
-        "actionLabel": "Planned Activity",
-        "description": "Hang 100–500 g masses on two springs, measure stretch in meters, plot F vs. x, and find spring stiffness k.",
-        "status": "planned"
+        "title": "Rubber Band Stretch Lab (Hooke's Law)",
+        "typeLabel": "Guided Inquiry Lab",
+        "submission": "Guided Setup, Measure, Graph, 3-Band Test & Mastery Check",
+        "actionLabel": "Open Stretch Lab",
+        "url": "Unit_3/hookes_law_lab/index.html",
+        "description": "Measure Size #18 rubber band stretch with a ruler and spring scale, graph Force vs. Stretch, compare 1 vs. 2 bands, and test a 3-band prediction.",
+        "status": "active"
       }
     ],
     "resources": []

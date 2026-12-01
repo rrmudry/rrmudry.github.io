@@ -141,19 +141,19 @@ Students transition from forces and kinematics into an energy-accounting framewo
 - **Links:** [Gravitational Potential Energy Studio (All Classes)](pe_studio/index.html)
 
 #### Day 7 — Tue, Dec 1, 2026
-- **Title:** Hooke's Law: Measuring Spring Stiffness (`k`)
-- **Type:** Lab Activity (Quantitative Graphing)
+- **Title:** Hooke's Law: Rubber Band Stretch Lab
+- **Type:** Lab Activity (Hands-On Data Gathering & Step-by-Step Web App)
 - **DOK:** DOK 2–3
 - **Standards:** HS-PS3-1, HS-PS3-2
 - **Essential Question:** EQ2
-- **Bell-Ringer:** Why is a car suspension coil so much harder to compress 1 cm than a click-pen spring? What single number compares their stiffness?
-- **Lesson Focus:** Establish Hooke's Law (`F_s = k · x`), distinguish spring stretch `x = L - L₀` from total spring length `L`, and extract spring constant `k` (`N/m`) from the slope of an `F` vs. `x` graph.
-- **Activity & Completion Requirement:** *Spring Calibration Lab* — students hang slotted masses (`100 g` to `500 g`, converted using `F = m · 10`) on two color-coded springs, measure stretch `Δx` in meters (ruler reading to nearest millimeter), plot `F` vs. `x`, and report measured `k` (`N/m`) within ±10% tolerance.
+- **Bell-Ringer:** If 1 Size #18 rubber band takes `2 N` to stretch `10 cm`, how much force will 2 identical bands side-by-side take to stretch `10 cm`? What if you loop them end-to-end?
+- **Lesson Focus:** Establish Hooke's Law (`F_s = k · x`), distinguish stretch `x = L - L₀` from total length `L`, measure stiffness `k` (`N/m`) from an `F` vs. `x` graph by pulling Size #18 rubber bands to safe target forces (`0.5–2.5 N`) on spring scales (`0–5 N`, `0–10 N`, or `0–20 N`) and reading stretch on a ruler, and see how parallel bands multiply stiffness.
+- **Activity & Completion Requirement:** *Rubber Band Stretch Lab* (`Unit_3/hookes_law_lab/index.html`, 10 pts) — students follow a 5-part guided bench flow: (1) Setup (safety check, scale selection, measure resting `L₀` at `0 N`), (2) Measure 5 gentle force trials of 1 band (`0.5–2.5 N`) and 3 trials of 2 bands side-by-side (`1.0–3.0 N`) with live unit/scale auditing (`cm → m`, `L - L₀`), (3) Graph & Stiffness on `F` vs. `x`, (4) Predict & Test an untested `3.0 N` pull live on their ruler & spring scale, and (5) 5-question Mastery Check.
 - **Differentiation:**
-  - *P1–3:* Pre-scaled meter-ruler overlay (`cm` → `m` chart provided) and 4-point grid graph to count `ΔF / Δx` rise-over-run.
-  - *P4–6:* Full metric conversion (`g → kg`, `cm → m`), scatter plot, and slope calculation for `k`.
-  - *P0:* Compare stiffer vs. softer springs plus two springs placed in parallel vs. series, predicting combined `k_eff`.
-- **Links:** None yet
+  - *P1–3:* First hint auto-opened; reads the `2×` force → `2×` stretch pattern and 2-band multiplier directly from their table and graph with no division, and predicts 1 band at `3.0 N` by doubling their `1.5 N` row.
+  - *P4–6:* Clicks two far-apart points to compute `k₁ = ΔF ÷ Δx` and `k₂ = ΔF ÷ Δx` in Desmos, reads an untested stretch off the line, and predicts 1 band at `3.0 N` using `x = F ÷ k`.
+  - *P0:* Adds 2 identical bands looped end-to-end (series at `0.5, 1.0 N`, `k_s ≈ ½ · k₁`), computes the shaded triangle area (`½ · x · F`) in Joules, and predicts 3 bands side-by-side at `3.0 N` in two clean steps (`k₃ = 3 × k`, then `x = F ÷ k₃`).
+- **Links:** [Rubber Band Stretch Lab](hookes_law_lab/index.html)
 
 #### Day 8 — Wed, Dec 2, 2026
 - **Title:** Elastic Potential Energy (`PE_s = ½ · k · x²`)
