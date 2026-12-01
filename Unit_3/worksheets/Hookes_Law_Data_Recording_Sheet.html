@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Unit 3: Rubber Band Stretch Lab — Data Recording Sheet</title>
+  <style>
+    @page {
+      size: letter portrait;
+      margin: 0.35in 0.45in;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+      line-height: 1.25;
+      font-size: 9pt;
+      font-variant-numeric: normal;
+      font-feature-settings: "zero" 0;
+    }
+
+    @media screen {
+      body {
+        background: #cbd5e1;
+        padding: 18px 0;
+      }
+      .worksheet-page {
+        background: #ffffff;
+        width: 8.5in;
+        height: 10.95in;
+        max-height: 10.95in;
+        margin: 0 auto 20px auto;
+        padding: 0.35in 0.45in;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.22);
+      }
+      .print-toolbar {
+        max-width: 8.5in;
+        margin: 0 auto 12px auto;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .print-btn {
+        background: #0f172a;
+        color: #ffffff;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 800;
+        font-size: 9.5pt;
+        cursor: pointer;
+      }
+    }
+    @media print {
+      .print-toolbar { display: none !important; }
+      .worksheet-page {
+        width: 100%;
+        height: 10.25in;
+        max-height: 10.25in;
+        padding: 0;
+        margin: 0;
+      }
+    }
+
+    .worksheet-page {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    sub, sup {
+      font-size: 0.74em;
+      line-height: 0;
+      font-weight: 700;
+    }
+
+    .sheet-header {
+      border-bottom: 2.2px solid #0f172a;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 5px;
+    }
+    .header-title {
+      font-size: 14pt;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 0;
+    }
+    .header-sub {
+      font-size: 7.8pt;
+      font-weight: 800;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-top: 2px;
+    }
+    .ngss-pill {
+      font-size: 8pt;
+      font-weight: 800;
+      border: 1.5px solid #0f172a;
+      background: #f8fafc;
+      padding: 2px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .student-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 9pt;
+      font-weight: 700;
+    }
+    .meta-item {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .write-line {
+      display: inline-block;
+      border-bottom: 1.4px solid #0f172a;
+      height: 1em;
+    }
+
+    .backup-note {
+      background: #f1f5f9;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 8.3pt;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .section {
+      margin-bottom: 6px;
+    }
+    .sec-head {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 8.8pt;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px 4px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sec-head span.sec-sub {
+      font-weight: 600;
+      font-size: 7.8pt;
+      color: #e2e8f0;
+    }
+    .sec-body {
+      border: 1.2px solid #0f172a;
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+      padding: 6px 8px;
+    }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      font-size: 8.6pt;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .box-field {
+      border: 1.2px solid #475569;
+      border-radius: 4px;
+      padding: 5px 8px;
+      background: #f8fafc;
+      font-size: 8.8pt;
+      font-weight: 700;
+    }
+    .box-field small {
+      display: block;
+      font-weight: 500;
+      color: #475569;
+      font-size: 7.6pt;
+      margin-top: 2px;
+    }
+
+    .conv-strip {
+      font-size: 8.2pt;
+      font-weight: 700;
+      color: #1e293b;
+      background: #f8fafc;
+      border: 1px dashed #64748b;
+      border-radius: 4px;
+      padding: 3px 7px;
+      margin-bottom: 5px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.8pt;
+    }
+    table.data-table th, table.data-table td {
+      border: 1.1px solid #0f172a;
+      padding: 4px 6px;
+      text-align: center;
+    }
+    table.data-table th {
+      background: #e2e8f0;
+      font-weight: 800;
+      font-size: 8.2pt;
+      line-height: 1.15;
+    }
+    table.data-table td {
+      height: 0.30in;
+      font-weight: 700;
+    }
+    table.data-table td.blank-cell {
+      background: #ffffff;
+    }
+    table.data-table.compact td {
+      height: 0.27in;
+    }
+
+    .predict-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .predict-box {
+      border: 1.2px solid #0f172a;
+      border-radius: 4px;
+      padding: 5px 7px;
+      min-height: 0.56in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 8.2pt;
+      font-weight: 700;
+    }
+    .predict-box .p-val {
+      font-size: 9pt;
+      font-weight: 600;
+      text-align: right;
+      color: #334155;
+      margin-top: 10px;
+    }
+
+    .honors-tag {
+      background: #334155;
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 7.5pt;
+      font-weight: 800;
+      margin-left: 6px;
+    }
+
+    .sheet-footer {
+      border-top: 1.2px solid #94a3b8;
+      padding-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.8pt;
+      font-weight: 700;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <button class="print-btn" onclick="window.print()">🖨️ Print 1-Page Data Sheet</button>
+  </div>
+
+  <div class="worksheet-page">
+    <div>
+      <!-- Header -->
+      <header class="sheet-header">
+        <div class="header-top">
+          <div>
+            <h1 class="header-title">Rubber Band Stretch Lab — Data Recording Sheet</h1>
+            <div class="header-sub">UNIT 3: WORK &amp; ENERGY • DAY 7 (HOOKE'S LAW: <span style="text-transform:none;">F<sub>s</sub> = k · x</span>) • OFFLINE BACKUP SHEET</div>
+          </div>
+          <div class="ngss-pill">HS-PS3-1 · HS-PS3-2</div>
+        </div>
+        <div class="student-meta">
+          <div class="meta-item">Name: <span class="write-line" style="width: 2.35in;"></span></div>
+          <div class="meta-item">Partner: <span class="write-line" style="width: 1.65in;"></span></div>
+          <div class="meta-item">Period: <span class="write-line" style="width: 0.45in;"></span></div>
+          <div class="meta-item">Date: <span class="write-line" style="width: 0.85in;"></span></div>
+        </div>
+      </header>
+
+      <div class="backup-note">
+        <strong>Dead Chromebook Backup:</strong> Record every measurement below with your partner during class. As soon as your Chromebook is charged, enter these exact numbers into <strong>Rubber Band Stretch Lab</strong> on Google Classroom to complete your graph and Mastery Check.
+      </div>
+
+      <!-- Part 1: Setup -->
+      <section class="section">
+        <div class="sec-head">
+          <span>PART 1 — SETUP, SAFETY &amp; RESTING LENGTH (L<sub>0</sub>)</span>
+          <span class="sec-sub">Size #18 Rubber Bands</span>
+        </div>
+        <div class="sec-body">
+          <div class="check-row">
+            <span>☐ Safety goggles on</span>
+            <span>☐ Scale zeroed at 0 N</span>
+            <span>☐ Reading <strong>Newtons (N)</strong> side (NOT grams)</span>
+            <span><strong>Scale used:</strong> ☐ 0–5 N &nbsp; ☐ 0–10 N &nbsp; ☐ 0–30 N</span>
+          </div>
+          <div class="setup-grid">
+            <div class="box-field">
+              Resting Length L<sub>0</sub> (at 0 N, just taut) = <span class="write-line" style="width: 0.7in;"></span> cm
+              <small>Measure 1 unstretched #18 band on your ruler (typically 6–10 cm).</small>
+            </div>
+            <div class="box-field">
+              Prediction (2 bands side-by-side, same stretch):
+              <small style="color:#0f172a; font-weight:700; margin-top:4px;">☐ ~2× the force &nbsp;&nbsp; ☐ Same force &nbsp;&nbsp; ☐ Half the force</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Part 2A: Table 1 -->
+      <section class="section">
+        <div class="sec-head">
+          <span>PART 2A — TABLE 1: 1 RUBBER BAND (5 GENTLE PULLS)</span>
+          <span class="sec-sub">Pull gently to each target N, hold steady, read L in cm</span>
+        </div>
+        <div class="sec-body">
+          <div class="conv-strip">📏 Unit Rule: <strong>x (cm) = L − L<sub>0</sub></strong> &nbsp;|&nbsp; <strong>100 cm = 1 m</strong> → divide cm by 100 (example: 5 cm = 0.05 m)</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 12%;">Trial</th>
+                <th style="width: 19%;">Target Force F<sub>1</sub> (N)</th>
+                <th style="width: 23%;">Total Length L (cm)<br><span style="font-weight:500;">(read straight off ruler)</span></th>
+                <th style="width: 23%;">Stretch x (cm)<br><span style="font-weight:500;">(x = L − L<sub>0</sub>)</span></th>
+                <th style="width: 23%;">Stretch x (m)<br><span style="font-weight:500;">(x in cm ÷ 100)</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>0.5 N</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td></tr>
+              <tr><td>2</td><td>1.0 N</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td></tr>
+              <tr><td>3</td><td>1.5 N</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td></tr>
+              <tr><td>4</td><td>2.0 N</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td></tr>
+              <tr><td>5</td><td>2.5 N</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Part 2B: Table 2 -->
+      <section class="section">
+        <div class="sec-head">
+          <span>PART 2B — TABLE 2: 2 BANDS SIDE-BY-SIDE (PARALLEL, 3 PULLS)</span>
+          <span class="sec-sub">Hook 2 identical bands evenly at both ends</span>
+        </div>
+        <div class="sec-body">
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th style="width: 12%;">Trial</th>
+                <th style="width: 19%;">Target Force F<sub>2</sub> (N)</th>
+                <th style="width: 23%;">Total Length L (cm)</th>
+                <th style="width: 23%;">Stretch x (cm) = L − L<sub>0</sub></th>
+                <th style="width: 23%;">Stretch x (m) = cm ÷ 100</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>1.0 N</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td></tr>
+              <tr><td>2</td><td>2.0 N</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td></tr>
+              <tr><td>3</td><td>3.0 N</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Part 2C: Honors Series -->
+      <section class="section">
+        <div class="sec-head">
+          <span>PART 2C — 2 BANDS LOOPED END-TO-END (SERIES) <span class="honors-tag">PERIOD 0 HONORS ONLY</span></span>
+          <span class="sec-sub">Loop 2 bands into one chain</span>
+        </div>
+        <div class="sec-body">
+          <div style="font-size: 8.6pt; font-weight: 700; margin-bottom: 4px;">
+            Resting Chain Length L<sub>0,series</sub> (at 0 N, just taut) = <span class="write-line" style="width: 0.75in;"></span> cm
+          </div>
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th style="width: 14%;">Trial</th>
+                <th style="width: 22%;">Target Force F<sub>s</sub> (N)</th>
+                <th style="width: 32%;">Total Chain Length L<sub>s</sub> (cm)</th>
+                <th style="width: 32%;">Stretch x<sub>s</sub> (m) = (L<sub>s</sub> − L<sub>0,series</sub>) ÷ 100</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>0.5 N</td><td class="blank-cell"></td><td class="blank-cell"></td></tr>
+              <tr><td>2</td><td>1.0 N</td><td class="blank-cell"></td><td class="blank-cell"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Part 3: Predict & Test at 3.0 N -->
+      <section class="section" style="margin-bottom: 0;">
+        <div class="sec-head">
+          <span>PART 3 — TEST PULL AT 3.0 N (FOR PREDICT &amp; TEST STEP)</span>
+          <span class="sec-sub">P1–6: 1 Band at 3.0 N &nbsp;|&nbsp; P0 Honors: 3 Bands Side-by-Side at 3.0 N</span>
+        </div>
+        <div class="sec-body">
+          <div class="predict-grid">
+            <div class="predict-box">
+              <span>1. Measured Total Length L at 3.0 N</span>
+              <span class="p-val">L = ____________ cm</span>
+            </div>
+            <div class="predict-box">
+              <span>2. Measured Stretch x<sub>real</sub> (L − L<sub>0</sub>)</span>
+              <span class="p-val">x<sub>real</sub> = ____________ cm</span>
+            </div>
+            <div class="predict-box">
+              <span>3. Measured Stretch x<sub>real</sub> in Meters</span>
+              <span class="p-val">x<sub>real</sub> = ____________ m</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>P307-D • Rubber Band Stretch Lab Data Recording Sheet</span>
+      <span>Enter online at: rrmudry.github.io/Unit_3/hookes_law_lab/</span>
+    </footer>
+  </div>
+</body>
+</html>

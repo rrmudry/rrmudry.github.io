@@ -130,7 +130,7 @@
     const scales = [
       { max: 5, label: '0 – 5 N', sub: 'Best for 1 band (fine marks)', targets: '0.5, 1.0, 1.5, 2.0, 2.5 N' },
       { max: 10, label: '0 – 10 N', sub: 'Standard classroom scale', targets: '0.5, 1.0, 1.5, 2.0, 2.5 N' },
-      { max: 20, label: '0 – 20 N', sub: 'Heavy-duty spring scale', targets: '0.5, 1.0, 1.5, 2.0, 2.5 N' }
+      { max: 30, label: '0 – 30 N', sub: 'Heavy-duty classroom scale', targets: '0.5, 1.0, 1.5, 2.0, 2.5 N' }
     ];
     let s = text(380, 52, 'Tap the spring scale at your lab station', 'fl-title');
     s += text(380, 82, 'Check the highest Newton (N) number printed on your scale.', 'sv-small fl-dim');

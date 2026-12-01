@@ -53,8 +53,8 @@ describe('force-first real Size #18 data audits', () => {
     expect(ok.ok).toBe(true);
   });
 
-  test('sampleData stays safely within a 30 cm ruler across 5, 10, 20 N scales', () => {
-    TIERS.forEach(tier => [5, 10, 20].forEach(scaleMax => {
+  test('sampleData stays safely within a 30 cm ruler across 5, 10, 20, 30 N scales', () => {
+    TIERS.forEach(tier => [5, 10, 20, 30].forEach(scaleMax => {
       const s = HL.sampleData(tier, scaleMax);
       s.table1.forEach(r => {
         expect(r.L).toBeLessThanOrEqual(26);

@@ -34,7 +34,8 @@
   const SCALE_TARGETS = {
     5:  { one: [0.5, 1.0, 1.5, 2.0, 2.5], two: [1.0, 2.0, 3.0], series: [0.5, 1.0], test1: 3.0, test3: 3.0 },
     10: { one: [0.5, 1.0, 1.5, 2.0, 2.5], two: [1.0, 2.0, 3.0], series: [0.5, 1.0], test1: 3.0, test3: 3.0 },
-    20: { one: [0.5, 1.0, 1.5, 2.0, 2.5], two: [1.0, 2.0, 3.0], series: [0.5, 1.0], test1: 3.0, test3: 3.0 }
+    20: { one: [0.5, 1.0, 1.5, 2.0, 2.5], two: [1.0, 2.0, 3.0], series: [0.5, 1.0], test1: 3.0, test3: 3.0 },
+    30: { one: [0.5, 1.0, 1.5, 2.0, 2.5], two: [1.0, 2.0, 3.0], series: [0.5, 1.0], test1: 3.0, test3: 3.0 }
   };
   const targetsFor = scaleMax => SCALE_TARGETS[scaleMax] || SCALE_TARGETS[10];
   const testForceFor = (state, tier) => {

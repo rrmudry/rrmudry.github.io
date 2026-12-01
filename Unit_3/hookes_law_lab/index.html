@@ -1138,7 +1138,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   const SCALE_TARGETS = {
     5:  { one: [0.5, 1.0, 1.5, 2.0, 2.5], two: [1.0, 2.0, 3.0], series: [0.5, 1.0], test1: 3.0, test3: 3.0 },
     10: { one: [0.5, 1.0, 1.5, 2.0, 2.5], two: [1.0, 2.0, 3.0], series: [0.5, 1.0], test1: 3.0, test3: 3.0 },
-    20: { one: [0.5, 1.0, 1.5, 2.0, 2.5], two: [1.0, 2.0, 3.0], series: [0.5, 1.0], test1: 3.0, test3: 3.0 }
+    20: { one: [0.5, 1.0, 1.5, 2.0, 2.5], two: [1.0, 2.0, 3.0], series: [0.5, 1.0], test1: 3.0, test3: 3.0 },
+    30: { one: [0.5, 1.0, 1.5, 2.0, 2.5], two: [1.0, 2.0, 3.0], series: [0.5, 1.0], test1: 3.0, test3: 3.0 }
   };
   const targetsFor = scaleMax => SCALE_TARGETS[scaleMax] || SCALE_TARGETS[10];
   const testForceFor = (state, tier) => {
@@ -1929,7 +1930,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const scales = [
       { max: 5, label: '0 – 5 N', sub: 'Best for 1 band (fine marks)', targets: '0.5, 1.0, 1.5, 2.0, 2.5 N' },
       { max: 10, label: '0 – 10 N', sub: 'Standard classroom scale', targets: '0.5, 1.0, 1.5, 2.0, 2.5 N' },
-      { max: 20, label: '0 – 20 N', sub: 'Heavy-duty spring scale', targets: '0.5, 1.0, 1.5, 2.0, 2.5 N' }
+      { max: 30, label: '0 – 30 N', sub: 'Heavy-duty classroom scale', targets: '0.5, 1.0, 1.5, 2.0, 2.5 N' }
     ];
     let s = text(380, 52, 'Tap the spring scale at your lab station', 'fl-title');
     s += text(380, 82, 'Check the highest Newton (N) number printed on your scale.', 'sv-small fl-dim');
@@ -2969,7 +2970,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const btns = [
         [5, '0 – 5 N', 'Best for 1 band'],
         [10, '0 – 10 N', 'Standard scale'],
-        [20, '0 – 20 N', 'Heavy-duty scale']
+        [30, '0 – 30 N', 'Heavy-duty scale']
       ].map(([v, lbl, sub]) => `<button type="button" class="scale-btn ${sc === v ? 'on' : ''}" data-scale-btn="${v}"><strong>${lbl}</strong><small>${sub}</small></button>`).join('');
       return A.title('Which spring scale is at your table?')
         + '<p class="task-body">Look at the Newtons (N) side of your scale and pick its maximum reading. This keeps your stretch targets inside a safe, readable range.</p>'

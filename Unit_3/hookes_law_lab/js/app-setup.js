@@ -43,7 +43,7 @@
       const btns = [
         [5, '0 – 5 N', 'Best for 1 band'],
         [10, '0 – 10 N', 'Standard scale'],
-        [20, '0 – 20 N', 'Heavy-duty scale']
+        [30, '0 – 30 N', 'Heavy-duty scale']
       ].map(([v, lbl, sub]) => `<button type="button" class="scale-btn ${sc === v ? 'on' : ''}" data-scale-btn="${v}"><strong>${lbl}</strong><small>${sub}</small></button>`).join('');
       return A.title('Which spring scale is at your table?')
         + '<p class="task-body">Look at the Newtons (N) side of your scale and pick its maximum reading. This keeps your stretch targets inside a safe, readable range.</p>'
