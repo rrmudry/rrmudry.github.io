@@ -2,317 +2,3623 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Terminal Velocity: Skydive Academy • Mr. Mudry’s Physics</title>
-  <link rel="icon" type="image/png" href="../head.png">
-  <link rel="stylesheet" href="../assets/theme.css">
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terminal Velocity Lab • Mr. Mudry’s Physics</title>
+  <meta name="description" content="Investigate how mass and drag area affect terminal velocity. Measure airspeed and drag force, plot v-t and F-t graphs, and balance free-body diagrams.">
+  <link rel="icon" type="image/svg+xml" href="../assets/unit2-favicon.svg">
+  <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
+  <script>
+    try {
+      if (localStorage.getItem('tvlab_theme') === 'dark') document.documentElement.classList.add('theme-dark');
+      if (localStorage.getItem('tvlab_big') === 'on') document.documentElement.classList.add('big');
+    } catch (e) { /* storage blocked */ }
+    window.tvFit = function () {
+      var root = document.documentElement, rem = parseFloat(getComputedStyle(root).fontSize) || 16;
+      var tall = window.innerHeight / rem, wide = window.innerWidth > 900;
+      root.classList.toggle('compact', wide && tall <= 75);
+      root.classList.toggle('short', wide && tall <= 43.75);
+    };
+    window.tvFit();
+    window.addEventListener('resize', window.tvFit);
+    document.addEventListener('DOMContentLoaded', window.tvFit);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+/* === skydiving-game/css/style.css === */
+/* Terminal Velocity Lab — High-Contrast Light Mode default (WCAG AAA), Dark Mode, Projector Big Mode, Chromebook 1366x768 & 1366x650 fit */
+:root {
+  --page: #f1f5f9;
+  --card: #ffffff;
+  --subcard: #f8fafc;
+  --line: #cbd5e1;
+  --line-2: #94a3b8;
+  --ink: #0f172a;
+  --muted: #334155;
+  --blue: #0284c7;
+  --blue-soft: #e0f2fe;
+  --green: #059669;
+  --green-soft: #d1fae5;
+  --amber: #d97706;
+  --amber-soft: #fef3c7;
+  --red: #dc2626;
+  --red-soft: #fee2e2;
+  --purple: #7c3aed;
+  --c-fg: #dc2626;
+  --c-vt: #0284c7;
+  --c-fd: #059669;
+  --c-a: #7c3aed;
+  --sky-top: #e0f2fe;
+  --sky-bot: #f8fafc;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  font-size: 16px;
+}
+
+html.theme-dark {
+  --page: #070d19;
+  --card: #0f172a;
+  --subcard: #162033;
+  --line: #1e293b;
+  --line-2: #334155;
+  --ink: #f8fafc;
+  --muted: #cbd5e1;
+  --blue: #38bdf8;
+  --blue-soft: #0c2d48;
+  --green: #34d399;
+  --green-soft: #064e3b;
+  --amber: #fbbf24;
+  --amber-soft: #451a03;
+  --red: #f87171;
+  --red-soft: #450a0a;
+  --purple: #c4b5fd;
+  --c-fg: #f87171;
+  --c-vt: #38bdf8;
+  --c-fd: #34d399;
+  --c-a: #c4b5fd;
+  --sky-top: #0c192c;
+  --sky-bot: #0f172a;
+}
+
+html.big {
+  font-size: clamp(16px, min(2.35vh, 1.15vw), 21px);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.muted { color: var(--muted); }
+.small { font-size: 0.78rem; }
+.strong { font-weight: 700; }
+.err { color: var(--red); font-weight: 700; }
+.c-fg { color: var(--c-fg); }
+.c-vt { color: var(--c-vt); }
+.c-fd { color: var(--c-fd); }
+.c-a { color: var(--c-a); }
+
+/* Header */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 1rem;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.brand { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+.brand h1 { margin: 0; font-size: 1.08rem; font-weight: 800; line-height: 1.15; }
+.badge {
+  width: 2.2rem; height: 2.2rem; border-radius: 0.55rem;
+  background: linear-gradient(135deg, #0284c7, #1d4ed8);
+  color: #fff; display: grid; place-items: center; font-size: 1.2rem; flex: none;
+}
+.top-right { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; justify-content: flex-end; }
+.chip {
+  font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line-2); border-radius: 0.45rem;
+  padding: 0.28rem 0.55rem; cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.chip:hover { border-color: var(--blue); }
+.chip.on { background: var(--blue-soft); border-color: var(--blue); }
+.chip.score { background: var(--green-soft); border-color: var(--green); cursor: default; }
+.chip.cert-chip { background: var(--amber-soft); border-color: var(--amber); }
+
+/* Full-screen banner */
+.fs-banner {
+  display: flex; align-items: center; gap: 0.75rem; justify-content: center;
+  padding: 0.35rem 1rem; background: var(--amber-soft); border-bottom: 1px solid var(--amber);
+  font-weight: 700; font-size: 0.85rem; color: var(--ink);
+}
+.fs-banner[hidden] { display: none; }
+.fs-banner .btn { padding: 0.22rem 0.65rem; font-size: 0.8rem; }
+.fs-x { background: none; border: 0; font: inherit; font-size: 1rem; cursor: pointer; color: inherit; }
+
+/* Main 4-card grid */
+.lab {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  max-width: 105rem;
+  width: 100%;
+  margin: 0 auto;
+  grid-template-columns: 19.25rem minmax(0, 1fr) 23.5rem;
+  grid-template-rows: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  grid-template-areas:
+    "setup sim data"
+    "setup shows data";
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  padding: 0.75rem 0.9rem;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.card h2 {
+  margin: 0 0 0.45rem;
+  font-size: 0.98rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+}
+.num {
+  width: 1.6rem; height: 1.6rem; border-radius: 0.42rem;
+  background: var(--blue); color: #fff;
+  display: inline-grid; place-items: center; font-size: 0.85rem; flex: none;
+}
+html.theme-dark .num { color: #070d19; }
+.green-num { background: var(--green); }
+
+.setup { grid-area: setup; gap: 0.5rem; overflow: hidden; }
+.sim { grid-area: sim; }
+.data { grid-area: data; overflow-y: auto; }
+.shows { grid-area: shows; gap: 0.35rem; }
+
+/* Setup controls */
+.setup-head { display: flex; flex-direction: column; gap: 0.4rem; }
+.setup-head h2 { margin: 0; }
+.mode-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+.mach {
+  font: inherit; font-weight: 800; font-size: 0.9rem; color: var(--ink);
+  background: var(--subcard); border: 2px solid var(--line); border-radius: 0.65rem;
+  padding: 0.38rem 0.35rem; cursor: pointer;
+}
+.mach.on { border-color: var(--blue); background: var(--blue-soft); }
+
+.ctl { display: flex; flex-direction: column; gap: 0.3rem; }
+.ctl[hidden] { display: none; }
+.slider-row { display: flex; align-items: center; gap: 0.55rem; }
+.slider-row label { font-size: 0.84rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.slider-row input { flex: 1; accent-color: var(--blue); }
+.slider-row b { min-width: 3.4rem; text-align: right; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.lock-note { margin: 0; font-size: 0.8rem; color: var(--muted); }
+
+.posture-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+.pos-btn {
+  font: inherit; font-size: 0.82rem; font-weight: 800; color: var(--ink);
+  background: var(--subcard); border: 2px solid var(--line); border-radius: 0.55rem;
+  padding: 0.34rem 0.4rem; cursor: pointer;
+}
+.pos-btn.on { border-color: var(--blue); background: var(--blue-soft); }
+.pos-btn:disabled, .mach:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn {
+  font: inherit; font-weight: 800; border-radius: 0.55rem;
+  padding: 0.48rem 0.75rem; cursor: pointer; border: 2px solid transparent;
+  transition: transform 0.08s ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-green { background: var(--green); color: #fff; }
+.btn-amber { background: var(--amber); color: #fff; }
+.btn-purple { background: var(--purple); color: #fff; }
+html.theme-dark .btn-blue, html.theme-dark .btn-green, html.theme-dark .btn-amber, html.theme-dark .btn-purple { color: #070d19; }
+.btn-plain { background: var(--card); color: var(--ink); border-color: var(--line-2); }
+
+.sim-controls { display: grid; grid-template-columns: 1.45fr auto auto auto; gap: 0.35rem; }
+.drop-btn { font-size: 0.96rem; padding: 0.5rem 0.6rem; }
+
+.speed-row { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.speed-pills { display: flex; gap: 0.25rem; }
+.spd-btn {
+  font: inherit; font-size: 0.76rem; font-weight: 800; color: var(--ink);
+  background: var(--subcard); border: 1px solid var(--line-2); border-radius: 0.4rem;
+  padding: 0.16rem 0.48rem; cursor: pointer;
+}
+.spd-btn.on { background: var(--blue-soft); border-color: var(--blue); }
+
+/* Calculator */
+.calc { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.calc-head { font-weight: 800; font-size: 0.82rem; color: var(--muted); }
+.calc-host { flex: 1; min-height: 8.5rem; border: 1px solid var(--line); border-radius: 0.55rem; overflow: hidden; }
+.rec-in input.calc-fill { background: #f5f3ff; border-style: dashed; border-color: var(--purple); }
+html.theme-dark .rec-in input.calc-fill { background: #2e1065; }
+
+/* Simulation stage */
+.status {
+  margin-left: auto; font-size: 0.82rem; font-weight: 700;
+  padding: 0.2rem 0.55rem; border-radius: 0.45rem;
+  background: var(--subcard); border: 1px solid var(--line);
+}
+.status.ok { background: var(--green-soft); border-color: var(--green); }
+.status.warn { background: var(--amber-soft); border-color: var(--amber); }
+
+.stage {
+  flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+  position: relative; cursor: zoom-in;
+}
+.stage svg { width: 100%; height: 100%; display: block; }
+.stage::after {
+  content: '⛶'; position: absolute; top: 0.2rem; right: 0.25rem;
+  font-size: 0.9rem; font-weight: 800; color: var(--muted);
+  background: var(--card); border: 1px solid var(--line); border-radius: 0.35rem;
+  padding: 0 0.28rem; pointer-events: none;
+}
+.sim.sim-full { position: fixed; inset: 1rem; z-index: 560; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.sim.sim-full .stage { cursor: default; }
+.sim.sim-full .stage::after { display: none; }
+.sim-backdrop { position: fixed; inset: 0; z-index: 555; background: rgba(15, 23, 42, 0.6); }
+.sim-backdrop[hidden] { display: none; }
+.sim-close { margin-left: 0.45rem; font-size: 0.85rem; padding: 0.25rem 0.65rem; }
+
+/* Data tables & record form */
+.progress { margin-left: auto; display: flex; gap: 0.35rem; font-size: 0.78rem; }
+.progress span { padding: 0.14rem 0.42rem; border-radius: 0.38rem; background: var(--subcard); border: 1px solid var(--line); font-weight: 700; }
+.progress span.done { background: var(--green-soft); border-color: var(--green); }
+
+.tbl-block { margin-bottom: 0.45rem; }
+.tbl-title { font-size: 0.8rem; font-weight: 800; margin: 0.1rem 0 0.15rem; color: var(--muted); }
+.tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+.tbl th, .tbl td { border-bottom: 1px solid var(--line); padding: 0.24rem 0.22rem; text-align: center; }
+.tbl th { font-size: 0.74rem; color: var(--muted); font-weight: 800; }
+.tbl td { font-weight: 700; height: 1.55rem; }
+.tbl tr.empty td { color: var(--line-2); }
+.tag-cell { font-weight: 800; color: var(--muted); width: 2rem; }
+.tbl .col-on { background: rgba(2, 132, 199, 0.08); }
+.tbl tr.row-on td { background: var(--amber-soft); }
+
+.rec { margin-top: 0.35rem; }
+.rec-row { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; }
+.rec-in { display: inline-flex; align-items: center; gap: 0.22rem; font-weight: 800; font-size: 0.85rem; }
+.rec-in input {
+  width: 3.7rem; font: inherit; font-weight: 700; padding: 0.28rem 0.3rem;
+  border: 2px solid var(--line-2); border-radius: 0.45rem;
+  background: var(--card); color: var(--ink); text-align: center;
+}
+.rec-in input:focus { outline: none; border-color: var(--blue); }
+
+.formula { margin: 0.3rem 0 0; font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+.hint { margin: 0.25rem 0 0; font-size: 0.84rem; color: var(--muted); line-height: 1.35; }
+.miss {
+  margin: 0.35rem 0 0; font-size: 0.84rem; font-weight: 700;
+  color: #92400e; background: var(--amber-soft); border: 1px solid var(--amber);
+  border-radius: 0.45rem; padding: 0.35rem 0.55rem;
+}
+html.theme-dark .miss { color: #fde68a; }
+
+.callout {
+  display: flex; gap: 0.55rem; align-items: flex-start;
+  border-radius: 0.7rem; padding: 0.58rem 0.72rem;
+  font-weight: 800; font-size: 0.92rem; line-height: 1.32; border: 2px solid;
+}
+.callout .ico { font-size: 1.35rem; line-height: 1; flex: none; }
+.callout small { display: block; font-weight: 600; font-size: 0.8rem; color: var(--muted); margin-top: 0.12rem; }
+.callout-info { background: var(--blue-soft); border-color: var(--blue); }
+.callout-done { background: var(--amber-soft); border-color: var(--amber); }
+.callout-full { background: var(--green-soft); border-color: var(--green); }
+.callout-go { background: var(--blue-soft); border-color: var(--blue); }
+.go-btn { display: inline-block; margin-top: 0.42rem; font-size: 0.88rem; padding: 0.42rem 0.75rem; }
+.ask { margin-top: 0.45rem; display: flex; flex-direction: column; gap: 0.45rem; }
+
+/* What It Shows charts */
+.shows-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.shows-head h2 { margin: 0; }
+.chart-tabs { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.tab-group { display: flex; gap: 0.2rem; background: var(--subcard); padding: 0.16rem; border-radius: 0.5rem; border: 1px solid var(--line); }
+.ctab {
+  font: inherit; font-size: 0.74rem; font-weight: 800; color: var(--muted);
+  background: transparent; border: 0; border-radius: 0.38rem; padding: 0.18rem 0.45rem; cursor: pointer;
+}
+.ctab.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.ctab[hidden] { display: none; }
+
+.charts { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.chart, .think-chart { position: relative; cursor: zoom-in; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.chart svg { width: 100%; height: 100%; max-height: 100%; display: block; }
+.chart::after, .think-chart::after {
+  content: '⛶'; position: absolute; top: 0.15rem; right: 0.2rem;
+  font-size: 0.85rem; font-weight: 800; color: var(--muted);
+  background: var(--card); border: 1px solid var(--line); border-radius: 0.35rem;
+  padding: 0 0.25rem; pointer-events: none;
+}
+.chart:hover svg, .think-chart:hover svg { outline: 2px solid var(--blue); border-radius: 6px; }
+
+/* SVG Chart typography */
+.ch-title { font-size: 14px; font-weight: 800; fill: var(--ink); }
+.ch-grid { stroke: var(--line); stroke-width: 1; }
+.ch-grid-minor { stroke: var(--line); stroke-width: 0.6; opacity: 0.55; }
+.ch-axis { fill: none; stroke: var(--ink); stroke-width: 2; }
+.ch-num { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.ch-lab { font-size: 13px; font-weight: 800; fill: var(--ink); }
+.ch-empty { font-size: 13px; font-weight: 700; fill: var(--muted); }
+.pt-label { font-size: 13px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+
+/* Think about your data overlay */
+.think {
+  grid-column: 2 / 4; grid-row: 1 / 3; z-index: 50;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.22);
+  border: 2px solid var(--blue);
+}
+.think[hidden] { display: none; }
+.chip-step { font-size: 0.78rem; font-weight: 800; padding: 0.18rem 0.5rem; border-radius: 0.4rem; background: var(--blue-soft); }
+.speak-btn { margin-left: auto; font-size: 0.82rem; padding: 0.28rem 0.6rem; }
+.back-btn { font-size: 0.82rem; padding: 0.28rem 0.65rem; }
+.think-body {
+  flex: 1; min-height: 0; display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1rem; overflow: hidden; align-items: stretch;
+}
+.think-left { display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; }
+.think-chart { flex: 1; min-height: 0; }
+.think-chart svg { width: 100%; height: 100%; }
+.think-q { display: flex; flex-direction: column; gap: 0.55rem; overflow-y: auto; padding-right: 0.2rem; }
+.q-text p { margin: 0 0 0.35rem; font-size: 1rem; line-height: 1.42; }
+.q-ask { margin: 0.1rem 0 0; font-size: 1.12rem; font-weight: 800; }
+
+.q-opts { display: grid; grid-template-columns: 1fr; gap: 0.4rem; }
+.opt {
+  font: inherit; font-size: 0.94rem; font-weight: 700; color: var(--ink);
+  background: var(--subcard); border: 2px solid var(--line); border-radius: 0.55rem;
+  padding: 0.52rem 0.7rem; cursor: pointer; text-align: left;
+}
+.opt:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+.opt:disabled { opacity: 0.65; cursor: not-allowed; }
+.opt-ok { border-color: var(--green); background: var(--green-soft); }
+
+.big-in input { width: 5.2rem; font-size: 1.05rem; }
+.big-tables { display: grid; grid-template-columns: 1fr; gap: 0.35rem; }
+.big-tbl { font-size: 0.82rem; }
+.big-tbl th, .big-tbl td { padding: 0.18rem 0.24rem; height: auto; }
+
+.stack-box {
+  background: var(--subcard); border: 1px solid var(--line); border-radius: 0.55rem;
+  padding: 0.45rem 0.65rem; font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 0.88rem; line-height: 1.5; white-space: pre-wrap;
+}
+.hint-box {
+  background: var(--blue-soft); border: 1px solid var(--blue); border-radius: 0.55rem;
+  padding: 0.4rem 0.6rem; font-size: 0.86rem; font-weight: 600;
+}
+.streak-pill {
+  display: inline-block; font-size: 0.78rem; font-weight: 800;
+  padding: 0.16rem 0.48rem; border-radius: 0.4rem;
+  background: var(--amber-soft); border: 1px solid var(--amber);
+}
+
+/* Teacher panel */
+.teach-wrap { position: relative; }
+.chip.teach { background: var(--amber-soft); border-color: var(--amber); }
+.teach-panel {
+  position: absolute; right: 0; top: 2.2rem; z-index: 300; width: 16rem;
+  background: var(--card); border: 1px solid var(--line-2); border-radius: 0.75rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,.2); padding: 0.7rem;
+  display: flex; flex-direction: column; gap: 0.42rem;
+}
+.teach-panel[hidden] { display: none; }
+.teach-panel .btn { font-size: 0.82rem; padding: 0.4rem 0.55rem; text-align: left; }
+.teach-row { font-size: 0.82rem; font-weight: 700; display: flex; gap: 0.4rem; align-items: center; }
+.teach-row select { font: inherit; font-size: 0.8rem; flex: 1; }
+.true-read {
+  font-size: 0.72rem; white-space: nowrap; font-weight: 800;
+  color: #92400e; background: var(--amber-soft); border-radius: 0.35rem; padding: 0.12rem 0.42rem;
+}
+html.theme-dark .true-read { color: #fde68a; }
+
+/* Modals */
+.login-gate, .chart-modal, .done-modal {
+  position: fixed; inset: 0; z-index: 600;
+  background: rgba(15, 23, 42, 0.62); display: grid; place-items: center; padding: 1rem;
+}
+.login-gate[hidden], .chart-modal[hidden], .done-modal[hidden] { display: none; }
+.gate-card, .done-card {
+  background: var(--card); border-radius: 1rem; padding: 1.4rem 1.6rem;
+  max-width: 27rem; width: 100%; text-align: center;
+  display: flex; flex-direction: column; gap: 0.6rem;
+  box-shadow: 0 20px 50px rgba(0,0,0,.28);
+}
+.done-card { max-width: 32rem; border: 3px solid var(--green); }
+.big-badge { width: 3.2rem; height: 3.2rem; font-size: 1.6rem; margin: 0 auto; }
+.done-burst { font-size: 3rem; line-height: 1; }
+.done-score b { font-size: 1.9rem; color: var(--green); }
+.done-list { text-align: left; margin: 0; padding: 0; list-style: none; display: grid; gap: 0.28rem; font-weight: 600; font-size: 0.92rem; }
+.done-cert { width: 100%; padding: 0.7rem 1rem; font-size: 1rem; }
+
+.chart-modal-card {
+  background: var(--card); border-radius: 0.9rem; width: 100%; height: 100%;
+  padding: 0.7rem 0.9rem; display: flex; flex-direction: column;
+}
+.chart-close { align-self: flex-end; font-size: 0.92rem; padding: 0.32rem 0.75rem; }
+.chart-modal-body { flex: 1; min-height: 0; position: relative; }
+.chart-modal-body svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Scene SVG classes */
+.scene-svg { width: 100%; height: 100%; display: block; }
+.sv-text { font-family: var(--font-sans); font-weight: 700; fill: var(--ink); }
+.sv-muted { font-family: var(--font-sans); font-weight: 700; fill: var(--muted); }
+.sv-plate { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.sv-dial { fill: #ffffff; stroke: #334155; stroke-width: 2; }
+html.theme-dark .sv-dial { fill: #0b1220; stroke: #94a3b8; }
+.sv-lcd { fill: #0f172a; stroke: #334155; stroke-width: 1.5; }
+.sv-lcd-text { fill: #4ade80; font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-weight: 800; }
+
+/* Responsive & Compact Chromebook Modes */
+html.compact .lab { gap: 0.55rem; padding: 0.55rem 0.85rem; }
+html.compact .card { padding: 0.6rem 0.75rem; }
+html.compact .setup { gap: 0.38rem; }
+html.short .top { padding: 0.32rem 0.85rem; }
+html.short .brand .small { display: none; }
+html.short .lab { gap: 0.45rem; padding: 0.45rem 0.75rem; grid-template-columns: 18.2rem minmax(0, 1fr) 22rem; }
+html.short .card { padding: 0.5rem 0.68rem; }
+html.short .card h2 { margin-bottom: 0.3rem; font-size: 0.92rem; }
+html.short .calc-head { display: none; }
+html.short .calc-host { min-height: 7.2rem; }
+html.short .drop-btn { padding: 0.38rem 0.5rem; }
+
+@media (max-width: 1100px) {
+  body { overflow: auto; }
+  .lab {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-template-areas: "sim" "setup" "data" "shows";
+  }
+  .stage { min-height: 20rem; }
+  .think { grid-column: 1; grid-row: auto; }
+  .think-body { grid-template-columns: 1fr; overflow: visible; }
+}
+</style>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  </script>
+  <!-- Desmos Scientific Calculator -->
+  <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
+  <script src="../assets/ngss-helper.js" defer></script>
 </head>
 <body>
+  <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <div class="badge big-badge" aria-hidden="true">🪂</div>
+      <h1 id="gateTitle">Terminal Velocity Lab</h1>
+      <p class="muted">Forces, Air Drag &amp; Equilibrium</p>
+      <p>Sign in with your <strong>@orangeusd.org</strong> account. Your data table, graphs, and score save as you go.</p>
+      <button type="button" id="btnGateSignIn" class="btn btn-blue">Sign in with Google</button>
+      <button type="button" id="btnGateGuest" class="btn btn-plain">Continue as guest (not graded)</button>
+      <p id="gateStatus" class="muted" aria-live="polite"></p>
+      <p id="gateError" class="err" role="alert" hidden></p>
+      <div data-ngss="HS-PS2-1,HS-PS2-2"></div>
+    </div>
+  </div>
 
-  <!-- Top Navigation Bar -->
-  <header class="game-header">
-    <div class="logo-group">
-      <div class="logo-badge">🪂 TV-88</div>
+  <div class="fs-banner" id="fsBanner" hidden>
+    <span>⛶ Go full screen to see the whole lab without scrolling.</span>
+    <button type="button" class="btn btn-blue" id="btnFsBanner">Full screen</button>
+    <span class="small">or press the full-screen key ( ⛶ ) on your Chromebook</span>
+    <button type="button" class="fs-x" id="btnFsClose" aria-label="Hide this">✕</button>
+  </div>
+
+  <header class="top">
+    <div class="brand">
+      <div class="badge" aria-hidden="true">🪂</div>
       <div>
-        <h1 class="game-title">Terminal Velocity: Skydive Academy</h1>
+        <h1>Terminal Velocity Lab</h1>
+        <div class="muted small">Gravity, Air Drag &amp; Equilibrium</div>
       </div>
     </div>
-
-    <div class="header-controls">
-      <button id="btn-units" class="icon-btn" title="Toggle Units (Imperial / Metric)">📐 <span id="units-label">FT / MPH</span></button>
-      <button id="btn-crt" class="icon-btn" title="Toggle CRT Scanline Effect">📺 CRT</button>
-      <button id="btn-audio" class="icon-btn" title="Mute / Unmute Audio">🔊 Sound</button>
-      <a href="../games.html" class="icon-btn" title="Back to Games Library">🏠 Hub</a>
+    <div class="top-right">
+      <div class="teach-wrap" id="teachWrap" hidden>
+        <button type="button" id="btnTeach" class="chip teach">🧑‍🏫 Teacher</button>
+        <div id="teachPanel" class="teach-panel" hidden>
+          <label class="teach-row">View as
+            <select id="tView">
+              <option value="">Teacher (CP view)</option>
+              <option value="conceptual">Periods 1–3: Conceptual</option>
+              <option value="cp">Periods 4–6: CP</option>
+              <option value="honors">Period 0: Honors</option>
+            </select>
+          </label>
+          <label class="teach-row"><input type="checkbox" id="tShow"> Show true readings</label>
+          <button type="button" class="btn btn-plain" id="tFill">🧪 Fill sample rows</button>
+          <button type="button" class="btn btn-plain" id="tQuestions">⏭ Skip to analysis</button>
+          <button type="button" class="btn btn-plain" id="tReset">🗑 Start over (my copy)</button>
+          <p class="small muted">Only you see this. Students never do.</p>
+        </div>
+      </div>
+      <a class="chip" href="../games.html" title="Back to Hub">🏠 Hub</a>
+      <button type="button" id="btnFull" class="chip" title="Full screen">⛶ Full screen</button>
+      <button type="button" id="btnBig" class="chip" title="Bigger text for projector">🖥️ Big</button>
+      <button type="button" id="btn-theme-toggle" class="chip" title="Switch Light / Dark mode">🌙</button>
+      <button type="button" id="btnCertChip" class="chip cert-chip" hidden>🎓 Certificate</button>
+      <span id="scoreChip" class="chip score" title="Your points">0 / 10</span>
+      <span id="saveIndicator" class="muted small" aria-live="polite"></span>
+      <span id="userName" class="small strong"></span>
+      <button type="button" id="btnSignOut" class="chip" hidden>Sign out</button>
+      <button type="button" id="btnChipSignIn" class="chip" hidden>Sign in</button>
     </div>
   </header>
 
-  <!-- Main Game Stage -->
-  <main class="main-layout">
-    
-    <!-- Canvas Viewport Shell -->
-    <div class="game-viewport-shell">
-      <canvas id="gameCanvas"></canvas>
-      <div id="crt-layer" class="crt-overlay"></div>
-
-      <!-- Mobile Touch Controls -->
-      <div class="mobile-controls">
-        <div class="touch-dpad">
-          <div class="touch-row">
-            <button id="btn-dive" class="touch-btn" title="Dive (Streamline)">▲<br><small style="font-size:9px">DIVE</small></button>
-          </div>
-          <div class="touch-row">
-            <button id="btn-left" class="touch-btn" title="Steer Left">◀</button>
-            <button id="btn-arch" class="touch-btn" title="Arch / Flare">▼<br><small style="font-size:9px">ARCH</small></button>
-            <button id="btn-right" class="touch-btn" title="Steer Right">▶</button>
-          </div>
-        </div>
-
-        <div class="touch-actions">
-          <button id="btn-deploy" class="touch-btn deploy-btn">PULL<br>CHUTE<br><small style="font-size:9px">(SPACE)</small></button>
+  <main class="lab">
+    <!-- 1 Setup -->
+    <section class="card setup">
+      <div class="setup-head">
+        <h2><span class="num">1</span> Setup</h2>
+        <div class="mode-pick" role="group" aria-label="Experiment variable">
+          <button type="button" class="mach on" data-mode="mass">⚖️ Mass</button>
+          <button type="button" class="mach" data-mode="posture">🪂 Posture</button>
         </div>
       </div>
 
-      <!-- Result / Pause Modal Overlay -->
-      <div id="game-modal" class="game-modal-backdrop">
-        <div class="modal-content">
-          <h2 id="modal-title">🪂 READY FOR JUMP</h2>
-          <div id="modal-body">
-            <p>Prepare for high-altitude aerodynamic flight!</p>
-            <p style="margin-top: 8px; color: var(--text-muted); font-size: 13px;">
-              Maintain belly-to-earth arch for stable fall, pencil dive for max speed, and pull your rip cord before the 1,000 ft danger deck!
-            </p>
-          </div>
-          <div style="margin-top: 20px;">
-            <button id="modal-action-btn" class="primary-btn">Start Mission 🚀</button>
-          </div>
+      <div id="ctlMass" class="ctl">
+        <div class="slider-row">
+          <label for="massSlider">Mass (m)</label>
+          <input type="range" id="massSlider" min="30" max="160" step="10" value="80">
+          <b id="massVal">80 kg</b>
         </div>
-      </div>
-    </div>
-
-    <!-- Bottom Mission Selector & Controls Dashboard -->
-    <div class="dashboard-grid">
-      
-      <!-- Left Panel: Missions & Game Modes -->
-      <div class="panel-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <h3>📋 Flight Operations</h3>
-          <div style="display: flex; gap: 8px;">
-            <button id="tab-campaign" class="icon-btn active-tab" style="border-color: var(--accent-cyan);">Campaign</button>
-            <button id="tab-arcade" class="icon-btn">Arcade</button>
-            <button id="tab-sandbox" class="icon-btn">Physics Lab</button>
-          </div>
-        </div>
-
-        <!-- Campaign Mission Cards -->
-        <div id="campaign-view" class="mission-list">
-          <div class="mission-card" onclick="window.game.startMission(0)">
-            <div class="mission-info">
-              <h4>Mission 1: First Drop (Sunny Valley)</h4>
-              <p>5,000 ft drop • 2.0 m/s wind • 14 Target Rings</p>
-            </div>
-            <div class="mission-badge">Best: <span id="score-m1">0</span></div>
-          </div>
-
-          <div class="mission-card" onclick="window.game.startMission(1)">
-            <div class="mission-info">
-              <h4>Mission 2: Coastal Crosswind (Pacific Bluffs)</h4>
-              <p>8,000 ft drop • 8.5 m/s wind • 22 Target Rings</p>
-            </div>
-            <div class="mission-badge">Best: <span id="score-m2">0</span></div>
-          </div>
-
-          <div class="mission-card" onclick="window.game.startMission(2)">
-            <div class="mission-info">
-              <h4>Mission 3: Neon Night Skyline (Metro Skyscraper)</h4>
-              <p>10,000 ft drop • 4.0 m/s wind • 28 Laser Rings</p>
-            </div>
-            <div class="mission-badge">Best: <span id="score-m3">0</span></div>
-          </div>
-
-          <div class="mission-card" onclick="window.game.startMission(3)">
-            <div class="mission-info">
-              <h4>Mission 4: Alpine Storm Chaser (Thunder Mountain)</h4>
-              <p>13,000 ft drop • 14.0 m/s wind • 35 Storm Rings</p>
-            </div>
-            <div class="mission-badge">Best: <span id="score-m4">0</span></div>
-          </div>
-
-          <div class="mission-card" onclick="window.game.startMission(4)">
-            <div class="mission-info">
-              <h4>Mission 5: HALO Space Edge (Stratosphere Island)</h4>
-              <p>25,000 ft drop • 6.0 m/s wind • 45 Supersonic Rings</p>
-            </div>
-            <div class="mission-badge">Best: <span id="score-m5">0</span></div>
-          </div>
-        </div>
-
-        <!-- Sandbox Physics Lab Controls -->
-        <div id="sandbox-view" class="slider-group" style="display: none;">
-          <p style="color: var(--text-muted); margin-bottom: 8px;">
-            Adjust real atmospheric physics parameters and watch live drag vectors & terminal velocity change!
-          </p>
-
-          <div class="slider-row">
-            <div class="slider-labels">
-              <span>Gravity (g):</span>
-              <strong id="val-gravity">9.81 m/s² (Earth)</strong>
-            </div>
-            <input id="slider-gravity" type="range" min="1.6" max="25.0" step="0.1" value="9.8">
-          </div>
-
-          <div class="slider-row">
-            <div class="slider-labels">
-              <span>Skydiver Mass (m):</span>
-              <strong id="val-mass">75 kg</strong>
-            </div>
-            <input id="slider-mass" type="range" min="40" max="150" step="1" value="75">
-          </div>
-
-          <div class="slider-row">
-            <div class="slider-labels">
-              <span>Sea-Level Air Density (ρ₀):</span>
-              <strong id="val-density">1.225 kg/m³</strong>
-            </div>
-            <input id="slider-density" type="range" min="0.1" max="2.5" step="0.05" value="1.225">
-          </div>
-
-          <div class="slider-row">
-            <div class="slider-labels">
-              <span>Crosswind Velocity (wₓ):</span>
-              <strong id="val-wind">0.0 m/s</strong>
-            </div>
-            <input id="slider-wind" type="range" min="-20" max="20" step="0.5" value="0">
-          </div>
-
-          <div style="margin-top: 10px;">
-            <button class="primary-btn" onclick="window.game.startSandbox()">Launch Sandbox Flight 🚀</button>
-          </div>
-        </div>
-
+        <p class="lock-note" id="massLockNote">Posture locked: <b>Belly Arch</b></p>
       </div>
 
-      <!-- Right Panel: Flight Instructions & NGSS Standards -->
-      <div class="panel-card">
-        <h3>🕹️ Flight Controls</h3>
-        <div class="instructions-box">
-          <ul style="padding-left: 18px; display: flex; flex-direction: column; gap: 6px;">
-            <li><kbd>W</kbd> or <kbd>▲</kbd> : <strong>Pencil Dive</strong> (Low Drag, 190+ mph)</li>
-            <li><kbd>S</kbd> or <kbd>▼</kbd> : <strong>Flared Arch / Flare</strong> (High Drag / Lift)</li>
-            <li><kbd>A</kbd> / <kbd>D</kbd> or <kbd>◀</kbd> / <kbd>▶</kbd> : <strong>Steer & Bank</strong></li>
-            <li><kbd>Space</kbd> : <strong>Deploy Parachute</strong> (Hard Deck 1,000 ft)</li>
-            <li><kbd>P</kbd> : <strong>Pause Game</strong></li>
-          </ul>
+      <div id="ctlPosture" class="ctl" hidden>
+        <div class="posture-grid" role="group" aria-label="Skydiver posture">
+          <button type="button" class="pos-btn" data-pos="pencil">📍 Pencil</button>
+          <button type="button" class="pos-btn on" data-pos="belly">🤸 Belly</button>
+          <button type="button" class="pos-btn" data-pos="spread">🦅 Spread</button>
+          <button type="button" class="pos-btn" data-pos="chute">🪂 Chute</button>
+        </div>
+        <p class="lock-note" id="postureLockNote">Mass locked: <b>80 kg</b></p>
+      </div>
 
-          <!-- NGSS Standards Integration -->
-          <div class="standards-box">
-            <div style="font-weight: 700; color: #fff; margin-bottom: 6px;">📚 NGSS Standards Alignment:</div>
-            <div data-ngss="HS-PS2-1,HS-PS2-2"></div>
-            <p style="font-size: 11px; margin-top: 6px; color: var(--text-muted);">
-              Explore Newton’s 2nd Law (Fnet = m · a), terminal velocity equilibrium (Fd = Fg), and impulse during canopy opening & touchdown.
-            </p>
-          </div>
+      <div class="sim-controls">
+        <button type="button" id="btnDrop" class="btn btn-blue drop-btn">🪂 Drop!</button>
+        <button type="button" id="btnPause" class="btn btn-plain" disabled title="Pause / Resume">⏸</button>
+        <button type="button" id="btnChute" class="btn btn-amber" disabled title="Pull Parachute Mid-Air">🪂 Chute</button>
+        <button type="button" id="btnReset" class="btn btn-plain" title="Reset Drop">↺</button>
+      </div>
+
+      <div class="speed-row">
+        <span class="small muted strong">Sim Speed:</span>
+        <div class="speed-pills" role="group" aria-label="Simulation speed">
+          <button type="button" class="spd-btn" data-spd="1">1×</button>
+          <button type="button" class="spd-btn on" data-spd="2">2×</button>
+          <button type="button" class="spd-btn" data-spd="4">4×</button>
         </div>
       </div>
 
-    </div>
+      <div class="calc">
+        <div class="calc-head">🧮 Calculator (g = 10 m/s²)</div>
+        <div id="calcHost" class="calc-host"></div>
+        <p id="calcMsg" class="miss" hidden></p>
+        <button type="button" id="btnUseCalc" class="btn btn-purple" disabled>📥 Use answer</button>
+      </div>
+    </section>
 
+    <div id="simBackdrop" class="sim-backdrop" hidden></div>
+    <!-- 2 Simulation -->
+    <section class="card sim">
+      <h2>
+        <span class="num">2</span> Simulation
+        <span id="status" class="status" aria-live="polite">Choose settings and press Drop!</span>
+        <button type="button" class="btn btn-plain sim-close" id="btnSimClose" hidden>✕ Close</button>
+      </h2>
+      <div id="stage" class="stage" title="Click to enlarge simulation"></div>
+    </section>
+
+    <!-- 3 My Data -->
+    <section class="card data">
+      <h2>
+        <span class="num green-num">3</span> My Data
+        <span class="progress" id="progress"></span>
+      </h2>
+      <div id="tables"></div>
+      <div id="recBox" class="rec"></div>
+      <div id="askBox" class="ask"></div>
+    </section>
+
+    <!-- Think about your data overlay (covers cards 2-4, keeps Desmos on left) -->
+    <section class="card think" id="think" hidden aria-label="Think about your data">
+      <h2>
+        <span class="num">🤔</span> <span id="thinkTitle">Think about your data</span>
+        <span class="chip-step" id="thinkStep"></span>
+        <button type="button" class="btn btn-plain speak-btn" id="btnThinkSpeak" title="Read question aloud">🔊 Read</button>
+        <button type="button" class="btn btn-plain back-btn" id="btnThinkBack">◀ Back</button>
+      </h2>
+      <div class="think-body" id="thinkBody"></div>
+    </section>
+
+    <!-- 4 What It Shows -->
+    <section class="card shows">
+      <div class="shows-head">
+        <h2><span class="num green-num">4</span> What It Shows</h2>
+        <div class="chart-tabs">
+          <div class="tab-group" id="motionTabs" role="group" aria-label="Motion graph">
+            <button type="button" class="ctab on" data-mchart="vt">v–t</button>
+            <button type="button" class="ctab" data-mchart="ft">F–t</button>
+            <button type="button" class="ctab" data-mchart="at">a–t</button>
+          </div>
+          <div class="tab-group" id="dataTabs" role="group" aria-label="Data graph">
+            <button type="button" class="ctab on" data-dchart="v_m">v<sub>t</sub> vs m</button>
+            <button type="button" class="ctab" data-dchart="v2_m" id="tabV2M" hidden>v<sub>t</sub>² vs m</button>
+            <button type="button" class="ctab" data-dchart="v_a">v<sub>t</sub> vs Area</button>
+          </div>
+        </div>
+      </div>
+      <div class="charts">
+        <div id="motionChart" class="chart" title="Click to see full screen"></div>
+        <div id="dataChart" class="chart" title="Click to see full screen"></div>
+      </div>
+    </section>
   </main>
 
-  <!-- Load Scripts -->
-  <script src="../assets/scoreboard.js"></script>
-  <script src="audio.js"></script>
-  <script src="physics.js"></script>
-  <script src="particles.js"></script>
-  <script src="game.js"></script>
-  <script src="../assets/partials.js"></script>
+  <!-- Finished modal -->
+  <div id="doneModal" class="done-modal" hidden role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+    <div class="done-card">
+      <div class="done-burst" aria-hidden="true">🎉</div>
+      <h2 id="doneTitle">You finished the Terminal Velocity Lab!</h2>
+      <p class="done-score"><b id="doneScore">10 / 10</b></p>
+      <ul class="done-list" id="doneList"></ul>
+      <div id="doneCert"></div>
+      <button type="button" class="btn btn-plain" id="btnDoneClose">Back to the lab</button>
+    </div>
+  </div>
+
+  <!-- Full-screen chart modal -->
+  <div id="chartModal" class="chart-modal" hidden role="dialog" aria-modal="true" aria-label="Chart full screen">
+    <div class="chart-modal-card">
+      <button type="button" class="btn btn-plain chart-close" id="chartClose">✕ Close</button>
+      <div id="chartModalBody" class="chart-modal-body"></div>
+    </div>
+  </div>
 
   <script>
-    // Initialize Game Instance
-    window.addEventListener('DOMContentLoaded', () => {
-      window.game = new SkydiveGame();
+// === skydiving-game/js/ngss-data.js ===
+// NGSS standards shown on the sign-in card, inlined so it works offline or under strict filters.
+window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
+  {
+    code: "HS-PS2-1",
+    domain: "Physical Science",
+    domainCode: "PS",
+    is: "IS1",
+    topic: "Forces and Motion",
+    title: "Newton's Second Law of Motion",
+    pe: "Analyze data to support the claim that Newton's second law of motion describes the mathematical relationship among the net force on a macroscopic object, its mass, and its acceleration.",
+    clarification: "Examples of data could include tables or graphs of position or velocity as a function of time for objects subject to a net unbalanced force.",
+    boundary: "Assessment is limited to one-dimensional motion and to macroscopic objects moving at non-relativistic speeds.",
+    sep: "Analyzing and Interpreting Data",
+    dci: "PS2.A: Forces and Motion",
+    ccc: "Cause and Effect",
+    unitLink: "../unit2-dashboard.html",
+    keywords: ["net force", "mass", "acceleration", "terminal velocity", "drag", "equilibrium"]
+  },
+  {
+    code: "HS-PS2-2",
+    domain: "Physical Science",
+    domainCode: "PS",
+    is: "IS1",
+    topic: "Momentum and Impulse",
+    title: "Momentum & Force Interactions",
+    pe: "Use mathematical representations to support the claim that the total momentum of a system of objects is conserved when there is no net force on the system.",
+    clarification: "Emphasis is on how forces change velocity and momentum over time, including parachute opening impulse.",
+    boundary: "Assessment is limited to systems of two macroscopic bodies moving in one dimension.",
+    sep: "Using Mathematics and Computational Thinking",
+    dci: "PS2.A: Forces and Motion",
+    ccc: "Systems and System Models",
+    unitLink: "../unit2-dashboard.html",
+    keywords: ["impulse", "parachute", "drag", "velocity", "force"]
+  }
+];
 
-      // UI Element Bindings
-      const modalEl = document.getElementById('game-modal');
-      const actionBtn = document.getElementById('modal-action-btn');
-      const btnUnits = document.getElementById('btn-units');
-      const unitsLabel = document.getElementById('units-label');
-      const btnCrt = document.getElementById('btn-crt');
-      const crtLayer = document.getElementById('crt-layer');
-      const btnAudio = document.getElementById('btn-audio');
+// === skydiving-game/js/physics.js ===
+// Terminal Velocity Lab — Physics Engine (RK4), Instrument Validators, Desmos Parser & Mastery Check
+// Strictly g = 10 m/s² on Earth. All saved structures use plain objects (no nested arrays).
 
-      // Start default mission 1
-      actionBtn.onclick = () => {
-        modalEl.classList.add('hidden');
-        window.game.startMission(0);
-      };
+(function () {
+  const G = 10;              // m/s²
+  const RHO = 1.2;           // kg/m³ sea-level air density
+  const START_ALT = 4000;    // m (standard jump altitude)
+  const DIAL_MAX_V = 100;    // m/s airspeed dial max
+  const DIAL_MAX_F = 1800;   // N drag gauge max
 
-      // Unit toggle
-      btnUnits.onclick = () => {
-        window.game.unitSystem = window.game.unitSystem === 'imperial' ? 'metric' : 'imperial';
-        unitsLabel.innerText = window.game.unitSystem === 'imperial' ? 'FT / MPH' : 'M / KM/H';
-      };
+  const POSTURES = {
+    pencil: { id: 'pencil', label: 'Pencil Dive',  short: 'Pencil', mult: 0.5,  icon: '📍' },
+    belly:  { id: 'belly',  label: 'Belly Arch',   short: 'Belly',  mult: 1.0,  icon: '🤸' },
+    spread: { id: 'spread', label: 'Spread Eagle', short: 'Spread', mult: 1.6,  icon: '🦅' },
+    chute:  { id: 'chute',  label: 'Open Chute',   short: 'Chute',  mult: 16.0, icon: '🪂' }
+  };
+  const POSTURE_ORDER = ['pencil', 'belly', 'spread', 'chute'];
 
-      // CRT toggle
-      btnCrt.onclick = () => {
-        crtLayer.style.display = crtLayer.style.display === 'none' ? 'block' : 'none';
-      };
+  const NEED_MASS = 4, MAX_MASS = 5;
+  const NEED_POSTURE = 3, MAX_POSTURE = 4;
 
-      // Audio toggle
-      btnAudio.onclick = () => {
-        const isMuted = window.soundEngine.toggleMute();
-        btnAudio.innerText = isMuted ? '🔇 Muted' : '🔊 Sound';
-      };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+  };
+  const round = (v, d = 2) => Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  const fmt = (v, d = 1) => {
+    const n = round(Number(v), d);
+    const s = Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : String(n);
+    return s.replace(/^-/, '−');
+  };
+  const near = (v, target, rel = 0.03, abs = 0.1) => Math.abs(v - target) <= Math.max(Math.abs(target) * rel, abs);
 
-      // Tab switcher
-      const tabCampaign = document.getElementById('tab-campaign');
-      const tabArcade = document.getElementById('tab-arcade');
-      const tabSandbox = document.getElementById('tab-sandbox');
-      const campaignView = document.getElementById('campaign-view');
-      const sandboxView = document.getElementById('sandbox-view');
+  function parseNum(raw) {
+    if (raw === null || raw === undefined) return null;
+    const s = String(raw).trim().replace(',', '.').replace(/[−–]/g, '-').replace(/[^0-9.\-eE]/g, '');
+    if (!s || s === '-' || s === '.') return null;
+    const v = parseFloat(s);
+    return Number.isFinite(v) ? v : null;
+  }
 
-      function setActiveTab(tab) {
-        [tabCampaign, tabArcade, tabSandbox].forEach(t => t.style.borderColor = 'rgba(148, 163, 184, 0.2)');
-        tab.style.borderColor = 'var(--accent-cyan)';
+  // Per-student rig so neighboring students get distinct readings
+  function newRig(tier) {
+    const cdABases = tier === 'conceptual' ? [0.42, 0.50] : [0.35, 0.42, 0.50, 0.58];
+    const baseMasses = [60, 70, 80, 90];
+    return {
+      cdABase: pick(cdABases),
+      baseMass: pick(baseMasses)
+    };
+  }
+
+  const getCdA = (rig, postureId) => round((rig ? rig.cdABase : 0.42) * (POSTURES[postureId] || POSTURES.belly).mult, 3);
+  const getK = (rig, postureId) => 0.5 * RHO * getCdA(rig, postureId);
+  const calcFg = m => m * G;
+  const calcDrag = (v, k) => k * v * v;
+  const calcVt = (m, k) => Math.sqrt((m * G) / k);
+
+  // Create fresh simulation state
+  function newSim(m, rig, postureId) {
+    const pos = POSTURES[postureId] ? postureId : 'belly';
+    const cdA = getCdA(rig, pos);
+    const k = 0.5 * RHO * cdA;
+    const Fg = calcFg(m);
+    const vt = calcVt(m, k);
+    return {
+      running: false,
+      paused: false,
+      latched: false,
+      chutePulled: false,
+      mass: m,
+      posture: pos,
+      targetPosture: pos,
+      cdA,
+      targetCdA: cdA,
+      k,
+      t: 0,
+      alt: START_ALT,
+      v: 0,
+      Fg,
+      Fdrag: 0,
+      Fnet: Fg,
+      a: G,
+      vtTarget: vt,
+      chutePullTime: null,
+      history: [{ t: 0, v: 0, Fg, Fdrag: 0, Fnet: Fg, a: G, alt: START_ALT }],
+      _lastSampleT: 0
+    };
+  }
+
+  function pullChute(sim, rig) {
+    if (!sim || sim.latched || sim.posture === 'chute' || sim.chutePulled) return false;
+    sim.chutePulled = true;
+    sim.chutePullTime = round(sim.t, 2);
+    sim.targetPosture = 'chute';
+    sim.posture = 'chute';
+    sim.targetCdA = getCdA(rig, 'chute');
+    sim.vtTarget = calcVt(sim.mass, 0.5 * RHO * sim.targetCdA);
+    return true;
+  }
+
+  // RK4 integration step for dv/dt = g - (k/m)*v*|v|, d(alt)/dt = -v
+  function rk4Step(v, alt, m, k, h) {
+    const deriv = vel => G - (k / m) * vel * Math.abs(vel);
+    const k1v = deriv(v);
+    const k2v = deriv(v + 0.5 * h * k1v);
+    const k3v = deriv(v + 0.5 * h * k2v);
+    const k4v = deriv(v + h * k3v);
+    const nextV = Math.max(0, v + (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v));
+    const nextAlt = Math.max(0, alt - 0.5 * (v + nextV) * h);
+    return { v: nextV, alt: nextAlt };
+  }
+
+  function stepSim(sim, dt) {
+    if (!sim || !sim.running || sim.paused || sim.latched) return;
+    const subSteps = Math.max(1, Math.ceil(dt / 0.02));
+    const h = dt / subSteps;
+
+    for (let i = 0; i < subSteps; i++) {
+      // Smoothly deploy chute drag area over ~0.55 s if pulled mid-air
+      if (Math.abs(sim.cdA - sim.targetCdA) > 1e-4) {
+        const rate = 1 - Math.exp(-6.5 * h);
+        sim.cdA += (sim.targetCdA - sim.cdA) * rate;
+      } else {
+        sim.cdA = sim.targetCdA;
+      }
+      sim.k = 0.5 * RHO * sim.cdA;
+      const out = rk4Step(sim.v, sim.alt, sim.mass, sim.k, h);
+      sim.v = out.v;
+      sim.alt = out.alt;
+      sim.t += h;
+
+      sim.Fg = calcFg(sim.mass);
+      sim.Fdrag = calcDrag(sim.v, sim.k);
+      sim.Fnet = sim.Fg - sim.Fdrag;
+      sim.a = sim.Fnet / sim.mass;
+      sim.vtTarget = calcVt(sim.mass, sim.k);
+
+      if (sim.t - sim._lastSampleT >= 0.25) {
+        sim._lastSampleT = sim.t;
+        sim.history.push({
+          t: round(sim.t, 2),
+          v: round(sim.v, 2),
+          Fg: round(sim.Fg, 1),
+          Fdrag: round(sim.Fdrag, 1),
+          Fnet: round(sim.Fnet, 1),
+          a: round(sim.a, 2),
+          alt: round(sim.alt, 1)
+        });
       }
 
-      tabCampaign.onclick = () => {
-        setActiveTab(tabCampaign);
-        campaignView.style.display = 'flex';
-        sandboxView.style.display = 'none';
+      const settledCdA = Math.abs(sim.cdA - sim.targetCdA) < 0.01 * sim.targetCdA;
+      const nearVt = Math.abs(sim.v - sim.vtTarget) <= 0.008 * sim.vtTarget;
+      const nearZeroA = Math.abs(sim.a) <= 0.08;
+      if (settledCdA && sim.t > 1.2 && ((nearVt && nearZeroA) || sim.alt <= 0)) {
+        sim.latched = true;
+        sim.running = false;
+        sim.v = sim.vtTarget;
+        sim.Fdrag = sim.Fg;
+        sim.Fnet = 0;
+        sim.a = 0;
+        sim.history.push({
+          t: round(sim.t, 2),
+          v: round(sim.v, 2),
+          Fg: round(sim.Fg, 1),
+          Fdrag: round(sim.Fdrag, 1),
+          Fnet: 0,
+          a: 0,
+          alt: round(sim.alt, 1)
+        });
+        break;
+      }
+    }
+  }
+
+  // ---------- Instrument reading checks (CAST-aligned: never reveals the answer) ----------
+  function checkVt(raw, trueVt, m, trueFg) {
+    const v = parseNum(raw);
+    if (v === null) return { ok: false, mistake: 'vt_blank', msg: 'Read the airspeed dial (loupe) and type vₜ in m/s.' };
+    const tol = Math.max(1.2, 0.03 * trueVt);
+    if (Math.abs(v - trueVt) <= tol) return { ok: true };
+    if (Math.abs(v - m) <= 1.5 && Math.abs(trueVt - m) > 3) {
+      return { ok: false, mistake: 'vt_gave_mass', msg: 'That is the mass in kg. Read the Airspeed Dial (blue needle) in m/s.' };
+    }
+    if (Math.abs(v - trueFg) <= 15 && Math.abs(trueVt - trueFg) > 25) {
+      return { ok: false, mistake: 'vt_gave_force', msg: 'That is the force in N. Read the Airspeed Dial (m/s), not the drag gauge.' };
+    }
+    if (v <= 0.5) {
+      return { ok: false, mistake: 'vt_zero', msg: 'Acceleration drops to 0 at terminal velocity, NOT speed! Read where the blue airspeed needle stopped.' };
+    }
+    if (Math.abs(v - trueVt) <= 5) {
+      return { ok: false, mistake: 'vt_close', msg: 'Close! Look inside the 2.5× magnifying loupe on the Airspeed Dial—each small mark is 1 m/s.' };
+    }
+    return { ok: false, mistake: 'vt_far', msg: 'Check the Airspeed Dial again. Find which two 10 m/s numbers the needle sits between, then count the 1 m/s marks.' };
+  }
+
+  function checkDrag(raw, trueFg, trueVt, m) {
+    const f = parseNum(raw);
+    if (f === null) return { ok: false, mistake: 'fd_blank', msg: 'Read the Drag Force Gauge and type F<sub>drag</sub> in newtons.' };
+    const tol = Math.max(15, 0.03 * trueFg);
+    if (Math.abs(f - trueFg) <= tol) return { ok: true };
+    if (Math.abs(f) <= 2) {
+      return { ok: false, mistake: 'fd_zero', msg: 'Net force is 0 N at terminal velocity, NOT drag force! Look at the F<sub>drag</sub> gauge—upward drag balances gravity.' };
+    }
+    if (Math.abs(f - trueVt) <= 2 && Math.abs(trueFg - trueVt) > 10) {
+      return { ok: false, mistake: 'fd_gave_vt', msg: 'That is the speed in m/s. Read the Drag Force Gauge (N).' };
+    }
+    if (Math.abs(f - m) <= 2 && Math.abs(trueFg - m) > 10) {
+      return { ok: false, mistake: 'fd_gave_mass', msg: 'That is the mass in kg. Force in newtons is F<sub>g</sub> = m × 10 m/s² on the gauge.' };
+    }
+    if (Math.abs(f - trueFg) <= 60) {
+      return { ok: false, mistake: 'fd_close', msg: 'Close! Look inside the Drag Force loupe—each small tick is 10 N and each labeled tick is 50 N.' };
+    }
+    return { ok: false, mistake: 'fd_far', msg: 'Check the Drag Force Gauge again. At terminal velocity, upward drag balances downward weight.' };
+  }
+
+  function checkFgTyped(raw, trueFg, m) {
+    const f = parseNum(raw);
+    if (f === null) return { ok: false, mistake: 'fg_blank', msg: 'Calculate weight: F<sub>g</sub> = m × 10 m/s².' };
+    if (Math.abs(f - m * 9.8) <= 3 || Math.abs(f - m * 9.81) <= 3) {
+      return { ok: false, mistake: 'fg_98', msg: 'In this class we use g = 10 m/s². Multiply mass by 10.' };
+    }
+    if (Math.abs(f - trueFg) <= 1.5) return { ok: true };
+    return { ok: false, mistake: 'fg_wrong', msg: `Check F<sub>g</sub> = m × g. Multiply ${m} kg by 10 m/s².` };
+  }
+
+  // ---------- Self-contained Desmos LaTeX parser & work checker ----------
+  function parseCalc(latex, degrees = true, prev = null) {
+    if (!latex || typeof latex !== 'string') return null;
+    const src = latex
+      .replace(/\\left|\\right/g, '')
+      .replace(/\\cdot|\\times/g, '*')
+      .replace(/\\div/g, '/')
+      .replace(/\\operatorname\{([^}]+)\}/g, '$1')
+      .replace(/\s+/g, '');
+    if (!src) return null;
+
+    let i = 0;
+    const nums = [], fns = [];
+    const fail = () => { throw new Error('bad'); };
+    const peek = s => src.startsWith(s, i);
+    const take = s => { if (peek(s)) { i += s.length; return true; } return false; };
+    const need = s => { if (!take(s)) fail(); };
+    const rad = d => (d * Math.PI) / 180;
+
+    function group() {
+      if (take('{')) { const v = expr(); need('}'); return v; }
+      if (take('(')) { const v = expr(); need(')'); return v; }
+      return fail();
+    }
+
+    function funcCall() {
+      const list = [['\\sin', 'sin', Math.sin, true], ['\\cos', 'cos', Math.cos, true], ['\\tan', 'tan', Math.tan, true],
+        ['sin', 'sin', Math.sin, true], ['cos', 'cos', Math.cos, true], ['tan', 'tan', Math.tan, true],
+        ['sqrt', 'sqrt', Math.sqrt, false], ['abs', 'abs', Math.abs, false]];
+      for (const [tok, name, fn, isTrig] of list) {
+        if (take(tok)) {
+          fns.push(name);
+          const arg = take('(') ? (function () { const v = expr(); need(')'); return v; })() : postfix();
+          return isTrig ? fn(degrees ? rad(arg) : arg) : fn(arg);
+        }
+      }
+      return null;
+    }
+
+    function atom() {
+      if (take('(')) { const v = expr(); need(')'); return v; }
+      if (take('{')) { const v = expr(); need('}'); return v; }
+      if (take('\\frac')) { const a = group(), b = group(); return a / b; }
+      if (take('\\sqrt')) {
+        let n = 2;
+        if (take('[')) { n = expr(); need(']'); }
+        fns.push('sqrt');
+        return Math.pow(group(), 1 / n);
+      }
+      if (take('\\pi')) return Math.PI;
+      if (take('ans') || take('\\ans')) {
+        if (!prev) fail();
+        nums.push(...prev.nums); fns.push(...prev.fns);
+        return prev.value;
+      }
+      const m = src.slice(i).match(/^(\d+\.?\d*|\.\d+)/);
+      if (m) { i += m[0].length; const v = parseFloat(m[0]); nums.push(v); return v; }
+      const f = funcCall();
+      if (f !== null) return f;
+      return fail();
+    }
+
+    function postfix() {
+      let v = atom();
+      for (;;) {
+        if (take('°')) { if (!degrees) v = rad(v); }
+        else if (take('\\%')) v /= 100;
+        else if (take('^')) {
+          if (peek('{')) v = Math.pow(v, group());
+          else { const m = src.slice(i).match(/^\d/); if (!m) fail(); i++; v = Math.pow(v, Number(m[0])); }
+        } else return v;
+      }
+    }
+    function unary() { return take('-') ? -unary() : take('+') ? unary() : postfix(); }
+    function term() {
+      let v = unary();
+      for (;;) {
+        if (take('*')) v *= unary();
+        else if (take('/')) v /= unary();
+        else if (i < src.length && /[\d(\\.a]/.test(src[i])) v *= unary();
+        else return v;
+      }
+    }
+    function expr() {
+      let v = term();
+      for (;;) {
+        if (take('+')) v += term();
+        else if (take('-')) v -= term();
+        else return v;
+      }
+    }
+
+    try {
+      const value = expr();
+      if (i !== src.length || !Number.isFinite(value)) return null;
+      return { value, nums, fns, latex };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function readCalculator(state) {
+    const list = (state && state.expressions && state.expressions.list) || [];
+    const degrees = !state || !state.settings || state.settings.degreeMode !== false;
+    let prev = null, last = null, unreadable = false;
+    list.forEach(item => {
+      if (!item || !item.latex) return;
+      const parsed = parseCalc(item.latex, degrees, prev);
+      unreadable = !parsed;
+      last = item.latex;
+      if (parsed) prev = parsed;
+    });
+    if (last === null) return { empty: true };
+    if (unreadable) return { unreadable: true };
+    return prev;
+  }
+
+  // needs = { routes: [[a, b], ...], from: 'label', fn: 'sqrt', minNums: 2 }
+  function workProblem(work, needs = {}) {
+    if (!work || work.empty) return 'Type your calculation into the calculator first.';
+    if (work.unreadable) return 'Finish typing the expression in the calculator.';
+    const minNums = needs.minNums !== undefined ? needs.minNums : 2;
+    if (!work.fns.length && work.nums.length < minNums) {
+      return 'Type the full calculation into the calculator, not just a single number.';
+    }
+    if (needs.fn && !work.fns.includes(needs.fn)) {
+      return `Use the ${needs.fn === 'sqrt' ? '√ (square root)' : needs.fn} button in your calculation.`;
+    }
+    if (needs.routes && needs.routes.length) {
+      const ok = needs.routes.some(r => {
+        const route = Array.isArray(r) ? r : (r && r.vals) || [];
+        return route.every(req => work.nums.some(w => Math.abs(w - Math.abs(req)) <= Math.max(0.05, 0.02 * Math.abs(req))));
+      });
+      if (!ok) {
+        return `Your calculation needs to use ${needs.from || 'the values from your data'}.`;
+      }
+    }
+    return null;
+  }
+
+  // ---------- Trial validation & Guidance ----------
+  function has4xMassPair(rows) {
+    const massRows = (rows || []).filter(r => r.mode === 'mass');
+    for (let i = 0; i < massRows.length; i++) {
+      for (let j = i + 1; j < massRows.length; j++) {
+        const a = massRows[i].m, b = massRows[j].m;
+        if (Math.abs(a * 4 - b) < 0.01 || Math.abs(b * 4 - a) < 0.01) return [i, j];
+      }
+    }
+    return null;
+  }
+
+  function massGuidance(rows, tier) {
+    const mRows = (rows || []).filter(r => r.mode === 'mass');
+    if (mRows.length >= NEED_MASS) {
+      if (tier === 'conceptual' && !has4xMassPair(rows)) {
+        return 'Drop one mass that is 4× bigger or ¼× smaller than one in your table (like 40 kg & 160 kg, or 30 kg & 120 kg).';
+      }
+      return '';
+    }
+    if (tier === 'conceptual') {
+      if (mRows.length === 0) return 'Start light: drop 30 kg or 40 kg with Belly Arch.';
+      if (!has4xMassPair(rows)) {
+        const cand = mRows.find(r => r.m <= 40 || r.m >= 120);
+        if (cand) {
+          const pair = cand.m <= 40 ? cand.m * 4 : cand.m / 4;
+          return `Now drop ${pair} kg (that is ${cand.m <= 40 ? '4× heavier' : '¼× as heavy'} than ${cand.m} kg)!`;
+        }
+        return 'Include a 4× pair (such as 30 kg & 120 kg, or 40 kg & 160 kg) so the pattern jumps out.';
+      }
+      return `Pick ${NEED_MASS - mRows.length} more mass${NEED_MASS - mRows.length > 1 ? 'es' : ''} in between.`;
+    }
+    const masses = mRows.map(r => r.m);
+    if (!masses.some(m => m <= 50)) return 'Include a light mass (50 kg or less) so your graph has good spread.';
+    if (!masses.some(m => m >= 130)) return 'Include a heavy mass (130 kg or more) so your graph has good spread.';
+    return `Collect ${NEED_MASS - mRows.length} more distinct mass trial${NEED_MASS - mRows.length > 1 ? 's' : ''}.`;
+  }
+
+  function postureGuidance(rows) {
+    const pRows = (rows || []).filter(r => r.mode === 'posture');
+    const used = new Set(pRows.map(r => r.posture));
+    if (pRows.length >= NEED_POSTURE && used.has('belly') && used.has('chute')) return '';
+    if (!used.has('belly')) return 'Include Belly Arch (your baseline posture).';
+    if (!used.has('chute')) return 'Include Open Chute to see high air drag.';
+    return 'Test Pencil Dive or Spread Eagle too.';
+  }
+
+  function tablesReady(rows, tier) {
+    const mRows = (rows || []).filter(r => r.mode === 'mass');
+    const pRows = (rows || []).filter(r => r.mode === 'posture');
+    const pSet = new Set(pRows.map(r => r.posture));
+    const postureOk = pRows.length >= NEED_POSTURE && pSet.has('belly') && pSet.has('chute');
+    if (!postureOk || mRows.length < NEED_MASS) return false;
+    if (tier === 'conceptual') return !!has4xMassPair(rows);
+    const ms = mRows.map(r => r.m);
+    return ms.some(m => m <= 50) && ms.some(m => m >= 130);
+  }
+
+  function sampleRows(rig, tier) {
+    const masses = tier === 'conceptual' ? [40, 80, 120, 160] : [40, 80, 120, 160];
+    const mRows = masses.map(m => {
+      const k = getK(rig, 'belly');
+      return {
+        mode: 'mass',
+        m,
+        posture: 'belly',
+        cdA: getCdA(rig, 'belly'),
+        Fg: calcFg(m),
+        vt: round(calcVt(m, k), 1),
+        Fdrag: calcFg(m)
       };
-
-      tabArcade.onclick = () => {
-        setActiveTab(tabArcade);
-        campaignView.style.display = 'flex';
-        sandboxView.style.display = 'none';
-        modalEl.classList.add('hidden');
-        window.game.startArcade();
+    });
+    const pRows = ['pencil', 'belly', 'chute'].map(pos => {
+      const m = rig.baseMass;
+      const k = getK(rig, pos);
+      return {
+        mode: 'posture',
+        m,
+        posture: pos,
+        cdA: getCdA(rig, pos),
+        Fg: calcFg(m),
+        vt: round(calcVt(m, k), 1),
+        Fdrag: calcFg(m)
       };
+    });
+    return mRows.concat(pRows);
+  }
 
-      tabSandbox.onclick = () => {
-        setActiveTab(tabSandbox);
-        campaignView.style.display = 'none';
-        sandboxView.style.display = 'flex';
-      };
+  // ---------- Mastery Check Builder (fresh situations + F_net = m*a review) ----------
+  function buildMastery(tier) {
+    const items = [];
+    // Q1: Equilibrium FBD & Drag Force on a fresh object
+    const things1 = [
+      { name: 'cargo crate', m: pick([25, 35, 45, 55]) },
+      { name: 'weather sonde', m: pick([12, 18, 22, 28]) }
+    ];
+    const t1 = pick(things1);
+    items.push({
+      id: 'm1',
+      kind: 'calc',
+      title: 'Equilibrium Free-Body Diagram',
+      scene: { type: 'eq', label: t1.name, m: t1.m },
+      prompt: `A ${t1.name} (${t1.m} kg) has reached steady terminal velocity. What is the upward drag force F<sub>drag</sub>?`,
+      unit: 'N',
+      sym: 'F<sub>drag</sub>',
+      ans: t1.m * G,
+      tol: 2,
+      needs: { routes: [{ vals: [t1.m, G] }], from: `${t1.m} kg and g = 10 m/s²` },
+      hint: `At terminal velocity, upward F<sub>drag</sub> equals downward weight: F<sub>g</sub> = m × g = ${t1.m} kg × 10 m/s².`,
+      stack: `F<sub>drag</sub> = F<sub>g</sub> = m × g\nF<sub>drag</sub> = ${t1.m} kg × 10 m/s²\nF<sub>drag</sub> = ${t1.m * G} N`
+    });
 
-      // Sandbox Sliders
-      const sliderG = document.getElementById('slider-gravity');
-      const sliderM = document.getElementById('slider-mass');
-      const sliderRho = document.getElementById('slider-density');
-      const sliderWind = document.getElementById('slider-wind');
+    // Q2: Fresh v-t graph reading
+    const vt2 = pick([28, 36, 44, 52]);
+    items.push({
+      id: 'm2',
+      kind: 'choice_graph',
+      title: 'Reading a v–t Fall Graph',
+      scene: { type: 'vt', vt: vt2 },
+      prompt: 'Look at this speed-vs-time graph of a falling probe. Which statement is true for Region C (the flat part)?',
+      opts: [
+        { k: 'eq', label: `Terminal velocity is ${vt2} m/s, and net force is 0 N` },
+        { k: 'still_acc', label: `Terminal velocity is ${vt2} m/s, and acceleration is 10 m/s²` },
+        { k: 'stopped', label: 'The probe has stopped moving in mid-air' }
+      ],
+      right: 'eq',
+      hint: 'A flat horizontal line on a v–t graph means constant speed (not zero speed), so Δv = 0 and a = 0 m/s².'
+    });
 
-      sliderG.oninput = () => {
-        const g = parseFloat(sliderG.value);
-        window.game.physics.gravity = g;
-        document.getElementById('val-gravity').innerText = `${g.toFixed(2)} m/s²`;
-      };
+    // Q3: Newton's 2nd Law review (parachute opening upward net force)
+    const m3 = pick([60, 70, 80, 90]);
+    const fg3 = m3 * G;
+    const extraA = pick([4, 5, 6]);
+    const fd3 = fg3 + m3 * extraA;
+    if (tier === 'conceptual') {
+      items.push({
+        id: 'm3',
+        kind: 'choice',
+        title: "Parachute Opening (Newton's 2nd Law Review)",
+        scene: { type: 'chute', m: m3, Fg: fg3, Fdrag: fd3 },
+        prompt: `Right after opening a chute, upward F<sub>drag</sub> is ${fd3} N while downward F<sub>g</sub> is ${fg3} N. Which way is the net force and what happens to speed?`,
+        opts: [
+          { k: 'up_slow', label: `F<sub>net</sub> = ${fd3 - fg3} N upward, so the skydiver slows down` },
+          { k: 'down_fast', label: `F<sub>net</sub> = ${fd3 - fg3} N downward, so the skydiver speeds up` },
+          { k: 'zero', label: 'F<sub>net</sub> = 0 N, so the skydiver immediately stops falling' }
+        ],
+        right: 'up_slow',
+        hint: 'When upward drag is bigger than downward weight, the net force points UP against the downward motion—slowing the fall.'
+      });
+    } else {
+      items.push({
+        id: 'm3',
+        kind: 'calc',
+        title: "Parachute Impulse (Newton's 2nd Law Review)",
+        scene: { type: 'chute', m: m3, Fg: fg3, Fdrag: fd3 },
+        prompt: `Right after opening a chute on a ${m3} kg jumper, downward F<sub>g</sub> = ${fg3} N and upward F<sub>drag</sub> = ${fd3} N. Find the magnitude of the upward acceleration a.`,
+        unit: 'm/s²',
+        sym: 'a',
+        ans: extraA,
+        tol: 0.25,
+        needs: { routes: [{ vals: [fd3 - fg3, m3] }, { vals: [fd3, fg3, m3] }], from: `F<sub>drag</sub>, F<sub>g</sub>, and ${m3} kg` },
+        hint: `First find net force: F<sub>net</sub> = F<sub>drag</sub> − F<sub>g</sub> = ${fd3} N − ${fg3} N. Then divide by mass: a = F<sub>net</sub> ÷ m.`,
+        stack: `F<sub>net</sub> = ${fd3} N − ${fg3} N = ${fd3 - fg3} N\na = F<sub>net</sub> ÷ m\na = ${fd3 - fg3} N ÷ ${m3} kg\na = ${extraA} m/s²`
+      });
+    }
 
-      sliderM.oninput = () => {
-        const m = parseFloat(sliderM.value);
-        window.game.physics.mass = m;
-        document.getElementById('val-mass').innerText = `${m} kg`;
-      };
+    // Q4: Scaling / Prediction
+    if (tier === 'conceptual') {
+      const vBase = pick([22, 25, 30, 35]);
+      const mBase = pick([20, 30, 40]);
+      items.push({
+        id: 'm4',
+        kind: 'choice',
+        title: 'Mass & Terminal Velocity Pattern',
+        scene: { type: 'scale', m1: mBase, v1: vBase, m2: mBase * 4 },
+        prompt: `Pod A (${mBase} kg) reaches v<sub>t</sub> = ${vBase} m/s. Pod B has the same shape and size, but 4× the mass (${mBase * 4} kg). What is Pod B's terminal velocity?`,
+        opts: [
+          { k: '2x', label: `${vBase * 2} m/s (2× as fast)` },
+          { k: '4x', label: `${vBase * 4} m/s (4× as fast)` },
+          { k: 'same', label: `${vBase} m/s (same speed)` }
+        ],
+        right: '2x',
+        hint: 'Remember your own Mass Trials: 4× the mass gives 2× the terminal velocity (because F<sub>drag</sub> depends on v²).'
+      });
+    } else if (tier === 'cp') {
+      const k4 = pick([0.2, 0.25, 0.4, 0.5]);
+      const m4 = pick([50, 80, 100, 125]);
+      const vt4 = round(Math.sqrt((m4 * G) / k4), 1);
+      items.push({
+        id: 'm4',
+        kind: 'calc',
+        title: 'Predict Terminal Velocity',
+        scene: { type: 'pod', m: m4, k: k4 },
+        prompt: `A ${m4} kg rescue pod has drag constant k = ${k4} N/(m/s)². Calculate its terminal velocity v<sub>t</sub> = √((m × g) ÷ k).`,
+        unit: 'm/s',
+        sym: 'v<sub>t</sub>',
+        ans: vt4,
+        tol: Math.max(0.8, 0.03 * vt4),
+        needs: { fn: 'sqrt', routes: [{ vals: [m4, k4] }], from: `${m4} kg and k = ${k4}` },
+        hint: `Compute F<sub>g</sub> = ${m4} × 10 = ${m4 * G} N, divide by ${k4}, then take the square root.`,
+        stack: `v<sub>t</sub> = √(F<sub>g</sub> ÷ k)\nv<sub>t</sub> = √(${m4 * G} N ÷ ${k4})\nv<sub>t</sub> = ${vt4} m/s`
+      });
+    } else {
+      const k4 = pick([0.25, 0.30, 0.40]);
+      const m4 = pick([60, 80, 100]);
+      const gMars = 3.7;
+      const vtMars = round(Math.sqrt((m4 * gMars) / k4), 1);
+      items.push({
+        id: 'm4',
+        kind: 'calc',
+        title: 'Martian Lander Drop (g = 3.7 m/s²)',
+        scene: { type: 'mars', m: m4, k: k4, g: gMars },
+        prompt: `On Mars (g = 3.7 m/s²), a ${m4} kg lander deploys a chute with drag constant k = ${k4} N/(m/s)². Calculate its terminal velocity v<sub>t</sub>.`,
+        unit: 'm/s',
+        sym: 'v<sub>t</sub>',
+        ans: vtMars,
+        tol: Math.max(0.8, 0.03 * vtMars),
+        needs: { fn: 'sqrt', routes: [{ vals: [m4, gMars, k4] }], from: `${m4} kg, g = 3.7 m/s², and k = ${k4}` },
+        hint: `Use Mars gravity g = 3.7 m/s²: v<sub>t</sub> = √((${m4} × 3.7) ÷ ${k4}).`,
+        stack: `v<sub>t</sub> = √((m × g) ÷ k)\nv<sub>t</sub> = √((${m4} kg × 3.7 m/s²) ÷ ${k4})\nv<sub>t</sub> = ${vtMars} m/s`
+      });
+    }
 
-      sliderRho.oninput = () => {
-        const rho = parseFloat(sliderRho.value);
-        window.game.physics.rho0 = rho;
-        document.getElementById('val-density').innerText = `${rho.toFixed(3)} kg/m³`;
-      };
+    return items;
+  }
 
-      sliderWind.oninput = () => {
-        const w = parseFloat(sliderWind.value);
-        window.game.physics.windX = w;
-        document.getElementById('val-wind').innerText = `${w.toFixed(1)} m/s`;
-      };
+  const TVPhys = {
+    G, RHO, START_ALT, DIAL_MAX_V, DIAL_MAX_F,
+    POSTURES, POSTURE_ORDER,
+    NEED_MASS, MAX_MASS, NEED_POSTURE, MAX_POSTURE,
+    pick, shuffle, round, fmt, near, parseNum,
+    newRig, getCdA, getK, calcFg, calcDrag, calcVt,
+    newSim, pullChute, rk4Step, stepSim,
+    checkVt, checkDrag, checkFgTyped,
+    parseCalc, readCalculator, workProblem,
+    has4xMassPair, massGuidance, postureGuidance, tablesReady, sampleRows,
+    buildMastery
+  };
 
-      // Update High Scores in UI
-      const scores = window.game.highScores;
-      for (let i = 1; i <= 5; i++) {
-        const el = document.getElementById(`score-m${i}`);
-        if (el) el.innerText = (scores[`mission${i}`] || 0).toLocaleString();
+  if (typeof window !== 'undefined') window.TVPhys = TVPhys;
+  if (typeof module !== 'undefined' && module.exports) module.exports = TVPhys;
+})();
+
+// === skydiving-game/js/scene.js ===
+// Terminal Velocity Lab — Unified SVG Stage: Drop Chamber, Side-by-Side FBD, & CAST Analog Instruments with 2.5x Loupes
+
+(function () {
+  const P = () => window.TVPhys;
+  const sub = (base, s) => `${base}<tspan dy="3.5" font-size="0.72em">${s}</tspan><tspan dy="-3.5"> </tspan>`;
+
+  function drawSkydiver(cx, cy, posture, t) {
+    const sway = Math.sin(t * 4) * 1.5;
+    if (posture === 'chute') {
+      return `
+        <g transform="translate(${cx},${cy})">
+          <!-- Parachute canopy -->
+          <path d="M -54 -62 C -50 -104, 50 -104, 54 -62 Q 36 -70, 18 -62 Q 0 -70, -18 -62 Q -36 -70, -54 -62 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>
+          <path d="M -27 -65 C -24 -94, 24 -94, 27 -65 Q 9 -69, 0 -65 Q -9 -69, -27 -65 Z" fill="#f59e0b" opacity="0.9"/>
+          <!-- Suspension lines -->
+          <line x1="-50" y1="-62" x2="-7" y2="-10" stroke="#475569" stroke-width="1.4"/>
+          <line x1="-18" y1="-62" x2="-4" y2="-10" stroke="#475569" stroke-width="1.4"/>
+          <line x1="18" y1="-62" x2="4" y2="-10" stroke="#475569" stroke-width="1.4"/>
+          <line x1="50" y1="-62" x2="7" y2="-10" stroke="#475569" stroke-width="1.4"/>
+          <!-- Skydiver hanging upright -->
+          <circle cx="0" cy="-16" r="7.5" fill="#fbbf24" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="-8" y="-8" width="16" height="24" rx="5" fill="#0284c7" stroke="#0f172a" stroke-width="1.8"/>
+          <path d="M -6 -6 L -16 -22 M 6 -6 L 16 -22" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M -4 16 L -7 34 M 4 16 L 7 34" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round"/>
+        </g>`;
+    }
+    if (posture === 'pencil') {
+      return `
+        <g transform="translate(${cx},${cy + sway * 0.5})">
+          <!-- Streamlined head-down pencil dive -->
+          <rect x="-6.5" y="-26" width="13" height="28" rx="5" fill="#0284c7" stroke="#0f172a" stroke-width="1.8"/>
+          <path d="M -3 -26 L -4 -44 M 3 -26 L 4 -44" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M -7 -10 L -7 8 M 7 -10 L 7 8" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="0" cy="11" r="7.5" fill="#fbbf24" stroke="#0f172a" stroke-width="1.8"/>
+          <path d="M -5 10 Q 0 15 5 10" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+        </g>`;
+    }
+    if (posture === 'spread') {
+      return `
+        <g transform="translate(${cx},${cy + sway})">
+          <!-- Wide high-drag spread eagle -->
+          <ellipse cx="0" cy="2" rx="22" ry="9" fill="#0284c7" stroke="#0f172a" stroke-width="1.8"/>
+          <path d="M -18 0 L -42 -12 M 18 0 L 42 -12" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M -18 5 L -40 16 M 18 5 L 40 16" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="0" cy="-10" r="8" fill="#fbbf24" stroke="#0f172a" stroke-width="1.8"/>
+        </g>`;
+    }
+    // belly arch (default)
+    return `
+      <g transform="translate(${cx},${cy + sway})">
+        <path d="M -22 4 Q 0 -10 22 4" fill="none" stroke="#0284c7" stroke-width="12" stroke-linecap="round"/>
+        <path d="M -22 4 Q 0 -10 22 4" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+        <path d="M -20 2 L -32 -12 M 20 2 L 32 -12" stroke="#0f172a" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M -20 6 L -34 14 M 20 6 L 34 14" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round"/>
+        <circle cx="14" cy="-9" r="7.5" fill="#fbbf24" stroke="#0f172a" stroke-width="1.8"/>
+      </g>`;
+  }
+
+  function arrow(x1, y1, x2, y2, color, id) {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 6) return '';
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const hx = x2 - 9 * Math.cos(ang), hy = y2 - 9 * Math.sin(ang);
+    const px = 5.5 * Math.sin(ang), py = -5.5 * Math.cos(ang);
+    return `
+      <line x1="${x1}" y1="${y1}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${color}" stroke-width="4.2" stroke-linecap="round"/>
+      <polygon points="${x2},${y2} ${(hx + px).toFixed(1)},${(hy + py).toFixed(1)} ${(hx - px).toFixed(1)},${(hy - py).toFixed(1)}" fill="${color}"/>`;
+  }
+
+  // Semicircular Airspeed Dial (0..100 m/s) + 2.5x Magnifying Loupe
+  function drawAirspeedGauge(ox, oy, w, h, v, latched, showDigital) {
+    const cx = ox + w / 2, cy = oy + 96, r = 68;
+    const vmax = 100;
+    const clamped = Math.max(0, Math.min(vmax, v));
+    const angFor = val => Math.PI + (val / vmax) * Math.PI; // 180 deg -> 360 deg (left to right top arc)
+
+    let g = `<rect x="${ox}" y="${oy}" width="${w}" height="${h}" rx="10" class="sv-plate"/>`;
+    g += `<text x="${cx}" y="${oy + 18}" text-anchor="middle" class="sv-text" font-size="13">Airspeed Dial (m/s)</text>`;
+    g += `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy} Z" class="sv-dial"/>`;
+
+    // Dial ticks
+    for (let s = 0; s <= vmax; s += 5) {
+      const a = angFor(s);
+      const major = s % 20 === 0, mid = s % 10 === 0;
+      const rIn = major ? r - 12 : mid ? r - 8 : r - 5;
+      const x1 = cx + rIn * Math.cos(a), y1 = cy + rIn * Math.sin(a);
+      const x2 = cx + r * Math.cos(a), y2 = cy + r * Math.sin(a);
+      g += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ink)" stroke-width="${major ? 2 : 1.1}"/>`;
+      if (major) {
+        const lx = cx + (r - 22) * Math.cos(a), ly = cy + (r - 22) * Math.sin(a) + 4;
+        g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" class="sv-text" font-size="10.5">${s}</text>`;
+      }
+    }
+
+    // Needle
+    const na = angFor(clamped);
+    g += `<line x1="${cx}" y1="${cy}" x2="${(cx + (r - 8) * Math.cos(na)).toFixed(1)}" y2="${(cy + (r - 8) * Math.sin(na)).toFixed(1)}" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="5" fill="#0f172a"/>`;
+
+    // 2.5x Magnifying Loupe centered at current speed
+    const lx = ox + 12, ly = oy + 112, lw = w - 24, lh = 52;
+    const span = 12; // ±6 m/s
+    const vMin = Math.max(0, Math.min(vmax - span, clamped - span / 2));
+    const vMax = vMin + span;
+    const clipId = 'clip-v-loupe';
+    g += `<defs><clipPath id="${clipId}"><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="8"/></clipPath></defs>`;
+    g += `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="8" class="sv-dial" stroke="#0284c7" stroke-width="2"/>`;
+    g += `<g clip-path="url(#${clipId})">`;
+    const scaleY = ly + 32;
+    g += `<line x1="${lx}" y1="${scaleY}" x2="${lx + lw}" y2="${scaleY}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    for (let t = Math.ceil(vMin); t <= Math.floor(vMax); t++) {
+      const tx = lx + ((t - vMin) / span) * lw;
+      const big = t % 5 === 0;
+      g += `<line x1="${tx.toFixed(1)}" y1="${scaleY}" x2="${tx.toFixed(1)}" y2="${scaleY - (big ? 13 : 7)}" stroke="var(--ink)" stroke-width="${big ? 2 : 1.1}"/>`;
+      if (big) {
+        g += `<text x="${tx.toFixed(1)}" y="${scaleY - 16}" text-anchor="middle" class="sv-text" font-size="11">${t}</text>`;
+      }
+    }
+    const px = lx + ((clamped - vMin) / span) * lw;
+    g += `<line x1="${px.toFixed(1)}" y1="${ly}" x2="${px.toFixed(1)}" y2="${ly + lh}" stroke="#dc2626" stroke-width="2.2"/>`;
+    g += `</g>`;
+    g += `<text x="${lx + 5}" y="${ly + lh - 4}" class="sv-muted" font-size="9.5">2.5× loupe (1 m/s marks)</text>`;
+
+    // Digital readout only for Conceptual (Periods 1-3) once latched
+    if (showDigital && latched) {
+      g += `<rect x="${cx - 46}" y="${oy + h - 24}" width="92" height="20" rx="5" class="sv-lcd"/>`;
+      g += `<text x="${cx}" y="${oy + h - 10}" text-anchor="middle" class="sv-lcd-text" font-size="12">${v.toFixed(1)} m/s</text>`;
+    }
+    return g;
+  }
+
+  // Drag Force Gauge (0..1800 N) + 2.5x Loupe (10 N ticks, 50 N labels)
+  function drawDragGauge(ox, oy, w, h, fDrag, latched, showDigital) {
+    const cx = ox + w / 2, fMax = 1800;
+    const clamped = Math.max(0, Math.min(fMax, fDrag));
+    const overflow = fDrag > fMax;
+
+    let g = `<rect x="${ox}" y="${oy}" width="${w}" height="${h}" rx="10" class="sv-plate"/>`;
+    g += `<text x="${cx}" y="${oy + 18}" text-anchor="middle" class="sv-text" font-size="13">${sub('F', 'drag')}Gauge (N)</text>`;
+
+    // Horizontal full-range bar (0..1800 N)
+    const bx = ox + 14, by = oy + 42, bw = w - 28;
+    g += `<rect x="${bx}" y="${by - 6}" width="${bw}" height="12" rx="4" fill="var(--subcard)" stroke="var(--line-2)"/>`;
+    const fillW = (clamped / fMax) * bw;
+    g += `<rect x="${bx}" y="${by - 6}" width="${fillW.toFixed(1)}" height="12" rx="4" fill="#059669" opacity="0.85"/>`;
+    for (let f = 0; f <= fMax; f += 300) {
+      const fx = bx + (f / fMax) * bw;
+      g += `<line x1="${fx.toFixed(1)}" y1="${by + 6}" x2="${fx.toFixed(1)}" y2="${by + 11}" stroke="var(--ink)" stroke-width="1.3"/>`;
+      if (f % 600 === 0) g += `<text x="${fx.toFixed(1)}" y="${by + 21}" text-anchor="middle" class="sv-text" font-size="9.5">${f}</text>`;
+    }
+    const mx = bx + fillW;
+    g += `<polygon points="${mx.toFixed(1)},${by - 8} ${(mx - 4).toFixed(1)},${by - 14} ${(mx + 4).toFixed(1)},${by - 14}" fill="#dc2626"/>`;
+    if (overflow) {
+      g += `<text x="${ox + w - 12}" y="${oy + 31}" text-anchor="end" fill="#dc2626" font-weight="800" font-size="10">SPIKE &gt;1800 N!</text>`;
+    }
+
+    // 2.5x Magnifying Loupe centered at current F_drag
+    const lx = ox + 12, ly = oy + 72, lw = w - 24, lh = 52;
+    const span = 180; // ±90 N
+    const fMin = Math.max(0, Math.min(fMax - span, clamped - span / 2));
+    const fTop = fMin + span;
+    const clipId = 'clip-f-loupe';
+    g += `<defs><clipPath id="${clipId}"><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="8"/></clipPath></defs>`;
+    g += `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="8" class="sv-dial" stroke="#059669" stroke-width="2"/>`;
+    g += `<g clip-path="url(#${clipId})">`;
+    const scaleY = ly + 32;
+    g += `<line x1="${lx}" y1="${scaleY}" x2="${lx + lw}" y2="${scaleY}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    const firstTick = Math.ceil(fMin / 10) * 10;
+    for (let f = firstTick; f <= fTop; f += 10) {
+      const fx = lx + ((f - fMin) / span) * lw;
+      const big = f % 50 === 0;
+      g += `<line x1="${fx.toFixed(1)}" y1="${scaleY}" x2="${fx.toFixed(1)}" y2="${scaleY - (big ? 13 : 7)}" stroke="var(--ink)" stroke-width="${big ? 2 : 1.1}"/>`;
+      if (big) {
+        g += `<text x="${fx.toFixed(1)}" y="${scaleY - 16}" text-anchor="middle" class="sv-text" font-size="10.5">${f}</text>`;
+      }
+    }
+    const pfx = lx + ((clamped - fMin) / span) * lw;
+    g += `<line x1="${pfx.toFixed(1)}" y1="${ly}" x2="${pfx.toFixed(1)}" y2="${ly + lh}" stroke="#dc2626" stroke-width="2.2"/>`;
+    g += `</g>`;
+    g += `<text x="${lx + 5}" y="${ly + lh - 4}" class="sv-muted" font-size="9.5">2.5× loupe (10 N marks)</text>`;
+
+    if (showDigital && latched) {
+      g += `<rect x="${cx - 46}" y="${oy + h - 23}" width="92" height="19" rx="5" class="sv-lcd"/>`;
+      g += `<text x="${cx}" y="${oy + h - 10}" text-anchor="middle" class="sv-lcd-text" font-size="11.5">${Math.round(fDrag)} N</text>`;
+    }
+    return g;
+  }
+
+  function render(container, opts) {
+    const { sim, rig, showDigital } = opts;
+    const Phys = P();
+    const pos = Phys.POSTURES[sim.posture] || Phys.POSTURES.belly;
+
+    // 1. Drop Chamber (0..440)
+    const chamberX = 8, chamberY = 8, chamberW = 436, chamberH = 404;
+    let svg = `<defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--sky-top)"/>
+        <stop offset="100%" stop-color="var(--sky-bot)"/>
+      </linearGradient>
+      <clipPath id="clipChamber"><rect x="${chamberX}" y="${chamberY}" width="${chamberW}" height="${chamberH}" rx="10"/></clipPath>
+    </defs>`;
+
+    svg += `<rect x="${chamberX}" y="${chamberY}" width="${chamberW}" height="${chamberH}" rx="10" fill="url(#skyGrad)" stroke="var(--line)" stroke-width="1.5"/>`;
+    svg += `<g clip-path="url(#clipChamber)">`;
+
+    // Parallax clouds & speed lines based on distance fallen
+    const fallen = Phys.START_ALT - sim.alt;
+    const cloudOffsets = [
+      { x: 115, y: 90, s: 1.0 },
+      { x: 350, y: 185, s: 0.85 },
+      { x: 185, y: 300, s: 1.1 },
+      { x: 385, y: 370, s: 0.75 }
+    ];
+    cloudOffsets.forEach(c => {
+      const cy = ((c.y - fallen * 1.4) % 460 + 460) % 460 - 30;
+      svg += `<g transform="translate(${c.x},${cy.toFixed(1)}) scale(${c.s})" opacity="0.48">
+        <ellipse cx="0" cy="0" rx="34" ry="13" fill="#ffffff"/>
+        <ellipse cx="-16" cy="-5" rx="18" ry="11" fill="#ffffff"/>
+        <ellipse cx="14" cy="-4" rx="20" ry="10" fill="#ffffff"/>
+      </g>`;
+    });
+
+    // Wind streaks proportional to speed
+    if (sim.v > 2) {
+      const streakLen = Math.min(48, 8 + sim.v * 0.45);
+      for (let i = 0; i < 9; i++) {
+        const sx = 95 + i * 38;
+        const sy = ((i * 67 - fallen * 3.2) % 420 + 420) % 420;
+        svg += `<line x1="${sx}" y1="${sy.toFixed(1)}" x2="${sx}" y2="${(sy + streakLen).toFixed(1)}" stroke="var(--blue)" stroke-width="1.4" opacity="0.28" stroke-linecap="round"/>`;
+      }
+    }
+
+    // Ground if close to 0 m
+    if (sim.alt < 120) {
+      const gy = chamberY + chamberH - Math.max(0, (120 - sim.alt) * 0.7);
+      svg += `<rect x="${chamberX}" y="${gy.toFixed(1)}" width="${chamberW}" height="120" fill="#22c55e" opacity="0.45"/>`;
+    }
+
+    // Altitude Ruler on left of chamber
+    svg += `<rect x="${chamberX}" y="${chamberY}" width="60" height="${chamberH}" fill="var(--card)" opacity="0.88"/>`;
+    svg += `<line x1="${chamberX + 60}" y1="${chamberY}" x2="${chamberX + 60}" y2="${chamberY + chamberH}" stroke="var(--line-2)" stroke-width="1.5"/>`;
+    const pxPerM = 0.6;
+    const altTop = sim.alt + 320, altBot = sim.alt - 320;
+    const startTick = Math.floor(altBot / 100) * 100;
+    for (let a = startTick; a <= altTop; a += 100) {
+      if (a < 0) continue;
+      const ty = 210 - (a - sim.alt) * pxPerM;
+      if (ty < chamberY + 12 || ty > chamberY + chamberH - 10) continue;
+      const major = a % 500 === 0;
+      svg += `<line x1="${chamberX + 60}" y1="${ty.toFixed(1)}" x2="${chamberX + (major ? 44 : 52)}" y2="${ty.toFixed(1)}" stroke="var(--ink)" stroke-width="${major ? 1.8 : 1}"/>`;
+      if (major) {
+        svg += `<text x="${chamberX + 41}" y="${(ty + 4).toFixed(1)}" text-anchor="end" class="sv-text" font-size="10.5">${a}</text>`;
+      }
+    }
+    svg += `<text x="${chamberX + 26}" y="${chamberY + 16}" text-anchor="middle" class="sv-muted" font-size="10">alt (m)</text>`;
+
+    // Skydiver + Pictorial Force Vectors
+    const divX = 252, divY = 212;
+    const fScale = 105 / 1600; // 1600 N -> 105 px
+    const fgLen = Math.max(16, Math.min(115, sim.Fg * fScale));
+    const fdLen = Math.min(130, sim.Fdrag * fScale);
+
+    svg += drawSkydiver(divX, divY, sim.posture, sim.t);
+
+    // Pictorial F_g (down) and F_drag (up)
+    svg += arrow(divX, divY + 18, divX, divY + 18 + fgLen, '#dc2626', 'pFg');
+    svg += `<text x="${divX + 10}" y="${(divY + 26 + fgLen * 0.65).toFixed(1)}" fill="#dc2626" font-weight="800" font-size="13">${sub('F', 'g')}</text>`;
+    if (fdLen >= 6) {
+      svg += arrow(divX, divY - 22, divX, divY - 22 - fdLen, '#0284c7', 'pFd');
+      svg += `<text x="${divX + 10}" y="${(divY - 24 - fdLen * 0.55).toFixed(1)}" fill="#0284c7" font-weight="800" font-size="13">${sub('F', 'drag')}</text>`;
+    }
+
+    // Apparatus badges on picture (numbers live on apparatus!)
+    svg += `<rect x="78" y="18" width="168" height="44" rx="7" class="sv-plate"/>`;
+    svg += `<text x="88" y="36" class="sv-text" font-size="12.5">Mass: ${sim.mass} kg · ${pos.label}</text>`;
+    svg += `<text x="88" y="53" class="sv-muted" font-size="11.5">Drag Area C<tspan dy="3" font-size="9">d</tspan><tspan dy="-3">·A = ${sim.cdA.toFixed(2)} m²</tspan></text>`;
+
+    svg += `</g>`;
+
+    // 2. Side-by-Side Free-Body Diagram (452..620)
+    const fbdX = 452, fbdY = 8, fbdW = 166, fbdH = 404;
+    const fbdCx = fbdX + fbdW / 2, fbdCy = 196;
+    const fbdScale = 120 / 1600;
+    const bFg = Math.max(18, Math.min(135, sim.Fg * fbdScale));
+    const bFd = Math.min(148, sim.Fdrag * fbdScale);
+    const balanced = sim.latched || (sim.t > 0.5 && Math.abs(sim.Fnet) < 4);
+
+    svg += `<rect x="${fbdX}" y="${fbdY}" width="${fbdW}" height="${fbdH}" rx="10" class="sv-plate"/>`;
+    svg += `<text x="${fbdCx}" y="${fbdY + 22}" text-anchor="middle" class="sv-text" font-size="13.5">Free-Body Diagram</text>`;
+    svg += `<line x1="${fbdX + 16}" y1="${fbdY + 32}" x2="${fbdX + fbdW - 16}" y2="${fbdY + 32}" stroke="var(--line)" stroke-width="1"/>`;
+
+    svg += arrow(fbdCx, fbdCy, fbdCx, fbdCy + bFg, '#dc2626', 'fFg');
+    svg += `<text x="${fbdCx + 10}" y="${(fbdCy + bFg * 0.65).toFixed(1)}" fill="#dc2626" font-weight="800" font-size="13.5">${sub('F', 'g')}</text>`;
+    if (bFd >= 6) {
+      svg += arrow(fbdCx, fbdCy, fbdCx, fbdCy - bFd, '#0284c7', 'fFd');
+      svg += `<text x="${fbdCx + 10}" y="${(fbdCy - bFd * 0.55).toFixed(1)}" fill="#0284c7" font-weight="800" font-size="13.5">${sub('F', 'drag')}</text>`;
+    }
+    svg += `<circle cx="${fbdCx}" cy="${fbdCy}" r="6.5" fill="var(--ink)"/>`;
+
+    // Congruence tick marks when balanced
+    if (balanced) {
+      const mUp = fbdCy - bFd * 0.5, mDn = fbdCy + bFg * 0.5;
+      svg += `<line x1="${fbdCx - 7}" y1="${mUp - 2}" x2="${fbdCx + 7}" y2="${mUp - 2}" stroke="#059669" stroke-width="2.2"/>`;
+      svg += `<line x1="${fbdCx - 7}" y1="${mUp + 2}" x2="${fbdCx + 7}" y2="${mUp + 2}" stroke="#059669" stroke-width="2.2"/>`;
+      svg += `<line x1="${fbdCx - 7}" y1="${mDn - 2}" x2="${fbdCx + 7}" y2="${mDn - 2}" stroke="#059669" stroke-width="2.2"/>`;
+      svg += `<line x1="${fbdCx - 7}" y1="${mDn + 2}" x2="${fbdCx + 7}" y2="${mDn + 2}" stroke="#059669" stroke-width="2.2"/>`;
+    }
+
+    // Net force & acceleration status box at bottom of FBD
+    const netDir = Math.abs(sim.Fnet) < 4 ? '0 N (Balanced!)' : sim.Fnet > 0 ? `${Math.round(sim.Fnet)} N ↓` : `${Math.round(Math.abs(sim.Fnet))} N ↑`;
+    svg += `<rect x="${fbdX + 10}" y="${fbdY + fbdH - 64}" width="${fbdW - 20}" height="54" rx="7" fill="${balanced ? 'var(--green-soft)' : 'var(--subcard)'}" stroke="${balanced ? 'var(--green)' : 'var(--line)'}"/>`;
+    svg += `<text x="${fbdCx}" y="${fbdY + fbdH - 42}" text-anchor="middle" class="sv-text" font-size="12">${sub('F', 'net')}= ${netDir}</text>`;
+    svg += `<text x="${fbdCx}" y="${fbdY + fbdH - 22}" text-anchor="middle" class="sv-muted" font-size="11.5">a = ${sim.a.toFixed(1)} m/s²</text>`;
+
+    // 3. Analog Instruments (626..812)
+    svg += drawAirspeedGauge(626, 8, 186, 192, sim.v, sim.latched, showDigital);
+    svg += drawDragGauge(626, 206, 186, 152, sim.Fdrag, sim.latched, showDigital);
+
+    // Timer & Altitude pills
+    svg += `<rect x="626" y="364" width="90" height="48" rx="8" class="sv-plate"/>`;
+    svg += `<text x="671" y="381" text-anchor="middle" class="sv-muted" font-size="10.5">Time (t)</text>`;
+    svg += `<text x="671" y="401" text-anchor="middle" class="sv-text" font-size="14">${sim.t.toFixed(1)} s</text>`;
+
+    svg += `<rect x="722" y="364" width="90" height="48" rx="8" class="sv-plate"/>`;
+    svg += `<text x="767" y="381" text-anchor="middle" class="sv-muted" font-size="10.5">Altitude</text>`;
+    svg += `<text x="767" y="401" text-anchor="middle" class="sv-text" font-size="14">${Math.round(sim.alt)} m</text>`;
+
+    container.innerHTML = `<svg viewBox="0 0 820 420" class="scene-svg" role="img" aria-label="Skydiver simulation, free-body diagram, and analog gauges">${svg}</svg>`;
+  }
+
+  window.TVScene = { render };
+})();
+
+// === skydiving-game/js/graphs.js ===
+// Terminal Velocity Lab — Motion Graphs (v-t, F-t, a-t), Student Data Graphs (vt vs m, vt^2 vs m, vt vs Area), & Mastery Diagrams
+
+(function () {
+  const P = () => window.TVPhys;
+  const sub = (b, s) => `${b}<tspan dy="3.5" font-size="0.72em">${s}</tspan><tspan dy="-3.5"></tspan>`;
+
+  function boxDims(big) {
+    return big
+      ? { W: 600, H: 360, x0: 78, x1: 576, y0: 304, y1: 38, fs: 1.32 }
+      : { W: 360, H: 215, x0: 54, x1: 344, y0: 176, y1: 26, fs: 1.0 };
+  }
+
+  // ---------- 1. Motion Graph (v-t, F-t, a-t) ----------
+  function renderMotionGraph(opts) {
+    const { mode = 'vt', history = [], ghosts = [], chutePullTime = null, big = false, latched = false, vtTarget = 0 } = opts;
+    const d = boxDims(big);
+    const px = (x, xmax, y, ymin, ymax) => ({
+      x: d.x0 + (x / xmax) * (d.x1 - d.x0),
+      y: d.y0 - ((y - ymin) / (ymax - ymin)) * (d.y0 - d.y1)
+    });
+
+    const maxHistT = history.length ? history[history.length - 1].t : 0;
+    const maxGhostT = ghosts.reduce((m, g) => Math.max(m, g.length ? g[g.length - 1].t : 0), 0);
+    const tmax = Math.max(16, Math.ceil(Math.max(maxHistT, maxGhostT) / 4) * 4);
+
+    let title = 'Speed vs. Time (v–t)', ylab = 'speed, v (m/s)', ymin = 0, ymax = 100, ystep = 20;
+    if (mode === 'ft') {
+      title = 'Forces vs. Time (F–t)'; ylab = 'force, F (N)';
+      const fPeak = Math.max(1000, ...history.map(p => Math.max(p.Fg, p.Fdrag)));
+      ymax = Math.ceil(fPeak / 400) * 400;
+      ystep = ymax / 4;
+    } else if (mode === 'at') {
+      title = 'Acceleration vs. Time (a–t)'; ylab = 'acceleration, a (m/s²)';
+      const aMin = Math.min(0, ...history.map(p => p.a));
+      ymin = aMin < -1 ? Math.floor(aMin / 5) * 5 : 0;
+      ymax = 10;
+      ystep = ymin < 0 ? 5 : 2;
+    }
+
+    let g = `<text x="${d.W / 2}" y="${16 * d.fs}" class="ch-title" style="font-size:${13.5 * d.fs}px" text-anchor="middle">${title}</text>`;
+    const xStep = tmax <= 20 ? 4 : 5;
+    for (let t = 0; t <= tmax; t += xStep) {
+      const p = px(t, tmax, ymin, ymin, ymax);
+      g += `<line x1="${p.x.toFixed(1)}" y1="${d.y0}" x2="${p.x.toFixed(1)}" y2="${d.y1}" class="ch-grid"/>`;
+      g += `<text x="${p.x.toFixed(1)}" y="${d.y0 + 15 * d.fs}" class="ch-num" style="font-size:${11.5 * d.fs}px" text-anchor="middle">${t}</text>`;
+    }
+    for (let y = ymin; y <= ymax; y += ystep) {
+      const p = px(0, tmax, y, ymin, ymax);
+      g += `<line x1="${d.x0}" y1="${p.y.toFixed(1)}" x2="${d.x1}" y2="${p.y.toFixed(1)}" class="${y === 0 ? 'ch-axis' : 'ch-grid'}"/>`;
+      g += `<text x="${d.x0 - 6}" y="${(p.y + 4).toFixed(1)}" class="ch-num" style="font-size:${11.5 * d.fs}px" text-anchor="end">${Math.round(y)}</text>`;
+    }
+    g += `<path d="M ${d.x0} ${d.y1} V ${d.y0} H ${d.x1}" class="ch-axis"/>`;
+    g += `<text x="${(d.x0 + d.x1) / 2}" y="${d.H - 6}" class="ch-lab" style="font-size:${12 * d.fs}px" text-anchor="middle">time, t (s)</text>`;
+    g += `<text transform="translate(${14 * d.fs} ${(d.y0 + d.y1) / 2}) rotate(-90)" class="ch-lab" style="font-size:${12 * d.fs}px" text-anchor="middle">${ylab}</text>`;
+
+    // Reference no-drag line in v-t
+    if (mode === 'vt') {
+      const tEnd = Math.min(tmax, ymax / 10);
+      const p0 = px(0, tmax, 0, ymin, ymax), p1 = px(tEnd, tmax, tEnd * 10, ymin, ymax);
+      g += `<line x1="${p0.x}" y1="${p0.y}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.6"/>`;
+      g += `<text x="${(p1.x + 4).toFixed(1)}" y="${(p1.y + 12).toFixed(1)}" class="sv-muted" font-size="${10 * d.fs}">No air drag (v = 10t)</text>`;
+    }
+
+    const pathFor = (arr, key) => arr.map(pt => {
+      const c = px(pt.t, tmax, Math.max(ymin, Math.min(ymax, pt[key])), ymin, ymax);
+      return `${c.x.toFixed(1)} ${c.y.toFixed(1)}`;
+    }).join(' L ');
+
+    // Ghost curves
+    ghosts.forEach(gh => {
+      if (gh.length < 2) return;
+      const key = mode === 'vt' ? 'v' : mode === 'ft' ? 'Fdrag' : 'a';
+      g += `<path d="M ${pathFor(gh, key)}" fill="none" stroke="var(--line-2)" stroke-width="1.5" opacity="0.45"/>`;
+    });
+
+    if (history.length >= 2) {
+      if (mode === 'vt') {
+        g += `<path d="M ${pathFor(history, 'v')}" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>`;
+        if (latched && vtTarget > 0) {
+          const py = px(0, tmax, vtTarget, ymin, ymax).y;
+          g += `<line x1="${d.x0}" y1="${py.toFixed(1)}" x2="${d.x1}" y2="${py.toFixed(1)}" stroke="#059669" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+        }
+      } else if (mode === 'ft') {
+        g += `<path d="M ${pathFor(history, 'Fg')}" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="6 3"/>`;
+        g += `<path d="M ${pathFor(history, 'Fdrag')}" fill="none" stroke="#059669" stroke-width="3"/>`;
+        g += `<text x="${d.x1 - 8}" y="${d.y1 + 14}" text-anchor="end" fill="#dc2626" font-weight="800" font-size="${11 * d.fs}">— Fg</text>`;
+        g += `<text x="${d.x1 - 54}" y="${d.y1 + 14}" text-anchor="end" fill="#059669" font-weight="800" font-size="${11 * d.fs}">— Fdrag</text>`;
+      } else {
+        g += `<path d="M ${pathFor(history, 'a')}" fill="none" stroke="#7c3aed" stroke-width="3"/>`;
+      }
+      if (chutePullTime !== null && chutePullTime <= tmax) {
+        const cx = px(chutePullTime, tmax, 0, ymin, ymax).x;
+        g += `<line x1="${cx.toFixed(1)}" y1="${d.y1}" x2="${cx.toFixed(1)}" y2="${d.y0}" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+        g += `<text x="${(cx + 4).toFixed(1)}" y="${d.y1 + 14}" fill="#d97706" font-weight="800" font-size="${10.5 * d.fs}">🪂 Chute</text>`;
+      }
+    } else {
+      g += `<text x="${(d.x0 + d.x1) / 2}" y="${(d.y0 + d.y1) / 2}" class="ch-empty" text-anchor="middle">Press Drop! to see live motion</text>`;
+    }
+
+    return `<svg viewBox="0 0 ${d.W} ${d.H}">${g}</svg>`;
+  }
+
+  // ---------- 2. Student Data Graph (vt vs m, vt^2 vs m, vt vs Area) ----------
+  function renderDataGraph(opts) {
+    const Phys = P();
+    const {
+      mode = 'v_m', rows = [], rig, big = false,
+      hi = [], curve = false, readX = null,
+      pickSlope = false, selectedPts = []
+    } = opts;
+    const d = boxDims(big);
+    const mRows = rows.map((r, i) => ({ r, i })).filter(o => o.r.mode === 'mass');
+    const pRows = rows.map((r, i) => ({ r, i })).filter(o => o.r.mode === 'posture');
+
+    let title = 'Terminal Speed vs. Mass', xlab = 'mass, m (kg)', ylab = 'terminal speed, vₜ (m/s)';
+    let xmax = 180, xstep = 30, ymax = 100, ystep = 20;
+
+    if (mode === 'v2_m') {
+      title = 'Linearized: vₜ² vs. Mass'; xlab = 'mass, m (kg)'; ylab = 'vₜ² (m²/s²)';
+      const maxV2 = Math.max(4000, ...mRows.map(o => o.r.vt * o.r.vt * 1.15));
+      ymax = Math.ceil(maxV2 / 2000) * 2000;
+      ystep = ymax / 4;
+    } else if (mode === 'v_a') {
+      title = 'Terminal Speed vs. Drag Area'; xlab = 'drag area, Cd·A (m²)'; ylab = 'terminal speed, vₜ (m/s)';
+      const maxA = Math.max(2, ...pRows.map(o => o.r.cdA * 1.15));
+      xmax = Math.ceil(maxA / 2) * 2;
+      xstep = xmax / 4;
+    }
+
+    const px = (x, y) => ({
+      x: d.x0 + (x / xmax) * (d.x1 - d.x0),
+      y: d.y0 - (y / ymax) * (d.y0 - d.y1)
+    });
+
+    let g = `<text x="${d.W / 2}" y="${16 * d.fs}" class="ch-title" style="font-size:${13.5 * d.fs}px" text-anchor="middle">${title}</text>`;
+    for (let x = 0; x <= xmax + 1e-6; x += xstep) {
+      const p = px(x, 0);
+      g += `<line x1="${p.x.toFixed(1)}" y1="${d.y0}" x2="${p.x.toFixed(1)}" y2="${d.y1}" class="ch-grid"/>`;
+      g += `<text x="${p.x.toFixed(1)}" y="${d.y0 + 15 * d.fs}" class="ch-num" style="font-size:${11.5 * d.fs}px" text-anchor="middle">${Phys.fmt(x, 1)}</text>`;
+    }
+    for (let y = 0; y <= ymax + 1e-6; y += ystep) {
+      const p = px(0, y);
+      g += `<line x1="${d.x0}" y1="${p.y.toFixed(1)}" x2="${d.x1}" y2="${p.y.toFixed(1)}" class="ch-grid"/>`;
+      g += `<text x="${d.x0 - 6}" y="${(p.y + 4).toFixed(1)}" class="ch-num" style="font-size:${11.5 * d.fs}px" text-anchor="end">${Math.round(y)}</text>`;
+    }
+    g += `<path d="M ${d.x0} ${d.y1} V ${d.y0} H ${d.x1}" class="ch-axis"/>`;
+    g += `<text x="${(d.x0 + d.x1) / 2}" y="${d.H - 6}" class="ch-lab" style="font-size:${12 * d.fs}px" text-anchor="middle">${xlab}</text>`;
+    g += `<text transform="translate(${14 * d.fs} ${(d.y0 + d.y1) / 2}) rotate(-90)" class="ch-lab" style="font-size:${12 * d.fs}px" text-anchor="middle">${ylab}</text>`;
+
+    // Guide curve through student's data
+    if (curve && rig && mRows.length >= 2 && (mode === 'v_m' || mode === 'v2_m')) {
+      const k = Phys.getK(rig, 'belly');
+      const pts = [];
+      for (let m = 0; m <= xmax; m += 5) {
+        const yv = mode === 'v2_m' ? (m * Phys.G) / k : Math.sqrt((m * Phys.G) / k);
+        if (yv <= ymax) {
+          const p = px(m, yv);
+          pts.push(`${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+        }
+      }
+      if (pts.length >= 2) g += `<path d="M ${pts.join(' L ')}" fill="none" stroke="#7c3aed" stroke-width="2.2" opacity="0.65"/>`;
+    }
+
+    if (typeof readX === 'number') {
+      const p = px(readX, 0);
+      g += `<line x1="${p.x.toFixed(1)}" y1="${d.y0}" x2="${p.x.toFixed(1)}" y2="${d.y1}" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6 4"/>`;
+      g += `<text x="${(p.x + 5).toFixed(1)}" y="${d.y0 - 8}" class="pt-label" style="font-size:${12 * d.fs}px">m = ${readX} kg</text>`;
+    }
+
+    // Slope triangle if 2 points picked on v2_m
+    if (mode === 'v2_m' && selectedPts.length === 2) {
+      const rA = rows[selectedPts[0]], rB = rows[selectedPts[1]];
+      if (rA && rB) {
+        const p1 = px(rA.m, rA.vt * rA.vt), p2 = px(rB.m, rB.vt * rB.vt);
+        const corner = { x: p2.x, y: p1.y };
+        g += `<path d="M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${corner.x.toFixed(1)} ${corner.y.toFixed(1)} L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+      }
+    }
+
+    const activeList = mode === 'v_a' ? pRows : mRows;
+    activeList.forEach(({ r, i }, idx) => {
+      const xv = mode === 'v_a' ? r.cdA : r.m;
+      const yv = mode === 'v2_m' ? r.vt * r.vt : r.vt;
+      const p = px(xv, yv);
+      const on = hi.includes(i) || selectedPts.includes(i);
+      const rad = (on ? 7.5 : 5.5) * (big ? 1.15 : 1);
+      const fill = mode === 'v_a' ? '#059669' : '#0284c7';
+      const tag = mode === 'v_a' ? `P${idx + 1}` : `M${idx + 1}`;
+      g += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${rad}" fill="${on ? '#f59e0b' : fill}" stroke="var(--card)" stroke-width="2" ${pickSlope ? `data-pt="${i}" style="cursor:pointer"` : ''}/>`;
+      if (big || on || pickSlope) {
+        const yOff = (idx % 2 === 0 ? -10 : 16);
+        const txt = mode === 'v2_m' ? `${tag}: (${r.m}, ${Math.round(yv)})` : `${tag}: ${Phys.fmt(yv, 1)}`;
+        g += `<text x="${(p.x + 8).toFixed(1)}" y="${(p.y + yOff).toFixed(1)}" class="pt-label" style="font-size:${11.5 * d.fs}px">${txt}</text>`;
       }
     });
-  </script>
+
+    if (!activeList.length) {
+      g += `<text x="${(d.x0 + d.x1) / 2}" y="${(d.y0 + d.y1) / 2}" class="ch-empty" text-anchor="middle">${mode === 'v_a' ? 'Posture trials appear here' : 'Mass trials appear here'}</text>`;
+    }
+
+    return `<svg viewBox="0 0 ${d.W} ${d.H}">${g}</svg>`;
+  }
+
+  // ---------- 3. Mastery Check Picture Diagrams (numbers live on the picture!) ----------
+  function renderMasteryDiagram(item) {
+    const sc = item.scene || {};
+    if (sc.type === 'vt') {
+      const vt = sc.vt || 40;
+      return `<svg viewBox="0 0 420 240">
+        <text x="210" y="20" text-anchor="middle" class="ch-title">Falling Probe: Speed vs. Time</text>
+        <line x1="60" y1="190" x2="390" y2="190" class="ch-axis"/>
+        <line x1="60" y1="36" x2="60" y2="190" class="ch-axis"/>
+        <line x1="60" y1="70" x2="390" y2="70" class="ch-grid" stroke-dasharray="5 4"/>
+        <text x="52" y="74" text-anchor="end" class="ch-num">${vt}</text>
+        <text x="52" y="194" text-anchor="end" class="ch-num">0</text>
+        <path d="M 60 190 Q 115 80 230 70 L 380 70" fill="none" stroke="#0284c7" stroke-width="3.5"/>
+        <text x="105" y="145" class="ch-num" fill="#0284c7">A</text>
+        <text x="175" y="96" class="ch-num" fill="#0284c7">B</text>
+        <rect x="255" y="42" width="90" height="22" rx="5" fill="var(--blue-soft)" stroke="var(--blue)"/>
+        <text x="300" y="57" text-anchor="middle" class="ch-num">Region C</text>
+        <text x="225" y="216" text-anchor="middle" class="ch-lab">time (s)</text>
+        <text transform="translate(20 115) rotate(-90)" text-anchor="middle" class="ch-lab">speed (m/s)</text>
+      </svg>`;
+    }
+    if (sc.type === 'chute') {
+      return `<svg viewBox="0 0 420 240">
+        <text x="210" y="22" text-anchor="middle" class="ch-title">Chute Just Opened (${sc.m} kg Jumper)</text>
+        <circle cx="210" cy="126" r="10" fill="var(--ink)"/>
+        <line x1="210" y1="126" x2="210" y2="44" stroke="#0284c7" stroke-width="5"/>
+        <polygon points="210,36 203,50 217,50" fill="#0284c7"/>
+        <text x="225" y="68" fill="#0284c7" font-weight="800" font-size="15">${sub('F', 'drag')} = ${sc.Fdrag} N</text>
+        <line x1="210" y1="126" x2="210" y2="188" stroke="#dc2626" stroke-width="5"/>
+        <polygon points="210,198 203,184 217,184" fill="#dc2626"/>
+        <text x="225" y="176" fill="#dc2626" font-weight="800" font-size="15">${sub('F', 'g')} = ${sc.Fg} N</text>
+      </svg>`;
+    }
+    if (sc.type === 'scale') {
+      return `<svg viewBox="0 0 420 240">
+        <text x="210" y="22" text-anchor="middle" class="ch-title">Same Size, Different Mass</text>
+        <circle cx="120" cy="115" r="34" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2.5"/>
+        <text x="120" y="112" text-anchor="middle" class="ch-title">Pod A</text>
+        <text x="120" y="130" text-anchor="middle" class="ch-num">${sc.m1} kg</text>
+        <text x="120" y="174" text-anchor="middle" class="ch-lab">${sub('v', 't')} = ${sc.v1} m/s</text>
+        <circle cx="300" cy="115" r="34" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2.5"/>
+        <text x="300" y="112" text-anchor="middle" class="ch-title">Pod B</text>
+        <text x="300" y="130" text-anchor="middle" class="ch-num">${sc.m2} kg</text>
+        <text x="300" y="174" text-anchor="middle" class="ch-lab">${sub('v', 't')} = ? m/s</text>
+      </svg>`;
+    }
+    // eq, pod, mars
+    const subLabel = sc.type === 'mars' ? `Mars: g = ${sc.g} m/s²` : sc.type === 'pod' ? `k = ${sc.k} N/(m/s)²` : 'g = 10 m/s²';
+    return `<svg viewBox="0 0 420 240">
+      <text x="210" y="22" text-anchor="middle" class="ch-title">${sc.label ? `Falling ${sc.label}` : 'Falling Rescue Pod'}</text>
+      <rect x="165" y="84" width="90" height="58" rx="10" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2.5"/>
+      <text x="210" y="110" text-anchor="middle" class="ch-title">${sc.m} kg</text>
+      <text x="210" y="130" text-anchor="middle" class="ch-num">${subLabel}</text>
+      <line x1="210" y1="84" x2="210" y2="42" stroke="#0284c7" stroke-width="4.5"/>
+      <polygon points="210,34 204,46 216,46" fill="#0284c7"/>
+      <text x="224" y="54" fill="#0284c7" font-weight="800" font-size="14">${sub('F', 'drag')}</text>
+      <line x1="210" y1="142" x2="210" y2="184" stroke="#dc2626" stroke-width="4.5"/>
+      <polygon points="210,192 204,180 216,180" fill="#dc2626"/>
+      <text x="224" y="176" fill="#dc2626" font-weight="800" font-size="14">${sub('F', 'g')}</text>
+    </svg>`;
+  }
+
+  window.TVGraphs = { renderMotionGraph, renderDataGraph, renderMasteryDiagram };
+})();
+
+// === skydiving-game/js/certificate.js ===
+// Terminal Velocity Lab — PDF Completion Certificate (vendored jsPDF, offline-safe)
+
+(function () {
+  const LIB = '../assets/vendor/jspdf.umd.min.js';
+  const INK = '#0f172a', MUTED = '#475569', NAVY = '#0f4c81', GOLD = '#b7892b';
+  const VEL = '#0284c7', GRAV = '#dc2626';
+
+  function loadLibrary() {
+    if (window.jspdf) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = LIB;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Could not load the PDF library'));
+      document.head.append(s);
+    });
+  }
+
+  function code(id, best) {
+    const text = `${id}|${best}|TVLAB-U2`;
+    let h = 5381;
+    for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+    return `MUD-TV-${id}-${best}-${h.toString(16).toUpperCase().padStart(8, '0')}`;
+  }
+
+  async function nameImage(name) {
+    const family = 'Inter, system-ui, sans-serif';
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load('700 96px Inter', name); } catch (e) { /* fallback */ }
+    }
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    let px = 96;
+    ctx.font = `700 ${px}px ${family}`;
+    const want = 612 * 2.4;
+    const w = ctx.measureText(name).width;
+    if (w > want) px = Math.floor(px * want / w);
+    ctx.font = `700 ${px}px ${family}`;
+    canvas.width = Math.ceil(ctx.measureText(name).width) + 8;
+    canvas.height = Math.ceil(px * 1.35);
+    ctx.font = `700 ${px}px ${family}`;
+    ctx.fillStyle = INK;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(name, 4, canvas.height / 2);
+    return { url: canvas.toDataURL('image/png'), w: canvas.width / 2.4, h: canvas.height / 2.4 };
+  }
+
+  function loadImage(src) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.height = 320;
+        c.width = Math.round(320 * img.naturalWidth / img.naturalHeight);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve({ url: c.toDataURL('image/png'), ratio: img.naturalWidth / img.naturalHeight });
+      };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function emblem(doc, ox, oy, w) {
+    const cx = ox + w / 2, cy = oy - 36;
+    // Balanced FBD emblem: Fdrag up == Fg down
+    doc.setFillColor(INK);
+    doc.circle(cx, cy, 5, 'F');
+    doc.setDrawColor(VEL); doc.setLineWidth(2.6);
+    doc.line(cx, cy - 6, cx, cy - 34);
+    doc.setFillColor(VEL);
+    doc.triangle(cx, cy - 42, cx - 5, cy - 32, cx + 5, cy - 32, 'F');
+    doc.setDrawColor(GRAV); doc.setLineWidth(2.6);
+    doc.line(cx, cy + 6, cx, cy + 34);
+    doc.setFillColor(GRAV);
+    doc.triangle(cx, cy + 42, cx - 5, cy + 32, cx + 5, cy + 32, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(INK);
+    doc.text('Fdrag = Fg  (a = 0)', cx, oy + 14, { align: 'center' });
+  }
+
+  function statBox(doc, x, y, w, h, label, value) {
+    doc.setDrawColor('#cbd5e1');
+    doc.setLineWidth(1);
+    doc.roundedRect(x, y, w, h, 5, 5, 'S');
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(MUTED);
+    doc.text(label, x + w / 2, y + 16, { align: 'center' });
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(INK);
+    doc.text(value, x + w / 2, y + 36, { align: 'center' });
+  }
+
+  async function build(info) {
+    await loadLibrary();
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter', compress: true });
+    const W = 792, H = 612, cx = W / 2;
+    doc.setProperties({ title: `Certificate of Completion: ${info.name}`, subject: 'Terminal Velocity Lab', creator: 'Mr. Mudry, Orange High School Physics' });
+
+    doc.setDrawColor(NAVY); doc.setLineWidth(4); doc.rect(24, 24, W - 48, H - 48);
+    doc.setDrawColor(GOLD); doc.setLineWidth(1.2); doc.rect(33, 33, W - 66, H - 66);
+
+    const logo = await loadImage('../OrangeHS_PantherMark.png');
+    if (logo) doc.addImage(logo.url, 'PNG', cx - 24 * logo.ratio, 44, 48 * logo.ratio, 48);
+
+    doc.setTextColor(MUTED); doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+    doc.text('ORANGE HIGH SCHOOL PHYSICS   ·   FORCES & MOTION', cx, 110, { align: 'center', charSpace: 0.6 });
+
+    doc.setTextColor(NAVY); doc.setFont('times', 'bold'); doc.setFontSize(44);
+    doc.text('Certificate of Completion', cx, 158, { align: 'center' });
+
+    doc.setTextColor(MUTED); doc.setFont('helvetica', 'normal'); doc.setFontSize(14);
+    doc.text('This certifies that', cx, 188, { align: 'center' });
+
+    const nm = await nameImage(info.name || 'Student');
+    const nameH = Math.min(nm.h, 48), nameW = nm.w * (nameH / nm.h);
+    doc.addImage(nm.url, 'PNG', cx - nameW / 2, 246 - nameH, nameW, nameH);
+    doc.setDrawColor(GOLD); doc.setLineWidth(1); doc.line(cx - 220, 248, cx + 220, 248);
+
+    doc.setTextColor(INK); doc.setFont('helvetica', 'bold'); doc.setFontSize(17);
+    doc.text('has completed the Terminal Velocity Lab', cx, 276, { align: 'center' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(12.5); doc.setTextColor(MUTED);
+    doc.text('Measuring air drag, balancing free-body diagrams, and modeling terminal speed', cx, 296, { align: 'center' });
+    if (info.honors) {
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(NAVY);
+      doc.text('Completed at the Honors Physics level', cx, 314, { align: 'center' });
+    }
+
+    const when = new Date(info.earned).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const boxes = [['Score', `${info.best} / 10`], ['Date earned', when]];
+    if (info.period) boxes.splice(1, 0, ['Class', info.period]);
+    const bw = 170, gap = 14, total = boxes.length * bw + (boxes.length - 1) * gap;
+    boxes.forEach(([l, v], i) => statBox(doc, cx - total / 2 + i * (bw + gap), 328, bw, 48, l, v));
+
+    const tx = cx - 170;
+    doc.setTextColor(INK); doc.setFont('times', 'bolditalic'); doc.setFontSize(26);
+    doc.text('Mr. Mudry', tx, 476, { align: 'center' });
+    doc.setDrawColor(GOLD); doc.setLineWidth(1); doc.line(tx - 90, 484, tx + 90, 484);
+    doc.setTextColor(MUTED); doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+    doc.text('Teacher', tx, 499, { align: 'center' });
+
+    emblem(doc, cx + 70, 488, 150);
+
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(MUTED);
+    doc.text(`Verification code: ${info.code}`, cx, 556, { align: 'center' });
+
+    if (info.sample) {
+      doc.setTextColor('#b91c1c'); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+      doc.text('SAMPLE: teacher preview, not an earned certificate', cx, 574, { align: 'center' });
+    }
+    return doc;
+  }
+
+  async function download(info) {
+    const doc = await build(info);
+    const safe = (info.name || 'Student').normalize('NFD').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    doc.save(`Terminal_Velocity_Certificate_${safe || 'Student'}.pdf`);
+    return doc;
+  }
+
+  window.Certificate = { code, build, download };
+})();
+
+// === skydiving-game/js/app.js ===
+// Terminal Velocity Lab — Main UI Controller, Checked Data Collection, Differentiated Analysis & Mastery Check
+
+(function () {
+  const P = (typeof window !== 'undefined' && window.TVPhys) || (typeof require === 'function' ? require('./physics.js') : null);
+  const S = (typeof window !== 'undefined' && window.TVScene) || null;
+  const G = (typeof window !== 'undefined' && window.TVGraphs) || null;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+  const fmt = (v, d = 1) => P.fmt(v, d);
+  const fast = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
+  const wait = s => Date.now() + s * (fast ? 60 : 1000);
+  const left = t => Math.max(0, Math.ceil(((t || 0) - Date.now()) / 1000));
+
+  let st = null, cloud = null, profile = null, viewTier = null;
+  let sim = null, desmos = null, animId = null, lastFrame = 0;
+  let chartModalOpen = null;
+  const ui = {
+    speed: 2,
+    motionMode: 'vt',
+    dataMode: 'v_m',
+    ghosts: [],
+    rec: {},
+    recMsg: '',
+    recUntil: 0,
+    misses: 0,
+    drafts: {},
+    lastCalc: null,
+    readDraft: '',
+    thinkMode: 'analysis', // 'analysis' | 'mastery'
+    thinkChart: null,
+    selectedPts: []
+  };
+
+  const tier = () => viewTier || (profile && profile.tier) || 'cp';
+  const isTeacher = () => !!(profile && (profile.teacher || profile.teacherPreview));
+
+  // ---------- Saved State & Scoring ----------
+  function newState(t = 'cp') {
+    return {
+      v: 3,
+      rig: P.newRig(t),
+      setup: { mode: 'mass', mass: 80, posture: 'belly' },
+      rows: [],
+      ask: {},
+      pred: null,
+      design: null,
+      mastery: null,
+      tries: {},
+      mistakes: {},
+      time: {},
+      bestPoints: 0,
+      savedAt: 0
+    };
+  }
+
+  function validState(s) {
+    return !!(s && s.v === 3 && s.rig && Array.isArray(s.rows) && s.setup);
+  }
+
+  function counts(s) {
+    const rows = s.rows || [];
+    return {
+      mass: rows.filter(r => r.mode === 'mass').length,
+      posture: rows.filter(r => r.mode === 'posture').length
+    };
+  }
+
+  // Steps for Think about your data by tier
+  function analysisSteps(t) {
+    const base = ['eq', 'mass_rel', 'chute', 'predict'];
+    if (t === 'honors') base.push('design');
+    return base;
+  }
+
+  function stepDone(s, id) {
+    if (id === 'predict') return !!(s.pred && s.pred.ok);
+    if (id === 'design') return !!(s.design && s.design.ok);
+    return !!(s.ask && s.ask[id] && s.ask[id].ok);
+  }
+
+  function earned(s, t) {
+    const c = counts(s);
+    const dataPts = Math.min(P.NEED_MASS, c.mass) * 0.5 + Math.min(P.NEED_POSTURE, c.posture) * 0.5; // 3.5 max
+    const steps = analysisSteps(t);
+    const weights = { eq: 0.5, mass_rel: 0.5, chute: 0.5, predict: 1.0, design: 0.5 };
+    const totalW = steps.reduce((a, id) => a + (weights[id] || 0.5), 0);
+    const gotW = steps.filter(id => stepDone(s, id)).reduce((a, id) => a + (weights[id] || 0.5), 0);
+    const thinkPts = 2.5 * (gotW / totalW); // 2.5 max
+    const mastDone = (s.mastery && Array.isArray(s.mastery.done) ? s.mastery.done.length : 0);
+    const mastPts = Math.min(4, mastDone); // 4.0 max
+    return Math.round((dataPts + thinkPts + mastPts) * 10) / 10;
+  }
+
+  function scoreState(s, t = tier()) {
+    s.bestPoints = Math.max(s.bestPoints || 0, earned(s, t));
+    const c = counts(s), tries = Object.values(s.tries || {});
+    const done = [];
+    if (c.mass >= P.NEED_MASS) done.push('mass');
+    if (c.posture >= P.NEED_POSTURE) done.push('posture');
+    if (analysisSteps(t).every(id => stepDone(s, id))) done.push('analysis');
+    if (s.mastery && s.mastery.done && s.mastery.done.length >= 4) done.push('mastery');
+    return {
+      points: s.bestPoints,
+      percentage: Math.round(s.bestPoints * 10),
+      done,
+      progress: {
+        mass: Math.round(100 * Math.min(1, c.mass / P.NEED_MASS)),
+        posture: Math.round(100 * Math.min(1, c.posture / P.NEED_POSTURE))
+      },
+      rows: s.rows.length,
+      questions: tries.length,
+      firstTry: tries.length ? Math.round((100 * tries.filter(x => x.first).length) / tries.length) : null,
+      minutes: Math.round(Object.values(s.time || {}).reduce((a, b) => a + b, 0) / 60),
+      mistakes: s.mistakes || {}
+    };
+  }
+
+  function buildPayload(s, studentId, prof, user) {
+    const sc = scoreState(s, (prof && prof.tier) || 'cp');
+    const val = v => (v !== undefined && v !== null ? v : null);
+    return {
+      student_id: studentId,
+      student_name: (prof && prof.name) || studentId,
+      email: (user && user.email) || `${studentId}@orangeusd.org`,
+      score: sc.points,
+      maxScore: 10,
+      maxPoints: 10,
+      percentage: sc.percentage,
+      parts_done: sc.done,
+      parts_progress: sc.progress,
+      trials: sc.rows,
+      first_try: val(sc.firstTry),
+      questions: sc.questions,
+      minutes: sc.minutes,
+      mistakes: sc.mistakes,
+      cdA_base: s.rig ? s.rig.cdABase : null,
+      certificate_code: s.cert ? s.cert.code : null,
+      certificate_earned_at: s.cert ? s.cert.at : null,
+      calc_unavailable: !!s.calcUnavailable,
+      track: (prof && prof.tier) || 'cp',
+      class_period: val(prof && prof.period),
+      isCompleted: sc.points >= 10,
+      timestamp: (typeof firebase !== 'undefined' && firebase.firestore) ? firebase.firestore.FieldValue.serverTimestamp() : null,
+      labState: JSON.parse(JSON.stringify(s))
+    };
+  }
+
+  const save = (immediate = false) => {
+    if (!st) return;
+    scoreState(st);
+    if (cloud) cloud.queueSave(immediate);
+    paintScore();
+  };
+  const recordTry = (key, ok) => {
+    const t = st.tries[key] || (st.tries[key] = { n: 0, first: !!ok });
+    t.n++;
+  };
+  const mistake = id => { st.mistakes[id] = (st.mistakes[id] || 0) + 1; };
+
+  // Active time tracking
+  let lastTick = Date.now(), lastInput = Date.now();
+  if (typeof document !== 'undefined') {
+    ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastInput = Date.now(); }, true));
+    setInterval(() => {
+      const now = Date.now(), gap = Math.min(30, (now - lastTick) / 1000);
+      lastTick = now;
+      if (!st || document.hidden || now - lastInput > 120000) return;
+      st.time.lab = Math.round(((st.time.lab || 0) + gap) * 10) / 10;
+    }, 5000);
+  }
+
+  // ---------- Active setup helpers ----------
+  const activeMass = () => (st.setup.mode === 'mass' ? st.setup.mass : st.rig.baseMass);
+  const activePosture = () => (st.setup.mode === 'mass' ? 'belly' : st.setup.posture);
+  const alreadyRecorded = () => {
+    const m = activeMass(), pos = activePosture(), mode = st.setup.mode;
+    return st.rows.some(r => r.mode === mode && (mode === 'mass' ? r.m === m : r.posture === pos));
+  };
+
+  function resetSim() {
+    if (sim && sim.history && sim.history.length > 5) {
+      ui.ghosts.push(sim.history.slice());
+      if (ui.ghosts.length > 3) ui.ghosts.shift();
+    }
+    sim = P.newSim(activeMass(), st.rig, activePosture());
+    ui.rec = {};
+    ui.recMsg = '';
+    paintSetup();
+    paintSim();
+    paintRec();
+    paintCharts();
+    paintTrue();
+  }
+
+  function startDrop() {
+    if (!sim) resetSim();
+    if (sim.latched) resetSim();
+    sim.running = true;
+    sim.paused = false;
+    paintSetup();
+    paintSim();
+    paintRec();
+  }
+
+  function togglePause() {
+    if (!sim || !sim.running && !sim.paused) return;
+    sim.paused = !sim.paused;
+    sim.running = !sim.paused;
+    paintSetup();
+    paintSim();
+  }
+
+  function pullChuteMidAir() {
+    if (!sim || !sim.running || sim.latched || sim.posture === 'chute') return;
+    P.pullChute(sim, st.rig);
+    paintSetup();
+    paintSim();
+  }
+
+  // ---------- Frame Loop ----------
+  function frame(now) {
+    const rawDt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    if (st && sim && sim.running && !sim.paused && !sim.latched) {
+      const wasLatched = sim.latched;
+      P.stepSim(sim, rawDt * ui.speed);
+      paintSim();
+      paintCharts(true);
+      if (!wasLatched && sim.latched) {
+        paintSetup();
+        paintRec();
+        paintAsk();
+      }
+    }
+    animId = requestAnimationFrame(frame);
+  }
+
+  // ---------- 1 Setup ----------
+  function paintSetup() {
+    const s = st.setup;
+    document.querySelectorAll('.mode-pick .mach').forEach(b => {
+      b.classList.toggle('on', b.dataset.mode === s.mode);
+      b.disabled = !!(sim && sim.running);
+    });
+    $('ctlMass').hidden = s.mode !== 'mass';
+    $('ctlPosture').hidden = s.mode !== 'posture';
+    $('massSlider').value = s.mass;
+    $('massSlider').disabled = !!(sim && sim.running);
+    $('massVal').textContent = `${s.mass} kg`;
+    $('postureLockNote').innerHTML = `Mass locked: <b>${st.rig.baseMass} kg</b>`;
+    document.querySelectorAll('.pos-btn').forEach(b => {
+      b.classList.toggle('on', b.dataset.pos === s.posture);
+      b.disabled = !!(sim && sim.running);
+    });
+
+    const isRun = !!(sim && sim.running), isPause = !!(sim && sim.paused), isLatch = !!(sim && sim.latched);
+    $('btnDrop').disabled = isRun;
+    $('btnDrop').textContent = isLatch ? '🪂 Drop Again' : isPause ? '▶ Resume' : '🪂 Drop!';
+    $('btnPause').disabled = !isRun && !isPause;
+    $('btnPause').textContent = isPause ? '▶' : '⏸';
+    $('btnChute').disabled = !(isRun && sim.posture !== 'chute' && !sim.chutePulled);
+  }
+
+  function changeSetup(patch) {
+    if (sim && sim.running) return;
+    Object.assign(st.setup, patch);
+    resetSim();
+    save();
+  }
+
+  function bindSetup() {
+    document.querySelectorAll('.mode-pick .mach').forEach(b => b.addEventListener('click', () => changeSetup({ mode: b.dataset.mode })));
+    $('massSlider').addEventListener('input', e => changeSetup({ mass: Number(e.target.value) }));
+    document.querySelectorAll('.pos-btn').forEach(b => b.addEventListener('click', () => changeSetup({ posture: b.dataset.pos })));
+    $('btnDrop').addEventListener('click', () => { if (sim && sim.paused) togglePause(); else startDrop(); });
+    $('btnPause').addEventListener('click', togglePause);
+    $('btnChute').addEventListener('click', pullChuteMidAir);
+    $('btnReset').addEventListener('click', resetSim);
+    document.querySelectorAll('.spd-btn').forEach(b => b.addEventListener('click', () => {
+      ui.speed = Number(b.dataset.spd);
+      document.querySelectorAll('.spd-btn').forEach(x => x.classList.toggle('on', Number(x.dataset.spd) === ui.speed));
+    }));
+  }
+
+  // ---------- 2 Simulation ----------
+  function paintSim() {
+    if (!sim) return;
+    S.render($('stage'), { sim, rig: st.rig, showDigital: tier() === 'conceptual' });
+    const el = $('status');
+    let msg = 'Choose settings and press Drop!', cls = '';
+    if (sim.latched) {
+      msg = '🔒 Terminal velocity reached! Read the dials.'; cls = 'ok';
+    } else if (sim.paused) {
+      msg = '⏸ Paused'; cls = 'warn';
+    } else if (sim.running) {
+      msg = sim.chutePulled ? '🪂 Chute open — slowing down…' : '⬇ Falling… watching forces balance';
+      cls = sim.chutePulled ? 'warn' : '';
+    }
+    el.textContent = msg;
+    el.className = `status ${cls}`;
+  }
+
+  // ---------- 3 My Data ----------
+  function tablesHTML(o = {}) {
+    const hi = o.hi || [], cols = o.cols || [], big = !!o.big;
+    const isH = tier() === 'honors';
+    const c = k => (cols.includes(k) ? 'col-on' : '');
+    const mIdx = st.rows.map((r, i) => i).filter(i => st.rows[i].mode === 'mass');
+    const pIdx = st.rows.map((r, i) => i).filter(i => st.rows[i].mode === 'posture');
+
+    const mBody = mIdx.map((i, idx) => {
+      const r = st.rows[i];
+      return `<tr class="${hi.includes(i) ? 'row-on' : ''}"><td class="tag-cell">M${idx + 1}</td><td>${r.m}</td><td class="${c('Fg')}">${Math.round(r.Fg)}</td><td class="${c('vt')}">${fmt(r.vt, 1)}</td>${isH ? `<td class="${c('v2')}">${Math.round(r.vt * r.vt)}</td>` : ''}<td class="${c('Fd')}">${Math.round(r.Fdrag)}</td></tr>`;
+    });
+    if (!big) {
+      for (let k = mIdx.length; k < P.NEED_MASS; k++) {
+        mBody.push(`<tr class="empty"><td class="tag-cell">M${k + 1}</td><td></td><td></td><td></td>${isH ? '<td></td>' : ''}<td></td></tr>`);
+      }
+    }
+
+    const pBody = pIdx.map((i, idx) => {
+      const r = st.rows[i], pos = P.POSTURES[r.posture] || { short: r.posture };
+      return `<tr class="${hi.includes(i) ? 'row-on' : ''}"><td class="tag-cell">P${idx + 1}</td><td>${pos.short}</td><td>${r.cdA.toFixed(2)}</td><td class="${c('vt')}">${fmt(r.vt, 1)}</td><td class="${c('Fd')}">${Math.round(r.Fdrag)}</td></tr>`;
+    });
+    if (!big) {
+      for (let k = pIdx.length; k < P.NEED_POSTURE; k++) {
+        pBody.push(`<tr class="empty"><td class="tag-cell">P${k + 1}</td><td></td><td></td><td></td><td></td></tr>`);
+      }
+    }
+
+    return `
+      <div class="tbl-block">
+        <div class="tbl-title">⚖️ Mass Trials (Belly Arch)</div>
+        <table class="tbl ${big ? 'big-tbl' : ''}">
+          <thead><tr><th></th><th>m (kg)</th><th class="c-fg ${c('Fg')}">F<sub>g</sub> (N)</th><th class="c-vt ${c('vt')}">v<sub>t</sub> (m/s)</th>${isH ? `<th class="${c('v2')}">v<sub>t</sub>²</th>` : ''}<th class="c-fd ${c('Fd')}">F<sub>drag</sub> (N)</th></tr></thead>
+          <tbody>${mBody.join('')}</tbody>
+        </table>
+      </div>
+      <div class="tbl-block">
+        <div class="tbl-title">🪂 Posture Trials (${st.rig.baseMass} kg)</div>
+        <table class="tbl ${big ? 'big-tbl' : ''}">
+          <thead><tr><th></th><th>Posture</th><th>C<sub>d</sub>·A</th><th class="c-vt ${c('vt')}">v<sub>t</sub> (m/s)</th><th class="c-fd ${c('Fd')}">F<sub>drag</sub> (N)</th></tr></thead>
+          <tbody>${pBody.join('')}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function paintRows() {
+    const c = counts(st);
+    $('progress').innerHTML = `<span class="${c.mass >= P.NEED_MASS ? 'done' : ''}">⚖️ ${Math.min(c.mass, P.NEED_MASS)}/${P.NEED_MASS}</span><span class="${c.posture >= P.NEED_POSTURE ? 'done' : ''}">🪂 ${Math.min(c.posture, P.NEED_POSTURE)}/${P.NEED_POSTURE}</span>`;
+    $('tables').innerHTML = tablesHTML();
+  }
+
+  function paintRec() {
+    const box = $('recBox');
+    const callout = (cls, ico, big, small) => `<div class="callout ${cls}"><span class="ico">${ico}</span><div>${big}${small ? `<small>${small}</small>` : ''}</div></div>`;
+    const c = counts(st), mode = st.setup.mode;
+    const maxForMode = mode === 'mass' ? P.MAX_MASS : P.MAX_POSTURE;
+
+    if (sim && sim.chutePulled && mode === 'mass') {
+      box.innerHTML = callout('callout-done', '🪂', 'Chute pulled during Mass trial!', 'Mass trials use Belly Arch. Press Reset ↺ and drop without pulling the chute.');
+      syncCalc(); return;
+    }
+    if (c[mode] >= maxForMode && !alreadyRecorded()) {
+      const other = mode === 'mass' ? 'Posture' : 'Mass';
+      box.innerHTML = callout('callout-full', '✅', `Your ${mode} table is full.`, `Switch to ${other} in 1 Setup or start Think about your data.`);
+      syncCalc(); return;
+    }
+    if (alreadyRecorded()) {
+      box.innerHTML = callout('callout-done', '🔁', 'This setup is already in your table.', mode === 'mass' ? 'Move the mass slider to a new value.' : 'Pick a different posture button.');
+      syncCalc(); return;
+    }
+    if (!sim || !sim.latched) {
+      const tip = mode === 'mass' ? P.massGuidance(st.rows, tier()) : P.postureGuidance(st.rows);
+      box.innerHTML = callout('callout-info', '🪂', sim && sim.running ? 'Wait for terminal velocity to latch…' : 'Press Drop! and wait for latch.', tip);
+      syncCalc(); return;
+    }
+
+    const until = ui.recUntil || 0, l = left(until);
+    const inp = (k, lbl, unit, cls, fromCalc) => `<label class="rec-in ${cls}"><span>${lbl}</span><input type="text" inputmode="decimal" autocomplete="off" data-rec="${k}" value="${esc(ui.rec[k] || '')}" ${fromCalc ? 'readonly tabindex="-1" class="calc-fill" placeholder="🧮"' : ''}><span>${unit}</span></label>`;
+    box.innerHTML = `
+      <div class="rec-row">
+        ${inp('Fg', 'F<sub>g</sub>', 'N', 'c-fg', !!desmos)}
+        ${inp('vt', 'v<sub>t</sub>', 'm/s', 'c-vt', false)}
+        ${inp('Fd', 'F<sub>drag</sub>', 'N', 'c-fd', false)}
+        <button type="button" class="btn btn-green" id="btnAdd" ${l ? 'disabled' : ''}>${l ? `Wait ${l}` : 'Add ✓'}</button>
+      </div>
+      <p class="formula">F<sub>g</sub> = m × 10 m/s²${desmos ? ' (use 🧮 Calculator → 📥)' : ''} · Read v<sub>t</sub> &amp; F<sub>drag</sub> from the loupes.</p>
+      ${ui.recMsg ? `<p class="miss">${ui.recMsg}</p>` : ''}`;
+
+    box.querySelectorAll('[data-rec]').forEach(el => {
+      el.addEventListener('input', () => { ui.rec[el.dataset.rec] = el.value; });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') addRow(); });
+    });
+    $('btnAdd').addEventListener('click', addRow);
+    syncCalc();
+    if (l) setTimeout(paintRec, Math.min(1000, Math.max(50, until - Date.now())));
+  }
+
+  function addRow() {
+    if (!sim || !sim.latched || alreadyRecorded() || left(ui.recUntil)) return;
+    if (sim.chutePulled && st.setup.mode === 'mass') return;
+    const m = sim.mass, pos = sim.posture, trueFg = P.calcFg(m), trueVt = sim.vtTarget;
+    const fgRaw = ui.rec.Fg || '', vtRaw = ui.rec.vt || '', fdRaw = ui.rec.Fd || '';
+    if (!fgRaw || !vtRaw || !fdRaw) { ui.recMsg = 'Fill in F<sub>g</sub>, v<sub>t</sub>, and F<sub>drag</sub>.'; return paintRec(); }
+
+    const cFg = P.checkFgTyped(fgRaw, trueFg, m);
+    const cVt = P.checkVt(vtRaw, trueVt, m, trueFg);
+    const cFd = P.checkDrag(fdRaw, trueFg, trueVt, m);
+    const key = `row_${st.rows.length + 1}`;
+    if (!cFg.ok || !cVt.ok || !cFd.ok) {
+      recordTry(key, false);
+      const bad = !cFg.ok ? cFg : !cVt.ok ? cVt : cFd;
+      mistake(bad.mistake);
+      ui.recMsg = bad.msg;
+      ui.misses = (ui.misses || 0) + 1;
+      ui.recUntil = wait(Math.min(10, 2 + 2 * ui.misses));
+      save(); return paintRec();
+    }
+
+    recordTry(key, true);
+    st.rows.push({
+      mode: st.setup.mode,
+      m,
+      posture: pos,
+      cdA: P.getCdA(st.rig, pos),
+      Fg: P.round(P.parseNum(fgRaw), 1),
+      vt: P.round(P.parseNum(vtRaw), 1),
+      Fdrag: P.round(P.parseNum(fdRaw), 1)
+    });
+    if (desmos && desmos.setBlank) desmos.setBlank();
+    ui.rec = {}; ui.recMsg = ''; ui.misses = 0; ui.recUntil = 0;
+    save(true); paintRows(); paintRec(); paintCharts(); paintAsk();
+  }
+
+  // ---------- 4 What It Shows ----------
+  function paintCharts(motionOnly = false) {
+    if ($('motionChart')) {
+      $('motionChart').innerHTML = G.renderMotionGraph({
+        mode: ui.motionMode,
+        history: sim ? sim.history : [],
+        ghosts: ui.ghosts,
+        chutePullTime: sim ? sim.chutePullTime : null,
+        latched: !!(sim && sim.latched),
+        vtTarget: sim ? sim.vtTarget : 0
+      });
+    }
+    if (!motionOnly && $('dataChart')) {
+      $('dataChart').innerHTML = G.renderDataGraph({
+        mode: ui.dataMode,
+        rows: st.rows,
+        rig: st.rig
+      });
+    }
+    if (chartModalOpen) paintChartModal();
+  }
+
+  function openChartModal(kind, opts) {
+    chartModalOpen = { kind, opts: Object.assign({}, opts, { big: true }) };
+    paintChartModal();
+    $('chartModal').hidden = false;
+    $('chartClose').focus();
+  }
+  function paintChartModal() {
+    if (!chartModalOpen) return;
+    $('chartModalBody').innerHTML = chartModalOpen.kind === 'motion'
+      ? G.renderMotionGraph(Object.assign({
+          mode: ui.motionMode, history: sim ? sim.history : [], ghosts: ui.ghosts,
+          chutePullTime: sim ? sim.chutePullTime : null, latched: !!(sim && sim.latched), vtTarget: sim ? sim.vtTarget : 0
+        }, chartModalOpen.opts))
+      : G.renderDataGraph(Object.assign({ mode: ui.dataMode, rows: st.rows, rig: st.rig }, chartModalOpen.opts));
+  }
+  function closeChartModal() { chartModalOpen = null; $('chartModal').hidden = true; }
+
+  // ---------- Think about your data + Mastery Check ----------
+  const nextAnalysisStep = () => {
+    if (!P.tablesReady(st.rows, tier())) return null;
+    for (const id of analysisSteps(tier())) {
+      if (stepDone(st, id)) continue;
+      if (id === 'predict' && st.pred && st.pred.val !== undefined && st.pred.val !== null) return 'test';
+      return id;
+    }
+    return 'done';
+  };
+
+  function openThink(mode = 'analysis') {
+    ui.thinkMode = mode;
+    $('think').hidden = false;
+    paintThink();
+  }
+  function closeThink() {
+    $('think').hidden = true;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    paintAsk();
+    syncCalc();
+  }
+
+  const numBox = (id, sym, unit, cls) => `<label class="rec-in ${cls} big-in"><span>${sym}</span><input type="text" inputmode="decimal" autocomplete="off" class="calc-target" id="${id}" value="${esc(ui.drafts[id] || '')}"><span>${unit}</span></label>`;
+  function bindNumBoxes(box, onEnter) {
+    box.querySelectorAll('.calc-target').forEach(el => {
+      el.addEventListener('focus', () => { ui.lastCalc = el.id; });
+      el.addEventListener('input', () => { ui.drafts[el.id] = el.value; });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' && onEnter) onEnter(); });
+    });
+  }
+  const draftNum = id => P.parseNum(ui.drafts[id] || '');
+  const clearDrafts = () => { ui.drafts = {}; ui.lastCalc = null; };
+
+  function speakCurrent() {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const qBox = $('thinkBody').querySelector('.think-q');
+    if (!qBox) return;
+    const u = new SpeechSynthesisUtterance(qBox.innerText.replace(/\s+/g, ' ').trim());
+    u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  }
+
+  function paintThink() {
+    const box = $('thinkBody'), t = tier();
+    if (ui.thinkMode === 'mastery') return paintMastery();
+
+    const stp = nextAnalysisStep();
+    if (!stp || stp === 'done' || stp === 'test') { closeThink(); return; }
+    $('thinkTitle').textContent = 'Think about your data';
+    const list = analysisSteps(t);
+    $('thinkStep').textContent = `Step ${list.indexOf(stp) + 1} of ${list.length}`;
+    const showBack = !isLockedWait(stp);
+    $('btnThinkBack').hidden = !showBack;
+
+    // 1. Equilibrium check from Posture rows
+    if (stp === 'eq') {
+      const a = st.ask.eq || (st.ask.eq = {});
+      const pIdx = st.rows.map((r, i) => i).filter(i => st.rows[i].mode === 'posture');
+      const hi = pIdx.slice(0, 2);
+      const o = { mode: 'v_a', rows: st.rows, rig: st.rig, big: true, hi };
+      ui.thinkChart = { kind: 'data', opts: o };
+      const l = left(a.until);
+      const opts = a.order || P.shuffle(['equal', 'fg_big', 'fd_big']);
+      const labels = {
+        equal: 'F<sub>drag</sub> equals F<sub>g</sub>, so F<sub>net</sub> = 0 N and a = 0 m/s²',
+        fg_big: 'F<sub>g</sub> is still larger than F<sub>drag</sub>, so speed keeps increasing',
+        fd_big: 'F<sub>drag</sub> is larger than F<sub>g</sub>, so the skydiver floats upward'
+      };
+      box.innerHTML = `<div class="think-left"><div class="think-chart">${G.renderDataGraph(o)}</div></div>
+        <div class="think-q">
+          <div class="q-text">
+            <p>Look at your <b>Posture Trials</b> at terminal velocity (${st.rig.baseMass} kg).</p>
+            <p>Notice that F<sub>drag</sub> was the <b>same</b> (~${st.rig.baseMass * P.G} N) for Pencil, Belly, and Open Chute—even though v<sub>t</sub> changed!</p>
+          </div>
+          <p class="q-ask">Why do all postures reach the exact same drag force at terminal velocity?</p>
+          ${a.streak ? `<span class="streak-pill">Streak: ${a.streak} / 2</span>` : ''}
+          <div class="q-opts">${opts.map(k => `<button type="button" class="opt" data-a="${k}" ${l ? 'disabled' : ''}>${labels[k]}</button>`).join('')}</div>
+          ${l ? `<p class="miss">Not quite. Look at the F<sub>drag</sub> column in your Posture table (${l}s).</p>` : ''}
+          ${t === 'conceptual' ? `<div class="hint-box">💡 Hint: At terminal velocity, speed stops changing because upward air drag exactly balances downward gravity.</div>` : ''}
+          <div class="big-tables">${tablesHTML({ hi, cols: ['Fd', 'vt'], big: true })}</div>
+        </div>`;
+      box.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
+        if (left(a.until)) return;
+        const ok = b.dataset.a === 'equal';
+        recordTry('q_eq', ok);
+        if (ok) {
+          a.streak = (a.streak || 0) + 1;
+          if (!a.missed || a.streak >= 2) { a.ok = true; save(true); paintThink(); paintAsk(); return; }
+          a.order = P.shuffle(['equal', 'fg_big', 'fd_big']);
+        } else {
+          mistake(`q_eq_${b.dataset.a}`);
+          a.missed = true; a.streak = 0; a.until = wait(5); a.order = P.shuffle(['equal', 'fg_big', 'fd_big']);
+        }
+        save(true); paintThink();
+      }));
+      if (l) setTimeout(paintThink, Math.min(1000, Math.max(50, a.until - Date.now())));
+      syncCalc(); return;
+    }
+
+    // 2. Mass relationship (3 tiers!)
+    if (stp === 'mass_rel') {
+      const a = st.ask.mass_rel || (st.ask.mass_rel = {});
+      const mIndices = st.rows.map((r, i) => i).filter(i => st.rows[i].mode === 'mass');
+      const l = left(a.until);
+
+      if (t === 'conceptual') {
+        const pair = P.has4xMassPair(st.rows) || [0, mIndices.length - 1];
+        const i1 = mIndices[pair[0]], i2 = mIndices[pair[1]];
+        const rLo = st.rows[i1].m < st.rows[i2].m ? st.rows[i1] : st.rows[i2];
+        const rHi = st.rows[i1].m < st.rows[i2].m ? st.rows[i2] : st.rows[i1];
+        const o = { mode: 'v_m', rows: st.rows, rig: st.rig, big: true, hi: [i1, i2], curve: true };
+        ui.thinkChart = { kind: 'data', opts: o };
+        const opts = a.order || P.shuffle(['2x', '4x', 'same']);
+        const labels = { '2x': 'About 2× as fast (doubled)', '4x': 'About 4× as fast', same: 'Stayed the same' };
+        box.innerHTML = `<div class="think-left"><div class="think-chart">${G.renderDataGraph(o)}</div></div>
+          <div class="think-q">
+            <div class="q-text"><p>Compare your <b>${rLo.m} kg</b> drop (v<sub>t</sub> = ${fmt(rLo.vt)} m/s) with your <b>${rHi.m} kg</b> drop (v<sub>t</sub> = ${fmt(rHi.vt)} m/s).</p><p>The mass became <b>4× heavier</b>.</p></div>
+            <p class="q-ask">What happened to the terminal speed v<sub>t</sub>?</p>
+            ${a.streak ? `<span class="streak-pill">Streak: ${a.streak} / 2</span>` : ''}
+            <div class="q-opts">${opts.map(k => `<button type="button" class="opt" data-a="${k}" ${l ? 'disabled' : ''}>${labels[k]}</button>`).join('')}</div>
+            ${l ? `<p class="miss">Check ${fmt(rHi.vt)} ÷ ${fmt(rLo.vt)} (${l}s).</p>` : ''}
+            <div class="hint-box">💡 Hint: Compare the two highlighted v<sub>t</sub> values in your table. Is ${fmt(rHi.vt)} close to 2× ${fmt(rLo.vt)} or 4× ${fmt(rLo.vt)}?</div>
+            <div class="big-tables">${tablesHTML({ hi: [i1, i2], cols: ['vt'], big: true })}</div>
+          </div>`;
+        box.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
+          if (left(a.until)) return;
+          const ok = b.dataset.a === '2x';
+          recordTry('q_mass_rel', ok);
+          if (ok) {
+            a.streak = (a.streak || 0) + 1;
+            if (!a.missed || a.streak >= 2) { a.ok = true; save(true); paintThink(); paintAsk(); return; }
+            a.order = P.shuffle(['2x', '4x', 'same']);
+          } else {
+            mistake(`q_mass_${b.dataset.a}`);
+            a.missed = true; a.streak = 0; a.until = wait(5); a.order = P.shuffle(['2x', '4x', 'same']);
+          }
+          save(true); paintThink();
+        }));
+        if (l) setTimeout(paintThink, Math.min(1000, Math.max(50, a.until - Date.now())));
+        syncCalc(); return;
+      }
+
+      if (t === 'cp') {
+        const hiIdx = mIndices[mIndices.length - 1];
+        const r = st.rows[hiIdx];
+        const o = { mode: 'v_m', rows: st.rows, rig: st.rig, big: true, hi: [hiIdx], curve: true };
+        ui.thinkChart = { kind: 'data', opts: o };
+        box.innerHTML = `<div class="think-left"><div class="think-chart">${G.renderDataGraph(o)}</div></div>
+          <div class="think-q">
+            <div class="q-text"><p>Since F<sub>drag</sub> = k × v² balances F<sub>g</sub> at terminal velocity, we can find your skydiver's drag constant <b>k = F<sub>g</sub> ÷ v<sub>t</sub>²</b>.</p>
+            <p>Use your highlighted row: <b>${r.m} kg</b> (F<sub>g</sub> = ${Math.round(r.Fg)} N, v<sub>t</sub> = ${fmt(r.vt)} m/s).</p></div>
+            <p class="q-ask">Compute <b>k = F<sub>g</sub> ÷ v<sub>t</sub>²</b> in the calculator.</p>
+            <div class="rec-row">${numBox('kIn', 'k', 'N/(m/s)²', 'c-vt')}<button type="button" class="btn btn-green" id="btnCheckK" ${l ? 'disabled' : ''}>${l ? `Wait ${l}` : 'Check'}</button></div>
+            ${a.msg ? `<p class="miss">${a.msg}</p>` : ''}
+            <div class="big-tables">${tablesHTML({ hi: [hiIdx], cols: ['Fg', 'vt'], big: true })}</div>
+          </div>`;
+        bindNumBoxes(box, () => $('btnCheckK').click());
+        $('btnCheckK').addEventListener('click', () => {
+          if (left(a.until)) return;
+          const v = draftNum('kIn');
+          if (v === null) { a.msg = 'Use the calculator to compute F<sub>g</sub> ÷ v<sub>t</sub>² first.'; return paintThink(); }
+          const trueK = P.getK(st.rig, 'belly');
+          const ok = Math.abs(v - trueK) <= Math.max(0.02, 0.06 * trueK);
+          recordTry('q_mass_k', ok);
+          if (ok) { a.ok = true; a.kVal = P.round(v, 3); a.msg = ''; clearDrafts(); save(true); paintThink(); paintAsk(); return; }
+          mistake('q_mass_k');
+          a.msg = `Check your formula: divide ${Math.round(r.Fg)} by ${fmt(r.vt)}².`;
+          a.until = wait(4); save(); paintThink();
+        });
+        if (l) setTimeout(paintThink, Math.min(1000, Math.max(50, a.until - Date.now())));
+        syncCalc(); return;
+      }
+
+      // Honors: straighten curve (choose v_t^2), pick 2 far points, slope -> k = 10 / slope
+      if (!a.straight) {
+        const o = { mode: 'v_m', rows: st.rows, rig: st.rig, big: true, curve: true };
+        ui.thinkChart = { kind: 'data', opts: o };
+        const opts = a.order || P.shuffle(['vt2', 'sqrt_m', 'inv_v']);
+        const labels = { vt2: 'Graph v<sub>t</sub>² on the vertical axis vs. m', sqrt_m: 'Graph v<sub>t</sub> vs. m²', inv_v: 'Graph 1 ÷ v<sub>t</sub> vs. m' };
+        box.innerHTML = `<div class="think-left"><div class="think-chart">${G.renderDataGraph(o)}</div></div>
+          <div class="think-q">
+            <div class="q-text"><p>Your <b>v<sub>t</sub> vs. m</b> graph curves because F<sub>drag</sub> = k · v² = m · g, so <b>v<sub>t</sub>² = (g ÷ k) · m</b>.</p></div>
+            <p class="q-ask">Which graph straightens the curve into a line through the origin?</p>
+            <div class="q-opts">${opts.map(k => `<button type="button" class="opt" data-a="${k}" ${l ? 'disabled' : ''}>${labels[k]}</button>`).join('')}</div>
+            ${l ? `<p class="miss">Look at the equation v<sub>t</sub>² = (g ÷ k) · m (${l}s).</p>` : ''}
+          </div>`;
+        box.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
+          if (left(a.until)) return;
+          const ok = b.dataset.a === 'vt2';
+          recordTry('q_straight', ok);
+          if (ok) { a.straight = true; ui.dataMode = 'v2_m'; save(true); paintThink(); paintCharts(); }
+          else { mistake('q_straight'); a.until = wait(4); a.order = P.shuffle(['vt2', 'sqrt_m', 'inv_v']); save(); paintThink(); }
+        }));
+        if (l) setTimeout(paintThink, Math.min(1000, Math.max(50, a.until - Date.now())));
+        syncCalc(); return;
+      }
+
+      const o = { mode: 'v2_m', rows: st.rows, rig: st.rig, big: true, curve: true, pickSlope: true, selectedPts: ui.selectedPts };
+      ui.thinkChart = { kind: 'data', opts: o };
+      const pText = ui.selectedPts.length === 2
+        ? (() => {
+            const r1 = st.rows[ui.selectedPts[0]], r2 = st.rows[ui.selectedPts[1]];
+            return `Picked: (${r1.m} kg, ${Math.round(r1.vt * r1.vt)}) and (${r2.m} kg, ${Math.round(r2.vt * r2.vt)})`;
+          })()
+        : `Click <b>2 far-apart points</b> on the v<sub>t</sub>² vs m graph (${ui.selectedPts.length}/2 picked).`;
+
+      box.innerHTML = `<div class="think-left"><div class="think-chart" id="slopeChartWrap">${G.renderDataGraph(o)}</div></div>
+        <div class="think-q">
+          <div class="q-text"><p>Since v<sub>t</sub>² = (g ÷ k) · m, the slope of your line equals <b>g ÷ k</b>.</p><p>${pText}</p></div>
+          <p class="q-ask">Calculate the slope, then find <b>k = 10 ÷ slope</b>.</p>
+          <div class="rec-row">${numBox('slopeIn', 'slope', 'm²/(s²·kg)', 'c-a')}${numBox('kIn', 'k', 'N/(m/s)²', 'c-vt')}</div>
+          <button type="button" class="btn btn-green" id="btnHonorsK" ${l || ui.selectedPts.length < 2 ? 'disabled' : ''}>${l ? `Wait ${l}` : 'Check Slope & k'}</button>
+          ${a.msg ? `<p class="miss">${a.msg}</p>` : ''}
+          <div class="big-tables">${tablesHTML({ hi: ui.selectedPts, cols: ['v2'], big: true })}</div>
+        </div>`;
+      $('slopeChartWrap').querySelectorAll('[data-pt]').forEach(pt => pt.addEventListener('click', e => {
+        e.stopPropagation();
+        const idx = Number(pt.dataset.pt);
+        if (ui.selectedPts.includes(idx)) ui.selectedPts = ui.selectedPts.filter(x => x !== idx);
+        else { if (ui.selectedPts.length >= 2) ui.selectedPts.shift(); ui.selectedPts.push(idx); }
+        paintThink();
+      }));
+      bindNumBoxes(box, () => $('btnHonorsK').click());
+      $('btnHonorsK').addEventListener('click', () => {
+        if (left(a.until) || ui.selectedPts.length < 2) return;
+        const r1 = st.rows[ui.selectedPts[0]], r2 = st.rows[ui.selectedPts[1]];
+        if (Math.abs(r1.m - r2.m) < 60) { a.msg = 'Pick two points at least 60 kg apart for an accurate slope!'; return paintThink(); }
+        const sl = draftNum('slopeIn'), kv = draftNum('kIn');
+        if (sl === null || kv === null) { a.msg = 'Fill in both slope and k using the calculator.'; return paintThink(); }
+        const trueSl = ((r2.vt * r2.vt) - (r1.vt * r1.vt)) / (r2.m - r1.m);
+        const trueK = P.G / trueSl;
+        const slOk = Math.abs(sl - trueSl) <= Math.max(0.8, 0.06 * trueSl);
+        const kOk = Math.abs(kv - trueK) <= Math.max(0.02, 0.08 * trueK);
+        recordTry('q_honors_k', slOk && kOk);
+        if (slOk && kOk) { a.ok = true; a.kVal = P.round(kv, 3); a.msg = ''; clearDrafts(); save(true); paintThink(); paintAsk(); return; }
+        mistake(!slOk ? 'q_slope' : 'q_honors_k');
+        a.msg = !slOk ? 'Check slope = Δ(v<sub>t</sub>²) ÷ Δm using your two picked points.' : 'Check k = 10 ÷ slope.';
+        a.until = wait(4); save(); paintThink();
+      });
+      if (l) setTimeout(paintThink, Math.min(1000, Math.max(50, a.until - Date.now())));
+      syncCalc(); return;
+    }
+
+    // 3. Parachute & Drag Area
+    if (stp === 'chute') {
+      const a = st.ask.chute || (st.ask.chute = {});
+      const l = left(a.until);
+      const pIdx = st.rows.map((r, i) => i).filter(i => st.rows[i].mode === 'posture');
+      const o = { mode: 'v_a', rows: st.rows, rig: st.rig, big: true, hi: pIdx };
+      ui.thinkChart = { kind: 'data', opts: o };
+      const opts = a.order || P.shuffle(['up', 'down', 'zero']);
+      const labels = {
+        up: 'Upward — F<sub>drag</sub> suddenly becomes bigger than F<sub>g</sub>, slowing the fall',
+        down: 'Downward — gravity increases to pull the chute down',
+        zero: 'Zero — speed instantly drops to 0 m/s'
+      };
+      box.innerHTML = `<div class="think-left"><div class="think-chart">${G.renderDataGraph(o)}</div></div>
+        <div class="think-q">
+          <div class="q-text"><p>Opening the chute jumps drag area by <b>16×</b>, dropping terminal speed to ¼×.</p></div>
+          <p class="q-ask">In the instant the parachute opens mid-air, which way does the net force F<sub>net</sub> point?</p>
+          ${a.streak ? `<span class="streak-pill">Streak: ${a.streak} / 2</span>` : ''}
+          <div class="q-opts">${opts.map(k => `<button type="button" class="opt" data-a="${k}" ${l ? 'disabled' : ''}>${labels[k]}</button>`).join('')}</div>
+          ${l ? `<p class="miss">Think: the jumper is moving down, and the chute slows them down (${l}s).</p>` : ''}
+          ${t === 'conceptual' ? `<div class="hint-box">💡 Hint: To slow down a downward fall, the net force must push UP against gravity.</div>` : ''}
+          <div class="big-tables">${tablesHTML({ hi: pIdx, cols: ['vt'], big: true })}</div>
+        </div>`;
+      box.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
+        if (left(a.until)) return;
+        const ok = b.dataset.a === 'up';
+        recordTry('q_chute', ok);
+        if (ok) {
+          a.streak = (a.streak || 0) + 1;
+          if (!a.missed || a.streak >= 2) { a.ok = true; save(true); paintThink(); paintAsk(); return; }
+          a.order = P.shuffle(['up', 'down', 'zero']);
+        } else {
+          mistake(`q_chute_${b.dataset.a}`);
+          a.missed = true; a.streak = 0; a.until = wait(5); a.order = P.shuffle(['up', 'down', 'zero']);
+        }
+        save(true); paintThink();
+      }));
+      if (l) setTimeout(paintThink, Math.min(1000, Math.max(50, a.until - Date.now())));
+      syncCalc(); return;
+    }
+
+    // 4. Predict an untested mass
+    if (stp === 'predict') {
+      if (!st.pred) {
+        const usedM = new Set(st.rows.filter(r => r.mode === 'mass').map(r => r.m));
+        const cands = [50, 70, 90, 100, 110, 130, 140, 150].filter(m => !usedM.has(m));
+        st.pred = { m: P.pick(cands) || 100 };
+        save();
+      }
+      const mPred = st.pred.m;
+      const o = { mode: 'v_m', rows: st.rows, rig: st.rig, big: true, curve: true, readX: mPred };
+      ui.thinkChart = { kind: 'data', opts: o };
+      const kKnown = (st.ask.mass_rel && st.ask.mass_rel.kVal) || P.getK(st.rig, 'belly');
+      box.innerHTML = `<div class="think-left"><div class="think-chart">${G.renderDataGraph(o)}</div></div>
+        <div class="think-q">
+          <div class="q-text">
+            ${st.pred.lastMsg ? `<p class="miss">${st.pred.lastMsg} Try this new mass.</p>` : ''}
+            <p>You never tested <b class="c-vt">${mPred} kg</b> with Belly Arch.</p>
+            <p>${t === 'conceptual' ? 'Read the purple curve on your graph at the dashed line.' : `Use your drag constant k ≈ ${P.round(kKnown, 3)} and v<sub>t</sub> = √((m × 10) ÷ k) in the calculator.`}</p>
+          </div>
+          <p class="q-ask">Predict the terminal velocity v<sub>t</sub> for ${mPred} kg:</p>
+          <div class="rec-row">${numBox('predIn', 'v<sub>t</sub>', 'm/s', 'c-vt')}<button type="button" class="btn btn-blue" id="btnPred">Lock Prediction ▶</button></div>
+          <div class="big-tables">${tablesHTML({ cols: ['vt'], big: true })}</div>
+        </div>`;
+      bindNumBoxes(box, () => $('btnPred').click());
+      $('btnPred').addEventListener('click', () => {
+        const v = draftNum('predIn');
+        if (v === null || v <= 0) return;
+        st.pred.val = P.round(v, 1);
+        st.pred.lastMsg = '';
+        clearDrafts();
+        save(true);
+        closeThink();
+      });
+      syncCalc(); return;
+    }
+
+    // 5. Honors Design a Safe Canopy
+    if (stp === 'design') {
+      if (!st.design) {
+        st.design = { m: 120, vmax: 8 };
+        save();
+      }
+      const d = st.design, l = left(d.until);
+      const trueCdA = (d.m * P.G) / (0.5 * P.RHO * d.vmax * d.vmax);
+      const o = { mode: 'v_a', rows: st.rows, rig: st.rig, big: true };
+      ui.thinkChart = { kind: 'data', opts: o };
+      box.innerHTML = `<div class="think-left"><div class="think-chart">${G.renderDataGraph(o)}</div></div>
+        <div class="think-q">
+          <div class="q-text">
+            <p><b>Design a Safe Canopy:</b> A <b>${d.m} kg</b> supply pod must land no faster than <b>${d.vmax} m/s</b> (ρ = 1.2 kg/m³, g = 10 m/s²).</p>
+            <p>At equilibrium: 0.5 × ρ × (C<sub>d</sub>·A) × v² = m × g.</p>
+          </div>
+          <p class="q-ask">Calculate the minimum drag area C<sub>d</sub>·A needed:</p>
+          <div class="rec-row">${numBox('designIn', 'C<sub>d</sub>·A', 'm²', 'c-fd')}<button type="button" class="btn btn-green" id="btnDesign" ${l ? 'disabled' : ''}>${l ? `Wait ${l}` : 'Check Design'}</button></div>
+          ${d.msg ? `<p class="miss">${d.msg}</p>` : ''}
+          <div class="hint-box">💡 Rearrange: C<sub>d</sub>·A = (m × g) ÷ (0.5 × ρ × v²) = (${d.m} × 10) ÷ (0.6 × ${d.vmax}²).</div>
+        </div>`;
+      bindNumBoxes(box, () => $('btnDesign').click());
+      $('btnDesign').addEventListener('click', () => {
+        if (left(d.until)) return;
+        const v = draftNum('designIn');
+        if (v === null) return;
+        const ok = Math.abs(v - trueCdA) <= Math.max(0.8, 0.05 * trueCdA);
+        recordTry('q_design', ok);
+        if (ok) { d.ok = true; d.val = P.round(v, 1); d.msg = ''; clearDrafts(); save(true); closeThink(); checkFinished(); return; }
+        mistake('q_design');
+        d.msg = `Check your formula: (${d.m} × 10) ÷ (0.5 × 1.2 × ${d.vmax}²).`;
+        d.until = wait(4); save(); paintThink();
+      });
+      if (l) setTimeout(paintThink, Math.min(1000, Math.max(50, d.until - Date.now())));
+      syncCalc(); return;
+    }
+  }
+
+  function isLockedWait(stp) {
+    const a = st.ask && st.ask[stp];
+    return !!(a && left(a.until) > 0);
+  }
+
+  // ---------- Mastery Check ----------
+  function ensureMastery() {
+    if (!st.mastery || !Array.isArray(st.mastery.items) || !st.mastery.items.length) {
+      st.mastery = { items: P.buildMastery(tier()), idx: 0, done: [], missed: [], review: false };
+      save();
+    }
+    return st.mastery;
+  }
+
+  function paintMastery() {
+    const box = $('thinkBody'), ms = ensureMastery();
+    $('thinkTitle').textContent = 'Mastery Check';
+    $('btnThinkBack').hidden = false;
+
+    if (ms.review) {
+      $('thinkStep').textContent = 'Review';
+      box.innerHTML = `<div class="think-left"><div class="callout callout-done"><span class="ico">📖</span><div>Quick Review Before Retake<small>Review what you missed, then try fresh questions.</small></div></div></div>
+        <div class="think-q">
+          ${ms.missed.map(m => `<div class="hint-box"><b>${m.title}:</b> ${m.hint}</div>`).join('')}
+          <button type="button" class="btn btn-blue" id="btnRetake">Start Fresh Retake ▶</button>
+        </div>`;
+      $('btnRetake').addEventListener('click', () => {
+        st.mastery = { items: P.buildMastery(tier()), idx: 0, done: [], missed: [], review: false };
+        clearDrafts(); save(true); paintMastery();
+      });
+      syncCalc(); return;
+    }
+
+    if (ms.idx >= ms.items.length) {
+      if (ms.missed.length && ms.done.length < 4) {
+        ms.review = true; save(); return paintMastery();
+      }
+      closeThink(); checkFinished(); return;
+    }
+
+    const item = ms.items[ms.idx], l = left(ms.until);
+    $('thinkStep').textContent = `Question ${ms.idx + 1} of ${ms.items.length}`;
+    ui.thinkChart = null;
+
+    const diagram = `<div class="think-left"><div class="think-chart" style="cursor:default">${G.renderMasteryDiagram(item)}</div></div>`;
+    let inputUI = '';
+    if (item.kind === 'calc') {
+      inputUI = `<div class="rec-row">${numBox('mAns', item.sym, item.unit, 'c-vt')}<button type="button" class="btn btn-green" id="btnMCheck" ${l ? 'disabled' : ''}>${l ? `Wait ${l}` : 'Submit'}</button></div>`;
+    } else {
+      const order = item.order || (item.order = P.shuffle(item.opts.map(o => o.k)));
+      inputUI = `<div class="q-opts">${order.map(k => {
+        const op = item.opts.find(x => x.k === k);
+        return `<button type="button" class="opt" data-ma="${k}" ${l ? 'disabled' : ''}>${op.label}</button>`;
+      }).join('')}</div>`;
+    }
+
+    box.innerHTML = `${diagram}<div class="think-q">
+      <div class="q-text"><p><b>${item.title}</b></p><p>${item.prompt}</p></div>
+      ${inputUI}
+      ${ms.feedback ? `<p class="${ms.fbOk ? 'hint-box' : 'miss'}">${ms.feedback}</p>` : ''}
+      ${ms.fbOk && item.stack ? `<div class="stack-box">${item.stack}</div>` : ''}
+      ${ms.fbOk ? `<button type="button" class="btn btn-blue" id="btnMNext">Next Question ▶</button>` : ''}
+    </div>`;
+
+    if (item.kind === 'calc') {
+      bindNumBoxes(box, () => $('btnMCheck').click());
+      const btn = $('btnMCheck');
+      if (btn) btn.addEventListener('click', () => {
+        if (left(ms.until) || ms.fbOk) return;
+        const v = draftNum('mAns');
+        if (v === null) { ms.feedback = 'Use the calculator first.'; return paintMastery(); }
+        const ok = Math.abs(v - item.ans) <= item.tol;
+        recordTry(`mast_${item.id}`, ok);
+        if (ok) {
+          if (!ms.done.includes(item.id)) ms.done.push(item.id);
+          ms.fbOk = true; ms.feedback = '✅ Correct!';
+          clearDrafts(); save(true); paintMastery(); paintAsk();
+        } else {
+          mistake(`mast_${item.id}`);
+          ms.missed.push({ title: item.title, hint: item.hint });
+          ms.fbOk = false; ms.feedback = `Not quite. ${item.hint}`;
+          ms.until = wait(4); save(); paintMastery();
+        }
+      });
+    } else {
+      box.querySelectorAll('[data-ma]').forEach(b => b.addEventListener('click', () => {
+        if (left(ms.until) || ms.fbOk) return;
+        const ok = b.dataset.ma === item.right;
+        recordTry(`mast_${item.id}`, ok);
+        if (ok) {
+          if (!ms.done.includes(item.id)) ms.done.push(item.id);
+          ms.fbOk = true; ms.feedback = '✅ Correct!';
+          save(true); paintMastery(); paintAsk();
+        } else {
+          mistake(`mast_${item.id}`);
+          ms.missed.push({ title: item.title, hint: item.hint });
+          ms.fbOk = false; ms.feedback = `Not quite. ${item.hint}`;
+          ms.until = wait(4); save(); paintMastery();
+        }
+      }));
+    }
+
+    const nxt = $('btnMNext');
+    if (nxt) nxt.addEventListener('click', () => {
+      ms.idx++; ms.fbOk = false; ms.feedback = '';
+      save(true); paintMastery();
+    });
+    if (l) setTimeout(paintMastery, Math.min(1000, Math.max(50, ms.until - Date.now())));
+    syncCalc();
+  }
+
+  // ---------- Ask Box in My Data (Analyze -> Predict Test -> Mastery -> Done) ----------
+  function paintAsk() {
+    const box = $('askBox');
+    const stp = nextAnalysisStep();
+    const callout = (cls, ico, big, small, btn) => `<div class="callout ${cls}"><span class="ico">${ico}</span><div>${big}${small ? `<small>${small}</small>` : ''}${btn || ''}</div></div>`;
+
+    if (!stp) { box.innerHTML = ''; syncCalc(); return; }
+
+    if (stp === 'test') {
+      const m = st.pred.m, onIt = st.setup.mode === 'mass' && st.setup.mass === m;
+      if (!onIt) {
+        box.innerHTML = callout('callout-go', '🎯', `Test your prediction: ${fmt(st.pred.val)} m/s for ${m} kg.`, `Set Mass to ${m} kg in 1 Setup and drop.`, '<button type="button" class="btn btn-blue go-btn" id="btnGoTest">Set Up Test ▶</button>');
+        $('btnGoTest').addEventListener('click', () => changeSetup({ mode: 'mass', mass: m }));
+      } else if (!sim || !sim.latched) {
+        box.innerHTML = callout('callout-go', '🎯', `Ready to test ${m} kg!`, 'Press Drop! and wait for terminal velocity.');
+      } else {
+        const l = left(st.pred.until);
+        box.innerHTML = `<div class="callout callout-go"><span class="ico">🎯</span><div>Read the Airspeed Dial for ${m} kg:<div class="rec-row" style="margin-top:0.35rem"><label class="rec-in c-vt"><span>v<sub>t</sub></span><input type="text" inputmode="decimal" id="readTestIn" value="${esc(ui.readDraft)}"><span>m/s</span></label><button type="button" class="btn btn-green" id="btnReadTest" ${l ? 'disabled' : ''}>${l ? `Wait ${l}` : 'Verify'}</button></div>${st.pred.msg ? `<p class="miss">${st.pred.msg}</p>` : ''}</div></div>`;
+        $('readTestIn').addEventListener('input', e => { ui.readDraft = e.target.value; });
+        $('btnReadTest').addEventListener('click', () => {
+          if (left(st.pred.until)) return;
+          const x = P.parseNum(ui.readDraft);
+          const c = P.checkVt(String(x), sim.vtTarget, m, P.calcFg(m));
+          if (!c.ok) { mistake(c.mistake); st.pred.msg = c.msg; st.pred.until = wait(4); save(); return paintAsk(); }
+          st.pred.read = P.round(x, 1); ui.readDraft = ''; st.pred.msg = '';
+          const ok = Math.abs(st.pred.val - sim.vtTarget) <= Math.max(2.5, 0.06 * sim.vtTarget);
+          recordTry('pred_test', ok);
+          if (ok) {
+            st.pred.ok = true; save(true); paintAsk(); checkFinished();
+            if (nextAnalysisStep() !== 'done') openThink('analysis');
+          } else {
+            mistake('pred_miss');
+            const usedM = new Set(st.rows.filter(r => r.mode === 'mass').map(r => r.m));
+            const cands = [50, 70, 90, 100, 110, 130, 140, 150].filter(mm => mm !== m && !usedM.has(mm));
+            st.pred = { m: P.pick(cands) || m, lastMsg: `The dial read ${fmt(st.pred.read)} m/s, not ${fmt(st.pred.val)} m/s.` };
+            save(true); paintAsk(); openThink('analysis');
+          }
+        });
+      }
+      syncCalc(); return;
+    }
+
+    if (stp !== 'done') {
+      const rem = analysisSteps(tier()).filter(id => !stepDone(st, id)).length;
+      box.innerHTML = callout('callout-go', '🤔', `Tables ready! ${rem} analysis step${rem > 1 ? 's' : ''} left.`, 'Uses your own skydiving data.', '<button type="button" class="btn btn-blue go-btn" id="btnOpenThink">Analyze Data ▶</button>');
+      $('btnOpenThink').addEventListener('click', () => openThink('analysis'));
+      syncCalc(); return;
+    }
+
+    const mastDone = st.mastery && st.mastery.done ? st.mastery.done.length : 0;
+    if (mastDone < 4) {
+      box.innerHTML = callout('callout-go', '✅', 'Analysis complete! Start Mastery Check.', `${mastDone}/4 questions completed.`, '<button type="button" class="btn btn-green go-btn" id="btnOpenMast">Mastery Check ▶</button>');
+      $('btnOpenMast').addEventListener('click', () => openThink('mastery'));
+      syncCalc(); return;
+    }
+
+    box.innerHTML = `<div class="callout callout-full"><span class="ico">🎉</span><div>Lab Complete! (${fmt(st.bestPoints)} / 10)<small>Predicted ${fmt(st.pred.val)} m/s for ${st.pred.m} kg; dial read ${fmt(st.pred.read)} m/s.</small>${certButton()}</div></div>`;
+    bindCertButtons(box);
+    syncCalc();
+  }
+
+  // ---------- Calculator Integration ----------
+  function setupCalc() {
+    if (!window.Desmos) {
+      st.calcUnavailable = true;
+      $('calcHost').innerHTML = '<p class="hint" style="padding:0.5rem">Calculator offline. Type values directly.</p>';
+      return;
+    }
+    try {
+      desmos = window.Desmos.ScientificCalculator($('calcHost'), {
+        degreeMode: true,
+        invertedColors: document.documentElement.classList.contains('theme-dark')
+      });
+    } catch (e) { desmos = null; st.calcUnavailable = true; }
+    $('btnUseCalc').addEventListener('click', useCalc);
+    window.addEventListener('resize', () => { if (desmos && desmos.resize) desmos.resize(); });
+  }
+
+  function calcTarget() {
+    if (!$('think').hidden && $('thinkBody').querySelector('.calc-target')) return 'think';
+    if ($('btnAdd')) return 'Fg';
+    return null;
+  }
+
+  function syncCalc() {
+    const t = calcTarget(), b = $('btnUseCalc');
+    if (!b) return;
+    b.disabled = !desmos || !t;
+    b.textContent = t === 'Fg' ? '📥 Use as Fg' : t === 'think' ? '📥 Use answer' : '📥 Use answer';
+  }
+
+  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').textContent = msg || ''; }
+
+  function useCalc() {
+    const t = calcTarget();
+    if (!desmos || !t) return;
+    const work = P.readCalculator(desmos.getState());
+    if (work.empty) return sayCalc('Type your calculation first.');
+    if (work.unreadable) return sayCalc('Check your expression in the calculator.');
+    if (t === 'Fg') {
+      const m = sim ? sim.mass : activeMass();
+      const prob = P.workProblem(work, { routes: [[m, P.G]], from: `${m} kg and g = 10` });
+      if (prob) return sayCalc(prob);
+      ui.rec.Fg = String(P.round(work.value, 1));
+      sayCalc('');
+      paintRec();
+      return;
+    }
+    const prob = P.workProblem(work, {});
+    if (prob) return sayCalc(prob);
+    const boxes = [...$('thinkBody').querySelectorAll('.calc-target')];
+    const target = boxes.find(b => b.id === ui.lastCalc) || boxes.find(b => !b.value) || boxes[0];
+    if (target) {
+      ui.drafts[target.id] = String(P.round(work.value, 3));
+      ui.lastCalc = null;
+      sayCalc('');
+      if (ui.thinkMode === 'mastery') paintMastery(); else paintThink();
+    }
+  }
+
+  // ---------- Certificate & Finished Modal ----------
+  const finished = () => scoreState(st).done.length === 4;
+  const certKind = () => (profile && (profile.preview || profile.teacher) ? 'sample' : profile && profile.guest ? 'guest' : 'real');
+
+  function ensureCert() {
+    if (!finished() || st.bestPoints < 7.5 || certKind() === 'guest') return null;
+    const id = certKind() === 'sample' ? 'SAMPLE' : (cloud && cloud.studentId) || 'STUDENT';
+    const code = window.Certificate.code(id, st.bestPoints);
+    if (!st.cert || st.cert.code !== code) st.cert = { code, at: (st.cert && st.cert.at) || Date.now() };
+    return st.cert;
+  }
+
+  async function downloadCert(btn) {
+    const c = ensureCert();
+    if (!c) return;
+    const lbl = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Making certificate…';
+    try {
+      await window.Certificate.download({
+        name: certKind() === 'sample' ? 'Sample Student' : profile.name,
+        sample: certKind() === 'sample',
+        best: st.bestPoints,
+        honors: tier() === 'honors',
+        period: profile.teacher ? 'Teacher' : (profile.period !== null && profile.period !== undefined ? `Period ${profile.period}` : ''),
+        earned: c.at,
+        code: c.code
+      });
+      btn.textContent = lbl;
+    } catch (e) { btn.textContent = 'Download failed. Try again'; }
+    btn.disabled = false;
+    save(true);
+  }
+
+  const certButton = () => {
+    if (st.bestPoints < 7.5) return '<p class="small muted">Earn at least 7.5 / 10 to unlock your certificate.</p>';
+    return certKind() === 'guest'
+      ? '<p class="small muted">🎓 Sign in with your @orangeusd.org account to download your certificate.</p>'
+      : '<button type="button" class="btn btn-green done-cert" data-cert>📄 Download Certificate (PDF)</button>';
+  };
+  function bindCertButtons(root) { root.querySelectorAll('[data-cert]').forEach(b => b.addEventListener('click', () => downloadCert(b))); }
+
+  function checkFinished() {
+    const done = finished();
+    $('btnCertChip').hidden = !done || st.bestPoints < 7.5 || certKind() === 'guest';
+    if (done) ensureCert();
+    if (done && !st.celebrated) {
+      st.celebrated = true; save(true);
+      $('doneScore').textContent = `${fmt(st.bestPoints)} / 10`;
+      const c = counts(st);
+      $('doneList').innerHTML = [
+        `<li>✅ ${c.mass} Mass trials &amp; ${c.posture} Posture trials recorded</li>`,
+        '<li>✅ Balanced F<sub>drag</sub> = F<sub>g</sub> in Free-Body Diagrams</li>',
+        `<li>✅ Predicted ${fmt(st.pred.val)} m/s for ${st.pred.m} kg and verified it live</li>`,
+        '<li>✅ Passed the Mastery Check</li>'
+      ].join('');
+      $('doneCert').innerHTML = certButton();
+      bindCertButtons($('doneCert'));
+      $('doneModal').hidden = false;
+    }
+  }
+
+  function paintScore() { const el = $('scoreChip'); if (el && st) el.textContent = `${fmt(st.bestPoints || 0)} / 10`; }
+
+  // ---------- Teacher Tools ----------
+  function paintTrue() {
+    const h = document.querySelector('.sim h2');
+    let el = $('trueRead');
+    if (!isTeacher() || !$('tShow').checked || !sim) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('span'); el.id = 'trueRead'; el.className = 'true-read'; h.insertBefore(el, $('status')); }
+    el.textContent = `Fg=${Math.round(sim.Fg)}N · vt=${sim.vtTarget.toFixed(1)}m/s`;
+  }
+
+  function setupTeacher() {
+    if (!isTeacher()) return;
+    $('teachWrap').hidden = false;
+    $('btnTeach').addEventListener('click', () => { $('teachPanel').hidden = !$('teachPanel').hidden; });
+    document.addEventListener('pointerdown', e => { if (!$('teachWrap').contains(e.target)) $('teachPanel').hidden = true; });
+    $('tShow').addEventListener('change', paintTrue);
+    $('tView').addEventListener('change', e => { viewTier = e.target.value || null; $('tabV2M').hidden = tier() !== 'honors'; paintRows(); paintSim(); paintAsk(); });
+    ['tFill', 'tQuestions', 'tReset'].forEach(id => $(id).addEventListener('click', () => { $('teachPanel').hidden = true; }));
+    $('tFill').addEventListener('click', () => {
+      st.rows = P.sampleRows(st.rig, tier());
+      save(true); paintRows(); paintRec(); paintCharts(); paintAsk();
+    });
+    $('tQuestions').addEventListener('click', () => {
+      if (!P.tablesReady(st.rows, tier())) $('tFill').click();
+      openThink('analysis');
+    });
+    $('tReset').addEventListener('click', () => {
+      if (!window.confirm('Start over? This clears your own copy only.')) return;
+      const keep = st.rig; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, newState(tier()), { rig: keep });
+      ui.ghosts = []; clearDrafts(); resetSim(); paintRows(); paintCharts(); paintAsk(); save(true);
+    });
+  }
+
+  // ---------- Header & Modals ----------
+  function bindTools() {
+    const root = document.documentElement, store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    const show = () => {
+      $('btn-theme-toggle').textContent = root.classList.contains('theme-dark') ? '☀️' : '🌙';
+      $('btnBig').classList.toggle('on', root.classList.contains('big'));
+      if (window.tvFit) window.tvFit();
+    };
+    $('btn-theme-toggle').addEventListener('click', () => {
+      root.classList.toggle('theme-dark');
+      store('tvlab_theme', root.classList.contains('theme-dark') ? 'dark' : 'light');
+      show(); paintSim(); paintCharts();
+      if (desmos && desmos.updateSettings) desmos.updateSettings({ invertedColors: root.classList.contains('theme-dark') });
+    });
+    $('btnBig').addEventListener('click', () => {
+      root.classList.toggle('big');
+      store('tvlab_big', root.classList.contains('big') ? 'on' : 'off');
+      show();
+    });
+    const isFull = () => !!document.fullscreenElement || (window.innerHeight >= screen.height - 2);
+    const goFull = () => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); };
+    let fsDismissed = false;
+    const fsPaint = () => { $('fsBanner').hidden = fsDismissed || isFull(); $('btnFull').textContent = document.fullscreenElement ? '⛶ Exit' : '⛶ Full screen'; };
+    $('btnFull').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else goFull(); });
+    $('btnFsBanner').addEventListener('click', goFull);
+    $('btnFsClose').addEventListener('click', () => { fsDismissed = true; fsPaint(); });
+    document.addEventListener('fullscreenchange', fsPaint);
+    window.addEventListener('resize', fsPaint);
+    fsPaint();
+    show();
+
+    // Chart tabs & modals
+    document.querySelectorAll('[data-mchart]').forEach(b => b.addEventListener('click', () => {
+      ui.motionMode = b.dataset.mchart;
+      document.querySelectorAll('[data-mchart]').forEach(x => x.classList.toggle('on', x === b));
+      paintCharts(true);
+    }));
+    document.querySelectorAll('[data-dchart]').forEach(b => b.addEventListener('click', () => {
+      ui.dataMode = b.dataset.dchart;
+      document.querySelectorAll('[data-dchart]').forEach(x => x.classList.toggle('on', x === b));
+      paintCharts();
+    }));
+    $('motionChart').addEventListener('click', () => openChartModal('motion', {}));
+    $('dataChart').addEventListener('click', () => openChartModal('data', { curve: st.rows.length >= 3 }));
+    $('thinkBody').addEventListener('click', e => {
+      if (e.target.closest('.think-chart') && ui.thinkChart && !e.target.closest('[data-pt]')) {
+        openChartModal(ui.thinkChart.kind, ui.thinkChart.opts);
+      }
+    });
+    $('chartClose').addEventListener('click', closeChartModal);
+    $('chartModal').addEventListener('click', e => { if (e.target.id === 'chartModal') closeChartModal(); });
+    $('stage').addEventListener('click', () => { if (!document.querySelector('.sim').classList.contains('sim-full')) { document.querySelector('.sim').classList.add('sim-full'); $('simBackdrop').hidden = false; $('btnSimClose').hidden = false; } });
+    const closeSimFull = () => { document.querySelector('.sim').classList.remove('sim-full'); $('simBackdrop').hidden = true; $('btnSimClose').hidden = true; };
+    $('btnSimClose').addEventListener('click', closeSimFull);
+    $('simBackdrop').addEventListener('click', closeSimFull);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (chartModalOpen) closeChartModal();
+        if (document.querySelector('.sim').classList.contains('sim-full')) closeSimFull();
+      }
+    });
+    $('btnDoneClose').addEventListener('click', () => { $('doneModal').hidden = true; });
+    $('btnCertChip').addEventListener('click', e => downloadCert(e.currentTarget));
+    $('btnThinkBack').addEventListener('click', closeThink);
+    $('btnThinkSpeak').addEventListener('click', speakCurrent);
+  }
+
+  function start(s, c, prof) {
+    st = s; cloud = c; profile = prof;
+    if (!st.rig) st.rig = P.newRig(tier());
+    $('tabV2M').hidden = tier() !== 'honors';
+    bindSetup();
+    bindTools();
+    setupCalc();
+    setupTeacher();
+    resetSim();
+    paintRows();
+    paintAsk();
+    paintCharts();
+    paintScore();
+    checkFinished();
+    lastFrame = performance.now();
+    animId = requestAnimationFrame(frame);
+  }
+
+  const TVLab = {
+    start,
+    newState,
+    validState,
+    scoreState,
+    buildPayload,
+    debug: () => ({
+      st,
+      sim: () => sim,
+      tier,
+      startDrop,
+      pullChuteMidAir,
+      openThink,
+      closeThink,
+      paintRows,
+      paintRec,
+      paintAsk,
+      paintCharts,
+      save
+    })
+  };
+  if (typeof window !== 'undefined') window.TVLab = TVLab;
+  if (typeof module !== 'undefined' && module.exports) module.exports = TVLab;
+})();
+
+// === skydiving-game/js/auth.js ===
+// Terminal Velocity Lab — Google Sign-In, Roster Period Lookup, and Firestore Sync
+// Student doc path: student_results/terminal_velocity_lab/students/{emailPrefix}
+// Admin-only parent doc is never written from client code.
+
+const ASSIGNMENT_ID = 'terminal_velocity_lab';
+const MAX_POINTS = 10;
+const TEACHER_EMAILS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
+const GUEST_KEY = 'tvlab_state_guest';
+const tierForPeriod = p => (p === 0 ? 'honors' : [1, 2, 3].includes(p) ? 'conceptual' : 'cp');
+
+class LabAuth {
+  constructor(onReady) {
+    this.onReady = onReady;
+    this.started = false; this.guest = false; this.preview = false; this.stalled = false;
+    this.saving = false; this.pending = false; this.saveTimer = null;
+    this.gate = document.getElementById('loginGate');
+    this.gateBtn = document.getElementById('btnGateSignIn');
+    this.indicator = document.getElementById('saveIndicator');
+
+    this.gateBtn.addEventListener('click', () => this.signIn());
+    document.getElementById('btnGateGuest').addEventListener('click', () => this.startGuest());
+    document.getElementById('btnSignOut').addEventListener('click', () => this.signOut());
+    document.getElementById('btnChipSignIn').addEventListener('click', () => {
+      if (this.preview) location.href = location.pathname; else this.signIn();
+    });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && this.saveTimer) this.flush(); });
+    window.addEventListener('pagehide', () => { if (this.saveTimer) this.flush(); });
+
+    const q = new URLSearchParams(location.search);
+    if (q.has('preview') || (q.has('teacher') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+      this.startPreview(q);
+      return;
+    }
+    if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) {
+      this.showError('Could not load Google Sign-In. Refresh, or continue as a guest.');
+      this.gateBtn.disabled = true;
+      return;
+    }
+    this.db = firebase.firestore();
+    firebase.auth().getRedirectResult().catch(err => this.showError(`Sign-in error: ${err.message || err.code}`));
+    firebase.auth().onAuthStateChanged(user => this.handleUser(user));
+  }
+
+  showError(msg) { const el = document.getElementById('gateError'); el.textContent = msg; el.hidden = !msg; }
+  setGateBusy(text) { document.getElementById('gateStatus').textContent = text || ''; this.gateBtn.hidden = !!text; }
+  setIndicator(text) { this.indicator.textContent = text; }
+
+  signIn() {
+    if (!this.db) return;
+    this.showError('');
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ hd: 'orangeusd.org', prompt: 'select_account' });
+    firebase.auth().signInWithPopup(provider).catch(err => {
+      if (err.code === 'auth/popup-blocked') firebase.auth().signInWithRedirect(provider);
+      else if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+        this.showError(`Google Sign-In error: ${err.message || err.code}`);
+      }
+    });
+  }
+
+  async signOut() {
+    if (!window.confirm('Sign out? Your work is saved to your school account.')) return;
+    await this.flush();
+    await firebase.auth().signOut();
+    location.reload();
+  }
+
+  docRef() {
+    return this.db.collection('student_results').doc(ASSIGNMENT_ID).collection('students').doc(this.studentId);
+  }
+  localKey() { return this.guest ? GUEST_KEY : `tvlab_state_${this.studentId}`; }
+  static readLocal(key) {
+    try {
+      const s = JSON.parse(localStorage.getItem(key));
+      return window.TVLab.validState(s) ? s : null;
+    } catch (e) { return null; }
+  }
+
+  begin(state, name, profile) {
+    this.state = state; this.profile = profile; this.started = true;
+    this.gate.hidden = true;
+    document.getElementById('userName').textContent = name;
+    this.onReady({ state, cloud: this, profile });
+  }
+
+  startPreview(q) {
+    this.preview = true; this.guest = true;
+    const view = q.get('view');
+    const tier = ['conceptual', 'cp', 'honors'].includes(view) ? view : 'cp';
+    const teacherPreview = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && q.has('teacher');
+    this.begin(
+      window.TVLab.newState(tier),
+      teacherPreview ? '🧑‍🏫 Teacher preview' : '👁 Preview',
+      { guest: true, preview: true, teacherPreview, tier, period: null, name: 'Preview' }
+    );
+    this.setIndicator('Nothing is saved');
+    const chip = document.getElementById('btnChipSignIn');
+    chip.hidden = false; chip.textContent = '🔑 Sign in with Google';
+  }
+
+  startGuest() {
+    if (this.started) return;
+    this.guest = true;
+    this.begin(
+      LabAuth.readLocal(GUEST_KEY) || window.TVLab.newState('cp'),
+      '👤 Guest',
+      { guest: true, tier: 'cp', period: null, name: 'Guest' }
+    );
+    const chip = document.getElementById('btnChipSignIn');
+    chip.hidden = !this.db; chip.textContent = '🔑 Sign in with Google';
+    this.setIndicator('💾 This device only');
+  }
+
+  async lookupPeriod(email) {
+    if (TEACHER_EMAILS.includes(email)) return { period: 'T', teacher: true };
+    try {
+      const snap = await this.db.collection('roster').doc(this.studentId).get();
+      if (snap.exists) {
+        const d = snap.data();
+        const p = d.class_period !== undefined && d.class_period !== null ? d.class_period
+          : d.period !== undefined && d.period !== null ? d.period : null;
+        if (p !== null) {
+          const num = parseInt(p, 10);
+          return { period: Number.isNaN(num) ? p : num };
+        }
+      }
+    } catch (e) { console.warn('Roster lookup failed:', e); }
+    return { period: null };
+  }
+
+  async handleUser(user) {
+    if (!user) {
+      if (this.started && !this.guest) location.reload();
+      if (this.started) return;
+      this.gate.hidden = false; this.setGateBusy('');
+      return;
+    }
+    const email = (user.email || '').toLowerCase();
+    if (!email.endsWith('@orangeusd.org') && !TEACHER_EMAILS.includes(email)) {
+      this.showError(`${email} is not a school account. Use your @orangeusd.org account.`);
+      firebase.auth().signOut();
+      return;
+    }
+    if (this.started && this.guest) { this.flushLocal(); location.reload(); return; }
+    if (this.started) return;
+
+    this.user = user;
+    this.studentId = email.split('@')[0];
+    this.setGateBusy('Loading your saved work…');
+    let cloudDoc = null;
+    for (let tryNum = 1; ; tryNum++) {
+      try {
+        const snap = await this.docRef().get();
+        cloudDoc = snap.exists ? snap.data() : null;
+        break;
+      } catch (e) {
+        this.setGateBusy(`Can't reach the server. Retrying… (try ${tryNum})`);
+        await new Promise(r => setTimeout(r, Math.min(10000, 2000 * tryNum)));
+      }
+    }
+    const roster = await this.lookupPeriod(email);
+    const tier = tierForPeriod(roster.period);
+    const cloudState = cloudDoc && window.TVLab.validState(cloudDoc.labState) ? cloudDoc.labState : null;
+    const localState = LabAuth.readLocal(this.localKey());
+    let state = cloudState;
+    if (localState && (!state || (localState.savedAt || 0) > (state.savedAt || 0))) state = localState;
+    const guestState = LabAuth.readLocal(GUEST_KEY);
+    if (!state && guestState) {
+      state = guestState;
+      try { localStorage.removeItem(GUEST_KEY); } catch (e) { /* ignore */ }
+    }
+    if (!state) state = window.TVLab.newState(tier);
+    if (cloudDoc) state.bestPoints = Math.max(state.bestPoints || 0, cloudDoc.score || 0);
+    document.getElementById('btnSignOut').hidden = false;
+    this.begin(state, user.displayName || this.studentId, {
+      guest: false, period: roster.period, teacher: !!roster.teacher,
+      tier, name: user.displayName || this.studentId
+    });
+    if (state !== cloudState) this.queueSave(true); else this.setIndicator('☁️ Saved');
+  }
+
+  flushLocal() {
+    if (!this.state || this.preview) return;
+    try { localStorage.setItem(this.localKey(), JSON.stringify(this.state)); } catch (e) { /* blocked */ }
+  }
+
+  queueSave(immediate = false) {
+    if (!this.state || this.preview) return;
+    this.state.savedAt = Date.now();
+    this.flushLocal();
+    if (this.guest) return;
+    clearTimeout(this.saveTimer);
+    if (!this.stalled) this.setIndicator('⏳ Saving…');
+    this.saveTimer = setTimeout(() => this.flush(), immediate ? 0 : 1500);
+  }
+
+  async flush() {
+    clearTimeout(this.saveTimer); this.saveTimer = null;
+    if (!this.state || !this.studentId || this.guest) return;
+    if (this.saving) { this.pending = true; return; }
+    this.saving = true;
+    const payload = window.TVLab.buildPayload(this.state, this.studentId, this.profile, this.user);
+    const slow = setTimeout(() => { this.stalled = true; this.setIndicator('⚠️ No connection: kept on this device'); }, 6000);
+    try {
+      await this.docRef().set(payload, { mergeFields: Object.keys(payload) });
+      this.stalled = false; this.setIndicator('☁️ Saved');
+    } catch (e) {
+      console.error('Firestore save failed:', e);
+      this.setIndicator('⚠️ Not saved: retrying');
+      this.saveTimer = setTimeout(() => this.flush(), 8000);
+    } finally {
+      clearTimeout(slow); this.saving = false;
+      if (this.pending) { this.pending = false; this.flush(); }
+    }
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  window.labAuth = new LabAuth(({ state, cloud, profile }) => window.TVLab.start(state, cloud, profile));
+});
+
+</script>
 </body>
 </html>

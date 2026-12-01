@@ -3,6 +3,14 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-01 — Terminal Velocity Lab (`skydiving-game/`) Full Rebuild
+**Patterns Followed**: `student-app-standards.md`, `tradeoff-lab.md`, `cast-aligned-webapp-design.md`, `classroom-projection-and-high-contrast-theming.md`, `firebase-auth-gotchas.md`.
+**Patterns Added**: `terminal-velocity-lab.md`.
+**Files Updated**: `skydiving-game/src.html`, `skydiving-game/index.html`, `skydiving-game/css/style.css`, `skydiving-game/js/*.js`, `games.html`, `tests/terminalVelocityLab.test.js`.
+**Notes**:
+- Replaced the legacy `skydiving-game/` arcade game with a full CAST-aligned Terminal Velocity Lab (`ASSIGNMENT_ID = 'terminal_velocity_lab'`, inline-built via `scripts/inline-studio.js`).
+- Added RK4 freefall & mid-air chute-pull simulation (`g = 10 m/s²`), side-by-side pictorial + Free-Body Diagram, 2.5× magnifying loupe dials (`v` and `F_drag`), live `v–t`/`F–t`/`a–t` motion graphs, `v<sub>t</sub> vs m`/`v<sub>t</sub>² vs m`/`v<sub>t</sub> vs Area` student data graphs, 3-tier differentiated analysis + Predict & Test + Mastery Check, Desmos calculator work-checking, PDF certificate (`MUD-TV-`), and Google Sign-In / Firestore sync.
+
 ## 2026-12-01 — Hooke's Law Lab (`Unit_3/hookes_law_lab`) Real-Data Tolerance Widening
 **Patterns Updated**: `hookes-law-lab.md`.
 **Files Updated**: `Unit_3/hookes_law_lab/js/physics.js`, `Unit_3/hookes_law_lab/index.html`, `tests/hookesLawLab.test.js`.
