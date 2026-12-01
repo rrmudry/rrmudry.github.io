@@ -311,15 +311,15 @@ html.theme-dark .btn-primary { background: #38bdf8; color: #0f172a; }
 .r-ask { color: var(--accent); }
 
 /* ---------- Floating calculator ---------- */
-:root { --calc-height: clamp(19rem, calc(100vh - 28rem), 36rem); }
-.calc-panel { position: fixed; right: 1.1rem; bottom: 0.8rem; width: 24rem; max-width: calc(100vw - 1.2rem); height: var(--calc-height); z-index: 90; display: flex; flex-direction: column; background: var(--bg-card); border: 2px solid var(--accent); border-radius: 0.7rem; overflow: hidden; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); }
-.calc-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.2rem 0.6rem; background: var(--bg-subcard); cursor: move; touch-action: none; font-size: 0.88rem; }
+:root { --calc-height: clamp(23rem, calc(100vh - 22.5rem), 36rem); }
+.calc-panel { position: fixed; right: 1.1rem; bottom: 0.8rem; width: min(29rem, calc(41vw - 1.5rem)); max-width: calc(100vw - 1.2rem); height: var(--calc-height); z-index: 90; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; background: var(--bg-card); border: 2px solid var(--accent); border-radius: 0.7rem; overflow: hidden; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); }
+.calc-head { grid-area: 1 / 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0.65rem; background: var(--bg-subcard); border-bottom: 1px solid var(--border-color); cursor: move; touch-action: none; font-size: 0.88rem; }
 .calc-drag { font-size: 0.75rem; font-weight: 600; color: var(--text-dim); }
-.calc-host { flex: 1; min-height: 0; }
-.calc-foot { padding: 0.35rem 0.5rem; background: var(--bg-subcard); border-top: 1px solid var(--border-color); display: grid; gap: 0.25rem; }
-.calc-msg { margin: 0; color: var(--bad); font-size: 0.88rem; font-weight: 700; line-height: 1.2; }
+.calc-host { grid-area: 2 / 1 / 3 / 3; min-height: 0; }
+.calc-foot { display: contents; }
+.calc-msg { grid-area: 3 / 1 / 4 / 3; margin: 0; padding: 0.3rem 0.55rem; background: var(--bg-subcard); border-top: 1px solid var(--border-color); color: var(--bad); font-size: 0.88rem; font-weight: 700; line-height: 1.2; }
 .calc-missing { padding: 0.8rem; }
-.btn-grab { width: 100%; background: var(--c-F2); color: #fff; border: 0; border-radius: 0.5rem; padding: 0.42rem; font-weight: 800; font-size: 1rem; }
+.calc-foot .btn-grab { grid-area: 1 / 2; width: auto; background: var(--c-F2); color: #fff; border: 0; border-radius: 0; border-bottom: 1px solid var(--border-color); padding: 0.28rem 0.8rem; font-weight: 800; font-size: 0.92rem; white-space: nowrap; }
 html.theme-dark .btn-grab { color: #0f172a; }
 
 /* ---------- Sign-in gate ---------- */
@@ -354,7 +354,7 @@ html.compact body.calc-open .task-card > .hints > .hint { flex: 0 0 100%; order:
 html.compact body.calc-open .task-card > .hints > .btn-hint { flex: 0 0 auto; }
 html.compact body.calc-open .task-card > .feedback ~ .hints > .hint:not(:last-of-type) { display: none; }
 
-html.short { --calc-height: 18.6rem; }
+html.short { --calc-height: 21rem; }
 html.short .app-header { padding: 0.15rem 0.75rem 0.25rem; }
 html.short .app-icon { font-size: 1.1rem; line-height: 1; }
 html.short .app-title { font-size: 1rem; }

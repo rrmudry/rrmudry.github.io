@@ -24,8 +24,8 @@
         }
       };
     },
-    readLine(x, slope, spec) {
-      const target = slope * x;
+    readLine(x, slope, spec, intercept = 0) {
+      const target = slope * x + intercept;
       return {
         id: 'readline', sym: 'F', unit: 'N', own: true, target, rel: 0.12, abs: Math.max(0.25, spec.y.max * 0.04), skill: 'graph',
         ask: `Your table has no trial at x = ${fmt(x)} m. Use your cyan 1-band line: about how much force does that stretch take?`,

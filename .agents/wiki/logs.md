@@ -3,6 +3,14 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-01 — Hooke's Law Lab (`Unit_3/hookes_law_lab`) Real-Data Tolerance Widening
+**Patterns Updated**: `hookes-law-lab.md`.
+**Files Updated**: `Unit_3/hookes_law_lab/js/physics.js`, `Unit_3/hookes_law_lab/index.html`, `tests/hookesLawLab.test.js`.
+**Notes**:
+- Widened 2-band stiffness upper bound from `3.5 × k₁` to `Math.max(6.5 × k₁, 250)` N/m (and lower bound to `1.05 × k₁`), 1-band upper bound to `220` N/m, and minimum length step from `0.3 cm` to `0.1 cm` so genuine low-force readings (e.g. `1 cm` stretch at `1 N` with 2 bands) are never falsely rejected while still catching unit/subtraction errors.
+- Fixed trendline rendering (`linFit` + `intercept` support in `scene-graph.js`, `app-graph.js`, and `Q.readLine`) so lines of best fit use actual `y = m·x + b` instead of forcing through `(0, 0)` when real rubber bands have small pre-tension intercepts.
+- Ported the taller Desmos `#calcPanel` layout from `machines_practice` (`Use calculator answer` docked in `.calc-head`, `--calc-height: clamp(23rem, calc(100vh - 22.5rem), 36rem)`, `21rem` in `html.short`, medium font size, and `requestAnimationFrame(() => desmos.resize())`) so the expression display never squishes.
+
 ## 2026-11-30 — Unit 3 Day 6 Rain-Day Pivot: Gravitational Potential Energy Studio for All Classes
 **Patterns Updated**: `pe-studio.md`.
 **Files Updated**: `assets/lessons-data.js`, `Unit_3/outline.md`, `partials/footer.html`.

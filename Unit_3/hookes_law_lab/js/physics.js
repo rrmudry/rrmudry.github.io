@@ -59,9 +59,9 @@
       return { ok: false, mistake: 'blank', msg: 'Fill in all three boxes (total length L, stretch x in cm, and stretch x in m) before recording.' };
     }
     if (L > 60) return { ok: false, mistake: 'L_mm', msg: 'That length looks like millimeters! Read centimeters (cm) off your ruler.' };
-    if (L <= L0 + 0.3) return { ok: false, mistake: 'L_too_small', msg: `Total length L must be bigger than resting length L_0 (${fmt(L0)} cm).` };
+    if (L <= L0 + 0.1) return { ok: false, mistake: 'L_too_small', msg: `Total length L must be bigger than resting length L_0 (${fmt(L0)} cm).` };
     if (L > L0 + 35) return { ok: false, mistake: 'L_too_big', msg: 'That is too far for a Size #18 rubber band — check your ruler in cm.' };
-    if (prev && L <= prev.L + 0.3) return { ok: false, mistake: 'L_not_increasing', msg: `Pulling harder should stretch farther than the previous trial (which was L = ${fmt(prev.L)} cm).` };
+    if (prev && L <= prev.L + 0.1) return { ok: false, mistake: 'L_not_increasing', msg: `Pulling harder should stretch farther than the previous trial (which was L = ${fmt(prev.L)} cm).` };
 
     const expXcm = L - L0;
     if (Math.abs(xcm - expXcm) > 0.25) {
@@ -87,7 +87,7 @@
     const { F } = ctx;
     const kt = F / base.expXm;
     if (kt < 4) return { ok: false, mistake: 'stretch_too_large', msg: `That stretch is unusually large for ${fmt(F)} N. Check that you pulled to ${fmt(F)} N on the Newtons (N) side (not grams) and read cm, not mm.` };
-    if (kt > 120) return { ok: false, mistake: 'stretch_too_small', msg: `That stretch is very small for ${fmt(F)} N. Check that your scale reached ${fmt(F)} N and that you subtracted L_0.` };
+    if (kt > 220) return { ok: false, mistake: 'stretch_too_small', msg: `That stretch is very small for ${fmt(F)} N. Check that your scale reached ${fmt(F)} N and that you subtracted L_0.` };
     return { ok: true, row: { L: base.L, x_cm: base.x_cm, x_m: base.x_m, F: round(F, 2) } };
   }
 
@@ -96,10 +96,10 @@
     if (!base.ok) return base;
     const { F, k1 = 20 } = ctx;
     const k2t = F / base.expXm;
-    if (k2t < k1 * 1.15) {
+    if (k2t < k1 * 1.05) {
       return { ok: false, mistake: 'x2_too_big', msg: `Two bands side-by-side should stretch LESS than 1 band would at ${fmt(F)} N. Make sure both bands are hooked evenly on the anchor and scale.` };
     }
-    if (k2t > k1 * 3.5) {
+    if (k2t > Math.max(k1 * 6.5, 250)) {
       return { ok: false, mistake: 'x2_too_small', msg: `That stretch is much too small for 2 bands at ${fmt(F)} N. Re-check your ruler and Newtons scale reading.` };
     }
     return { ok: true, row: { L: base.L, x_cm: base.x_cm, x_m: base.x_m, F: round(F, 2) } };
@@ -145,6 +145,23 @@
     const num = rows.reduce((s, r) => s + r.x_m * r.F, 0);
     const den = rows.reduce((s, r) => s + r.x_m * r.x_m, 0);
     return den > 0 ? round(num / den, 2) : 20;
+  }
+
+  function linFit(rows) {
+    if (!rows || rows.length < 2) return { slope: olsSlope(rows), intercept: 0 };
+    const n = rows.length;
+    const mx = rows.reduce((s, r) => s + r.x_m, 0) / n;
+    const my = rows.reduce((s, r) => s + r.F, 0) / n;
+    let num = 0, den = 0;
+    for (const r of rows) {
+      const dx = r.x_m - mx;
+      num += dx * (r.F - my);
+      den += dx * dx;
+    }
+    if (den <= 1e-12) return { slope: olsSlope(rows), intercept: 0 };
+    const m = num / den;
+    const b = my - m * mx;
+    return { slope: round(m, 2), intercept: round(b, 3) };
   }
 
   const BOX = { x0: 96, x1: 724, y0: 436, y1: 36 };
@@ -267,7 +284,7 @@
   window.HLcore = {
     pick, shuffle, round, fmt, near, parseNum, G, SCALE_TARGETS, targetsFor, testForceFor,
     checkL0, checkTrial1, checkTrial2, checkSeriesL0, checkSeriesTrial,
-    olsSlope, BOX, graphSpec, specFor, toPx, fromPx, PLOT_TOL, checkPlot, farApart,
+    olsSlope, linFit, BOX, graphSpec, specFor, toPx, fromPx, PLOT_TOL, checkPlot, farApart,
     readSpot, sampleData, workProblem, stack, grade
   };
 })();

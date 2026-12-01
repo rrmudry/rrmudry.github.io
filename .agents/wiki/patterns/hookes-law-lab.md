@@ -18,8 +18,8 @@ A stretched Size #18 rubber band pulls harder the farther it stretches past its 
 
 ## Real-data audit bounds (force-first Size #18 bands)
 - `L<sub>0</sub>`: `5.0–12.0 cm` (catches meters `< 0.25` and mm/stretched `> 15`).
-- 1-band trial: `L > L<sub>0</sub> + 0.3`, `x_cm = L − L<sub>0</sub> ± 0.25` (catches `L` or `L + L<sub>0</sub>`), `x_m = x_cm / 100 ± 0.003` (catches forgot `÷ 100`, `÷ 10`, or converted `L`), and implied `k = F / x_m` in `[4, 120]` N/m (catches reading grams `g` or wrong ruler units).
-- 2-band trial: implied `k<sub>2</sub> ≥ 1.15 × k<sub>1</sub>` and `≤ 3.5 × k<sub>1</sub>` (ensures 2 bands stretch less than 1 band at the same force).
+- 1-band trial: `L > L<sub>0</sub> + 0.1`, `x_cm = L − L<sub>0</sub> ± 0.25` (catches `L` or `L + L<sub>0</sub>`), `x_m = x_cm / 100 ± 0.003` (catches forgot `÷ 100`, `÷ 10`, or converted `L`), and implied `k = F / x_m` in `[4, 220]` N/m (catches reading grams `g` or wrong ruler units).
+- 2-band trial: implied `k<sub>2</sub> ≥ 1.05 × k<sub>1</sub>` and `≤ max(6.5 × k<sub>1</sub>, 250)` (ensures 2 bands stretch less than 1 band without falsely rejecting real `1 cm` stretches at `1 N` due to ruler rounding / scale stiction).
 - Series trial (P0): implied `k<sub>s</sub> < 0.85 × k<sub>1</sub>` (ensures end-to-end chain stretches more than 1 band at the same force).
 
 ## Inline build & preview

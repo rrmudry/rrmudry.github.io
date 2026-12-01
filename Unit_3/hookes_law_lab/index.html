@@ -351,15 +351,15 @@ html.theme-dark .btn-primary { background: #38bdf8; color: #0f172a; }
 .r-ask { color: var(--accent); }
 
 /* ---------- Floating calculator ---------- */
-:root { --calc-height: clamp(19rem, calc(100vh - 28rem), 36rem); }
-.calc-panel { position: fixed; right: 1.1rem; bottom: 0.8rem; width: 24rem; max-width: calc(100vw - 1.2rem); height: var(--calc-height); z-index: 90; display: flex; flex-direction: column; background: var(--bg-card); border: 2px solid var(--accent); border-radius: 0.7rem; overflow: hidden; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); }
-.calc-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.2rem 0.6rem; background: var(--bg-subcard); cursor: move; touch-action: none; font-size: 0.88rem; }
+:root { --calc-height: clamp(23rem, calc(100vh - 22.5rem), 36rem); }
+.calc-panel { position: fixed; right: 1.1rem; bottom: 0.8rem; width: min(29rem, calc(41vw - 1.5rem)); max-width: calc(100vw - 1.2rem); height: var(--calc-height); z-index: 90; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; background: var(--bg-card); border: 2px solid var(--accent); border-radius: 0.7rem; overflow: hidden; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); }
+.calc-head { grid-area: 1 / 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0.65rem; background: var(--bg-subcard); border-bottom: 1px solid var(--border-color); cursor: move; touch-action: none; font-size: 0.88rem; }
 .calc-drag { font-size: 0.75rem; font-weight: 600; color: var(--text-dim); }
-.calc-host { flex: 1; min-height: 0; }
-.calc-foot { padding: 0.35rem 0.5rem; background: var(--bg-subcard); border-top: 1px solid var(--border-color); display: grid; gap: 0.25rem; }
-.calc-msg { margin: 0; color: var(--bad); font-size: 0.88rem; font-weight: 700; line-height: 1.2; }
+.calc-host { grid-area: 2 / 1 / 3 / 3; min-height: 0; }
+.calc-foot { display: contents; }
+.calc-msg { grid-area: 3 / 1 / 4 / 3; margin: 0; padding: 0.3rem 0.55rem; background: var(--bg-subcard); border-top: 1px solid var(--border-color); color: var(--bad); font-size: 0.88rem; font-weight: 700; line-height: 1.2; }
 .calc-missing { padding: 0.8rem; }
-.btn-grab { width: 100%; background: var(--c-F2); color: #fff; border: 0; border-radius: 0.5rem; padding: 0.42rem; font-weight: 800; font-size: 1rem; }
+.calc-foot .btn-grab { grid-area: 1 / 2; width: auto; background: var(--c-F2); color: #fff; border: 0; border-radius: 0; border-bottom: 1px solid var(--border-color); padding: 0.28rem 0.8rem; font-weight: 800; font-size: 0.92rem; white-space: nowrap; }
 html.theme-dark .btn-grab { color: #0f172a; }
 
 /* ---------- Sign-in gate ---------- */
@@ -394,7 +394,7 @@ html.compact body.calc-open .task-card > .hints > .hint { flex: 0 0 100%; order:
 html.compact body.calc-open .task-card > .hints > .btn-hint { flex: 0 0 auto; }
 html.compact body.calc-open .task-card > .feedback ~ .hints > .hint:not(:last-of-type) { display: none; }
 
-html.short { --calc-height: 18.6rem; }
+html.short { --calc-height: 21rem; }
 html.short .app-header { padding: 0.15rem 0.75rem 0.25rem; }
 html.short .app-icon { font-size: 1.1rem; line-height: 1; }
 html.short .app-title { font-size: 1rem; }
@@ -1163,9 +1163,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       return { ok: false, mistake: 'blank', msg: 'Fill in all three boxes (total length L, stretch x in cm, and stretch x in m) before recording.' };
     }
     if (L > 60) return { ok: false, mistake: 'L_mm', msg: 'That length looks like millimeters! Read centimeters (cm) off your ruler.' };
-    if (L <= L0 + 0.3) return { ok: false, mistake: 'L_too_small', msg: `Total length L must be bigger than resting length L_0 (${fmt(L0)} cm).` };
+    if (L <= L0 + 0.1) return { ok: false, mistake: 'L_too_small', msg: `Total length L must be bigger than resting length L_0 (${fmt(L0)} cm).` };
     if (L > L0 + 35) return { ok: false, mistake: 'L_too_big', msg: 'That is too far for a Size #18 rubber band — check your ruler in cm.' };
-    if (prev && L <= prev.L + 0.3) return { ok: false, mistake: 'L_not_increasing', msg: `Pulling harder should stretch farther than the previous trial (which was L = ${fmt(prev.L)} cm).` };
+    if (prev && L <= prev.L + 0.1) return { ok: false, mistake: 'L_not_increasing', msg: `Pulling harder should stretch farther than the previous trial (which was L = ${fmt(prev.L)} cm).` };
 
     const expXcm = L - L0;
     if (Math.abs(xcm - expXcm) > 0.25) {
@@ -1191,7 +1191,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const { F } = ctx;
     const kt = F / base.expXm;
     if (kt < 4) return { ok: false, mistake: 'stretch_too_large', msg: `That stretch is unusually large for ${fmt(F)} N. Check that you pulled to ${fmt(F)} N on the Newtons (N) side (not grams) and read cm, not mm.` };
-    if (kt > 120) return { ok: false, mistake: 'stretch_too_small', msg: `That stretch is very small for ${fmt(F)} N. Check that your scale reached ${fmt(F)} N and that you subtracted L_0.` };
+    if (kt > 220) return { ok: false, mistake: 'stretch_too_small', msg: `That stretch is very small for ${fmt(F)} N. Check that your scale reached ${fmt(F)} N and that you subtracted L_0.` };
     return { ok: true, row: { L: base.L, x_cm: base.x_cm, x_m: base.x_m, F: round(F, 2) } };
   }
 
@@ -1200,10 +1200,10 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     if (!base.ok) return base;
     const { F, k1 = 20 } = ctx;
     const k2t = F / base.expXm;
-    if (k2t < k1 * 1.15) {
+    if (k2t < k1 * 1.05) {
       return { ok: false, mistake: 'x2_too_big', msg: `Two bands side-by-side should stretch LESS than 1 band would at ${fmt(F)} N. Make sure both bands are hooked evenly on the anchor and scale.` };
     }
-    if (k2t > k1 * 3.5) {
+    if (k2t > Math.max(k1 * 6.5, 250)) {
       return { ok: false, mistake: 'x2_too_small', msg: `That stretch is much too small for 2 bands at ${fmt(F)} N. Re-check your ruler and Newtons scale reading.` };
     }
     return { ok: true, row: { L: base.L, x_cm: base.x_cm, x_m: base.x_m, F: round(F, 2) } };
@@ -1249,6 +1249,23 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const num = rows.reduce((s, r) => s + r.x_m * r.F, 0);
     const den = rows.reduce((s, r) => s + r.x_m * r.x_m, 0);
     return den > 0 ? round(num / den, 2) : 20;
+  }
+
+  function linFit(rows) {
+    if (!rows || rows.length < 2) return { slope: olsSlope(rows), intercept: 0 };
+    const n = rows.length;
+    const mx = rows.reduce((s, r) => s + r.x_m, 0) / n;
+    const my = rows.reduce((s, r) => s + r.F, 0) / n;
+    let num = 0, den = 0;
+    for (const r of rows) {
+      const dx = r.x_m - mx;
+      num += dx * (r.F - my);
+      den += dx * dx;
+    }
+    if (den <= 1e-12) return { slope: olsSlope(rows), intercept: 0 };
+    const m = num / den;
+    const b = my - m * mx;
+    return { slope: round(m, 2), intercept: round(b, 3) };
   }
 
   const BOX = { x0: 96, x1: 724, y0: 436, y1: 36 };
@@ -1371,7 +1388,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   window.HLcore = {
     pick, shuffle, round, fmt, near, parseNum, G, SCALE_TARGETS, targetsFor, testForceFor,
     checkL0, checkTrial1, checkTrial2, checkSeriesL0, checkSeriesTrial,
-    olsSlope, BOX, graphSpec, specFor, toPx, fromPx, PLOT_TOL, checkPlot, farApart,
+    olsSlope, linFit, BOX, graphSpec, specFor, toPx, fromPx, PLOT_TOL, checkPlot, farApart,
     readSpot, sampleData, workProblem, stack, grade
   };
 })();
@@ -1403,8 +1420,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         }
       };
     },
-    readLine(x, slope, spec) {
-      const target = slope * x;
+    readLine(x, slope, spec, intercept = 0) {
+      const target = slope * x + intercept;
       return {
         id: 'readline', sym: 'F', unit: 'N', own: true, target, rel: 0.12, abs: Math.max(0.25, spec.y.max * 0.04), skill: 'graph',
         ask: `Your table has no trial at x = ${fmt(x)} m. Use your cyan 1-band line: about how much force does that stretch take?`,
@@ -2075,7 +2092,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   function drawLine(spec, line, cls) {
     const b = spec.box, px = (x, y) => HL.toPx(spec, x, y);
-    const [p, q] = Array.isArray(line) ? line : [{ x: 0, y: 0 }, { x: 1, y: line.slope }];
+    const b0 = Array.isArray(line) ? 0 : (line.intercept || 0);
+    const [p, q] = Array.isArray(line) ? line : [{ x: 0, y: b0 }, { x: 1, y: b0 + line.slope }];
     const m = (q.y - p.y) / (q.x - p.x), y0 = p.y - m * p.x;
     const xa = Math.max(0, m > 0 && y0 < 0 ? -y0 / m : 0);
     const xb = Math.min(spec.x.max, m > 0 ? (spec.y.max - y0) / m : spec.x.max);
@@ -3313,12 +3331,25 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   const pts2 = () => T2().map((r, i) => ({ x: r.x_m, y: r.F, i }));
   const ptsS = () => TS().map((r, i) => ({ x: r.x_m, y: r.F, i }));
 
+  const fit1 = () => {
+    if (A.tier !== 'conceptual' && G().pts && T1().length >= 5) {
+      const p = pts1(5)[G().pts[0]], q = pts1(5)[G().pts[1]];
+      if (p && q && Math.abs(q.x - p.x) > 1e-9) {
+        const slope = HL.round((q.y - p.y) / (q.x - p.x), 2);
+        const intercept = HL.round(p.y - slope * p.x, 3);
+        return { slope, intercept };
+      }
+    }
+    return HL.linFit(T1());
+  };
+  const fit2 = () => HL.linFit(T2());
+  const fitS = () => HL.linFit(TS());
+
   A.graphScene = (o = {}) => {
     const n = o.n === undefined ? (G().n || 0) : o.n;
     const base = { spec: spec(), points: pts1(n) };
     if (o.fit !== false && n >= 5) {
-      if (A.tier !== 'conceptual' && G().pts) base.line = G().pts.map(i => pts1(5)[i]);
-      else base.line = { slope: G().k1 || HL.olsSlope(T1()) };
+      base.line = fit1();
     }
     return Scene.graph(Object.assign(base, o));
   };
@@ -3452,12 +3483,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.kinds.compare2 = {
     enter(pg, d) { if (d.need === undefined) d.need = 1; },
     scene() {
-      const k1 = G().k1 || HL.olsSlope(T1()), k2 = G().k2 || HL.olsSlope(T2());
       return A.graphScene({
         n: 5,
-        line: { slope: k1 },
+        line: fit1(),
         points2: pts2(),
-        line2: { slope: k2 },
+        line2: fit2(),
         legend: [{ text: '● Cyan: 1 Band', cls: 'hl-F-text' }, { text: '● Purple: 2 Bands Side-by-Side', cls: 'hl-F2-text' }]
       });
     },
@@ -3512,7 +3542,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   }
   A.kinds.pattern = {
     enter(pg, d) { if (d.need === undefined) d.need = 1; },
-    scene: () => A.graphScene({ n: 5, line: { slope: HL.olsSlope(T1()) } }),
+    scene: () => A.graphScene({ n: 5, line: fit1() }),
     task(pg, d) {
       const [r1, r2] = doubledPair();
       const opts = PAT_OPTS.map(([id, lbl]) => `<button type="button" class="opt ${d.pick === id ? 'opt-picked' : ''}" data-pat="${id}" ${d.ok || A.left(d.until) ? 'disabled' : ''}>${lbl}</button>`).join('');
@@ -3594,7 +3624,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   // ---------- 6. Analysis questions from their own data (ratio2, readLine, slope2, slopeSeries, area) ----------
   const BUILD = {
     ratio2: () => HL.Q.ratio2(T1(), T2()),
-    readLine: () => HL.Q.readLine(G().readX || (G().readX = HL.readSpot(T1())), G().k1 || HL.olsSlope(T1()), spec()),
+    readLine: () => { const f = fit1(); return HL.Q.readLine(G().readX || (G().readX = HL.readSpot(T1())), f.slope, spec(), f.intercept); },
     slope2: () => HL.Q.slope2(T2()),
     slopeSeries: () => HL.Q.slopeSeries(TS()),
     area: () => HL.Q.area(T1(), G().k1 || HL.olsSlope(T1()))
@@ -3620,7 +3650,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   A.kinds.ask = {
     scene(pg) {
-      const k1 = G().k1 || HL.olsSlope(T1()), k2 = G().k2 || HL.olsSlope(T2());
+      const f1 = fit1(), f2 = fit2();
+      const k1 = G().k1 || f1.slope;
       if (pg.q === 'ratio2') {
         const r1 = T1().find(r => Math.abs(r.F - 1.0) < 0.05) || T1()[0];
         const r2 = T2().find(r => Math.abs(r.F - 2.0) < 0.05) || T2()[Math.min(1, T2().length - 1)];
@@ -3628,11 +3659,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         const i1 = Math.max(0, T1().indexOf(r1)), i2 = Math.max(0, T2().indexOf(r2));
         p1[i1].label = `1 band: ${HL.fmt(r1.F)} N`;
         p2[i2].label = `2 bands: ${HL.fmt(r2.F)} N`;
-        return A.graphScene({ n: 5, line: { slope: k1 }, points: p1, points2: p2, line2: { slope: k2 } });
+        return A.graphScene({ n: 5, line: f1, points: p1, points2: p2, line2: f2 });
       }
       if (pg.q === 'readLine') {
         const rx = G().readX || (G().readX = HL.readSpot(T1()));
-        return A.graphScene({ n: 5, line: { slope: k1 }, readX: rx, note: A.tier === 'conceptual' ? '' : `k_1 = ${HL.fmt(k1)} N/m` });
+        return A.graphScene({ n: 5, line: f1, readX: rx, note: A.tier === 'conceptual' ? '' : `k_1 = ${HL.fmt(f1.slope)} N/m` });
       }
       if (pg.q === 'slope2') {
         const p = T2()[0], q = T2()[T2().length - 1];
@@ -3640,20 +3671,20 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         p2[0].label = `(${HL.fmt(p.x_m)} m, ${HL.fmt(p.F)} N)`;
         p2[p2.length - 1].label = `(${HL.fmt(q.x_m)} m, ${HL.fmt(q.F)} N)`;
         return A.graphScene({
-          n: 5, line: { slope: k1 }, points2: p2, line2: { slope: k2 },
+          n: 5, line: f1, points2: p2, line2: f2,
           showTriangle: true, triangleCls: 'hl-F2',
           trianglePts: [{ x: p.x_m, y: p.F }, { x: q.x_m, y: q.F }]
         });
       }
       if (pg.q === 'slopeSeries') {
-        const ks = G().ks || HL.olsSlope(TS());
+        const fs = fitS();
         const p = TS()[0], q = TS()[TS().length - 1];
         const ps = ptsS();
         ps[0].label = `(${HL.fmt(p.x_m)} m, ${HL.fmt(p.F)} N)`;
         ps[ps.length - 1].label = `(${HL.fmt(q.x_m)} m, ${HL.fmt(q.F)} N)`;
         return A.graphScene({
-          n: 5, line: { slope: k1 }, points2: pts2(), line2: { slope: k2 },
-          pointsS: ps, lineS: { slope: ks },
+          n: 5, line: f1, points2: pts2(), line2: f2,
+          pointsS: ps, lineS: fs,
           showTriangle: true, triangleCls: 'hl-k',
           trianglePts: [{ x: p.x_m, y: p.F }, { x: q.x_m, y: q.F }],
           legend: [{ text: '● Cyan: 1 Band', cls: 'hl-F-text' }, { text: '● Purple: 2 Parallel', cls: 'hl-F2-text' }, { text: '● Emerald: 2 End-to-End', cls: 'hl-k-text' }]
@@ -4038,12 +4069,13 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       try {
         desmos = window.Desmos.ScientificCalculator($('calcHost'), {
           degreeMode: true,
-          invertedColors: document.documentElement.classList.contains('theme-dark'),
-          fontSize: window.Desmos.FontSizes ? window.Desmos.FontSizes.LARGE : undefined
+          invertedColors: document.documentElement.classList.contains('theme-dark')
         });
       } catch (e) { $('calcHost').innerHTML = '<p class="calc-missing">The calculator did not load.</p>'; }
-    } else if (desmos.resize) desmos.resize();
+    }
+    requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
   }
+  window.addEventListener('resize', () => { if (desmos && desmos.resize) desmos.resize(); });
   function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 

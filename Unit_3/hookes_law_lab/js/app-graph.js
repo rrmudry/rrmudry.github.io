@@ -8,12 +8,25 @@
   const pts2 = () => T2().map((r, i) => ({ x: r.x_m, y: r.F, i }));
   const ptsS = () => TS().map((r, i) => ({ x: r.x_m, y: r.F, i }));
 
+  const fit1 = () => {
+    if (A.tier !== 'conceptual' && G().pts && T1().length >= 5) {
+      const p = pts1(5)[G().pts[0]], q = pts1(5)[G().pts[1]];
+      if (p && q && Math.abs(q.x - p.x) > 1e-9) {
+        const slope = HL.round((q.y - p.y) / (q.x - p.x), 2);
+        const intercept = HL.round(p.y - slope * p.x, 3);
+        return { slope, intercept };
+      }
+    }
+    return HL.linFit(T1());
+  };
+  const fit2 = () => HL.linFit(T2());
+  const fitS = () => HL.linFit(TS());
+
   A.graphScene = (o = {}) => {
     const n = o.n === undefined ? (G().n || 0) : o.n;
     const base = { spec: spec(), points: pts1(n) };
     if (o.fit !== false && n >= 5) {
-      if (A.tier !== 'conceptual' && G().pts) base.line = G().pts.map(i => pts1(5)[i]);
-      else base.line = { slope: G().k1 || HL.olsSlope(T1()) };
+      base.line = fit1();
     }
     return Scene.graph(Object.assign(base, o));
   };
@@ -147,12 +160,11 @@
   A.kinds.compare2 = {
     enter(pg, d) { if (d.need === undefined) d.need = 1; },
     scene() {
-      const k1 = G().k1 || HL.olsSlope(T1()), k2 = G().k2 || HL.olsSlope(T2());
       return A.graphScene({
         n: 5,
-        line: { slope: k1 },
+        line: fit1(),
         points2: pts2(),
-        line2: { slope: k2 },
+        line2: fit2(),
         legend: [{ text: '● Cyan: 1 Band', cls: 'hl-F-text' }, { text: '● Purple: 2 Bands Side-by-Side', cls: 'hl-F2-text' }]
       });
     },
@@ -207,7 +219,7 @@
   }
   A.kinds.pattern = {
     enter(pg, d) { if (d.need === undefined) d.need = 1; },
-    scene: () => A.graphScene({ n: 5, line: { slope: HL.olsSlope(T1()) } }),
+    scene: () => A.graphScene({ n: 5, line: fit1() }),
     task(pg, d) {
       const [r1, r2] = doubledPair();
       const opts = PAT_OPTS.map(([id, lbl]) => `<button type="button" class="opt ${d.pick === id ? 'opt-picked' : ''}" data-pat="${id}" ${d.ok || A.left(d.until) ? 'disabled' : ''}>${lbl}</button>`).join('');
@@ -289,7 +301,7 @@
   // ---------- 6. Analysis questions from their own data (ratio2, readLine, slope2, slopeSeries, area) ----------
   const BUILD = {
     ratio2: () => HL.Q.ratio2(T1(), T2()),
-    readLine: () => HL.Q.readLine(G().readX || (G().readX = HL.readSpot(T1())), G().k1 || HL.olsSlope(T1()), spec()),
+    readLine: () => { const f = fit1(); return HL.Q.readLine(G().readX || (G().readX = HL.readSpot(T1())), f.slope, spec(), f.intercept); },
     slope2: () => HL.Q.slope2(T2()),
     slopeSeries: () => HL.Q.slopeSeries(TS()),
     area: () => HL.Q.area(T1(), G().k1 || HL.olsSlope(T1()))
@@ -315,7 +327,8 @@
 
   A.kinds.ask = {
     scene(pg) {
-      const k1 = G().k1 || HL.olsSlope(T1()), k2 = G().k2 || HL.olsSlope(T2());
+      const f1 = fit1(), f2 = fit2();
+      const k1 = G().k1 || f1.slope;
       if (pg.q === 'ratio2') {
         const r1 = T1().find(r => Math.abs(r.F - 1.0) < 0.05) || T1()[0];
         const r2 = T2().find(r => Math.abs(r.F - 2.0) < 0.05) || T2()[Math.min(1, T2().length - 1)];
@@ -323,11 +336,11 @@
         const i1 = Math.max(0, T1().indexOf(r1)), i2 = Math.max(0, T2().indexOf(r2));
         p1[i1].label = `1 band: ${HL.fmt(r1.F)} N`;
         p2[i2].label = `2 bands: ${HL.fmt(r2.F)} N`;
-        return A.graphScene({ n: 5, line: { slope: k1 }, points: p1, points2: p2, line2: { slope: k2 } });
+        return A.graphScene({ n: 5, line: f1, points: p1, points2: p2, line2: f2 });
       }
       if (pg.q === 'readLine') {
         const rx = G().readX || (G().readX = HL.readSpot(T1()));
-        return A.graphScene({ n: 5, line: { slope: k1 }, readX: rx, note: A.tier === 'conceptual' ? '' : `k_1 = ${HL.fmt(k1)} N/m` });
+        return A.graphScene({ n: 5, line: f1, readX: rx, note: A.tier === 'conceptual' ? '' : `k_1 = ${HL.fmt(f1.slope)} N/m` });
       }
       if (pg.q === 'slope2') {
         const p = T2()[0], q = T2()[T2().length - 1];
@@ -335,20 +348,20 @@
         p2[0].label = `(${HL.fmt(p.x_m)} m, ${HL.fmt(p.F)} N)`;
         p2[p2.length - 1].label = `(${HL.fmt(q.x_m)} m, ${HL.fmt(q.F)} N)`;
         return A.graphScene({
-          n: 5, line: { slope: k1 }, points2: p2, line2: { slope: k2 },
+          n: 5, line: f1, points2: p2, line2: f2,
           showTriangle: true, triangleCls: 'hl-F2',
           trianglePts: [{ x: p.x_m, y: p.F }, { x: q.x_m, y: q.F }]
         });
       }
       if (pg.q === 'slopeSeries') {
-        const ks = G().ks || HL.olsSlope(TS());
+        const fs = fitS();
         const p = TS()[0], q = TS()[TS().length - 1];
         const ps = ptsS();
         ps[0].label = `(${HL.fmt(p.x_m)} m, ${HL.fmt(p.F)} N)`;
         ps[ps.length - 1].label = `(${HL.fmt(q.x_m)} m, ${HL.fmt(q.F)} N)`;
         return A.graphScene({
-          n: 5, line: { slope: k1 }, points2: pts2(), line2: { slope: k2 },
-          pointsS: ps, lineS: { slope: ks },
+          n: 5, line: f1, points2: pts2(), line2: f2,
+          pointsS: ps, lineS: fs,
           showTriangle: true, triangleCls: 'hl-k',
           trianglePts: [{ x: p.x_m, y: p.F }, { x: q.x_m, y: q.F }],
           legend: [{ text: '● Cyan: 1 Band', cls: 'hl-F-text' }, { text: '● Purple: 2 Parallel', cls: 'hl-F2-text' }, { text: '● Emerald: 2 End-to-End', cls: 'hl-k-text' }]

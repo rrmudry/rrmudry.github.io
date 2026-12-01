@@ -11,12 +11,13 @@
       try {
         desmos = window.Desmos.ScientificCalculator($('calcHost'), {
           degreeMode: true,
-          invertedColors: document.documentElement.classList.contains('theme-dark'),
-          fontSize: window.Desmos.FontSizes ? window.Desmos.FontSizes.LARGE : undefined
+          invertedColors: document.documentElement.classList.contains('theme-dark')
         });
       } catch (e) { $('calcHost').innerHTML = '<p class="calc-missing">The calculator did not load.</p>'; }
-    } else if (desmos.resize) desmos.resize();
+    }
+    requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
   }
+  window.addEventListener('resize', () => { if (desmos && desmos.resize) desmos.resize(); });
   function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 

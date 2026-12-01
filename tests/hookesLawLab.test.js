@@ -41,6 +41,9 @@ describe('force-first real Size #18 data audits', () => {
     const ok = HL.checkTrial2({ L: '12.6', x_cm: '5', x_m: '0.05' }, ctx);
     expect(ok.ok).toBe(true);
     expect(ok.row.F).toBe(2.0);
+    // Real-world low-force 2-band stretch (1 cm at 1 N with L0 = 8 cm) must be accepted
+    const smallOk = HL.checkTrial2({ L: '9', x_cm: '1', x_m: '0.01' }, { L0: 8, F: 1.0, k1: 20, prev: null });
+    expect(smallOk.ok).toBe(true);
   });
 
   test('checkSeriesTrial enforces softer end-to-end chain than 1 band', () => {
@@ -74,7 +77,7 @@ describe('graphing, predictions, Desmos work checks, and Mastery Check', () => {
     expect(HL.Q.predictH(Object.assign({}, stC, { predK3: 60 })).target).toBeCloseTo(0.05, 3);
   });
 
-  test('graphSpec and checkPlot work cleanly for sample data', () => {
+  test('graphSpec, linFit, readLine, and checkPlot work cleanly for sample and real offset data', () => {
     const s = HL.sampleData('cp', 10);
     const spec = HL.graphSpec({ setup: { scaleMax: 10 }, table1: s.table1, table2: s.table2 });
     const pt = { x: s.table1[2].x_m, y: s.table1[2].F };
@@ -82,6 +85,16 @@ describe('graphing, predictions, Desmos work checks, and Mastery Check', () => {
     expect(HL.checkPlot(spec, px, pt).ok).toBe(true);
     expect(HL.checkPlot(spec, { x: px.x, y: px.y - 50 }, pt).mistake).toBe('plot_y');
     expect(HL.checkPlot(spec, { x: px.x + 50, y: px.y }, pt).mistake).toBe('plot_x');
+    // Real rubber band with small pre-tension intercept passes right through the points
+    const real = [
+      { x_m: 0.01, F: 0.5 }, { x_m: 0.025, F: 1.0 }, { x_m: 0.055, F: 1.5 },
+      { x_m: 0.075, F: 2.0 }, { x_m: 0.11, F: 2.5 }
+    ];
+    const fit = HL.linFit(real);
+    expect(fit.slope).toBeCloseTo(19.69, 1);
+    expect(fit.intercept).toBeCloseTo(0.42, 1);
+    const q = HL.Q.readLine(0.04, fit.slope, spec, fit.intercept);
+    expect(q.target).toBeCloseTo(1.2, 1);
   });
 
   test('Desmos workProblem requires real expression and problem numbers', () => {

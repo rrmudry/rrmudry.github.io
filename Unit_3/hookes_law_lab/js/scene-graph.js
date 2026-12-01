@@ -6,7 +6,8 @@
 
   function drawLine(spec, line, cls) {
     const b = spec.box, px = (x, y) => HL.toPx(spec, x, y);
-    const [p, q] = Array.isArray(line) ? line : [{ x: 0, y: 0 }, { x: 1, y: line.slope }];
+    const b0 = Array.isArray(line) ? 0 : (line.intercept || 0);
+    const [p, q] = Array.isArray(line) ? line : [{ x: 0, y: b0 }, { x: 1, y: b0 + line.slope }];
     const m = (q.y - p.y) / (q.x - p.x), y0 = p.y - m * p.x;
     const xa = Math.max(0, m > 0 && y0 < 0 ? -y0 / m : 0);
     const xb = Math.min(spec.x.max, m > 0 ? (spec.y.max - y0) / m : spec.x.max);
