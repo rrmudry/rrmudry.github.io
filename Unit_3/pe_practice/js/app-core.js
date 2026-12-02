@@ -292,7 +292,7 @@
     const input = $('answer');
     if (input && !input.readOnly) {
       input.addEventListener('input', () => { A.ui.draft = input.value; if (A.quizDraft) A.quizDraft(); });
-      input.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('btnCheck') || $('btnQuizNext'); if (b && !b.disabled) b.click(); } });
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('btnCheck') || $('btnCheckLine') || $('btnQuizNext'); if (b && !b.disabled) b.click(); } });
       if (!input.disabled) input.focus({ preventScroll: true });
     }
   }

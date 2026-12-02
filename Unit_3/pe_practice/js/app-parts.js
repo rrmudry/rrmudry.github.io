@@ -14,10 +14,12 @@
     d.badChoice = null;
     d.until = 0;
     d.done = false;
+    d.bad = null;
     d.badMsg = null;
     d.pts = [];
     d.placed = null;
     d.calcOk = false;
+    d.calcStage = false;
     if (d.sc && d.sc.e1 !== undefined) d.barVal = d.sc.e1;
     else if (d.sc && d.sc.e !== undefined) d.barVal = Math.round(d.sc.e / 2);
   }

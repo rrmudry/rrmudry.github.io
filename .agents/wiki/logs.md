@@ -3,6 +3,13 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-02 — Potential Energy Practice (`Unit_3/pe_practice`) Retry Lockout Fix
+**Patterns Updated**: `pe-practice-studio.md`.
+**Files Updated**: `Unit_3/pe_practice/js/app-parts.js`, `Unit_3/pe_practice/js/app-core.js`, `Unit_3/pe_practice/index.html`.
+**Notes**:
+- Fixed a retry lockout bug in `deal(pg, d)` where `d.bad` (and `d.calcStage`) were not reset to `null`/`false` when clicking `Try new numbers ▶` after a missed attempt on `line_interact`, `scatter_pick`, or `scatter_plot` pages.
+- Added `#btnCheckLine` to the Enter-key handler in `app-core.js` and rebuilt `Unit_3/pe_practice/index.html` (`tests/pePractice.test.js` 9/9 passed).
+
 ## 2026-12-01 — Potential Energy Practice (`Unit_3/pe_practice`) — Interactive Graphs & Equations
 **Patterns Followed**: `student-app-standards.md`, `machines-practice-studio.md`, `pe-studio.md`, `hookes-law-lab.md`, `classroom-projection-and-high-contrast-theming.md`.
 **Patterns Added**: `pe-practice-studio.md`.

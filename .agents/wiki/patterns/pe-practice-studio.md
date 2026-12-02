@@ -27,3 +27,6 @@ Assignment ID: `unit3_day8_pe_practice`.
 ## Inline build & preview
 - Build: `node scripts/inline-studio.js Unit_3/pe_practice` and `node scripts/inline-studio.js admin/pe_practice_monitor.src.html`
 - Preview: `Unit_3/pe_practice/index.html?preview&view=conceptual` (or `cp`, `honors`), monitor `?demo`.
+
+## Known Pitfalls
+- **Retry state reset in `deal(pg, d)`**: Every retry handler (`btnRetryLine`, `btnNew`) calls `deal(pg, d)`. `deal()` MUST clear `d.bad = null` and `d.calcStage = false` (not just `d.badMsg`), otherwise a single missed attempt on `line_interact`, `scatter_pick`, or `scatter_plot` leaves `d.bad` truthy forever and permanently locks graph clicks and the answer input.

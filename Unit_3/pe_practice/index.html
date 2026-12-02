@@ -3215,7 +3215,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const input = $('answer');
     if (input && !input.readOnly) {
       input.addEventListener('input', () => { A.ui.draft = input.value; if (A.quizDraft) A.quizDraft(); });
-      input.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('btnCheck') || $('btnQuizNext'); if (b && !b.disabled) b.click(); } });
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('btnCheck') || $('btnCheckLine') || $('btnQuizNext'); if (b && !b.disabled) b.click(); } });
       if (!input.disabled) input.focus({ preventScroll: true });
     }
   }
@@ -3239,10 +3239,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     d.badChoice = null;
     d.until = 0;
     d.done = false;
+    d.bad = null;
     d.badMsg = null;
     d.pts = [];
     d.placed = null;
     d.calcOk = false;
+    d.calcStage = false;
     if (d.sc && d.sc.e1 !== undefined) d.barVal = d.sc.e1;
     else if (d.sc && d.sc.e !== undefined) d.barVal = Math.round(d.sc.e / 2);
   }
