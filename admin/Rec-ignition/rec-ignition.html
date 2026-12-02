@@ -32,12 +32,12 @@
   .who b { font-size:17px; }
   .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:99px; background:#fff1e6; color:var(--accent); margin-right:6px; }
   .why { color:var(--muted); font-size:13px; margin-top:4px; }
-  /* On-screen label preview: exact 2in x 29mm (50.8mm x 29mm) ratio scaled 1.25x for easy reading.
+  /* On-screen label preview: exact 2in x 29mm (50.8mm x 29mm) ratio scaled up for easy reading.
      All internal sizes use em so screen preview and thermal print stay 1:1 proportional. */
   .label {
-    font-size:12.5px;
-    width:19.24em;
-    height:10.98em;
+    font-size:13.5px;
+    width:20.9em;
+    height:10.9em;
     background:#fff;
     color:#000;
     position:relative;
@@ -66,22 +66,24 @@
     align-items:center;
     justify-content:space-between;
     gap:.35em;
-    font-size:.62em;
+    font-size:.76em;
     font-weight:900;
-    letter-spacing:.07em;
+    letter-spacing:.05em;
     text-transform:uppercase;
     line-height:1;
   }
+  /* Thermal-friendly: crisp black ink on white (avoids heat bleed eating tiny white-on-black text) */
   .label-kicker {
-    background:#000;
-    color:#fff;
-    padding:.18em .45em;
-    border-radius:.22em;
+    background:#fff;
+    color:#000;
+    border:.15em solid #000;
+    padding:.14em .42em;
+    border-radius:.2em;
     white-space:nowrap;
   }
   .label-serial {
     font-family:ui-monospace,Consolas,monospace;
-    font-weight:800;
+    font-weight:900;
     font-size:.95em;
     letter-spacing:.02em;
     white-space:nowrap;
@@ -92,11 +94,11 @@
     align-items:center;
     gap:.45em;
     min-height:0;
-    padding:.12em 0;
+    padding:.06em 0;
   }
   .label-art {
-    width:4.9em;
-    height:4.9em;
+    width:6.2em;
+    height:6.2em;
     flex:none;
     display:flex;
     align-items:center;
@@ -109,12 +111,12 @@
     display:flex;
     flex-direction:column;
     justify-content:center;
-    gap:.18em;
+    gap:.22em;
   }
   .label-name {
-    font-size:.78em;
+    font-size:1.0em;
     font-weight:900;
-    letter-spacing:.04em;
+    letter-spacing:.03em;
     text-transform:uppercase;
     line-height:1.05;
     white-space:nowrap;
@@ -123,16 +125,14 @@
   }
   .label-name .pill {
     display:inline-block;
-    border:.14em solid #000;
-    border-radius:.25em;
-    padding:.06em .36em;
-    background:#fff;
+    border-bottom:.16em solid #000;
+    padding:0 .12em .05em 0;
     color:#000;
   }
   .label-quip {
-    font-size:1.08em;
+    font-size:1.3em;
     font-weight:900;
-    line-height:1.05;
+    line-height:1.02;
     letter-spacing:-.02em;
     word-break:break-word;
     display:-webkit-box;
@@ -145,11 +145,11 @@
     align-items:center;
     justify-content:space-between;
     gap:.35em;
-    font-size:.55em;
-    font-weight:700;
+    font-size:.7em;
+    font-weight:800;
     line-height:1.1;
-    border-top:.12em dotted #000;
-    padding-top:.22em;
+    border-top:.12em solid #000;
+    padding-top:.18em;
     white-space:nowrap;
   }
   .label-act {
@@ -164,32 +164,34 @@
     flex:none;
   }
   .label-rarity.rare {
-    background:#000;
-    color:#fff;
-    padding:.08em .32em;
-    border-radius:.2em;
+    background:#fff;
+    color:#000;
+    border:.14em solid #000;
+    padding:.04em .28em;
+    border-radius:.18em;
   }
 
   /* ---- 4 Collectible Monochrome Frame Styles ---- */
   /* 1. Official Rubber Stamp */
   .label.frame-stamp .label-inner {
-    margin:.32em;
-    padding:.35em .48em .3em;
+    margin:.16em;
+    padding:.28em .42em .22em;
     border:.18em solid #000;
-    outline:.08em dashed #000;
-    outline-offset:-.22em;
-    border-radius:.35em;
+    border-radius:.32em;
   }
   .label.frame-stamp .label-kicker {
     transform:rotate(-1.5deg);
   }
+  .label.frame-stamp .label-foot {
+    border-top-style:dotted;
+  }
 
   /* 2. Admit-One Ticket Stub */
   .label.frame-ticket .label-inner {
-    margin:.3em .4em;
-    padding:.34em .58em .28em;
+    margin:.16em .24em;
+    padding:.28em .56em .22em;
     border:.16em solid #000;
-    border-radius:.2em;
+    border-radius:.18em;
     overflow:hidden;
   }
   .label.frame-ticket .label-inner::before,
@@ -213,48 +215,47 @@
 
   /* 3. Caution / Lab Warning Label */
   .label.frame-caution .label-inner {
-    margin:.28em;
+    margin:.14em;
     padding:0;
     border:.18em solid #000;
-    border-radius:.15em;
+    border-radius:.14em;
     overflow:hidden;
   }
   .label.frame-caution .label-top {
     background:repeating-linear-gradient(-45deg, #000 0, #000 .38em, #fff .38em, #fff .76em);
-    padding:.22em .4em;
+    padding:.18em .35em;
     border-bottom:.16em solid #000;
   }
   .label.frame-caution .label-kicker {
-    border:.12em solid #fff;
+    background:#fff;
+    color:#000;
+    border:.14em solid #000;
   }
   .label.frame-caution .label-serial {
     background:#fff;
     color:#000;
-    padding:.14em .32em;
-    border:.1em solid #000;
+    padding:.12em .3em;
+    border:.14em solid #000;
+    border-radius:.16em;
   }
-  .label.frame-caution .label-body { padding:.15em .45em; }
+  .label.frame-caution .label-body { padding:.08em .4em; }
   .label.frame-caution .label-foot {
-    padding:.2em .45em .24em;
+    padding:.16em .4em .18em;
     border-top:.14em solid #000;
   }
 
   /* 4. Indie Zine / Comic Burst */
   .label.frame-zine .label-inner {
-    margin:.28em .4em .4em .28em;
-    padding:.34em .48em .28em;
+    margin:.14em .3em .3em .14em;
+    padding:.28em .42em .22em;
     border:.18em solid #000;
-    border-radius:.55em;
-    box-shadow:.22em .22em 0 #000;
+    border-radius:.48em;
+    box-shadow:.2em .2em 0 #000;
   }
   .label.frame-zine .label-name .pill {
-    background:#000;
-    color:#fff;
-  }
-  .label.frame-zine .label-kicker {
-    background:#fff;
-    color:#000;
     border:.14em solid #000;
+    border-radius:.22em;
+    padding:.04em .32em;
   }
 
   details { background:#fff; border-radius:12px; padding:12px 16px; }
@@ -271,8 +272,7 @@
     @page { size: 2in 29mm; margin: 0; }
     html, body { margin:0; padding:0; width:2in; height:29mm; background:#fff; overflow:hidden; }
     header, main, details, #authGate { display:none !important; }
-    /* Brother QL-710W on 29mm DK-2210 tape has a ~3mm unprintable margin on all 4 sides
-       (max printable height ~23mm). Center the sticker inside a 44.4mm x 22.6mm safe box. */
+    /* Brother QL-710W on 29mm DK-2210 tape: safe printable box 47mm x 24.5mm centered in 2in x 29mm */
     #printArea {
       display:flex;
       align-items:center;
@@ -282,9 +282,9 @@
       box-sizing:border-box;
     }
     #printArea .label {
-      font-size:2.05mm;
-      width:44.4mm;
-      height:22.6mm;
+      font-size:2.24mm;
+      width:47mm;
+      height:24.5mm;
       border:none;
       border-radius:0;
       print-color-adjust:exact;
@@ -802,18 +802,16 @@ const DOODLES = [
   },
   {
     id: "03", name: "Space Duck",
-    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="33" cy="24" r="17" fill="#fff"/>
-      <path d="M21 15 Q26 10 34 11" stroke-width="1.8"/>
-      <circle cx="32" cy="24" r="9.5" fill="#fff"/>
-      <circle cx="35" cy="22" r="1.8" fill="#000" stroke="none"/>
-      <path d="M41 24 L49 23 Q50 26 48 28 L40 28 Z" fill="#000" stroke="none"/>
-      <path d="M19 39 Q15 44 17 51 Q21 56 34 56 Q48 56 50 47 Q51 40 43 39" fill="#fff"/>
-      <path d="M22 39 L44 39" stroke-width="3.2"/>
-      <path d="M25 47 Q33 44 39 48 Q34 52 25 50 Z"/>
-      <circle cx="10" cy="14" r="1.8" fill="#000" stroke="none"/>
-      <path d="M55 10 L56.5 13.5 L60 15 L56.5 16.5 L55 20 L53.5 16.5 L50 15 L53.5 13.5 Z" fill="#000" stroke="none"/>
-      <circle cx="9" cy="48" r="2.2"/>
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="33" cy="23" r="18" fill="#fff"/>
+      <path d="M20 14 Q25 9 32 9" stroke-width="1.8"/>
+      <circle cx="30" cy="24" r="9.5" fill="#fff"/>
+      <circle cx="33" cy="22" r="2" fill="#000" stroke="none"/>
+      <path d="M39 22 L49 23 Q50 26 48 28 L38 28 Z" fill="#000" stroke="none"/>
+      <path d="M12 41 Q10 49 16 54 Q23 58 36 58 Q50 58 52 49 Q53 42 44 40 L21 40 Q16 37 12 41 Z" fill="#fff"/>
+      <path d="M24 47 Q33 44 41 49 Q34 53 24 51 Z"/>
+      <path d="M55 8 L56.5 11.5 L60 13 L56.5 14.5 L55 18 L53.5 14.5 L50 13 L53.5 11.5 Z" fill="#000" stroke="none"/>
+      <circle cx="8" cy="14" r="2" fill="#000" stroke="none"/>
     </svg>`
   },
   {
@@ -999,8 +997,8 @@ function stickerSpec(c) {
   const rawQuip = bank.quips[(h1 + salt) % bank.quips.length];
   const quip = rawQuip.replace(/\{s\}/g, String(c.streak || 5));
   const roll = h3 % 100;
-  const rarity = roll < 5 ? { text: "✦ LEGENDARY", rare: true }
-    : roll < 20 ? { text: "★★ RARE", rare: true }
+  const rarity = roll < 5 ? { text: "✦ LEGEND", rare: true }
+    : roll < 20 ? { text: "★ RARE", rare: true }
     : roll < 45 ? { text: "★ UNCOMMON", rare: false }
     : { text: "SERIES 1", rare: false };
   const dateShort = new Date().toLocaleDateString(undefined, { month: "numeric", day: "numeric" });
