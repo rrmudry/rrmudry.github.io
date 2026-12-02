@@ -3,6 +3,14 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-01 — Potential Energy Practice (`Unit_3/pe_practice`) — Interactive Graphs & Equations
+**Patterns Followed**: `student-app-standards.md`, `machines-practice-studio.md`, `pe-studio.md`, `hookes-law-lab.md`, `classroom-projection-and-high-contrast-theming.md`.
+**Patterns Added**: `pe-practice-studio.md`.
+**Files Added/Updated**: `Unit_3/pe_practice/` (`src.html`, `css/style.css`, 14 JS modules, built `index.html`), `admin/pe_practice_monitor.{src.html,html}`, `admin/sprint_progress_3d.html`, `tests/pePractice.test.js`, `.agents/wiki/patterns/pe-practice-studio.md`, `.agents/wiki/index.md`.
+**Notes**:
+- Built Unit 3 Day 8 practice (`unit3_day8_pe_practice`) uniting gravitational (`PE_g = m · g · h`) and elastic (`PE_s = ½ · k · x²`) potential energy with minimal reading load and interactive graphs (draggable column heights, clickable dual-energy columns, line/parabola readouts & Rise/Run triangles, `F–x` triangle area shading, interactive scatterplots, click-grid dot plotting, and Honors linearized `PE_s` vs `x²`).
+- Reuses Desmos work checking (`Engine.readCalculator` + flexible `0.5` / `1/2`, `^2`, and `\sqrt` checks), native `<dialog id="loginGate">`, High-Contrast Light/Dark/Projector modes, `MUD-PEP-` PDF certificate, and live class progress monitor.
+
 ## 2026-12-01 — Classroom Chess Arena (`chess/`) iOS Safari Online Lobby Fix
 **Patterns Updated**: `classroom-chess-arena.md`.
 **Files Added/Updated**: `chess/js/firebase-bridge.js`, `chess/index.html`, `chess/js/app.js`, `chess/js/audio.js`, `partials/footer.html`.

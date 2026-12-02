@@ -5998,25 +5998,25 @@ const lessonsData = [
     "day": 8,
     "date": "2026-12-02",
     "unit": 3,
-    "title": "Elastic Potential Energy (PE<sub>s</sub> = ½ · k · x²)",
-    "topic": "Elastic Energy Storage from Force–Stretch Area & Squared Scaling",
+    "title": "Potential Energy Practice (PE<sub>g</sub> &amp; PE<sub>s</sub>)",
+    "topic": "Gravitational & Elastic Potential Energy Equations and Interactive Graphs",
     "dok": 3,
-    "type": "Lab Activity",
+    "type": "Interactive Practice",
     "semester": 1,
     "isFeatured": true,
-    "summary": "Because spring force starts at 0 N and grows linearly to k · x, its Force vs. Stretch graph forms a right triangle. The work done stretching the spring—equal to its stored Elastic Potential Energy—equals the triangle's area: ½ · base · height = ½ · x · (k · x) = ½ · k · x². Doubling stretch distance stores four times the energy!",
-    "activity": "Slingshot Stretch Scaling Lab: Using yesterday's calibrated springs, launch a level cart from stretch distances x, 2x, and 3x, measure output performance, verify the 1x, 4x, 9x squared scaling pattern from F–x triangle areas, and complete the 6-item Elastic Energy mastery gate (>= 5/6 required; Honors extension linearizes PE<sub>s</sub> vs. x²).",
-    "essentialQuestion": "Why does pulling a bowstring or spring twice as far back store four times as much elastic energy instead of twice as much?",
+    "summary": "Compare linear gravitational potential energy (PE<sub>g</sub> = m · g · h, g = 10 m/s²) with squared elastic potential energy (PE<sub>s</sub> = 0.5 · k · x²). Doubling height doubles PE<sub>g</sub>, while doubling stretch quadruples PE<sub>s</sub> because both stretch and spring force double, creating 4 equal triangles on the Force vs. Stretch graph.",
+    "activity": "Potential Energy Practice (Unit_3/pe_practice/index.html): Complete all 5 guided parts—(1) Energy Explorer (slingshot 2× stretch prediction & draggable energy columns), (2) Gravity PE<sub>g</sub> (equations, line slope/reading, and scatterplots), (3) Elastic PE<sub>s</sub> (cm → m conversions, squaring, parabola reading, and F–x triangle area), (4) Mix & Graphs (dual PE<sub>g</sub>/PE<sub>s</sub> columns, stiffness scatterplots, and energy transfer), and (5) 5-question Mastery Check with Desmos calculator.",
+    "essentialQuestion": "How do gravitational potential energy (PE<sub>g</sub>) and elastic potential energy (PE<sub>s</sub>) grow differently on graphs and in equations?",
     "standards": [
       "HS-PS3-1",
       "HS-PS3-2"
     ],
     "wicor": {
-      "Writing": "Deriving in plain words why Area = ½ · x · (kx) forces energy to scale with x².",
-      "Inquiry": "Testing 1x, 2x, and 3x spring stretches to verify the 1:4:9 stored energy pattern.",
-      "Collaboration": "Groups compare triangle area predictions against measured glider range trials.",
-      "Organization": "Comparing linear stretch columns (1x, 2x, 3x) next to energy columns (1x, 4x, 9x).",
-      "Reading": "Shading right-triangle areas under F = k · x lab plots."
+      "Writing": "Explaining why doubling stretch stores 4× elastic energy while doubling height stores 2× gravitational energy.",
+      "Inquiry": "Interacting with column charts, line graphs, F–x triangle areas, and scatterplots to extract stiffness k, mass m, and stored energy.",
+      "Collaboration": "Comparing graph patterns and cm → m conversions with a partner before submitting the Mastery Check.",
+      "Organization": "Using the Desmos calculator step-by-step and matching variables directly from labeled diagrams and graphs.",
+      "Reading": "Reading interactive PE<sub>g</sub> vs. height lines, PE<sub>s</sub> vs. stretch curves, and dual-energy column charts."
     },
     "bellRinger": {
       "type": "free_response",
@@ -6024,15 +6024,18 @@ const lessonsData = [
       "explanation": "Triangle area = ½ · base · height = ½ · (0.20 m) · (20 N) = 2.0 J. Using PE_s = ½ · k · x² = ½ · 100 · (0.20)² also gives 2.0 J.",
       "defaultDuration": 3
     },
-    "links": {},
+    "links": {
+      "Interactive: Potential Energy Practice": "Unit_3/pe_practice/index.html"
+    },
     "assignments": [
       {
-        "title": "Slingshot Stretch Scaling Lab & Checkpoint",
-        "typeLabel": "Lab & Check",
-        "submission": "Scaling Data Table + >= 5/6 Mastery Gate",
-        "actionLabel": "Planned Activity",
-        "description": "Connect triangle area on Hooke's Law plots to PE<sub>s</sub> = ½ · k · x² and verify 1x, 4x, 9x scaling experimentally.",
-        "status": "planned"
+        "title": "Potential Energy Practice (PEg & PEs)",
+        "typeLabel": "Interactive Practice",
+        "submission": "4 Guided Graph/Equation Parts + Mastery Check (10 pts)",
+        "actionLabel": "Open PE Practice",
+        "url": "Unit_3/pe_practice/index.html",
+        "description": "Practice PE<sub>g</sub> = m · g · h and PE<sub>s</sub> = 0.5 · k · x² with interactive column charts, scatterplots, line/curve graphs, and a 5-question Mastery Check.",
+        "status": "active"
       }
     ],
     "resources": []
