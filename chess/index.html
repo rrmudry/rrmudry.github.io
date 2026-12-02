@@ -4,30 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Classroom Chess Arena • Mr. Mudry's Physics</title>
-  <meta name="description" content="Play chess during class free time! Pair up with classmates using your Google login, challenge friends in your period, or battle Chessbot.">
+  <meta name="description" content="Play chess online with a shareable 5-letter room code or open lobby, play 2-player local, or battle Chessbot — no login required!">
   <link rel="icon" type="image/png" href="../head.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- Firebase (compat SDK, same as the rest of rrmudry.github.io) -->
+  <!-- Firebase (compat SDK; isolated named app 'chess' initialized inside js/app.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <script>
-    const firebaseConfig = {
-      projectId: "site-6e500",
-      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
-      storageBucket: "site-6e500.firebasestorage.app",
-      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
-      authDomain: "site-6e500.firebaseapp.com",
-      messagingSenderId: "591530758858"
-    };
-    if (typeof firebase !== 'undefined' && !firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    // ?mock=1&user=student1&period=2 swaps in a localStorage Firebase stand-in for multi-tab testing
+    // ?mock=1&user=NAME swaps in a localStorage Firebase stand-in for two-tab testing (no network).
     if (new URLSearchParams(location.search).has('mock')) {
       document.write('<script src="js/mock-firebase.js"><\/script>');
     }
@@ -38,8 +27,8 @@
   <!-- Sticky Topbar -->
   <header class="topbar">
     <div style="display: flex; align-items: center; gap: 0.65rem;">
-      <button class="brand-btn" id="btnHome" title="Back to Chess Menu">
-        <span>♟️</span>
+      <button type="button" class="brand-btn" id="btnHome" title="Back to Chess Menu">
+        <span aria-hidden="true">♟️</span>
         <span>Classroom Chess</span>
       </button>
       <span class="brand-badge" id="navModeBadge">Free-Time Arena</span>
@@ -47,12 +36,12 @@
 
     <div class="top-controls">
       <div class="scale-group" role="group" aria-label="Text Size">
-        <button class="scale-btn active" data-scale="normal" title="Normal text size">A</button>
-        <button class="scale-btn" data-scale="large" title="Large text size">A+</button>
-        <button class="scale-btn" data-scale="projector" title="Projector mode">🖥️</button>
+        <button type="button" class="scale-btn active" data-scale="normal" title="Normal text size">A</button>
+        <button type="button" class="scale-btn" data-scale="large" title="Large text size">A+</button>
+        <button type="button" class="scale-btn" data-scale="projector" title="Projector mode">🖥️</button>
       </div>
-      <button class="icon-btn" id="btn-theme-toggle" title="Toggle High-Contrast Light / Dark Mode">☀️ Light</button>
-      <button class="icon-btn" id="btnSound" title="Toggle sound effects">🔊 Sound</button>
+      <button type="button" class="icon-btn" id="btn-theme-toggle" title="Toggle High-Contrast Light / Dark Mode">☀️ Light</button>
+      <button type="button" class="icon-btn" id="btnSound" title="Toggle sound effects">🔊 Sound</button>
       <a class="icon-btn" href="../games.html">🎮 All Games</a>
     </div>
   </header>
@@ -64,195 +53,205 @@
          ================================================================= -->
     <section id="viewMenu">
       <div class="hub-hero">
-        <h1>♟️ Classroom Chess Arena</h1>
-        <p>Pair up with a classmate using your school Google login, play on one Chromebook, or test your tactics against Chessbot.</p>
+        <h1 id="menuHeading" tabindex="-1">♟️ Classroom Chess Arena</h1>
+        <p>Pair up in the open online lobby with a room code, play on one Chromebook, or test your tactics against Chessbot.</p>
       </div>
 
       <div class="mode-grid">
-        <!-- Mode 1: Online Classmate Pairing (Google + Firestore) -->
+        <!-- Mode 1: Open Online Match Lobby (Anonymous Auth + Firestore) -->
         <article class="card mode-card featured">
           <div>
-            <div class="mode-icon">🌐</div>
-            <h2>Online Classmate Match</h2>
-            <p>Sign in with your school Google account to auto-pair with a waiting classmate or challenge someone in your period.</p>
+            <div class="mode-icon" aria-hidden="true">🌐</div>
+            <h2>Online Match Lobby</h2>
+            <p>Pick a player name, start an open game with a 5-letter room code, or join an open board — no login required!</p>
           </div>
           <div>
-            <div id="menuAuthStatus" style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.65rem;"></div>
-            <button class="btn primary" id="btnOpenLounge" style="width: 100%;">🌐 Enter Classmate Lounge</button>
+            <div id="menuAuthStatus" style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.65rem;">No login needed — pick a name &amp; play with a room code.</div>
+            <button type="button" class="btn primary lobby-cta" id="btnOpenLounge">🌐 Open Online Lobby</button>
           </div>
         </article>
 
         <!-- Mode 2: Single Player vs Chessbot -->
         <article class="card mode-card">
           <div>
-            <div class="mode-icon">🤖</div>
+            <div class="mode-icon" aria-hidden="true">🤖</div>
             <h2>Single Player vs. Chessbot</h2>
             <p>Practice openings, forks, and checkmates against our built-in AI across 4 difficulty tiers.</p>
           </div>
           <div style="display: flex; flex-direction: column; gap: 0.55rem;">
-            <div class="seg-row" id="botDiffRow">
-              <button class="seg-btn" data-diff="easy">🙂 Rookie</button>
-              <button class="seg-btn active" data-diff="medium">😎 Club</button>
-              <button class="seg-btn" data-diff="hard">🧠 Tactician</button>
-              <button class="seg-btn" data-diff="master">👑 Master</button>
+            <div class="seg-row" id="botDiffRow" role="group" aria-label="Chessbot Difficulty">
+              <button type="button" class="seg-btn" data-diff="easy">🙂 Rookie</button>
+              <button type="button" class="seg-btn active" data-diff="medium">😎 Club</button>
+              <button type="button" class="seg-btn" data-diff="hard">🧠 Tactician</button>
+              <button type="button" class="seg-btn" data-diff="master">👑 Master</button>
             </div>
-            <div class="seg-row" id="botColorRow">
-              <button class="seg-btn active" data-side="w">♔ Play White</button>
-              <button class="seg-btn" data-side="random">🎲 Random</button>
-              <button class="seg-btn" data-side="b">♚ Play Black</button>
+            <div class="seg-row" id="botColorRow" role="group" aria-label="Play As Color">
+              <button type="button" class="seg-btn active" data-side="w">♔ Play White</button>
+              <button type="button" class="seg-btn" data-side="random">🎲 Random</button>
+              <button type="button" class="seg-btn" data-side="b">♚ Play Black</button>
             </div>
-            <button class="btn emerald" id="btnStartBot" style="width: 100%;">🤖 Start vs. Chessbot</button>
+            <button type="button" class="btn emerald" id="btnStartBot" style="width: 100%;">🤖 Start vs. Chessbot</button>
           </div>
         </article>
 
         <!-- Mode 3: 2 Players on 1 Device -->
         <article class="card mode-card">
           <div>
-            <div class="mode-icon">👥</div>
+            <div class="mode-icon" aria-hidden="true">👥</div>
             <h2>Two Players (1 Device)</h2>
             <p>Sit side-by-side at one Chromebook and play a timed or casual game with a friend.</p>
           </div>
           <div style="display: flex; flex-direction: column; gap: 0.55rem;">
-            <div class="seg-row" id="localTimeRow">
-              <button class="seg-btn" data-sec="180">⚡ 3m</button>
-              <button class="seg-btn active" data-sec="300">⏱️ 5m</button>
-              <button class="seg-btn" data-sec="600">🕰️ 10m</button>
-              <button class="seg-btn" data-sec="0">∞ Untimed</button>
+            <div class="seg-row" id="localTimeRow" role="group" aria-label="Local Game Clock">
+              <button type="button" class="seg-btn" data-sec="180">⚡ 3m</button>
+              <button type="button" class="seg-btn active" data-sec="300">⏱️ 5m</button>
+              <button type="button" class="seg-btn" data-sec="600">🕰️ 10m</button>
+              <button type="button" class="seg-btn" data-sec="0">∞ Untimed</button>
             </div>
-            <button class="btn" id="btnStartLocal" style="width: 100%;">👥 Start 2-Player Game</button>
+            <button type="button" class="btn" id="btnStartLocal" style="width: 100%;">👥 Start 2-Player Game</button>
           </div>
         </article>
       </div>
     </section>
 
     <!-- =================================================================
-         VIEW 2: ONLINE CLASSMATE LOUNGE (GOOGLE LOGIN + FIRESTORE PAIRING)
+         VIEW 2: OPEN ONLINE LOBBY (ANONYMOUS AUTH + ROOM CODES)
          ================================================================= -->
     <section id="viewLounge" hidden>
-      <!-- Step A: Google Sign-In Gate -->
-      <div id="loungeSignIn" class="card" style="max-width: 32rem; margin: 1.5rem auto; text-align: center;" hidden>
-        <div style="font-size: 2.5rem; margin-bottom: 0.4rem;">🔐</div>
-        <h2 style="margin: 0 0 0.4rem 0;">Sign In with Your School Google Account</h2>
-        <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0 0 1.1rem 0;">
-          Use your <strong>@orangeusd.org</strong> login so we can match you with students in your class period.
+      <!-- State A: Connecting / Error -->
+      <div id="loungeBoot" class="card waiting-card">
+        <div style="font-size: 2.2rem; margin-bottom: 0.35rem;" aria-hidden="true">♟️</div>
+        <h2 style="margin: 0 0 0.4rem 0;">Online Chess Lobby</h2>
+        <div class="lobby-spinner" id="loungeBootSpinner" aria-hidden="true"></div>
+        <p id="loungeBootMsg" role="status" aria-live="polite" style="color: var(--text-muted); margin: 0.4rem 0 0 0;">
+          Connecting to online lobby…
         </p>
-        <button class="btn primary" id="btnGoogleSignIn" style="font-size: 1rem; padding: 0.7rem 1.4rem;">
-          🔑 Sign in with Google
-        </button>
-        <p id="authError" style="color: var(--accent-rose); font-weight: 700; margin-top: 0.75rem;" hidden></p>
+        <div style="margin-top: 1rem;">
+          <button type="button" class="btn primary" id="btnRetryConnect" hidden>🔄 Retry Connection</button>
+        </div>
       </div>
 
-      <!-- Step B: Active Online Lounge -->
-      <div id="loungeActive" hidden>
-        <div class="lounge-header">
-          <div class="user-pill">
-            <span>👤 <strong id="meName">Student</strong></span>
-            <span class="period-badge" id="mePeriodBadge">Period —</span>
-            <span id="meRecord" style="font-size: 0.82rem; color: var(--text-dim);">0W · 0L · 0D</span>
-          </div>
-          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">
-              Filter:
-              <select id="loungePeriodFilter" style="font: inherit; padding: 0.3rem 0.55rem; border-radius: 0.45rem; background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border-color);">
-                <option value="all">All Periods</option>
-                <option value="0">Period 0</option>
-                <option value="1">Period 1</option>
-                <option value="2">Period 2</option>
-                <option value="3">Period 3</option>
-                <option value="4">Period 4</option>
-                <option value="5">Period 5</option>
-                <option value="6">Period 6</option>
-              </select>
-            </label>
-            <button class="btn" id="btnSignOut" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">Sign Out</button>
-          </div>
-        </div>
-
-        <!-- Incoming Direct Challenge Banner -->
-        <div id="incomingChallengeBanner" class="challenge-alert" hidden>
-          <div>
-            <strong id="challengeText" style="font-size: 1.02rem;">⚔️ Incoming challenge!</strong>
-            <div style="font-size: 0.85rem; color: var(--text-muted);">Click Accept to start the game immediately.</div>
-          </div>
-          <div style="display: flex; gap: 0.5rem;">
-            <button class="btn emerald" id="btnAcceptChallenge">✅ Accept Match</button>
-            <button class="btn" id="btnDeclineChallenge">✕ Decline</button>
-          </div>
-        </div>
-
-        <!-- Teacher Tournament / Pairing Bar (Teacher Only) -->
-        <div id="teacherPanel" class="card" style="margin-bottom: 1rem; border-color: var(--accent-amber);" hidden>
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-            <div>
-              <strong style="color: var(--accent-amber); font-size: 1rem;">🛰️ Teacher Matchmaking Controls</strong>
-              <div style="font-size: 0.85rem; color: var(--text-muted);">Pair all available students in the selected period or spectate any active classroom board.</div>
-            </div>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <button class="btn amber" id="btnTeacherPairAll">🎲 Pair All Available Students</button>
-            </div>
-          </div>
-        </div>
-
+      <!-- State B: Open Lobby -->
+      <div id="loungeLobby" hidden>
         <div class="lounge-grid">
-          <!-- Left Card: Auto-Pair Queue & Classmates Online -->
+          <!-- Left Card: Name, Start Game, Open Games, & Room Code -->
           <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.85rem;">
-              <div>
-                <h2 style="margin: 0; font-size: 1.15rem;">⚡ Quick Match &amp; Classmates Online</h2>
-                <p style="margin: 0.15rem 0 0 0; font-size: 0.85rem; color: var(--text-muted);">
-                  Click <strong>Find Opponent</strong> to auto-pair, or click <strong>Challenge</strong> next to a classmate.
-                </p>
-              </div>
-            </div>
+            <h2 id="lobbyHeading" tabindex="-1" style="margin: 0 0 0.25rem 0; font-size: 1.2rem;">🌐 Start or Join an Online Game</h2>
+            <p style="margin: 0 0 0.9rem 0; font-size: 0.88rem; color: var(--text-muted);">
+              Two players on any two devices. Enter a name to host a board or join someone waiting below.
+            </p>
 
-            <!-- Time Control & Auto-Pair Button Bar -->
-            <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 0.8rem; margin-bottom: 0.9rem; display: flex; flex-direction: column; gap: 0.65rem;">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
-                <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">Clock Time Control:</span>
-                <div class="seg-row" id="onlineTimeRow" style="flex: 1; max-width: 22rem;">
-                  <button class="seg-btn" data-sec="180">⚡ 3m</button>
-                  <button class="seg-btn active" data-sec="300">⏱️ 5m</button>
-                  <button class="seg-btn" data-sec="600">🕰️ 10m</button>
-                  <button class="seg-btn" data-sec="0">∞ Casual</button>
+            <form id="createGameForm" class="create-form" novalidate aria-labelledby="lobbyHeading">
+              <div class="field-group">
+                <label class="field-label" for="playerNameInput">
+                  Your player name <span class="req-star" aria-hidden="true">*</span>
+                </label>
+                <span id="nameHelp" class="field-hint">Shown on the board to your opponent (1–16 characters).</span>
+                <input
+                  id="playerNameInput"
+                  name="playerName"
+                  type="text"
+                  class="lobby-input"
+                  maxlength="16"
+                  autocomplete="nickname"
+                  enterkeyhint="done"
+                  placeholder="Enter your name…"
+                  aria-describedby="nameHelp"
+                  required
+                >
+              </div>
+
+              <div class="lobby-time-box">
+                <span class="field-label" id="onlineTimeLabel" style="margin: 0;">Clock Time Control</span>
+                <div class="seg-row" id="onlineTimeRow" role="group" aria-labelledby="onlineTimeLabel">
+                  <button type="button" class="seg-btn" data-sec="180">⚡ 3m</button>
+                  <button type="button" class="seg-btn active" data-sec="300">⏱️ 5m</button>
+                  <button type="button" class="seg-btn" data-sec="600">🕰️ 10m</button>
+                  <button type="button" class="seg-btn" data-sec="0">∞ Casual</button>
                 </div>
               </div>
-              <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
-                <button class="btn primary" id="btnQuickMatch" style="flex: 1; py: 0.65rem;">
-                  ⚡ Find Opponent (Auto-Pair)
-                </button>
-                <button class="btn danger" id="btnCancelSeek" hidden>
-                  ✕ Cancel Search
-                </button>
-              </div>
-              <div id="seekStatusText" style="font-size: 0.86rem; font-weight: 700; color: var(--accent-amber); text-align: center;" hidden>
-                📡 Looking for a classmate to pair with… (anyone who clicks Quick Match will join you!)
-              </div>
-            </div>
+
+              <button type="submit" class="btn primary lobby-cta" id="btnCreateGame">
+                ♟️ Start a New Game
+              </button>
+            </form>
+
+            <div class="lobby-divider" aria-hidden="true"><span>or join an open game</span></div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
-              <strong style="font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">
-                Online Players (<span id="onlineCount">0</span>)
-              </strong>
-              <span style="font-size: 0.78rem; color: var(--text-dim);">🟢 Looking · 🟡 In Lounge · ⚔️ In Game</span>
+              <h3 style="margin: 0; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">
+                Open Games (<span id="openGamesCount">0</span>)
+              </h3>
+              <span style="font-size: 0.78rem; color: var(--text-dim);">Tap Join to start playing</span>
             </div>
-            <ul class="player-list" id="loungePlayerList"></ul>
+            <ul class="player-list" id="openGamesList" role="list">
+              <li class="player-row empty-row">Looking for open games…</li>
+            </ul>
+
+            <form id="joinCodeForm" class="code-form" novalidate aria-labelledby="joinCodeLabel">
+              <label class="field-label" id="joinCodeLabel" for="joinCodeInput">
+                Have a 5-letter room code?
+              </label>
+              <div class="code-row">
+                <input
+                  id="joinCodeInput"
+                  name="roomCode"
+                  type="text"
+                  class="lobby-input code-input"
+                  maxlength="5"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  enterkeyhint="go"
+                  placeholder="CODE"
+                  aria-describedby="lobbyMsg"
+                  required
+                >
+                <button type="submit" class="btn primary code-submit" id="btnJoinCode">Join</button>
+              </div>
+            </form>
+
+            <p id="lobbyMsg" class="lobby-msg" role="status" aria-live="polite"></p>
           </div>
 
-          <!-- Right Card: Live Classroom Games & Leaderboard -->
+          <!-- Right Card: Live Games & How to Play -->
           <div class="card" style="display: flex; flex-direction: column; gap: 0.9rem;">
             <div>
-              <h2 style="margin: 0 0 0.25rem 0; font-size: 1.1rem;">⚔️ Live Classroom Games (<span id="liveGamesCount">0</span>)</h2>
-              <p style="margin: 0 0 0.65rem 0; font-size: 0.83rem; color: var(--text-muted);">
-                Watch active games in real time or jump back into your match.
+              <h2 style="margin: 0 0 0.25rem 0; font-size: 1.15rem;">⚔️ Live Games (<span id="liveGamesCount">0</span>)</h2>
+              <p style="margin: 0 0 0.65rem 0; font-size: 0.85rem; color: var(--text-muted);">
+                Watch active boards in real time or jump back into your current game.
               </p>
-              <div id="liveMatchesList" class="player-list" style="max-height: 14rem;"></div>
+              <ul id="liveMatchesList" class="player-list" role="list" style="max-height: 18rem;">
+                <li class="player-row empty-row">No active games right now.</li>
+              </ul>
             </div>
 
-            <div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
-              <h3 style="margin: 0 0 0.45rem 0; font-size: 0.98rem;">🏆 Top Classroom Chess Standings</h3>
-              <div id="loungeLeaderboard" style="font-size: 0.86rem;"></div>
-            </div>
+            <details class="how-to-play">
+              <summary>How online rooms work</summary>
+              <ol>
+                <li>Type your player name and pick a clock speed.</li>
+                <li>Click <strong>Start a New Game</strong> to open a room with a 5-letter code — your room also shows up in the <strong>Open Games</strong> list.</li>
+                <li>On a second device, enter a name and click <strong>Join</strong> in Open Games (or enter the 5-letter room code).</li>
+                <li>Colors (White / Black) are assigned randomly at start and swap automatically on <strong>Rematch</strong>.</li>
+              </ol>
+            </details>
           </div>
+        </div>
+      </div>
+
+      <!-- State C: Waiting Room -->
+      <div id="loungeWaiting" class="card waiting-card" hidden>
+        <h2 id="waitingHeading" tabindex="-1" style="margin: 0 0 0.4rem 0;">⏳ Waiting for an Opponent…</h2>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-muted);">
+          On another device, open <strong>Classroom Chess → Online Match Lobby</strong> and click your game, or enter this room code:
+        </p>
+        <div id="waitCode" class="big-code" aria-live="polite">-----</div>
+        <p id="waitMeta" class="wait-meta"></p>
+        <div class="lobby-spinner" aria-hidden="true"></div>
+        <div class="waiting-actions">
+          <button type="button" class="btn primary" id="btnCopyCode">📋 Copy Code</button>
+          <button type="button" class="btn danger" id="btnCancelGame">✕ Cancel Game</button>
         </div>
       </div>
     </section>
@@ -303,8 +302,8 @@
           <div id="drawOfferBanner" class="challenge-alert" style="margin-bottom: 0; padding: 0.65rem;" hidden>
             <span style="font-size: 0.88rem; font-weight: 700;">🤝 Your opponent offered a draw.</span>
             <div style="display: flex; gap: 0.4rem;">
-              <button class="btn emerald" id="btnAcceptDraw" style="padding: 0.3rem 0.65rem; font-size: 0.8rem;">Accept</button>
-              <button class="btn" id="btnDeclineDraw" style="padding: 0.3rem 0.65rem; font-size: 0.8rem;">Decline</button>
+              <button type="button" class="btn emerald" id="btnAcceptDraw" style="padding: 0.3rem 0.65rem; font-size: 0.8rem;">Accept</button>
+              <button type="button" class="btn" id="btnDeclineDraw" style="padding: 0.3rem 0.65rem; font-size: 0.8rem;">Decline</button>
             </div>
           </div>
 
@@ -313,7 +312,7 @@
               <strong style="font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">📊 Move Score Record</strong>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
                 <span id="moveCounter" style="font-size: 0.78rem; color: var(--text-dim);">Move 1</span>
-                <button class="btn" id="btnCopyScoreSheet" style="padding: 0.2rem 0.5rem; font-size: 0.74rem;" title="Copy annotated Move Score Record">📋 Copy Record</button>
+                <button type="button" class="btn" id="btnCopyScoreSheet" style="padding: 0.2rem 0.5rem; font-size: 0.74rem;" title="Copy annotated Move Score Record">📋 Copy Record</button>
               </div>
             </div>
 
@@ -349,9 +348,9 @@
               <table class="move-table">
                 <thead>
                   <tr>
-                    <th class="num">#</th>
-                    <th>White (Move · Score)</th>
-                    <th>Black (Move · Score)</th>
+                    <th class="num" scope="col">#</th>
+                    <th scope="col">White (Move · Score)</th>
+                    <th scope="col">Black (Move · Score)</th>
                   </tr>
                 </thead>
                 <tbody id="moveTableBody"></tbody>
@@ -360,16 +359,16 @@
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-            <button class="btn" id="btnFlipBoard" title="Flip board perspective">🔄 Flip Board</button>
-            <button class="btn" id="btnHint" title="Show a suggested tactical move">💡 Hint</button>
-            <button class="btn" id="btnOfferDraw" title="Offer a draw to your opponent">🤝 Offer Draw</button>
-            <button class="btn danger" id="btnResign" title="Resign this game">🏳️ Resign</button>
+            <button type="button" class="btn" id="btnFlipBoard" title="Flip board perspective">🔄 Flip Board</button>
+            <button type="button" class="btn" id="btnHint" title="Show a suggested tactical move">💡 Hint</button>
+            <button type="button" class="btn" id="btnOfferDraw" title="Offer a draw to your opponent">🤝 Offer Draw</button>
+            <button type="button" class="btn danger" id="btnResign" title="Resign this game">🏳️ Resign</button>
           </div>
 
           <!-- Post-Game Rematch / Back Bar -->
           <div id="postGameActions" style="display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.4rem; border-top: 1px solid var(--border-color);" hidden>
-            <button class="btn primary" id="btnRematch">🔄 Play Again / Rematch</button>
-            <button class="btn" id="btnBackToLounge">🔙 Back to Lounge / Menu</button>
+            <button type="button" class="btn primary" id="btnRematch">🔄 Play Again / Rematch</button>
+            <button type="button" class="btn" id="btnBackToLounge">🔙 Back to Lobby / Menu</button>
           </div>
         </aside>
 
@@ -380,18 +379,17 @@
 
   <!-- Pawn Promotion Picker Modal -->
   <div class="modal-backdrop" id="promoModal" hidden>
-    <div class="modal-card">
-      <h2 style="margin: 0 0 0.25rem 0; font-size: 1.25rem;">👑 Promote Your Pawn</h2>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
+      <h2 id="promoTitle" style="margin: 0 0 0.25rem 0; font-size: 1.25rem;">👑 Promote Your Pawn</h2>
       <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">Choose a piece for pawn promotion:</p>
       <div class="promo-choices" id="promoChoices"></div>
     </div>
   </div>
 
-  <div class="toast" id="toast" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/chess-engine.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
-

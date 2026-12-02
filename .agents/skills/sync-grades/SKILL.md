@@ -1,6 +1,8 @@
 ---
-description: Synchronize student assignment grades to Google Classroom across all periods from home
+name: sync-grades
+description: Synchronize student assignment grades from Firestore to Google Classroom across all periods from home.
 ---
+
 # Sync Grades Workflow
 
 Use this workflow as part of your daily routine from home to automatically push student activity grades from Firestore to Google Classroom and return submissions for Aeries gradebook sync.

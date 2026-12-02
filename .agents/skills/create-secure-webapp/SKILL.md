@@ -1,3 +1,8 @@
+---
+name: create-secure-webapp
+description: Standardized process for creating new educational labs with secure Firebase Authentication and systematic progress tracking (Dual-Path Sync).
+---
+
 # Create Secure Webapp
 
 **Description:** Standardized process for creating new educational labs with secure Firebase Authentication and systematic progress tracking (Dual-Path Sync).

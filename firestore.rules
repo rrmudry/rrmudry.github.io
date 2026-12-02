@@ -249,6 +249,134 @@ service cloud.firestore {
       allow read: if isSchoolUser();
       allow write: if isAdmin();
     }
+
+    // 16. Open-Lobby Classroom Chess (chess/js/app.js)
+    // ===============================================================
+    // Assumed Data Model — Collection: chess_games/{gameId}
+    // ===============================================================
+    // Players sign in anonymously via an isolated named Firebase app (no school account, no PII).
+    // Fields:
+    //   - status: string ('waiting' | 'live' | 'done' | 'abandoned')
+    //   - host: map { uid: string (1..128), name: string (1..24) } (immutable)
+    //   - guest: null | map { uid: string (1..128), name: string (1..24) } (set once on join, immutable thereafter)
+    //   - uids: list (1..2 UID strings: [host.uid] while waiting, [host.uid, guest.uid] once joined)
+    //   - createdAt: int (> 0, immutable)
+    //   - updatedAt: int (>= 0)
+    //   - lastSeen: map
+    //   - round: int (1..10000)
+    //   - timeControlSec: int (0 | 180 | 300 | 600, immutable)
+    //   - timeLeftMs: map { w: number, b: number }
+    //   - white: null | map { uid, name }
+    //   - black: null | map { uid, name }
+    //   - turn: string ('w' | 'b')
+    //   - seq: int (0..500, equals moves.size())
+    //   - moves: list (0..500 entries)
+    //   - turnStartedAt, drawOfferBy, winner, outcome, reason, endedAt, leftBy: optional/nullable
+    // ===============================================================
+    function isChessPlayer(p) {
+      return p is map &&
+             p.keys().hasOnly(['uid', 'name']) &&
+             p.keys().hasAll(['uid', 'name']) &&
+             p.uid is string && p.uid.size() > 0 && p.uid.size() <= 128 &&
+             p.name is string && p.name.size() > 0 && p.name.size() <= 24;
+    }
+
+    function isValidChessGameFields(data) {
+      return data.keys().hasOnly([
+               'status', 'host', 'guest', 'uids', 'createdAt', 'updatedAt', 'lastSeen',
+               'round', 'timeControlSec', 'timeLeftMs', 'white', 'black', 'turn', 'seq',
+               'moves', 'turnStartedAt', 'drawOfferBy', 'winner', 'outcome', 'reason',
+               'endedAt', 'leftBy'
+             ]) &&
+             data.createdAt is int && data.createdAt > 0 &&
+             data.lastSeen is map &&
+             data.timeControlSec is int && data.timeControlSec in [0, 180, 300, 600] &&
+             (!('updatedAt' in data) || (data.updatedAt is int && data.updatedAt >= 0)) &&
+             (!('timeLeftMs' in data) || data.timeLeftMs == null || (data.timeLeftMs is map && data.timeLeftMs.keys().hasOnly(['w', 'b']))) &&
+             (!('turnStartedAt' in data) || data.turnStartedAt == null || (data.turnStartedAt is int && data.turnStartedAt >= 0)) &&
+             (!('drawOfferBy' in data) || data.drawOfferBy == null || data.drawOfferBy in ['w', 'b']) &&
+             (!('winner' in data) || data.winner == null || data.winner in ['w', 'b', 'draw']) &&
+             (!('outcome' in data) || data.outcome == null || (data.outcome is string && data.outcome.size() <= 40)) &&
+             (!('reason' in data) || data.reason == null || (data.reason is string && data.reason.size() <= 160)) &&
+             (!('endedAt' in data) || data.endedAt == null || (data.endedAt is int && data.endedAt >= 0)) &&
+             (!('leftBy' in data) || data.leftBy == null || data.leftBy in ['host', 'guest', 'player']);
+    }
+
+    match /chess_games/{gameId} {
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null &&
+                       isValidChessGameFields(request.resource.data) &&
+                       isChessPlayer(request.resource.data.host) &&
+                       request.resource.data.host.uid == request.auth.uid &&
+                       request.resource.data.uids == [request.auth.uid] &&
+                       request.resource.data.guest == null &&
+                       request.resource.data.white == null &&
+                       request.resource.data.black == null &&
+                       request.resource.data.status == 'waiting' &&
+                       request.resource.data.round == 1 &&
+                       request.resource.data.seq == 0 &&
+                       request.resource.data.turn == 'w' &&
+                       request.resource.data.moves is list &&
+                       request.resource.data.moves.size() == 0;
+
+      // Branch 1: Existing participant updating game (heartbeat, move, draw, finish, abandon, rematch)
+      allow update: if request.auth != null &&
+                       request.auth.uid in resource.data.uids &&
+                       isValidChessGameFields(request.resource.data) &&
+                       request.resource.data.host == resource.data.host &&
+                       request.resource.data.guest == resource.data.guest &&
+                       request.resource.data.uids == resource.data.uids &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       request.resource.data.timeControlSec == resource.data.timeControlSec &&
+                       request.resource.data.status in ['waiting', 'live', 'done', 'abandoned'] &&
+                       request.resource.data.turn in ['w', 'b'] &&
+                       request.resource.data.round is int &&
+                       request.resource.data.round >= 1 &&
+                       request.resource.data.round <= 10000 &&
+                       request.resource.data.moves is list &&
+                       request.resource.data.moves.size() <= 500 &&
+                       request.resource.data.seq is int &&
+                       request.resource.data.seq == request.resource.data.moves.size() &&
+                       (
+                         request.resource.data.status == 'waiting' ||
+                         (
+                           isChessPlayer(request.resource.data.white) &&
+                           isChessPlayer(request.resource.data.black) &&
+                           request.resource.data.white.uid in resource.data.uids &&
+                           request.resource.data.black.uid in resource.data.uids &&
+                           request.resource.data.white.uid != request.resource.data.black.uid
+                         )
+                       );
+
+      // Branch 2: Guest joining an open waiting seat
+      allow update: if request.auth != null &&
+                       resource.data.status == 'waiting' &&
+                       resource.data.guest == null &&
+                       request.auth.uid != resource.data.host.uid &&
+                       isValidChessGameFields(request.resource.data) &&
+                       request.resource.data.host == resource.data.host &&
+                       isChessPlayer(request.resource.data.guest) &&
+                       request.resource.data.guest.uid == request.auth.uid &&
+                       request.resource.data.uids == [resource.data.host.uid, request.auth.uid] &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       request.resource.data.timeControlSec == resource.data.timeControlSec &&
+                       request.resource.data.status == 'live' &&
+                       request.resource.data.round == 1 &&
+                       request.resource.data.seq == 0 &&
+                       request.resource.data.turn == 'w' &&
+                       request.resource.data.moves is list &&
+                       request.resource.data.moves.size() == 0 &&
+                       isChessPlayer(request.resource.data.white) &&
+                       isChessPlayer(request.resource.data.black) &&
+                       request.resource.data.white.uid != request.resource.data.black.uid &&
+                       request.resource.data.white.uid in [resource.data.host.uid, request.auth.uid] &&
+                       request.resource.data.black.uid in [resource.data.host.uid, request.auth.uid];
+
+      allow delete: if request.auth != null &&
+                       request.auth.uid == resource.data.host.uid &&
+                       resource.data.status == 'waiting';
+    }
   }
 }
 

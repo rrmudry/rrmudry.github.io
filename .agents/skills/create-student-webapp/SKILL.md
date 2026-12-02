@@ -1,6 +1,8 @@
 ---
-description: Guidelines and checklist for creating new student-facing interactive webapps and unit dashboards with automatic NGSS standards alignment
+name: create-student-webapp
+description: Guidelines and checklist for creating new student-facing interactive webapps and unit dashboards with automatic NGSS standards alignment.
 ---
+
 # Student Webapp & Unit Creation Workflow
 
 Follow these requirements and code patterns whenever creating or modifying interactive student-facing web applications (e.g. physics labs, quizzes, simulations, dashboards) that submit scores to your database and align with standards.
@@ -216,4 +218,3 @@ npm run sync -- "Assignment Title"    # Sync a specific assignment
 ## 🎨 2D Character & Sprite Asset Generation
 When creating games, kinematics simulations, or interactive webapps requiring 2D characters with standing, walking, running, jumping, crawling, or crouching animations:
 - Use [Sprite Gen Studio](https://rrmudry.github.io/Sprite_Gen/) to generate customized pixel-art/vector sprite sheets, master animation atlases, and CSS/engine coordinates.
-

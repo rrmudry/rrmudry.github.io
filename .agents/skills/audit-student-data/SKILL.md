@@ -1,5 +1,6 @@
 ---
-description: Audit student lab submissions, detect unphysical or bogus data, and generate a 2-page report with in-class teacher intervention protocols
+name: audit-student-data
+description: Audit student lab submissions, detect unphysical or bogus data, and generate a 2-page report with in-class teacher intervention protocols.
 ---
 
 # Audit Student Data Workflow

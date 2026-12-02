@@ -1,6 +1,8 @@
 ---
-description: Perform daily lesson updates and deploy to GitHub
+name: daily-update
+description: Perform daily lesson updates with NGSS tagging and deploy changes to GitHub.
 ---
+
 # Daily Update Workflow
 
 Follow these steps each day to update your classroom site.
@@ -41,4 +43,3 @@ cd sync-classroom && npm run sync
 ```
 Or simply prompt the agent in chat:
 > **/sync-grades**
-
