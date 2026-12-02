@@ -6027,7 +6027,8 @@ const lessonsData = [
       "defaultDuration": 3
     },
     "links": {
-      "Interactive: Potential Energy Practice": "Unit_3/pe_practice/index.html"
+      "Interactive: Potential Energy Practice": "Unit_3/pe_practice/index.html",
+      "Potential Energy Study Sheet (PDF)": "Unit_3/worksheets/Potential_Energy_Study_Sheet.pdf"
     },
     "assignments": [
       {
@@ -6040,7 +6041,14 @@ const lessonsData = [
         "status": "active"
       }
     ],
-    "resources": []
+    "resources": [
+      {
+        "title": "Potential Energy Study Sheet (PDF)",
+        "url": "Unit_3/worksheets/Potential_Energy_Study_Sheet.pdf",
+        "typeLabel": "Study Sheet / Reference",
+        "description": "1-page quick reference covering PE<sub>g</sub> = m · g · h (linear graph & slope), PE<sub>s</sub> = 0.5 · k · x² (quadratic graph & cm → m conversion), F vs. x triangle area, and spring launch energy transfer (g = 10 m/s²)."
+      }
+    ]
   },
   {
     "day": 9,
