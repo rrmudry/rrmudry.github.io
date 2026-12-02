@@ -6021,6 +6021,8 @@ const lessonsData = [
     "bellRinger": {
       "type": "free_response",
       "promptQuestion": "Look at your Day 7 Hooke's Law triangle graph for k = 100 N/m stretched 0.20 m (peak force = 20 N). What is the area of that triangle, and what energy is stored?",
+      "phenomenonImageUrl": "https://rrmudry.github.io/assets/images/hookes_law_bellringer_k100.svg",
+      "phenomenonDesc": "Force vs. Stretch (k = 100 N/m) triangle graph from x = 0 to x = 0.20 m (peak F = 20 N).",
       "explanation": "Triangle area = ½ · base · height = ½ · (0.20 m) · (20 N) = 2.0 J. Using PE_s = ½ · k · x² = ½ · 100 · (0.20)² also gives 2.0 J.",
       "defaultDuration": 3
     },
