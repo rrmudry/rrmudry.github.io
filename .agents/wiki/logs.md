@@ -3,6 +3,12 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-02 — Rec-IGNITION Collectible Zine Thermal Stickers
+**Files Updated**: `admin/Rec-ignition/rec-ignition.html`.
+**Notes**:
+- Redesigned 2" × 29mm Brother QL-710W monochrome thermal stickers from plain emoji + generic text into a **Collectible Zine Mix**: 12 crisp black-and-white hand-crafted SVG ink doodles (`S1#01`–`S1#12`, e.g., Goggled Cat, Turbo Snail, Space Duck, Crowned Frog, Cool Newton Apple, Buff Potato, Wizard Owl, Victory Raccoon, Abduction UFO, Rocket Pup, Chill Cactus, Cookin' Toaster), 4 rotating monochrome frames (Official Rubber Stamp, Admit-One Ticket Stub, Caution Hazard Label, Indie Zine Burst), witty rotating quip pools per trigger, badge-first layout with activity & date tucked in fine print, collectible serial + rarity tags (`SERIES 1`, `★ UNCOMMON`, `★★ RARE`, `✦ LEGENDARY`), and a persistent `🎲 Shuffle` button on every card.
+- Switched `.label` layout to `em`-proportional scaling (`print-color-adjust: exact`) so the 1.25× on-screen preview and 2" × 29mm thermal print match 1:1.
+
 ## 2026-12-02 — Potential Energy Practice (`Unit_3/pe_practice`) Retry Lockout Fix
 **Patterns Updated**: `pe-practice-studio.md`.
 **Files Updated**: `Unit_3/pe_practice/js/app-parts.js`, `Unit_3/pe_practice/js/app-core.js`, `Unit_3/pe_practice/index.html`.
@@ -2021,3 +2027,8 @@ Append-only log tracking pattern changes across recent sessions.
 - Created Unit 3 Day 7 hands-on data-gathering & analysis webapp (`unit3_day7_hookes_law_lab`) tailored for Size #18 rubber bands, cm rulers, and `0–5 N` / `0–10 N` / `0–20 N` spring scales, modeled on `work_studio` and `pe_studio`.
 - Built companion teacher monitor (`admin/hookes_law_lab_monitor.html`), added `unit3_day7_hookes_law_lab` to `admin/sprint_progress_3d.html`, updated Unit 3 Day 7 in `assets/lessons-data.js` and `Unit_3/outline.md`, and added `patterns/hookes-law-lab.md`.
 - Switched `Unit_3/hookes_law_lab/` from pull-to-stretch to pull-to-safe-force (`0.5–2.5 N` for 1 band, `1.0–3.0 N` for 2 bands, `3.0 N` for 3-band test) and measure stretch on the ruler, preventing snapped Size #18 bands while preserving 3-tier differentiation and `F` (y) vs. `x` (x) graphing.
+
+### 2026-12-02 — Observation Package (Thu Dec 10, Period 5) & Graph-First Bell-Ringer Policy
+- **Updated `.agents/wiki/patterns/bell-ringer-config.md`**: Added the **Graph-First & Data-Analysis Bell-Ringer Standard** (standing policy requiring clean `640×420` high-contrast SVG graphs/data tables + quantitative data-interpretation questions on Week 3 and all future Bell-Ringers).
+- **Created 5 Week 3 Bell-Ringer SVG Graphs** (`assets/images/u3_d11_ke_vs_speed_bellringer.svg` through `u3_d15_ideal_vs_actual_pe_bellringer.svg`).
+- **Built `Unit_3/jumpeez_lab/`** (`unit3_day14_jumpeez_lab`), **`admin/jumpeez_lab_monitor.html`**, **`Unit_3/worksheets/Jumpeez_Energy_Lab_Sheet.pdf`**, and **`tests/jumpeezLab.test.js`** (6/6 passing) for the Thursday, Dec 10 Period 5 observation (CSTP 1.5 & 3.5).
