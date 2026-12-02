@@ -28,3 +28,12 @@ In `chess/js/mock-firebase.js` (`?mock=1&user=NAME`), `DocRef.update()` must app
 ### 4. Chromebook Viewport Height Fit & Non-Destructive Square Selection
 - Constrain `.board-frame` with `max-width: min(520px, max(280px, calc(100vh - 13.5rem)))` so the top player bar, 8×8 board, and bottom player bar fit cleanly inside a 1366×768 Chromebook viewport without vertical scrolling.
 - When selecting or dragging a square (`selectSquare`), update `.selected`, `.legal-move`, and `.legal-capture` classes in-place (`updateBoardSelectionClasses()`) rather than rebuilding `boardGrid.innerHTML` mid-click/drag.
+
+### 5. iOS Safari Compatibility: Zero-IndexedDB Auth & Long-Polling Firestore Bridge
+- Firebase `*-compat.js` SDKs default Auth persistence to `indexedDBLocalPersistence` (without an override API) and Firestore to persistent WebChannel streaming. On iOS Safari/WebKit, background-suspended tabs or ITP storage locks frequently stall `indexedDB.open('firebaseLocalStorageDb')` or HTTP/2 streams indefinitely, freezing the Online Match Lobby spinner (`Connecting to online lobby…`).
+- **Solution (`chess/js/firebase-bridge.js`)**: Load modular Firebase v10.14.1 (`firebase-app.js`, `firebase-auth.js`, `firebase-firestore.js`) as an ES module exposing a `window.firebase` compat facade:
+  - Neutralize `@firebase/app`'s internal `heartbeat` provider (`mApp.container.getProvider('heartbeat').instances.set('[DEFAULT]', noopHb)`) before Auth/Firestore init so `HeartbeatStorageImpl.runIndexedDBEnvironmentCheck()` never calls `indexedDB.open` or stalls `signInAnonymously()` on WebKit IndexedDB locks.
+  - `initializeAuth(app, { persistence: [browserLocalPersistence, browserSessionPersistence, inMemoryPersistence] })` (zero IndexedDB).
+  - `initializeFirestore(app, { localCache: memoryLocalCache(), ... })` using `{ experimentalForceLongPolling: true, useFetchStreams: false }` on Apple WebKit (`iPad|iPhone|iPod`, iPadOS desktop-mode Macintosh, or Safari excluding `CriOS`/`FxiOS`/`EdgiOS`), and `{ experimentalAutoDetectLongPolling: true }` elsewhere (note: those two polling flags are mutually exclusive in 10.14.1).
+  - Wrap `onAuthStateChanged` and `signInAnonymously` in `chess/js/app.js` with `withTimeout` + TDZ-safe listener cleanup so Safari can never leave the UI hung without a visible retry/diagnostic state.
+  - Wrap `chess/js/audio.js` initial `localStorage.getItem` read in `try/catch` and cache-bust local assets (`?v=...`) when shipping HTML + JS updates together.

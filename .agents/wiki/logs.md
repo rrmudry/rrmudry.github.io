@@ -3,6 +3,13 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-01 — Classroom Chess Arena (`chess/`) iOS Safari Online Lobby Fix
+**Patterns Updated**: `classroom-chess-arena.md`.
+**Files Added/Updated**: `chess/js/firebase-bridge.js`, `chess/index.html`, `chess/js/app.js`, `chess/js/audio.js`, `partials/footer.html`.
+**Notes**:
+- Replaced Firebase `10.8.0` compat `<script>` tags with modular Firebase `10.14.1` (`chess/js/firebase-bridge.js`) exposing a `window.firebase` compat facade configured with zero IndexedDB (`initializeAuth` using `browserLocalPersistence` → `browserSessionPersistence` → `inMemoryPersistence`, `initializeFirestore` using `memoryLocalCache()`), plus `experimentalForceLongPolling: true, useFetchStreams: false` on Apple WebKit (`experimentalAutoDetectLongPolling: true` elsewhere).
+- Added `withTimeout` wrappers and TDZ-safe `onAuthStateChanged` cleanup in `chess/js/app.js`, surfaced visible error codes in `openGamesList`/`liveMatchesList`, wrapped `chess/js/audio.js` `localStorage.getItem` in `try/catch`, and cache-busted local assets (`?v=20261201-ios`).
+
 ## 2026-12-01 — Terminal Velocity Lab (`skydiving-game/`) Full Rebuild
 **Patterns Followed**: `student-app-standards.md`, `tradeoff-lab.md`, `cast-aligned-webapp-design.md`, `classroom-projection-and-high-contrast-theming.md`, `firebase-auth-gotchas.md`.
 **Patterns Added**: `terminal-velocity-lab.md`.

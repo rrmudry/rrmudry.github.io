@@ -376,12 +376,30 @@
   // ------------------------------------------------------------------
   // Isolated Anonymous Firebase App ('chess')
   // ------------------------------------------------------------------
+  function withTimeout(promise, ms, label) {
+    let timer = null;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        const err = new Error(label || 'Request timed out.');
+        err.code = 'timeout';
+        reject(err);
+      }, ms);
+    });
+    return Promise.race([
+      Promise.resolve(promise).finally(() => clearTimeout(timer)),
+      timeout
+    ]);
+  }
+
   function getFriendlyAuthError(err) {
     const code = String((err && err.code) || '');
+    const msg = String((err && err.message) || '');
+    const tag = (code || msg).replace(/\s+/g, ' ').trim().slice(0, 60);
+    const suffix = tag ? ` (${tag})` : '';
     if (/admin-restricted|operation-not-allowed/.test(code)) {
-      return 'Guest sign-in is currently turned off for this site. Enable Anonymous Auth in Firebase Console.';
+      return 'Guest sign-in is currently turned off for this site. Enable Anonymous Auth in Firebase Console.' + suffix;
     }
-    return 'Could not reach the game server. Check your internet connection and try again.';
+    return 'Could not reach the game server. Check your internet connection and try again.' + suffix;
   }
 
   async function ensureOnlineReady() {
@@ -389,6 +407,9 @@
     if (onlineInitPromise) return onlineInitPromise;
 
     onlineInitPromise = (async () => {
+      if (typeof firebase === 'undefined' && window.__chessFirebaseReady) {
+        await withTimeout(window.__chessFirebaseReady, 12000, 'Firebase SDK timed out.');
+      }
       if (typeof firebase === 'undefined') {
         throw new Error('Firebase SDK did not load.');
       }
@@ -397,14 +418,30 @@
       db = app.firestore();
       auth = app.auth();
 
-      let user = await new Promise((resolve) => {
-        const off = auth.onAuthStateChanged((u) => {
-          off();
-          resolve(u);
-        });
+      let user = auth.currentUser || await new Promise((resolve) => {
+        let off = null;
+        let settled = false;
+        const finish = (u) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (off) {
+            try { off(); } catch (e) {}
+          } else {
+            Promise.resolve().then(() => {
+              if (off) { try { off(); } catch (e) {} }
+            });
+          }
+          resolve(u || null);
+        };
+        const timer = setTimeout(() => finish(auth.currentUser), 6000);
+        off = auth.onAuthStateChanged(
+          (u) => finish(u),
+          () => finish(auth.currentUser)
+        );
       });
       if (!user) {
-        const cred = await auth.signInAnonymously();
+        const cred = await withTimeout(auth.signInAnonymously(), 12000, 'Anonymous sign-in timed out.');
         user = cred && cred.user;
       }
       if (!user || !user.uid) {
@@ -477,7 +514,8 @@
       (err) => {
         console.warn('[Classroom Chess] Open games listener error:', err);
         if (el.openGamesList) {
-          el.openGamesList.innerHTML = `<li class="player-row empty-row">Could not load open games. Check connection.</li>`;
+          const detail = esc((err && (err.code || err.message)) || 'connection error');
+          el.openGamesList.innerHTML = `<li class="player-row empty-row">Could not load open games (${detail}).</li>`;
         }
       }
     );
@@ -489,6 +527,10 @@
       },
       (err) => {
         console.warn('[Classroom Chess] Live games listener error:', err);
+        if (el.liveMatchesList) {
+          const detail = esc((err && (err.code || err.message)) || 'connection error');
+          el.liveMatchesList.innerHTML = `<li class="player-row empty-row">Could not load live games (${detail}).</li>`;
+        }
       }
     );
 

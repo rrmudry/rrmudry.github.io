@@ -3,7 +3,10 @@
   'use strict';
 
   let ctx = null;
-  let muted = localStorage.getItem('chess_muted') === '1';
+  let muted = false;
+  try {
+    muted = localStorage.getItem('chess_muted') === '1';
+  } catch (e) {}
 
   function getCtx() {
     if (muted) return null;
