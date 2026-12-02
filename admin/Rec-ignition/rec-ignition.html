@@ -269,13 +269,22 @@
   .user-pill { font-size:12px; color:var(--muted); background:#fff; border:1px solid #ddd; padding:6px 10px; border-radius:99px; }
   @media print {
     @page { size: 2in 29mm; margin: 0; }
-    body { background:#fff; }
+    html, body { margin:0; padding:0; width:2in; height:29mm; background:#fff; overflow:hidden; }
     header, main, details, #authGate { display:none !important; }
-    #printArea { display:block; }
-    #printArea .label {
-      font-size:2.64mm;
+    /* Brother QL-710W on 29mm DK-2210 tape has a ~3mm unprintable margin on all 4 sides
+       (max printable height ~23mm). Center the sticker inside a 44.4mm x 22.6mm safe box. */
+    #printArea {
+      display:flex;
+      align-items:center;
+      justify-content:center;
       width:2in;
       height:29mm;
+      box-sizing:border-box;
+    }
+    #printArea .label {
+      font-size:2.05mm;
+      width:44.4mm;
+      height:22.6mm;
       border:none;
       border-radius:0;
       print-color-adjust:exact;
