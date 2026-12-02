@@ -386,22 +386,24 @@ const DEFAULT_CFG = {
     // The class apps don't agree on one save-time field, so all of these are read.
     timestamps: ["timestamp", "updated_at", "updatedAt", "submittedAt"]
   },
+  cfgVersion: 2,
   thresholds: {
-    classZ: 1.5,          // class standout: this many std devs above classmates who finished the same activity
-    personalPrior: 4,     // personal best: needs at least this many earlier finished activities
-    personalJumpPct: 15,  // personal best: at least this many percentage points above own average (15 = 1.5 out of 10)
-    streakDays: 5,        // streak: consecutive school days with saved work
+    classZ: 1.0,          // class standout: this many std devs above classmates who finished the same activity
+    perfectPct: 95,       // perfect score / mastery: finished a non-bell-ringer activity at this percent or better
+    personalPrior: 2,     // personal best: needs at least this many earlier finished activities
+    personalJumpPct: 10,  // personal best: at least this many percentage points above own average (10 = 1 out of 10)
+    streakDays: 3,        // streak: consecutive school days with saved work
     improveRecent: 2,     // big improvement: average of the last N finished activities...
-    improveBefore: 3,     // ...compared with the N before them
-    improvePct: 20,       // big improvement: in percentage points (20 = 2 out of 10); also used for Mastery Check retakes
-    persistAttempts: 3,   // persistence: this many Mastery Check attempts...
+    improveBefore: 2,     // ...compared with the N before them
+    improvePct: 15,       // big improvement: in percentage points (15 = 1.5 out of 10); also used for Mastery Check retakes
+    persistAttempts: 2,   // persistence: this many Mastery Check attempts...
     persistScore: 80,     // ...ending at this percent or better
-    speedZ: 1.2,          // speed of progress: std devs above classmates' pct/min pace
+    speedZ: 1.0,          // speed of progress: std devs above classmates' pct/min pace
     speedMinPct: 60,      // speed of progress: minimum score % reached (~all prep done)
     speedMinMinutes: 3    // speed of progress: minimum minutes to avoid 1-minute spikes
   },
   // One label per student per day. When several triggers fire at once, the first one in this list wins.
-  labelPriority: ["Personal best", "Big improvement", "Persistence", "Class standout", "Speed of progress", "Streak", "Assignment complete"],
+  labelPriority: ["Personal best", "Big improvement", "Persistence", "Perfect score", "Class standout", "Speed of progress", "Streak", "Assignment complete"],
   autoPrint: {
     maxPerHour: 20,       // safety cap so a data glitch can't empty the roll
     secondsBetween: 10,   // gap between labels in the queue
@@ -421,9 +423,12 @@ let cfg = DEFAULT_CFG;
 try {
   const saved = JSON.parse(localStorage.getItem("recig-cfg") || "{}");
   delete saved.allowedEmails; delete saved.allowedDomain; // older versions gated on these
+  const upgradeV2 = (saved.cfgVersion || 0) < DEFAULT_CFG.cfgVersion;
   cfg = { ...DEFAULT_CFG, ...saved,
+    cfgVersion: DEFAULT_CFG.cfgVersion,
     fields: { ...DEFAULT_CFG.fields, ...(saved.fields || {}) },
-    thresholds: { ...DEFAULT_CFG.thresholds, ...(saved.thresholds || {}) },
+    thresholds: upgradeV2 ? { ...DEFAULT_CFG.thresholds } : { ...DEFAULT_CFG.thresholds, ...(saved.thresholds || {}) },
+    labelPriority: upgradeV2 ? [...DEFAULT_CFG.labelPriority] : (Array.isArray(saved.labelPriority) ? saved.labelPriority : DEFAULT_CFG.labelPriority),
     autoPrint: { ...DEFAULT_CFG.autoPrint, ...(saved.autoPrint || {}) } };
   if (!Array.isArray(cfg.periodSchedule)) cfg.periodSchedule = DEFAULT_CFG.periodSchedule;
   if (!cfg.firebase?.apiKey) cfg.firebase = DEFAULT_CFG.firebase;
@@ -787,6 +792,10 @@ function detect(recs) {
       const rate = r.pct / r.minutes, z = (rate - mean(pool)) / (sd(pool) || 1);
       if (z >= speedZ) { add("Speed of progress", `Cruising through ${r.activity}!`, `${outOf(r.pct)} in ${Math.round(r.minutes)} min (${Math.round(rate)}%/min vs avg ${Math.round(mean(pool))}%/min)`, r.activity, { activity: r.activity }); break; }
     }
+    // Perfect score / mastery (all periods): finished a non-bell-ringer activity at 95%+
+    const perfCut = T.perfectPct ?? 95;
+    const perf = [...recent].reverse().find(r => r.pct >= perfCut && !/^bell_ringer_/i.test(r.activity));
+    if (perf) add("Perfect score", `Nailed ${perf.activity} with ${outOf(perf.pct)}!`, `${outOf(perf.pct)} mastery on ${perf.activity}`, perf.activity, { activity: perf.activity });
     // Conceptual Physics (Periods 1–3): recognize any recently completed assignment
     if (["1", "2", "3"].includes(classId)) {
       const comp = [...recent].reverse().find(r => !/^bell_ringer_/i.test(r.activity));
@@ -993,6 +1002,11 @@ const STICKER_BANK = {
     kickers: ["ON FIRE", "HEATER ALERT", "STREAK MONSTER", "UNSTOPPABLE"],
     quips: ["{s}-DAY HEATER!", "COOKIN' {s} DAYS STRAIGHT!", "UNSTOPPABLE FORCE!", "PERPETUAL MOTION ({s}D)!", "CAN'T STOP, WON'T STOP!", "STREAK MONSTER ({s}D)!"],
     doodles: [11, 0, 1, 3, 10]
+  },
+  "Perfect score": {
+    kickers: ["FLAWLESS", "MAX SCORE", "10/10 MASTERY", "CERTIFIED ACE"],
+    quips: ["FLAWLESS VICTORY!", "NOT A SINGLE MISS!", "MAXED OUT THE METER!", "ABSOLUTE PERFECTION!", "CERTIFIED 10/10!", "PHYSICS BOSS MODE!"],
+    doodles: [3, 4, 7, 6, 11]
   },
   "Assignment complete": {
     kickers: ["MISSION DONE", "OFFICIAL", "STAMPED", "ADMIT ONE"],
