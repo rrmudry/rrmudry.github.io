@@ -57,8 +57,8 @@
     flex-direction:column;
     justify-content:space-between;
     position:relative;
-    height:100%;
-    width:100%;
+    min-width:0;
+    min-height:0;
     box-sizing:border-box;
   }
   .label-top {
@@ -66,9 +66,9 @@
     align-items:center;
     justify-content:space-between;
     gap:.35em;
-    font-size:.76em;
-    font-weight:900;
-    letter-spacing:.05em;
+    font-size:.78em;
+    font-weight:800;
+    letter-spacing:.04em;
     text-transform:uppercase;
     line-height:1;
   }
@@ -77,13 +77,19 @@
     background:#fff;
     color:#000;
     border:.15em solid #000;
-    padding:.14em .42em;
+    padding:.14em .4em;
     border-radius:.2em;
+    white-space:nowrap;
+  }
+  .label-meta {
+    display:flex;
+    align-items:center;
+    gap:.3em;
     white-space:nowrap;
   }
   .label-serial {
     font-family:ui-monospace,Consolas,monospace;
-    font-weight:900;
+    font-weight:800;
     font-size:.95em;
     letter-spacing:.02em;
     white-space:nowrap;
@@ -94,11 +100,11 @@
     align-items:center;
     gap:.45em;
     min-height:0;
-    padding:.06em 0;
+    padding:.04em 0;
   }
   .label-art {
-    width:6.2em;
-    height:6.2em;
+    width:5.9em;
+    height:5.9em;
     flex:none;
     display:flex;
     align-items:center;
@@ -111,11 +117,11 @@
     display:flex;
     flex-direction:column;
     justify-content:center;
-    gap:.22em;
+    gap:.2em;
   }
   .label-name {
     font-size:1.0em;
-    font-weight:900;
+    font-weight:800;
     letter-spacing:.03em;
     text-transform:uppercase;
     line-height:1.05;
@@ -130,7 +136,7 @@
     color:#000;
   }
   .label-quip {
-    font-size:1.3em;
+    font-size:1.28em;
     font-weight:900;
     line-height:1.02;
     letter-spacing:-.02em;
@@ -145,11 +151,11 @@
     align-items:center;
     justify-content:space-between;
     gap:.35em;
-    font-size:.7em;
-    font-weight:800;
-    line-height:1.1;
+    font-size:.86em;
+    font-weight:700;
+    line-height:1.15;
     border-top:.12em solid #000;
-    padding-top:.18em;
+    padding-top:.16em;
     white-space:nowrap;
   }
   .label-act {
@@ -158,16 +164,21 @@
     min-width:0;
     flex:1;
   }
+  .label-date {
+    flex:none;
+    font-weight:700;
+  }
   .label-rarity {
     font-family:ui-monospace,Consolas,monospace;
-    font-weight:900;
+    font-weight:800;
+    font-size:.92em;
     flex:none;
   }
   .label-rarity.rare {
     background:#fff;
     color:#000;
     border:.14em solid #000;
-    padding:.04em .28em;
+    padding:.04em .26em;
     border-radius:.18em;
   }
 
@@ -231,16 +242,20 @@
     color:#000;
     border:.14em solid #000;
   }
-  .label.frame-caution .label-serial {
+  .label.frame-caution .label-meta {
     background:#fff;
     color:#000;
-    padding:.12em .3em;
+    padding:.1em .28em;
     border:.14em solid #000;
     border-radius:.16em;
   }
-  .label.frame-caution .label-body { padding:.08em .4em; }
+  .label.frame-caution .label-rarity.rare {
+    border:none;
+    padding:0;
+  }
+  .label.frame-caution .label-body { padding:.06em .4em; }
   .label.frame-caution .label-foot {
-    padding:.16em .4em .18em;
+    padding:.14em .4em .16em;
     border-top:.14em solid #000;
   }
 
@@ -272,7 +287,7 @@
     @page { size: 2in 29mm; margin: 0; }
     html, body { margin:0; padding:0; width:2in; height:29mm; background:#fff; overflow:hidden; }
     header, main, details, #authGate { display:none !important; }
-    /* Brother QL-710W on 29mm DK-2210 tape: safe printable box 47mm x 24.5mm centered in 2in x 29mm */
+    /* Brother QL-710W on 29mm DK-2210 tape: 44.4mm x 23.6mm safe box keeps all 4 borders unclipped */
     #printArea {
       display:flex;
       align-items:center;
@@ -282,9 +297,9 @@
       box-sizing:border-box;
     }
     #printArea .label {
-      font-size:2.24mm;
-      width:47mm;
-      height:24.5mm;
+      font-size:2.15mm;
+      width:44.4mm;
+      height:23.6mm;
       border:none;
       border-radius:0;
       print-color-adjust:exact;
@@ -1000,19 +1015,20 @@ function stickerSpec(c) {
   const rarity = roll < 5 ? { text: "✦ LEGEND", rare: true }
     : roll < 20 ? { text: "★ RARE", rare: true }
     : roll < 45 ? { text: "★ UNCOMMON", rare: false }
-    : { text: "SERIES 1", rare: false };
+    : { text: "", rare: false };
   const dateShort = new Date().toLocaleDateString(undefined, { month: "numeric", day: "numeric" });
-  const finePrint = `${c.activity || c.type} • ${dateShort}`;
-  return { doodle, frame, kicker, quip, rarity, finePrint };
+  const actName = c.activity || c.type;
+  return { doodle, frame, kicker, quip, rarity, actName, dateShort };
 }
 
 // ---------- UI + printing ----------
 const labelHTML = c => {
   const s = stickerSpec(c);
+  const rarHTML = s.rarity.text ? `<span class="label-rarity${s.rarity.rare ? " rare" : ""}">${esc(s.rarity.text)}</span>` : "";
   return `<div class="label ${s.frame}"><div class="label-inner">
     <div class="label-top">
       <span class="label-kicker">${esc(s.kicker)}</span>
-      <span class="label-serial">S1#${s.doodle.id}</span>
+      <span class="label-meta">${rarHTML}<span class="label-serial">S1#${s.doodle.id}</span></span>
     </div>
     <div class="label-body">
       <div class="label-art" aria-hidden="true">${s.doodle.svg}</div>
@@ -1022,8 +1038,8 @@ const labelHTML = c => {
       </div>
     </div>
     <div class="label-foot">
-      <span class="label-act">${esc(s.finePrint)}</span>
-      <span class="label-rarity${s.rarity.rare ? " rare" : ""}">${esc(s.rarity.text)}</span>
+      <span class="label-act">${esc(s.actName)}</span>
+      <span class="label-date">${esc(s.dateShort)}</span>
     </div>
   </div></div>`;
 };
