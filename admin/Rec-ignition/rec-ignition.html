@@ -615,12 +615,16 @@ function toRecord(d) {
   // "Finished" work: completed, or the Mastery Check has been taken. Apps that save neither field
   // only write when work is submitted, so their records count as finished.
   const settled = completed === true || quizHistory.length > 0 || (completed === undefined && !Array.isArray(x[F.quizHistory]));
+  const rawAct = String(x.assignmentTitle ?? x.activityId ?? d.ref.parent.parent?.id ?? "Activity");
+  const actId = String(d.ref.parent.parent?.id ?? "");
+  const activity = formatActivityName(rawAct);
+  const isBellRinger = /bell[\s_-]*ringer/i.test(rawAct) || /bell[\s_-]*ringer/i.test(actId) || /bell[\s_-]*ringer/i.test(activity);
   return {
     path: d.ref.path,
     studentId: String(x[F.studentId] ?? x.studentId ?? d.id),
     studentName: String(x[F.studentName] ?? x.studentName ?? x.displayName ?? "Student"),
     classId: x[F.classId] ?? x.period ?? "",
-    activity: formatActivityName(x.assignmentTitle ?? x.activityId ?? d.ref.parent.parent?.id ?? "Activity"),
+    activity, isBellRinger,
     pct, settled, quizHistory, minutes: Number(x.minutes ?? x.timeMinutes ?? 0) || 0, t
   };
 }
@@ -736,18 +740,18 @@ function detect(recs) {
   const recentCut = schoolDaysBack(2);
   const live = $("#source").value === "live";
   const byStudent = {}; recs.forEach(r => (byStudent[r.studentId] ||= []).push(r));
-  // Class comparisons use finished work only, so a classmate who is halfway through doesn't drag the average down.
-  const byAct = {}; recs.filter(r => r.settled).forEach(r => (byAct[r.activity] ||= []).push(r.pct));
+  // Class comparisons use finished non-bell-ringer work only, so halfway work or warm-ups don't skew averages.
+  const byAct = {}; recs.filter(r => r.settled && !r.isBellRinger).forEach(r => (byAct[r.activity] ||= []).push(r.pct));
   // Speed comparisons use any classmate with enough time & progress on the same activity.
   const minMins = T.speedMinMinutes ?? 3, minPct = T.speedMinPct ?? 60, speedZ = T.speedZ ?? 1.2;
   const speedByAct = {};
-  recs.filter(r => r.minutes >= minMins && r.pct >= 25).forEach(r => (speedByAct[r.activity] ||= []).push(r.pct / r.minutes));
+  recs.filter(r => !r.isBellRinger && r.minutes >= minMins && r.pct >= 25).forEach(r => (speedByAct[r.activity] ||= []).push(r.pct / r.minutes));
 
   for (const [sid, rs] of Object.entries(byStudent)) {
     rs.sort((a, b) => a.t - b.t);
     const name = rs[rs.length - 1].studentName;
     const classId = normPeriod(rs[rs.length - 1].classId);
-    const done = rs.filter(r => r.settled);
+    const done = rs.filter(r => r.settled && !r.isBellRinger);
     const latest = done[done.length - 1];
     const recent = done.filter(r => r.t >= recentCut);
     const add = (type, line, detail, key, meta = {}) => out.push({ sid, name, classId, type, line, detail, key: sid + "|" + type + "|" + key, ...meta });
@@ -787,18 +791,18 @@ function detect(recs) {
     const p = recent.find(r => r.quizHistory.length >= T.persistAttempts && r.quizHistory[r.quizHistory.length - 1] >= T.persistScore);
     if (p) add("Persistence", `Never gave up on ${p.activity}!`, `${p.quizHistory.length} Mastery Check tries → ${p.quizHistory[p.quizHistory.length - 1]}%`, p.activity, { activity: p.activity });
     // Speed of progress: strong points-per-minute pace vs classmates on the same activity (works before finishing)
-    for (const r of rs.filter(r => r.t >= recentCut && r.pct >= minPct && r.minutes >= minMins)) {
+    for (const r of rs.filter(r => !r.isBellRinger && r.t >= recentCut && r.pct >= minPct && r.minutes >= minMins)) {
       const pool = speedByAct[r.activity]; if (!pool || pool.length < 5) continue;
       const rate = r.pct / r.minutes, z = (rate - mean(pool)) / (sd(pool) || 1);
       if (z >= speedZ) { add("Speed of progress", `Cruising through ${r.activity}!`, `${outOf(r.pct)} in ${Math.round(r.minutes)} min (${Math.round(rate)}%/min vs avg ${Math.round(mean(pool))}%/min)`, r.activity, { activity: r.activity }); break; }
     }
     // Perfect score / mastery (all periods): finished a non-bell-ringer activity at 95%+
     const perfCut = T.perfectPct ?? 95;
-    const perf = [...recent].reverse().find(r => r.pct >= perfCut && !/^bell_ringer_/i.test(r.activity));
+    const perf = [...recent].reverse().find(r => r.pct >= perfCut);
     if (perf) add("Perfect score", `Nailed ${perf.activity} with ${outOf(perf.pct)}!`, `${outOf(perf.pct)} mastery on ${perf.activity}`, perf.activity, { activity: perf.activity });
     // Conceptual Physics (Periods 1–3): recognize any recently completed assignment
     if (["1", "2", "3"].includes(classId)) {
-      const comp = [...recent].reverse().find(r => !/^bell_ringer_/i.test(r.activity));
+      const comp = [...recent].reverse()[0];
       if (comp) add("Assignment complete", `Finished ${comp.activity}!`, `${outOf(comp.pct)} · Conceptual Physics`, comp.activity, { activity: comp.activity });
     }
   }
