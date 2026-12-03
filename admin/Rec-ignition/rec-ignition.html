@@ -460,10 +460,11 @@ const saveDismissed = () => { try { localStorage.setItem("recig-dismissed", JSON
 // document only knows its latest save time. Live mode remembers which days it has seen each
 // student save, so streaks build up from the day the tool starts running.
 let seenDays = {};
-try { seenDays = JSON.parse(localStorage.getItem("recig-days") || "{}"); } catch {}
+try { seenDays = JSON.parse(localStorage.getItem("recig-days-v2") || "{}"); } catch {}
 function rememberDays(recs) {
   const cutoff = Date.now() - cfg.lookbackDays * 864e5;
   for (const r of recs) {
+    if (r.isBellRinger) continue;
     const list = seenDays[r.studentId] ||= [];
     const k = dayKey(r.t);
     if (r.t >= cutoff && !list.includes(k)) list.push(k);
@@ -472,7 +473,7 @@ function rememberDays(recs) {
     seenDays[sid] = list.filter(k => new Date(k).getTime() >= cutoff);
     if (!seenDays[sid].length) delete seenDays[sid];
   }
-  try { localStorage.setItem("recig-days", JSON.stringify(seenDays)); } catch {}
+  try { localStorage.setItem("recig-days-v2", JSON.stringify(seenDays)); } catch {}
 }
 
 // ---------- Sample data ----------
@@ -769,13 +770,14 @@ function detect(recs) {
       if (prior.length >= T.personalPrior && (latest.pct > topPrior || (latest.pct === 100 && topPrior === 100)) && latest.pct - mean(prior) >= T.personalJumpPct)
         add("Personal best", `New personal best in ${latest.activity}!`, `${outOf(latest.pct)} (your avg ${outOf(mean(prior))})`, latest.activity, { activity: latest.activity });
     }
-    // Streak: any saved work counts, finished or not
-    const dayset = new Set(rs.map(r => dayKey(r.t)));
+    // Streak: non-bell-ringer saved work counts, finished or not
+    const dayset = new Set(rs.filter(r => !r.isBellRinger).map(r => dayKey(r.t)));
     if (live) (seenDays[sid] || []).forEach(k => dayset.add(k));
     const days = [...dayset].map(d => new Date(d).getTime()).sort((a, b) => b - a);
     let streak = 0, cursor = startOfDay(Date.now());
-    for (const d of days) { if (schoolDaysBetween(d, cursor) <= 1) { streak++; cursor = d; } else break; }
-    if (streak >= T.streakDays) add("Streak", `${streak}-day learning streak!`, `Worked ${streak} days in a row`, "streak" + Math.floor(streak / T.streakDays), { activity: `${streak}-Day Streak`, streak });
+    const streakDates = [];
+    for (const d of days) { if (schoolDaysBetween(d, cursor) <= 1) { streak++; cursor = d; streakDates.push(new Date(d).toLocaleDateString(undefined, { month: "numeric", day: "numeric" })); } else break; }
+    if (streak >= T.streakDays) add("Streak", `${streak}-day learning streak!`, `Worked ${streak} days in a row (${streakDates.reverse().join(", ")})`, "streak" + Math.floor(streak / T.streakDays), { activity: `${streak}-Day Streak`, streak });
     // Big improvement: across finished activities, or across Mastery Check retakes on one activity
     const nR = T.improveRecent, nB = T.improveBefore;
     let improved = false;
