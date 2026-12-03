@@ -322,9 +322,9 @@ async function fetchAssignmentScores(assignmentId, rosterMap) {
           if (labObj.answered !== undefined || labObj.currentLevel !== undefined || isSpeedCalc) {
             seenIds.add(sId);
             const rosterInfo = rosterMap.get(sId) || {};
-            const rawPeriod = (data.class_period !== undefined && data.class_period !== null && data.class_period !== 'N/A' && data.class_period !== '')
-              ? data.class_period
-              : (rosterInfo.period !== undefined && rosterInfo.period !== null && rosterInfo.period !== 'N/A' && rosterInfo.period !== '' ? rosterInfo.period : '---');
+            const rawPeriod = (rosterInfo.period !== undefined && rosterInfo.period !== null && rosterInfo.period !== 'N/A' && rosterInfo.period !== '')
+              ? rosterInfo.period
+              : (data.class_period !== undefined && data.class_period !== null && data.class_period !== 'N/A' && data.class_period !== '' ? data.class_period : '---');
             const cleanPeriod = (rawPeriod !== undefined && rawPeriod !== null && rawPeriod !== '') ? String(rawPeriod) : '---';
 
             const isCompleted = !!(labObj.completed !== undefined ? labObj.completed : data.completed);
@@ -383,9 +383,9 @@ async function fetchAssignmentScores(assignmentId, rosterMap) {
           if (!seenIds.has(sId)) {
             seenIds.add(sId);
             const rosterInfo = rosterMap.get(sId) || {};
-            const rawPeriod = (data.class_period !== undefined && data.class_period !== null && data.class_period !== 'N/A' && data.class_period !== '')
-              ? data.class_period
-              : (rosterInfo.period !== undefined && rosterInfo.period !== null && rosterInfo.period !== 'N/A' && rosterInfo.period !== '' ? rosterInfo.period : '---');
+            const rawPeriod = (rosterInfo.period !== undefined && rosterInfo.period !== null && rosterInfo.period !== 'N/A' && rosterInfo.period !== '')
+              ? rosterInfo.period
+              : (data.class_period !== undefined && data.class_period !== null && data.class_period !== 'N/A' && data.class_period !== '' ? data.class_period : '---');
             const cleanPeriod = (rawPeriod !== undefined && rawPeriod !== null && rawPeriod !== '') ? String(rawPeriod) : '---';
 
             let rawPct = 0;
@@ -433,9 +433,9 @@ async function fetchAssignmentScores(assignmentId, rosterMap) {
             if (!seenIds.has(sId)) {
               seenIds.add(sId);
               const rosterInfo = rosterMap.get(sId) || {};
-              const rawPeriod = (g.period !== undefined && g.period !== null && g.period !== 'N/A' && g.period !== '')
-                ? g.period
-                : (rosterInfo.period !== undefined && rosterInfo.period !== null && rosterInfo.period !== 'N/A' && rosterInfo.period !== '' ? rosterInfo.period : '---');
+              const rawPeriod = (rosterInfo.period !== undefined && rosterInfo.period !== null && rosterInfo.period !== 'N/A' && rosterInfo.period !== '')
+                ? rosterInfo.period
+                : (g.period !== undefined && g.period !== null && g.period !== 'N/A' && g.period !== '' ? g.period : '---');
               const cleanPeriod = (rawPeriod !== undefined && rawPeriod !== null && rawPeriod !== '') ? String(rawPeriod) : '---';
 
               let rawPct = 0;
@@ -765,9 +765,23 @@ async function syncAssignment({
 
       const email = (student.email || '').toLowerCase().trim();
       const sId = student.studentId;
-      const lookupKey = classroomStudentMap.get(email) || 
-                        classroomStudentMap.get(`${sId}@orangeusd.org`) || 
-                        email;
+      const lowerName = (student.name || '').toLowerCase().trim();
+
+      // Skip teacher test accounts
+      if (sId === 'rmudry' || email === 'rmudry@orangeusd.org') {
+        continue;
+      }
+
+      const enrolledUid = classroomStudentMap.get(email) ||
+                          classroomStudentMap.get(`${sId}@orangeusd.org`) ||
+                          (lowerName ? classroomStudentMap.get(lowerName) : null);
+
+      // Skip students who are not enrolled in this Classroom section (e.g. dropped/transferred)
+      if (classroomStudentMap.size > 0 && !enrolledUid) {
+        continue;
+      }
+
+      const lookupKey = enrolledUid || email;
 
       // Find cached submission
       let sub = submissionsByUserId.get(lookupKey);
