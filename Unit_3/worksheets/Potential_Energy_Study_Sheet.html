@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Potential Energy Study Sheet — PEg &amp; PEs</title>
+<title>Potential Energy Study Sheet &amp; Practice — PEg &amp; PEs</title>
 <style>
   @page {
     size: letter portrait;
-    margin: 0.38in 0.45in;
+    margin: 0.36in 0.42in;
   }
   * {
     box-sizing: border-box;
@@ -15,8 +15,8 @@
   }
   html, body {
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 9.5pt;
-    line-height: 1.28;
+    font-size: 9.2pt;
+    line-height: 1.26;
     color: #000000;
     background: #ffffff;
     font-variant-numeric: normal;
@@ -25,17 +25,21 @@
     print-color-adjust: exact;
   }
   .page {
-    width: 7.6in;
+    width: 7.66in;
     margin: 0 auto;
     background: #ffffff;
+  }
+  .page-break {
+    page-break-before: always;
+    break-before: page;
   }
 
   /* Header */
   .meta-line {
     display: flex;
     justify-content: space-between;
-    font-size: 9.5pt;
-    margin-bottom: 4px;
+    font-size: 9.2pt;
+    margin-bottom: 3px;
   }
   .title-row {
     display: flex;
@@ -43,17 +47,29 @@
     align-items: baseline;
     border-top: 2px solid #000000;
     border-bottom: 1px solid #000000;
-    padding: 4px 0 3px 0;
-    margin-bottom: 8px;
+    padding: 3px 0 2px 0;
+    margin-bottom: 6px;
   }
   h1 {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 18pt;
+    font-size: 16.5pt;
     font-weight: bold;
     letter-spacing: 0.2px;
   }
   .subtitle {
-    font-size: 9.5pt;
+    font-size: 9pt;
+    font-weight: bold;
+  }
+
+  /* Compact Running Header for Page 2 */
+  .running-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1.5px solid #000000;
+    padding-bottom: 3px;
+    margin-bottom: 7px;
+    font-size: 8.8pt;
     font-weight: bold;
   }
 
@@ -61,24 +77,24 @@
   .section-box {
     border: 1.5px solid #000000;
     border-radius: 6px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     overflow: hidden;
     page-break-inside: avoid;
   }
   .section-head {
     background: #ebebeb;
     border-bottom: 1.25px solid #000000;
-    padding: 4px 10px;
+    padding: 3px 9px;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
   }
   .section-head h2 {
-    font-size: 11.5pt;
+    font-size: 10.8pt;
     font-weight: bold;
   }
   .section-tag {
-    font-size: 8.8pt;
+    font-size: 8.3pt;
     font-weight: bold;
     border: 1px solid #000000;
     background: #ffffff;
@@ -86,26 +102,26 @@
     border-radius: 10px;
   }
 
-  /* 3-Column Row: Scenario | Formula & Worked Example | Graph */
+  /* 3-Column Reference Row */
   .three-col {
     display: grid;
-    grid-template-columns: 2.05in 2.65in 1fr;
+    grid-template-columns: 1.98in 2.66in 1fr;
     gap: 0;
   }
   .col {
-    padding: 7px 8px;
+    padding: 5px 7px;
     border-right: 1px solid #888888;
   }
   .col:last-child {
     border-right: none;
   }
   .col-label {
-    font-size: 8.2pt;
+    font-size: 8pt;
     font-weight: bold;
     letter-spacing: 0.2px;
     border-bottom: 1px solid #cccccc;
     padding-bottom: 2px;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
   }
 
   /* Formula & Stacked Math */
@@ -114,25 +130,25 @@
     background: #f4f4f4;
     border-radius: 4px;
     text-align: center;
-    padding: 4px 6px;
-    font-size: 12pt;
+    padding: 3px 5px;
+    font-size: 11.2pt;
     font-weight: bold;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     white-space: nowrap;
   }
   .key-line {
-    font-size: 8.4pt;
-    margin-bottom: 5px;
-    line-height: 1.32;
+    font-size: 8.1pt;
+    margin-bottom: 4px;
+    line-height: 1.28;
   }
   .work-box {
     border-left: 2.5px solid #000000;
     background: #fafafa;
-    padding: 4px 6px;
-    margin-bottom: 5px;
+    padding: 3px 6px;
+    margin-bottom: 4px;
     font-family: "Courier New", Consolas, monospace;
-    font-size: 8.3pt;
-    line-height: 1.44;
+    font-size: 8pt;
+    line-height: 1.38;
     white-space: nowrap;
   }
   .work-box .ans {
@@ -140,20 +156,68 @@
     text-decoration: underline;
   }
   .solve-for {
-    font-size: 8.3pt;
-    line-height: 1.35;
-    margin-bottom: 4px;
+    font-size: 8pt;
+    line-height: 1.32;
+    margin-bottom: 3px;
   }
   .pattern-bar {
     border: 1px dashed #000000;
     background: #f2f2f2;
-    padding: 3px 6px;
-    font-size: 8.4pt;
+    padding: 2px 5px;
+    font-size: 8pt;
     font-weight: bold;
     border-radius: 4px;
   }
 
-  /* Bottom 2-Column Tricks Strip */
+  /* Practice Strip directly below each section */
+  .practice-band {
+    border-top: 1.5px solid #000000;
+  }
+  .practice-head {
+    background: #f4f4f4;
+    border-bottom: 1px solid #888888;
+    padding: 2.5px 9px;
+    font-size: 8.4pt;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+  }
+  .practice-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .p-cell {
+    padding: 5px 7px;
+    border-right: 1px solid #000000;
+    min-height: 1.48in;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .p-cell.tall {
+    min-height: 2.05in;
+  }
+  .p-cell:last-child {
+    border-right: none;
+  }
+  .p-prompt {
+    font-size: 8.5pt;
+    line-height: 1.24;
+  }
+  .p-num {
+    font-weight: bold;
+    margin-right: 3px;
+  }
+  .p-ans-line {
+    font-size: 8.2pt;
+    font-weight: bold;
+    text-align: right;
+    color: #222222;
+    margin-top: 4px;
+  }
+
+  /* Section 3 2-col */
   .two-col {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -167,11 +231,43 @@
   }
   .bullet-list {
     padding-left: 14px;
-    font-size: 8.6pt;
-    line-height: 1.35;
+    font-size: 8.4pt;
+    line-height: 1.32;
   }
   .bullet-list li {
     margin-bottom: 4px;
+  }
+
+  /* Q10 Plotting Box on Page 2 */
+  .plot-layout {
+    display: grid;
+    grid-template-columns: 2.55in 1fr;
+    gap: 14px;
+    padding: 8px 10px;
+    align-items: center;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.8pt;
+    margin: 6px 0 8px;
+  }
+  .data-table th, .data-table td {
+    border: 1px solid #000000;
+    padding: 4px 6px;
+    text-align: center;
+  }
+  .data-table th {
+    background: #ebebeb;
+    font-weight: bold;
+  }
+  .plot-tips {
+    font-size: 8.4pt;
+    line-height: 1.35;
+    padding-left: 14px;
+  }
+  .plot-tips li {
+    margin-bottom: 3px;
   }
 
   /* SVG helpers */
@@ -181,12 +277,40 @@
     height: auto;
   }
 
+  /* Review Key Callout Footer */
+  .review-strip {
+    border: 1.25px dashed #000000;
+    background: #f8f8f8;
+    border-radius: 5px;
+    padding: 6px 10px;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 8.5pt;
+  }
+  .review-qr {
+    width: 0.82in;
+    height: 0.82in;
+    flex-shrink: 0;
+    border: 1px solid #000000;
+    background: #ffffff;
+    padding: 2px;
+  }
+  .review-url {
+    font-family: "Courier New", Consolas, monospace;
+    font-weight: bold;
+    font-size: 8.3pt;
+    margin-top: 3px;
+  }
+
   .footer {
     display: flex;
     justify-content: space-between;
-    font-size: 8.3pt;
+    font-size: 8.1pt;
     color: #222222;
-    margin-top: 2px;
+    margin-top: 4px;
   }
 
   @media screen {
@@ -195,78 +319,68 @@
       padding: 18px;
     }
     .page {
-      padding: 0.38in 0.45in;
+      padding: 0.36in 0.42in;
       width: 8.5in;
       box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+      margin-bottom: 20px;
     }
   }
 </style>
 </head>
 <body>
+
+<!-- ======================================================================= -->
+<!-- PAGE 1: SECTIONS 1 & 2 + PRACTICE Q1–Q6                                 -->
+<!-- ======================================================================= -->
 <div class="page">
 
-  <!-- Header -->
   <div class="meta-line">
     <span>Name: ____________________________________</span>
     <span>Date: _______________</span>
     <span>Period: ________</span>
   </div>
   <div class="title-row">
-    <h1>Potential Energy Study Sheet</h1>
+    <h1>Potential Energy Study Sheet &amp; Practice</h1>
     <div class="subtitle">Gravitational (PE<sub>g</sub>) &amp; Elastic (PE<sub>s</sub>) &nbsp;•&nbsp; Use g = 10 m/s²</div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- SECTION 1: GRAVITATIONAL POTENTIAL ENERGY                             -->
-  <!-- ===================================================================== -->
+  <!-- SECTION 1: GRAVITATIONAL POTENTIAL ENERGY -->
   <div class="section-box">
     <div class="section-head">
       <h2>1. Gravitational Potential Energy (PE<sub>g</sub>) — Lifting an Object</h2>
       <span class="section-tag">Straight Line (Linear)</span>
     </div>
     <div class="three-col">
-
-      <!-- Col 1: Scenario Picture -->
       <div class="col">
         <div class="col-label">Example Scenario</div>
-        <svg viewBox="0 0 210 195" role="img" aria-label="4 kg crate lifted 3 m above the floor">
-          <!-- Pulley beam -->
+        <svg viewBox="0 0 210 185" role="img" aria-label="4 kg crate lifted 3 m above the floor">
           <rect x="10" y="6" width="190" height="8" fill="#d9d9d9" stroke="#000" stroke-width="1.5"/>
           <circle cx="95" cy="24" r="9" fill="#fff" stroke="#000" stroke-width="1.8"/>
           <circle cx="95" cy="24" r="2.5" fill="#000"/>
           <line x1="95" y1="14" x2="95" y2="24" stroke="#000" stroke-width="1.8"/>
-          <!-- Rope -->
-          <line x1="95" y1="33" x2="95" y2="62" stroke="#000" stroke-width="2"/>
-          <!-- Crate -->
-          <rect x="65" y="62" width="60" height="44" rx="3" fill="#efefef" stroke="#000" stroke-width="2"/>
-          <line x1="65" y1="62" x2="125" y2="106" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
-          <text x="95" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#000">4 kg</text>
-          <!-- Floor -->
-          <line x1="10" y1="172" x2="200" y2="172" stroke="#000" stroke-width="2.5"/>
-          <line x1="18" y1="172" x2="10" y2="180" stroke="#000" stroke-width="1"/>
-          <line x1="38" y1="172" x2="30" y2="180" stroke="#000" stroke-width="1"/>
-          <line x1="58" y1="172" x2="50" y2="180" stroke="#000" stroke-width="1"/>
-          <line x1="78" y1="172" x2="70" y2="180" stroke="#000" stroke-width="1"/>
-          <line x1="98" y1="172" x2="90" y2="180" stroke="#000" stroke-width="1"/>
-          <line x1="118" y1="172" x2="110" y2="180" stroke="#000" stroke-width="1"/>
-          <line x1="138" y1="172" x2="130" y2="180" stroke="#000" stroke-width="1"/>
-          <line x1="158" y1="172" x2="150" y2="180" stroke="#000" stroke-width="1"/>
-          <line x1="178" y1="172" x2="170" y2="180" stroke="#000" stroke-width="1"/>
-          <text x="95" y="191" text-anchor="middle" font-size="11" font-weight="bold" fill="#000">Floor (h = 0 m)</text>
-          <!-- Height dimension arrow -->
-          <line x1="145" y1="106" x2="145" y2="172" stroke="#000" stroke-width="1.6"/>
-          <polygon points="145,106 141,114 149,114" fill="#000"/>
-          <polygon points="145,172 141,164 149,164" fill="#000"/>
-          <line x1="125" y1="106" x2="152" y2="106" stroke="#000" stroke-width="1" stroke-dasharray="3 2"/>
-          <rect x="150" y="128" width="54" height="22" rx="3" fill="#fff" stroke="#000" stroke-width="1.2"/>
-          <text x="177" y="143" text-anchor="middle" font-size="12" font-weight="bold" fill="#000">h = 3 m</text>
-          <!-- Gravity note -->
-          <text x="14" y="130" font-size="10.5" font-weight="bold" fill="#000">g = 10</text>
-          <text x="14" y="143" font-size="10.5" font-weight="bold" fill="#000">m/s² ↓</text>
+          <line x1="95" y1="33" x2="95" y2="58" stroke="#000" stroke-width="2"/>
+          <rect x="65" y="58" width="60" height="42" rx="3" fill="#efefef" stroke="#000" stroke-width="2"/>
+          <line x1="65" y1="58" x2="125" y2="100" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="95" y="83" text-anchor="middle" font-size="14" font-weight="bold" fill="#000">4 kg</text>
+          <line x1="10" y1="164" x2="200" y2="164" stroke="#000" stroke-width="2.5"/>
+          <line x1="18" y1="164" x2="10" y2="172" stroke="#000" stroke-width="1"/>
+          <line x1="48" y1="164" x2="40" y2="172" stroke="#000" stroke-width="1"/>
+          <line x1="78" y1="164" x2="70" y2="172" stroke="#000" stroke-width="1"/>
+          <line x1="108" y1="164" x2="100" y2="172" stroke="#000" stroke-width="1"/>
+          <line x1="138" y1="164" x2="130" y2="172" stroke="#000" stroke-width="1"/>
+          <line x1="168" y1="164" x2="160" y2="172" stroke="#000" stroke-width="1"/>
+          <text x="95" y="182" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#000">Floor (h = 0 m)</text>
+          <line x1="145" y1="100" x2="145" y2="164" stroke="#000" stroke-width="1.6"/>
+          <polygon points="145,100 141,108 149,108" fill="#000"/>
+          <polygon points="145,164 141,156 149,156" fill="#000"/>
+          <line x1="125" y1="100" x2="152" y2="100" stroke="#000" stroke-width="1" stroke-dasharray="3 2"/>
+          <rect x="150" y="122" width="54" height="21" rx="3" fill="#fff" stroke="#000" stroke-width="1.2"/>
+          <text x="177" y="136" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#000">h = 3 m</text>
+          <text x="14" y="124" font-size="10.5" font-weight="bold" fill="#000">g = 10</text>
+          <text x="14" y="137" font-size="10.5" font-weight="bold" fill="#000">m/s² ↓</text>
         </svg>
       </div>
 
-      <!-- Col 2: Formula & Worked Example -->
       <div class="col">
         <div class="col-label">How to Use the Formula</div>
         <div class="formula-pill">PE<sub>g</sub> = m × g × h</div>
@@ -286,105 +400,103 @@
         <div class="pattern-bar">Pattern: 2× height → 2× PE<sub>g</sub> (straight line)</div>
       </div>
 
-      <!-- Col 3: Graph for Example -->
       <div class="col">
         <div class="col-label">Graph for This Example (m = 4 kg)</div>
-        <svg viewBox="0 0 265 198" role="img" aria-label="PEg versus Height linear graph for 4 kg crate">
-          <!-- Plot area: L=48, R=248 (W=200 -> 50px per 1 m), T=16, B=156 (H=140 -> 35px per 40 J) -->
-          <!-- Gridlines -->
-          <line x1="48" y1="16"  x2="48"  y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="98" y1="16"  x2="98"  y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="148" y1="16" x2="148" y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="198" y1="16" x2="198" y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="248" y1="16" x2="248" y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="48" y1="156" x2="248" y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="48" y1="121" x2="248" y2="121" stroke="#ccc" stroke-width="1"/>
-          <line x1="48" y1="86"  x2="248" y2="86"  stroke="#ccc" stroke-width="1"/>
-          <line x1="48" y1="51"  x2="248" y2="51"  stroke="#ccc" stroke-width="1"/>
-          <line x1="48" y1="16"  x2="248" y2="16"  stroke="#ccc" stroke-width="1"/>
-          <!-- Axes -->
-          <line x1="48" y1="14"  x2="48"  y2="156" stroke="#000" stroke-width="2"/>
-          <line x1="48" y1="156" x2="250" y2="156" stroke="#000" stroke-width="2"/>
-          <!-- Dashed guides to (3, 120) -->
-          <line x1="198" y1="51" x2="198" y2="156" stroke="#000" stroke-width="1.3" stroke-dasharray="4 3"/>
-          <line x1="48"  y1="51" x2="198" y2="51"  stroke="#000" stroke-width="1.3" stroke-dasharray="4 3"/>
-          <!-- Data line -->
-          <line x1="48" y1="156" x2="248" y2="16" stroke="#000" stroke-width="2.6"/>
-          <!-- Points -->
-          <circle cx="98"  cy="121" r="3.8" fill="#fff" stroke="#000" stroke-width="2"/>
-          <circle cx="148" cy="86"  r="3.8" fill="#fff" stroke="#000" stroke-width="2"/>
-          <circle cx="198" cy="51"  r="5.5" fill="#000" stroke="#fff" stroke-width="1.5"/>
-          <circle cx="248" cy="16"  r="3.8" fill="#fff" stroke="#000" stroke-width="2"/>
-          <!-- Point callout -->
-          <rect x="118" y="23" width="76" height="19" rx="3" fill="#fff" stroke="#000" stroke-width="1"/>
-          <text x="156" y="36" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#000">(3 m, 120 J)</text>
-          <!-- Slope callout -->
-          <rect x="122" y="128" width="118" height="20" rx="3" fill="#f3f3f3" stroke="#000" stroke-width="1"/>
-          <text x="181" y="142" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#000">Slope = 40 J/m = m·g</text>
-          <!-- Ticks X -->
-          <text x="48"  y="170" text-anchor="middle" font-size="10" font-weight="bold">0</text>
-          <text x="98"  y="170" text-anchor="middle" font-size="10" font-weight="bold">1</text>
-          <text x="148" y="170" text-anchor="middle" font-size="10" font-weight="bold">2</text>
-          <text x="198" y="170" text-anchor="middle" font-size="10" font-weight="bold">3</text>
-          <text x="248" y="170" text-anchor="middle" font-size="10" font-weight="bold">4</text>
-          <!-- Ticks Y -->
-          <text x="42" y="160" text-anchor="end" font-size="10" font-weight="bold">0</text>
-          <text x="42" y="125" text-anchor="end" font-size="10" font-weight="bold">40</text>
-          <text x="42" y="90"  text-anchor="end" font-size="10" font-weight="bold">80</text>
-          <text x="42" y="55"  text-anchor="end" font-size="10" font-weight="bold">120</text>
-          <text x="42" y="20"  text-anchor="end" font-size="10" font-weight="bold">160</text>
-          <!-- Axis Titles -->
-          <text x="148" y="190" text-anchor="middle" font-size="11" font-weight="bold">Height, h (m)</text>
-          <text x="13"  y="86"  text-anchor="middle" transform="rotate(-90 13 86)" font-size="11" font-weight="bold">PEg (J)</text>
+        <svg viewBox="0 0 265 188" role="img" aria-label="PEg versus Height linear graph for 4 kg crate">
+          <line x1="48" y1="14"  x2="48"  y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="98" y1="14"  x2="98"  y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="148" y1="14" x2="148" y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="198" y1="14" x2="198" y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="248" y1="14" x2="248" y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="148" x2="248" y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="114.5" x2="248" y2="114.5" stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="81"  x2="248" y2="81"  stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="47.5" x2="248" y2="47.5" stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="14"  x2="248" y2="14"  stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="12"  x2="48"  y2="148" stroke="#000" stroke-width="2"/>
+          <line x1="48" y1="148" x2="250" y2="148" stroke="#000" stroke-width="2"/>
+          <line x1="198" y1="47.5" x2="198" y2="148" stroke="#000" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <line x1="48"  y1="47.5" x2="198" y2="47.5" stroke="#000" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <line x1="48" y1="148" x2="248" y2="14" stroke="#000" stroke-width="2.5"/>
+          <circle cx="98"  cy="114.5" r="3.6" fill="#fff" stroke="#000" stroke-width="2"/>
+          <circle cx="148" cy="81"    r="3.6" fill="#fff" stroke="#000" stroke-width="2"/>
+          <circle cx="198" cy="47.5"  r="5.2" fill="#000" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="248" cy="14"    r="3.6" fill="#fff" stroke="#000" stroke-width="2"/>
+          <rect x="118" y="20" width="76" height="18" rx="3" fill="#fff" stroke="#000" stroke-width="1"/>
+          <text x="156" y="33" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#000">(3 m, 120 J)</text>
+          <rect x="122" y="121" width="118" height="19" rx="3" fill="#f3f3f3" stroke="#000" stroke-width="1"/>
+          <text x="181" y="134" text-anchor="middle" font-size="9.3" font-weight="bold" fill="#000">Slope = 40 J/m = m·g</text>
+          <text x="48"  y="162" text-anchor="middle" font-size="10" font-weight="bold">0</text>
+          <text x="98"  y="162" text-anchor="middle" font-size="10" font-weight="bold">1</text>
+          <text x="148" y="162" text-anchor="middle" font-size="10" font-weight="bold">2</text>
+          <text x="198" y="162" text-anchor="middle" font-size="10" font-weight="bold">3</text>
+          <text x="248" y="162" text-anchor="middle" font-size="10" font-weight="bold">4</text>
+          <text x="42" y="152" text-anchor="end" font-size="10" font-weight="bold">0</text>
+          <text x="42" y="118" text-anchor="end" font-size="10" font-weight="bold">40</text>
+          <text x="42" y="85"  text-anchor="end" font-size="10" font-weight="bold">80</text>
+          <text x="42" y="51"  text-anchor="end" font-size="10" font-weight="bold">120</text>
+          <text x="42" y="18"  text-anchor="end" font-size="10" font-weight="bold">160</text>
+          <text x="148" y="181" text-anchor="middle" font-size="10.5" font-weight="bold">Height, h (m)</text>
+          <text x="13"  y="81"  text-anchor="middle" transform="rotate(-90 13 81)" font-size="10.5" font-weight="bold">PE<tspan baseline-shift="sub" font-size="7.5">g</tspan> (J)</text>
         </svg>
+      </div>
+    </div>
+
+    <!-- Section 1 Practice -->
+    <div class="practice-band">
+      <div class="practice-head">
+        <span>Try It — Section 1 Practice (Show formula, numbers, and units!)</span>
+        <span>Use g = 10 m/s²</span>
+      </div>
+      <div class="practice-grid">
+        <div class="p-cell">
+          <div class="p-prompt"><span class="p-num">Q1.</span>A <strong>6 kg</strong> backpack is lifted <strong>2.5 m</strong> onto a top shelf. Calculate its gravitational potential energy (PE<sub>g</sub>).</div>
+          <div class="p-ans-line">PE<sub>g</sub> = __________ J</div>
+        </div>
+        <div class="p-cell">
+          <div class="p-prompt"><span class="p-num">Q2.</span>A <strong>5 kg</strong> crate has <strong>200 J</strong> of PE<sub>g</sub>. How high (<strong>h</strong>) is the crate above the floor?</div>
+          <div class="p-ans-line">h = __________ m</div>
+        </div>
+        <div class="p-cell">
+          <div class="p-prompt"><span class="p-num">Q3.</span>A PE<sub>g</sub> vs. height graph shows <strong>320 J</strong> at <strong>h = 4 m</strong>. Find the graph's slope (J/m), then find the object's mass (<strong>m</strong>).</div>
+          <div class="p-ans-line">m = __________ kg</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- SECTION 2: ELASTIC POTENTIAL ENERGY                                   -->
-  <!-- ===================================================================== -->
-  <div class="section-box">
+  <!-- SECTION 2: ELASTIC POTENTIAL ENERGY -->
+  <div class="section-box" style="margin-bottom: 4px;">
     <div class="section-head">
       <h2>2. Elastic Potential Energy (PE<sub>s</sub>) — Stretching a Spring or Band</h2>
       <span class="section-tag">Curves Upward (Quadratic)</span>
     </div>
     <div class="three-col">
-
-      <!-- Col 1: Scenario Picture -->
       <div class="col">
         <div class="col-label">Example Scenario</div>
-        <svg viewBox="0 0 210 195" role="img" aria-label="Spring with k = 200 N/m stretched 30 cm or 0.30 m">
-          <!-- Wall -->
-          <rect x="10" y="34" width="12" height="92" fill="#d9d9d9" stroke="#000" stroke-width="1.8"/>
-          <!-- Rest position marker -->
-          <line x1="86" y1="30" x2="86" y2="128" stroke="#666" stroke-width="1.2" stroke-dasharray="4 3"/>
-          <text x="86" y="24" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#333">Rest (x = 0)</text>
-          <!-- Stretched spring zigzag from x=22 to x=156 -->
-          <polyline points="22,78 34,78 42,64 54,92 66,64 78,92 90,64 102,92 114,64 126,92 138,64 146,78 156,78"
+        <svg viewBox="0 0 210 185" role="img" aria-label="Spring with k = 200 N/m stretched 30 cm or 0.30 m">
+          <rect x="10" y="30" width="12" height="90" fill="#d9d9d9" stroke="#000" stroke-width="1.8"/>
+          <line x1="86" y1="26" x2="86" y2="122" stroke="#666" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text x="86" y="20" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#333">Rest (x = 0)</text>
+          <polyline points="22,74 34,74 42,60 54,88 66,60 78,88 90,60 102,88 114,60 126,88 138,60 146,74 156,74"
                     fill="none" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/>
-          <!-- Pull handle / block -->
-          <rect x="156" y="60" width="26" height="36" rx="4" fill="#efefef" stroke="#000" stroke-width="2"/>
-          <line x1="182" y1="78" x2="202" y2="78" stroke="#000" stroke-width="2.2"/>
-          <polygon points="204,78 196,73 196,83" fill="#000"/>
-          <text x="192" y="67" text-anchor="middle" font-size="10.5" font-weight="bold">F</text>
-          <!-- k badge -->
-          <rect x="34" y="36" width="88" height="20" rx="3" fill="#fff" stroke="#000" stroke-width="1.2"/>
-          <text x="78" y="50" text-anchor="middle" font-size="11" font-weight="bold">k = 200 N/m</text>
-          <!-- Stretch dimension arrow from 86 to 156 -->
-          <line x1="86" y1="118" x2="156" y2="118" stroke="#000" stroke-width="1.6"/>
-          <polygon points="86,118 94,114 94,122" fill="#000"/>
-          <polygon points="156,118 148,114 148,122" fill="#000"/>
-          <line x1="156" y1="96" x2="156" y2="128" stroke="#000" stroke-width="1" stroke-dasharray="3 2"/>
-          <text x="121" y="138" text-anchor="middle" font-size="11.5" font-weight="bold">x = 30 cm = 0.30 m</text>
-          <!-- Conversion box -->
-          <rect x="12" y="152" width="186" height="34" rx="4" fill="#f3f3f3" stroke="#000" stroke-width="1.2"/>
-          <text x="105" y="166" text-anchor="middle" font-size="10" font-weight="bold">Always convert cm → m first!</text>
-          <text x="105" y="180" text-anchor="middle" font-size="10">30 cm ÷ 100 = 0.30 m</text>
+          <rect x="156" y="56" width="26" height="36" rx="4" fill="#efefef" stroke="#000" stroke-width="2"/>
+          <line x1="182" y1="74" x2="202" y2="74" stroke="#000" stroke-width="2.2"/>
+          <polygon points="204,74 196,69 196,79" fill="#000"/>
+          <text x="192" y="63" text-anchor="middle" font-size="10.5" font-weight="bold">F</text>
+          <rect x="34" y="32" width="88" height="20" rx="3" fill="#fff" stroke="#000" stroke-width="1.2"/>
+          <text x="78" y="46" text-anchor="middle" font-size="11" font-weight="bold">k = 200 N/m</text>
+          <line x1="86" y1="112" x2="156" y2="112" stroke="#000" stroke-width="1.6"/>
+          <polygon points="86,112 94,108 94,116" fill="#000"/>
+          <polygon points="156,112 148,108 148,116" fill="#000"/>
+          <line x1="156" y1="92" x2="156" y2="122" stroke="#000" stroke-width="1" stroke-dasharray="3 2"/>
+          <text x="121" y="132" text-anchor="middle" font-size="11.2" font-weight="bold">x = 30 cm = 0.30 m</text>
+          <rect x="12" y="144" width="186" height="33" rx="4" fill="#f3f3f3" stroke="#000" stroke-width="1.2"/>
+          <text x="105" y="158" text-anchor="middle" font-size="9.8" font-weight="bold">Always convert cm → m first!</text>
+          <text x="105" y="171" text-anchor="middle" font-size="9.8">30 cm ÷ 100 = 0.30 m</text>
         </svg>
       </div>
 
-      <!-- Col 2: Formula & Worked Example -->
       <div class="col">
         <div class="col-label">How to Use the Formula</div>
         <div class="formula-pill">PE<sub>s</sub> = 0.5 × k × x²</div>
@@ -404,85 +516,105 @@
         <div class="pattern-bar">Pattern: 2× stretch → 4× PE<sub>s</sub> (3× → 9×)</div>
       </div>
 
-      <!-- Col 3: Graph for Example -->
       <div class="col">
         <div class="col-label">Graph for This Example (k = 200 N/m)</div>
-        <svg viewBox="0 0 265 198" role="img" aria-label="PEs versus Stretch curved graph for k = 200 N/m">
-          <!-- Plot area: L=48, R=248 (W=200 -> 50px per 0.1 m), T=16, B=156 (H=140 -> 35px per 4 J) -->
-          <!-- Gridlines -->
-          <line x1="48"  y1="16" x2="48"  y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="98"  y1="16" x2="98"  y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="148" y1="16" x2="148" y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="198" y1="16" x2="198" y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="248" y1="16" x2="248" y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="48" y1="156" x2="248" y2="156" stroke="#ccc" stroke-width="1"/>
-          <line x1="48" y1="121" x2="248" y2="121" stroke="#ccc" stroke-width="1"/>
-          <line x1="48" y1="86"  x2="248" y2="86"  stroke="#ccc" stroke-width="1"/>
-          <line x1="48" y1="51"  x2="248" y2="51"  stroke="#ccc" stroke-width="1"/>
-          <line x1="48" y1="16"  x2="248" y2="16"  stroke="#ccc" stroke-width="1"/>
-          <!-- Axes -->
-          <line x1="48" y1="14"  x2="48"  y2="156" stroke="#000" stroke-width="2"/>
-          <line x1="48" y1="156" x2="250" y2="156" stroke="#000" stroke-width="2"/>
-          <!-- Dashed guides to (0.3, 9) -> x=198, y = 156 - (9/16)*140 = 77.25 -->
-          <line x1="198" y1="77.3" x2="198" y2="156"  stroke="#000" stroke-width="1.3" stroke-dasharray="4 3"/>
-          <line x1="48"  y1="77.3" x2="198" y2="77.3" stroke="#000" stroke-width="1.3" stroke-dasharray="4 3"/>
-          <!-- Smooth parabola y = 156 - 140*(x/0.4)^2 -->
-          <path d="M 48,156 Q 148,156 248,16" fill="none" stroke="#000" stroke-width="2.6"/>
-          <!-- Points: (0.1,1)->(98,147.25), (0.2,4)->(148,121), (0.3,9)->(198,77.25), (0.4,16)->(248,16) -->
-          <circle cx="98"  cy="147.3" r="3.8" fill="#fff" stroke="#000" stroke-width="2"/>
-          <circle cx="148" cy="121"   r="3.8" fill="#fff" stroke="#000" stroke-width="2"/>
-          <circle cx="198" cy="77.3"  r="5.5" fill="#000" stroke="#fff" stroke-width="1.5"/>
-          <circle cx="248" cy="16"    r="3.8" fill="#fff" stroke="#000" stroke-width="2"/>
-          <!-- Callout -->
-          <rect x="92" y="47" width="88" height="19" rx="3" fill="#fff" stroke="#000" stroke-width="1"/>
-          <text x="136" y="60" text-anchor="middle" font-size="10.5" font-weight="bold">(0.3 m, 9 J)</text>
-          <!-- Note -->
-          <rect x="54" y="21" width="126" height="19" rx="3" fill="#f3f3f3" stroke="#000" stroke-width="1"/>
-          <text x="117" y="34" text-anchor="middle" font-size="9.2" font-weight="bold">Curves up: 2× x → 4× PEs</text>
-          <!-- Ticks X -->
-          <text x="48"  y="170" text-anchor="middle" font-size="10" font-weight="bold">0</text>
-          <text x="98"  y="170" text-anchor="middle" font-size="10" font-weight="bold">0.1</text>
-          <text x="148" y="170" text-anchor="middle" font-size="10" font-weight="bold">0.2</text>
-          <text x="198" y="170" text-anchor="middle" font-size="10" font-weight="bold">0.3</text>
-          <text x="248" y="170" text-anchor="middle" font-size="10" font-weight="bold">0.4</text>
-          <!-- Ticks Y -->
-          <text x="42" y="160" text-anchor="end" font-size="10" font-weight="bold">0</text>
-          <text x="42" y="125" text-anchor="end" font-size="10" font-weight="bold">4</text>
-          <text x="42" y="90"  text-anchor="end" font-size="10" font-weight="bold">8</text>
-          <text x="42" y="55"  text-anchor="end" font-size="10" font-weight="bold">12</text>
-          <text x="42" y="20"  text-anchor="end" font-size="10" font-weight="bold">16</text>
-          <!-- Axis Titles -->
-          <text x="148" y="190" text-anchor="middle" font-size="11" font-weight="bold">Stretch, x (m)</text>
-          <text x="13"  y="86"  text-anchor="middle" transform="rotate(-90 13 86)" font-size="11" font-weight="bold">PEs (J)</text>
+        <svg viewBox="0 0 265 188" role="img" aria-label="PEs versus Stretch curved graph for k = 200 N/m">
+          <line x1="48"  y1="14" x2="48"  y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="98"  y1="14" x2="98"  y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="148" y1="14" x2="148" y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="198" y1="14" x2="198" y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="248" y1="14" x2="248" y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="148" x2="248" y2="148" stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="114.5" x2="248" y2="114.5" stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="81"  x2="248" y2="81"  stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="47.5" x2="248" y2="47.5" stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="14"  x2="248" y2="14"  stroke="#ccc" stroke-width="1"/>
+          <line x1="48" y1="12"  x2="48"  y2="148" stroke="#000" stroke-width="2"/>
+          <line x1="48" y1="148" x2="250" y2="148" stroke="#000" stroke-width="2"/>
+          <line x1="198" y1="72.6" x2="198" y2="148" stroke="#000" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <line x1="48"  y1="72.6" x2="198" y2="72.6" stroke="#000" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <path d="M 48,148 Q 148,148 248,14" fill="none" stroke="#000" stroke-width="2.5"/>
+          <circle cx="98"  cy="139.6" r="3.6" fill="#fff" stroke="#000" stroke-width="2"/>
+          <circle cx="148" cy="114.5" r="3.6" fill="#fff" stroke="#000" stroke-width="2"/>
+          <circle cx="198" cy="72.6"  r="5.2" fill="#000" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="248" cy="14"    r="3.6" fill="#fff" stroke="#000" stroke-width="2"/>
+          <rect x="92" y="43" width="88" height="18" rx="3" fill="#fff" stroke="#000" stroke-width="1"/>
+          <text x="136" y="56" text-anchor="middle" font-size="10.2" font-weight="bold">(0.3 m, 9 J)</text>
+          <rect x="54" y="19" width="126" height="18" rx="3" fill="#f3f3f3" stroke="#000" stroke-width="1"/>
+          <text x="117" y="31" text-anchor="middle" font-size="9" font-weight="bold">Curves up: 2× x → 4× PE<tspan baseline-shift="sub" font-size="6.8">s</tspan></text>
+          <text x="48"  y="162" text-anchor="middle" font-size="10" font-weight="bold">0</text>
+          <text x="98"  y="162" text-anchor="middle" font-size="10" font-weight="bold">0.1</text>
+          <text x="148" y="162" text-anchor="middle" font-size="10" font-weight="bold">0.2</text>
+          <text x="198" y="162" text-anchor="middle" font-size="10" font-weight="bold">0.3</text>
+          <text x="248" y="162" text-anchor="middle" font-size="10" font-weight="bold">0.4</text>
+          <text x="42" y="152" text-anchor="end" font-size="10" font-weight="bold">0</text>
+          <text x="42" y="118" text-anchor="end" font-size="10" font-weight="bold">4</text>
+          <text x="42" y="85"  text-anchor="end" font-size="10" font-weight="bold">8</text>
+          <text x="42" y="51"  text-anchor="end" font-size="10" font-weight="bold">12</text>
+          <text x="42" y="18"  text-anchor="end" font-size="10" font-weight="bold">16</text>
+          <text x="148" y="181" text-anchor="middle" font-size="10.5" font-weight="bold">Stretch, x (m)</text>
+          <text x="13"  y="81"  text-anchor="middle" transform="rotate(-90 13 81)" font-size="10.5" font-weight="bold">PE<tspan baseline-shift="sub" font-size="7.5">s</tspan> (J)</text>
         </svg>
+      </div>
+    </div>
+
+    <!-- Section 2 Practice -->
+    <div class="practice-band">
+      <div class="practice-head">
+        <span>Try It — Section 2 Practice (Convert cm → m and square x!)</span>
+        <span>PE<sub>s</sub> = 0.5 × k × x²</span>
+      </div>
+      <div class="practice-grid">
+        <div class="p-cell">
+          <div class="p-prompt"><span class="p-num">Q4.</span>A spring with stiffness <strong>k = 100 N/m</strong> is stretched <strong>40 cm</strong>. Convert cm to m first, then calculate PE<sub>s</sub>.</div>
+          <div class="p-ans-line">PE<sub>s</sub> = __________ J</div>
+        </div>
+        <div class="p-cell">
+          <div class="p-prompt"><span class="p-num">Q5.</span>A bungee cord stretched <strong>0.50 m</strong> stores <strong>25 J</strong> of elastic potential energy. Calculate its stiffness (<strong>k</strong>).</div>
+          <div class="p-ans-line">k = __________ N/m</div>
+        </div>
+        <div class="p-cell">
+          <div class="p-prompt"><span class="p-num">Q6.</span>A slingshot stretched <strong>10 cm</strong> stores <strong>3 J</strong>. How much PE<sub>s</sub> does it store at <strong>20 cm</strong>? Explain why in one sentence.</div>
+          <div class="p-ans-line">PE<sub>s</sub> = __________ J</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- SECTION 3: TWO KEY GRAPH SKILLS (TRIANGLE AREA + COMPARING SPRINGS)   -->
-  <!-- ===================================================================== -->
-  <div class="section-box" style="margin-bottom: 4px;">
+  <div class="footer">
+    <span>Unit 3 — Potential Energy Study Sheet &amp; Practice</span>
+    <span>Page 1 of 2 &nbsp;•&nbsp; Turn over for Graph Skills &amp; Plotting</span>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- PAGE 2: SECTION 3 + PRACTICE Q7–Q9 + PLOTTING WARM-UP Q10               -->
+<!-- ======================================================================= -->
+<div class="page page-break">
+
+  <div class="running-header">
+    <span>Potential Energy Study Sheet &amp; Practice • Graphs &amp; Energy Transfer</span>
+    <span>Name: _______________________ &nbsp; Period: ____ &nbsp; Page 2 of 2</span>
+  </div>
+
+  <!-- SECTION 3: TWO KEY GRAPH SKILLS + ENERGY TRANSFER -->
+  <div class="section-box">
     <div class="section-head">
-      <h2>3. Two Graph Skills Used in This Activity</h2>
+      <h2>3. Graph Skills &amp; Spring-to-Height Energy Transfer</h2>
       <span class="section-tag">Quick Reference</span>
     </div>
     <div class="two-col">
-
-      <!-- Left: F vs x Triangle Area -->
       <div class="col">
         <div class="col-label">A. Force vs. Stretch (F vs. x) → Triangle Area = PE<sub>s</sub></div>
         <div class="mini-flex">
           <svg viewBox="0 0 185 135" role="img" aria-label="Force vs Stretch triangle area graph">
-            <!-- Plot L=34, R=170 (W=136), T=12, B=104 (H=92) -->
-            <!-- Shaded triangle to x=0.3 (x=136), F=60 (y=35) -->
             <polygon points="34,104 136,104 136,35" fill="#dcdcdc" stroke="none"/>
             <line x1="136" y1="35" x2="136" y2="104" stroke="#000" stroke-width="1.3" stroke-dasharray="4 3"/>
             <line x1="34"  y1="10" x2="34"  y2="104" stroke="#000" stroke-width="1.8"/>
             <line x1="34"  y1="104" x2="172" y2="104" stroke="#000" stroke-width="1.8"/>
             <line x1="34"  y1="104" x2="170" y2="12" stroke="#000" stroke-width="2.2"/>
             <circle cx="136" cy="35" r="4.2" fill="#000"/>
-            <text x="102" y="88" text-anchor="middle" font-size="9.5" font-weight="bold">Area = PEs</text>
+            <text x="102" y="88" text-anchor="middle" font-size="9.5" font-weight="bold">Area = PE<tspan baseline-shift="sub" font-size="7">s</tspan></text>
             <text x="85"  y="117" text-anchor="middle" font-size="9.5" font-weight="bold">base = 0.30 m</text>
             <text x="155" y="72"  text-anchor="middle" font-size="9" font-weight="bold">60 N</text>
             <text x="29"  y="39"  text-anchor="end" font-size="9" font-weight="bold">60</text>
@@ -497,44 +629,151 @@
               PE<sub>s</sub> &nbsp;= 0.5 × 0.30 m × 60 N<br>
               PE<sub>s</sub> &nbsp;= <span class="ans">9 J</span>
             </div>
-            <div style="font-size:8.2pt;">Matches <strong>0.5 × k × x² = 9 J</strong>!</div>
+            <div style="font-size:8pt;">Matches <strong>0.5 × k × x² = 9 J</strong>!</div>
           </div>
         </div>
       </div>
 
-      <!-- Right: Comparing Two Springs & Energy Transfer -->
       <div class="col">
-        <div class="col-label">B. Comparing Springs &amp; Energy Transfer</div>
+        <div class="col-label">B. Comparing Springs &amp; Energy Transfer (PE<sub>s</sub> → PE<sub>g</sub>)</div>
         <div class="mini-flex">
           <svg viewBox="0 0 185 135" role="img" aria-label="Two spring curves comparing stiff and soft springs">
-            <!-- Plot L=32, R=170, T=12, B=104 -->
             <line x1="32" y1="10"  x2="32"  y2="104" stroke="#000" stroke-width="1.8"/>
             <line x1="32" y1="104" x2="172" y2="104" stroke="#000" stroke-width="1.8"/>
-            <!-- Stiffer curve (solid) -->
             <path d="M 32,104 Q 100,104 156,16" fill="none" stroke="#000" stroke-width="2.4"/>
             <circle cx="136" cy="43" r="4" fill="#000"/>
-            <!-- Softer curve (dashed) -->
             <path d="M 32,104 Q 100,104 166,68" fill="none" stroke="#000" stroke-width="1.8" stroke-dasharray="5 3"/>
             <circle cx="136" cy="83" r="3.8" fill="#fff" stroke="#000" stroke-width="1.8"/>
-            <!-- Labels -->
             <text x="115" y="25" text-anchor="end" font-size="9.5" font-weight="bold">Stiffer (larger k)</text>
             <text x="166" y="96" text-anchor="end" font-size="9" font-weight="bold">Softer</text>
             <line x1="136" y1="43" x2="136" y2="104" stroke="#666" stroke-width="1" stroke-dasharray="2 2"/>
             <text x="102" y="124" text-anchor="middle" font-size="9.5" font-weight="bold">Stretch, x (m)</text>
-            <text x="11"  y="58"  text-anchor="middle" transform="rotate(-90 11 58)" font-size="9.5" font-weight="bold">PEs (J)</text>
+            <text x="11"  y="58"  text-anchor="middle" transform="rotate(-90 11 58)" font-size="9.5" font-weight="bold">PE<tspan baseline-shift="sub" font-size="7">s</tspan> (J)</text>
           </svg>
           <ul class="bullet-list">
             <li><strong>Stiffer spring</strong> = higher, steeper curve (more PE<sub>s</sub> at the same x).</li>
-            <li><strong>Spring launch:</strong> Stored PE<sub>s</sub> turns into PE<sub>g</sub> at the top:<br><strong>PE<sub>s</sub> = PE<sub>g</sub></strong></li>
+            <li><strong>Pop-up launch:</strong> Stored PE<sub>s</sub> turns into PE<sub>g</sub> at the peak: <strong>PE<sub>s</sub> = PE<sub>g</sub></strong>.</li>
+            <li><strong>Mid-flight:</strong> Missing PE is <strong>Kinetic Energy (KE)</strong> while moving!</li>
           </ul>
         </div>
       </div>
+    </div>
 
+    <!-- Section 3 Practice -->
+    <div class="practice-band">
+      <div class="practice-head">
+        <span>Try It — Section 3 Practice (Triangle Area &amp; Pop-Up Energy Transfer)</span>
+        <span>PE<sub>s</sub> = PE<sub>g</sub> at Peak Height</span>
+      </div>
+      <div class="practice-grid">
+        <div class="p-cell tall">
+          <div class="p-prompt"><span class="p-num">Q7.</span>A Force vs. Stretch graph forms a triangle up to <strong>F = 40 N</strong> at <strong>x = 0.25 m</strong>. Use triangle area (0.5 × x × F) to find PE<sub>s</sub>.</div>
+          <div class="p-ans-line">PE<sub>s</sub> = __________ J</div>
+        </div>
+        <div class="p-cell tall">
+          <div class="p-prompt"><span class="p-num">Q8.</span>A <strong>0.05 kg</strong> pop-up toy stores <strong>0.60 J</strong> of PE<sub>s</sub>. Assuming all PE<sub>s</sub> becomes PE<sub>g</sub>, how high (<strong>h</strong>) will it jump?</div>
+          <div class="p-ans-line">h = __________ m</div>
+        </div>
+        <div class="p-cell tall">
+          <div class="p-prompt"><span class="p-num">Q9.</span>A <strong>0.04 kg</strong> popper squeezed <strong>4 cm</strong> (0.04 m) jumps <strong>0.80 m</strong> high. Find its peak PE<sub>g</sub>, then find its spring stiffness <strong>k</strong>.</div>
+          <div class="p-ans-line">PE<sub>g</sub> = ______ J &nbsp;|&nbsp; k = ______ N/m</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: GRAPH PLOTTING PRACTICE (Q10) -->
+  <div class="section-box" style="margin-bottom: 6px;">
+    <div class="section-head">
+      <h2>4. Coordinate Plotting Practice (Q10) — Over to x, Then Up to y</h2>
+      <span class="section-tag">Core Lab Skill</span>
+    </div>
+    <div class="plot-layout">
+      <div>
+        <div class="p-prompt" style="margin-bottom:4px;">
+          <span class="p-num">Q10.</span>A <strong>3 kg</strong> block is lifted to four heights. Plot all 4 points on the grid and draw a straight best-fit line from (0, 0).
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Height, h (m) <br><span style="font-weight:normal;font-size:7.6pt;">(Bottom x-axis)</span></th>
+              <th>PE<sub>g</sub> (J) <br><span style="font-weight:normal;font-size:7.6pt;">(Side y-axis)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>30</td></tr>
+            <tr><td>2</td><td>60</td></tr>
+            <tr><td>3</td><td>90</td></tr>
+            <tr><td>4</td><td>120</td></tr>
+          </tbody>
+        </table>
+        <ul class="plot-tips">
+          <li><strong>Step 1:</strong> Start at (0, 0). Move <strong>RIGHT</strong> along the bottom axis to <strong>h</strong>.</li>
+          <li><strong>Step 2:</strong> Move straight <strong>UP</strong> to <strong>PE<sub>g</sub></strong> and place a bold dot.</li>
+          <li><strong>Check:</strong> What is the slope of your line? <strong>________ J/m</strong></li>
+        </ul>
+      </div>
+
+      <div>
+        <svg viewBox="0 0 360 225" role="img" aria-label="Blank coordinate grid for plotting PEg vs Height from 0 to 4 m and 0 to 120 J">
+          <!-- Plot area: L=56, R=336 (W=280 -> 70px per 1 m), T=16, B=176 (H=160 -> 40px per 30 J) -->
+          <!-- Minor/Major vertical gridlines -->
+          <line x1="56"  y1="16" x2="56"  y2="176" stroke="#bbb" stroke-width="1"/>
+          <line x1="91"  y1="16" x2="91"  y2="176" stroke="#e2e2e2" stroke-width="0.8"/>
+          <line x1="126" y1="16" x2="126" y2="176" stroke="#bbb" stroke-width="1"/>
+          <line x1="161" y1="16" x2="161" y2="176" stroke="#e2e2e2" stroke-width="0.8"/>
+          <line x1="196" y1="16" x2="196" y2="176" stroke="#bbb" stroke-width="1"/>
+          <line x1="231" y1="16" x2="231" y2="176" stroke="#e2e2e2" stroke-width="0.8"/>
+          <line x1="266" y1="16" x2="266" y2="176" stroke="#bbb" stroke-width="1"/>
+          <line x1="301" y1="16" x2="301" y2="176" stroke="#e2e2e2" stroke-width="0.8"/>
+          <line x1="336" y1="16" x2="336" y2="176" stroke="#bbb" stroke-width="1"/>
+          <!-- Horizontal gridlines -->
+          <line x1="56" y1="176" x2="336" y2="176" stroke="#bbb" stroke-width="1"/>
+          <line x1="56" y1="156" x2="336" y2="156" stroke="#e2e2e2" stroke-width="0.8"/>
+          <line x1="56" y1="136" x2="336" y2="136" stroke="#bbb" stroke-width="1"/>
+          <line x1="56" y1="116" x2="336" y2="116" stroke="#e2e2e2" stroke-width="0.8"/>
+          <line x1="56" y1="96"  x2="336" y2="96"  stroke="#bbb" stroke-width="1"/>
+          <line x1="56" y1="76"  x2="336" y2="76"  stroke="#e2e2e2" stroke-width="0.8"/>
+          <line x1="56" y1="56"  x2="336" y2="56"  stroke="#bbb" stroke-width="1"/>
+          <line x1="56" y1="36"  x2="336" y2="36"  stroke="#e2e2e2" stroke-width="0.8"/>
+          <line x1="56" y1="16"  x2="336" y2="16"  stroke="#bbb" stroke-width="1"/>
+          <!-- Axes -->
+          <line x1="56" y1="12"  x2="56"  y2="176" stroke="#000" stroke-width="2.2"/>
+          <line x1="56" y1="176" x2="340" y2="176" stroke="#000" stroke-width="2.2"/>
+          <!-- X Ticks -->
+          <text x="56"  y="192" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+          <text x="126" y="192" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+          <text x="196" y="192" text-anchor="middle" font-size="11" font-weight="bold">2</text>
+          <text x="266" y="192" text-anchor="middle" font-size="11" font-weight="bold">3</text>
+          <text x="336" y="192" text-anchor="middle" font-size="11" font-weight="bold">4</text>
+          <!-- Y Ticks -->
+          <text x="48" y="180" text-anchor="end" font-size="11" font-weight="bold">0</text>
+          <text x="48" y="140" text-anchor="end" font-size="11" font-weight="bold">30</text>
+          <text x="48" y="100" text-anchor="end" font-size="11" font-weight="bold">60</text>
+          <text x="48" y="60"  text-anchor="end" font-size="11" font-weight="bold">90</text>
+          <text x="48" y="20"  text-anchor="end" font-size="11" font-weight="bold">120</text>
+          <!-- Axis Titles -->
+          <text x="196" y="214" text-anchor="middle" font-size="12" font-weight="bold">Height, h (m)</text>
+          <text x="16"  y="96"  text-anchor="middle" transform="rotate(-90 16 96)" font-size="12" font-weight="bold">PE<tspan baseline-shift="sub" font-size="8.5">g</tspan> (J)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Review Key Callout with Scannable QR Code -->
+  <div class="review-strip">
+    <div>
+      <strong>Scan or Visit to Check Your Work (with Spoiler Alerts &amp; Desmos Calculator!):</strong><br>
+      Try every question on paper first, then scan the QR code or open the link below for hints and step-by-step worked solutions.
+      <div class="review-url">https://rrmudry.github.io/Unit_3/worksheets/Potential_Energy_Study_Review.html</div>
+    </div>
+    <div class="review-qr" aria-label="QR code to Potential Energy Interactive Review Key">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h45v45H0z"/><path stroke="#000000" d="M4 4.5h7m1 0h4m1 0h2m1 0h3m4 0h1m2 0h1m3 0h7M4 5.5h1m5 0h1m5 0h1m1 0h1m1 0h3m2 0h2m1 0h3m3 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h2m3 0h1m3 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m3 0h1m4 0h4m1 0h2m1 0h1m1 0h2m3 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m2 0h1m3 0h1m2 0h1m1 0h1m2 0h2m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h3m1 0h1m1 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M13 11.5h2m2 0h1m4 0h3m5 0h1M4 12.5h1m1 0h1m3 0h2m1 0h2m2 0h3m15 0h1m2 0h1m1 0h1M4 13.5h3m4 0h4m1 0h2m3 0h1m1 0h3m2 0h1m1 0h3m1 0h2m3 0h2M4 14.5h1m2 0h1m1 0h2m3 0h2m2 0h2m3 0h2m2 0h1m3 0h1m1 0h2m1 0h3m1 0h1M5 15.5h3m1 0h1m1 0h2m1 0h1m3 0h1m3 0h1m3 0h1m3 0h1m1 0h1m1 0h1m1 0h2M5 16.5h3m2 0h3m2 0h1m1 0h1m1 0h1m4 0h2m2 0h1m2 0h1m2 0h1m2 0h1m2 0h1M4 17.5h4m4 0h1m2 0h2m2 0h5m2 0h4m1 0h5m1 0h1m1 0h1M8 18.5h1m1 0h1m5 0h4m1 0h1m1 0h1m1 0h1m1 0h8m2 0h2m1 0h1M4 19.5h4m1 0h1m1 0h7m2 0h1m2 0h1m2 0h3m1 0h2m1 0h1m1 0h3m1 0h2M5 20.5h1m1 0h7m3 0h1m1 0h6m4 0h1m1 0h2m1 0h2M4 21.5h3m4 0h1m1 0h1m3 0h2m1 0h1m2 0h2m1 0h7m1 0h2m1 0h4M7 22.5h2m1 0h1m1 0h5m1 0h1m1 0h1m1 0h4m1 0h10m3 0h1M5 23.5h1m1 0h1m1 0h1m3 0h2m3 0h3m2 0h2m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1M6 24.5h1m1 0h1m1 0h2m1 0h1m2 0h2m2 0h1m6 0h2m5 0h2m3 0h1M4 25.5h1m1 0h1m4 0h1m1 0h3m1 0h1m1 0h3m1 0h1m3 0h1m1 0h4m1 0h1m5 0h1M5 26.5h1m4 0h1m4 0h5m3 0h1m3 0h2m2 0h2m4 0h4M8 27.5h2m1 0h1m2 0h1m5 0h2m1 0h2m2 0h1m2 0h1m1 0h1m2 0h3m1 0h2M4 28.5h2m3 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h3m1 0h2m1 0h1m4 0h2M5 29.5h3m1 0h1m2 0h1m1 0h4m3 0h1m1 0h1m1 0h1m1 0h2m1 0h4m1 0h1m1 0h1m2 0h1M4 30.5h2m2 0h5m1 0h1m2 0h1m1 0h1m2 0h2m3 0h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1M6 31.5h3m2 0h1m1 0h1m1 0h1m6 0h3m3 0h1m3 0h2m1 0h3m2 0h1M4 32.5h2m2 0h1m1 0h3m2 0h1m1 0h1m1 0h2m2 0h1m3 0h2m2 0h7M12 33.5h1m1 0h3m2 0h2m1 0h1m1 0h2m1 0h2m3 0h1m3 0h1m2 0h2M4 34.5h7m1 0h2m1 0h1m1 0h11m2 0h1m1 0h1m1 0h1m1 0h1m3 0h1M4 35.5h1m5 0h1m2 0h2m7 0h1m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1M4 36.5h1m1 0h3m1 0h1m6 0h1m2 0h4m3 0h1m3 0h6m3 0h1M4 37.5h1m1 0h3m1 0h1m3 0h3m3 0h1m1 0h4m1 0h5m1 0h1m2 0h2M4 38.5h1m1 0h3m1 0h1m1 0h4m4 0h1m1 0h2m1 0h6m1 0h1m2 0h2m1 0h1m1 0h1M4 39.5h1m5 0h1m5 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m4 0h2m1 0h2M4 40.5h7m1 0h1m1 0h2m1 0h1m2 0h1m2 0h1m3 0h1m4 0h1m2 0h1m1 0h1m2 0h1"/></svg>
     </div>
   </div>
 
   <div class="footer">
-    <span>Unit 3 — Potential Energy Practice Study Sheet</span>
+    <span>Unit 3 — Potential Energy Study Sheet &amp; Practice</span>
     <span>Mr. Mudry Physics &nbsp;•&nbsp; Use g = 10 m/s²</span>
   </div>
 

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Potential Energy Study Sheet — Interactive Review Key</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+<script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
+<style>
+  :root {
+    --bg-page: #f1f5f9;
+    --bg-header: rgba(255, 255, 255, 0.97);
+    --bg-card: #ffffff;
+    --bg-subcard: #f8fafc;
+    --border-color: #cbd5e1;
+    --border-strong: #0284c7;
+    --text-main: #0f172a;
+    --text-muted: #334155;
+    --text-dim: #475569;
+    --accent: #0284c7;
+    --accent-purple: #7c3aed;
+    --good: #15803d;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --warn-border: #d97706;
+    --good-bg: #dcfce7;
+    --hint-bg: #e0f2fe;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  html.theme-dark {
+    --bg-page: #070d19;
+    --bg-header: rgba(15, 23, 42, 0.96);
+    --bg-card: #0f172a;
+    --bg-subcard: #1e293b;
+    --border-color: #334155;
+    --border-strong: #38bdf8;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --text-dim: #94a3b8;
+    --accent: #38bdf8;
+    --accent-purple: #c4b5fd;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --warn-bg: #451a03;
+    --warn-border: #f59e0b;
+    --good-bg: #052e16;
+    --hint-bg: #082f49;
+  }
+  html.size-large { font-size: 20px; }
+  html.size-projector { font-size: 25px; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg-page);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    font-variant-numeric: normal;
+    font-feature-settings: "zero" 0;
+  }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  sub { font-size: 0.72em; line-height: 0; }
+
+  /* Sticky Header & Zero-Scroll Nav */
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg-header);
+    border-bottom: 2px solid var(--border-color);
+    padding: 0.65rem 1rem 0.55rem;
+    backdrop-filter: blur(8px);
+  }
+  .header-inner {
+    max-width: 68rem;
+    margin: 0 auto;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .btn-tool {
+    background: var(--bg-subcard);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .btn-tool.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+  }
+  html.theme-dark .btn-tool.active { color: #0f172a; }
+
+  .nav-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .nav-tab {
+    background: var(--bg-subcard);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 0.35rem 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-tab.active {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+    color: var(--accent);
+  }
+
+  /* Main Container */
+  .wrap {
+    max-width: 68rem;
+    margin: 1rem auto 2.5rem;
+    padding: 0 1rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* Intro Spoiler Notice */
+  .notice-banner {
+    background: var(--warn-bg);
+    border: 2px solid var(--warn-border);
+    border-radius: 0.75rem;
+    padding: 0.8rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .notice-banner strong { font-weight: 800; }
+  .progress-pill {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-color);
+    border-radius: 999px;
+    padding: 0.22rem 0.75rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  /* Question Cards */
+  .q-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-color);
+    border-radius: 0.8rem;
+    padding: 1rem 1.15rem;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .q-card.status-got { border-left: 6px solid var(--good); }
+  .q-card.status-review { border-left: 6px solid var(--warn); }
+
+  .q-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .q-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--bg-subcard);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+  }
+  .q-badge.sec-g { border-color: var(--accent); color: var(--accent); }
+  .q-badge.sec-s { border-color: var(--accent-purple); color: var(--accent-purple); }
+  .q-prompt {
+    margin: 0;
+    font-size: 1.06rem;
+    font-weight: 600;
+  }
+  .q-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+  .btn-hint {
+    background: var(--hint-bg);
+    color: var(--text-main);
+    border: 1.5px solid var(--accent);
+    border-radius: 0.5rem;
+    padding: 0.38rem 0.8rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .btn-spoiler {
+    background: var(--warn-bg);
+    color: var(--text-main);
+    border: 1.5px solid var(--warn-border);
+    border-radius: 0.5rem;
+    padding: 0.38rem 0.85rem;
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+  .btn-hide {
+    background: var(--bg-subcard);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 0.32rem 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  /* Hint Box */
+  .hint-box {
+    background: var(--hint-bg);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 0.5rem 0.5rem 0;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.95rem;
+  }
+
+  /* Spoiler Alert Gate */
+  .spoiler-gate {
+    background: var(--warn-bg);
+    border: 2px dashed var(--warn-border);
+    border-radius: 0.65rem;
+    padding: 0.85rem 1rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .spoiler-title {
+    font-weight: 800;
+    font-size: 0.98rem;
+  }
+  .spoiler-actions {
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+  .btn-confirm-spoiler {
+    background: var(--accent);
+    color: #ffffff;
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.42rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+  html.theme-dark .btn-confirm-spoiler { color: #0f172a; }
+
+  /* Revealed Solution Box */
+  .solution-box {
+    background: var(--bg-subcard);
+    border: 2px solid var(--good);
+    border-radius: 0.65rem;
+    padding: 0.85rem 1rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .sol-steps {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    background: var(--bg-card);
+    border-left: 4px solid var(--good);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 0.45rem 0.45rem 0;
+    overflow-x: auto;
+  }
+  .sol-ans {
+    display: inline-block;
+    background: var(--good-bg);
+    border: 1.5px solid var(--good);
+    border-radius: 0.4rem;
+    padding: 0.05rem 0.45rem;
+    font-weight: 800;
+  }
+  .sol-note {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--text-muted);
+  }
+
+  /* Self-Check Status Row */
+  .self-check {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--border-color);
+  }
+  .status-btns {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .btn-status {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-color);
+    border-radius: 999px;
+    padding: 0.22rem 0.7rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  .btn-status.on-got {
+    background: var(--good-bg);
+    border-color: var(--good);
+  }
+  .btn-status.on-review {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+  }
+
+  .q10-svg {
+    max-width: 26rem;
+    width: 100%;
+    height: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 0.35rem;
+  }
+  .svg-axis { stroke: var(--text-main); stroke-width: 2.2; }
+  .svg-grid { stroke: var(--border-color); stroke-width: 1; }
+  .svg-line { stroke: var(--accent); stroke-width: 3; fill: none; }
+  .svg-dot { fill: var(--accent); stroke: var(--bg-card); stroke-width: 2; }
+  .svg-txt { fill: var(--text-main); font-family: var(--font-sans); font-weight: 700; }
+
+  /* Floating Draggable Desmos Calculator */
+  .calc-panel {
+    position: fixed;
+    right: 1rem;
+    bottom: 0.9rem;
+    width: min(27rem, calc(100vw - 1.5rem));
+    height: min(25rem, calc(100vh - 6rem));
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-card);
+    border: 2px solid var(--accent);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  }
+  .calc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.7rem;
+    background: var(--bg-subcard);
+    border-bottom: 1px solid var(--border-color);
+    cursor: move;
+    touch-action: none;
+    font-size: 0.88rem;
+  }
+  .calc-drag { font-size: 0.76rem; font-weight: 600; color: var(--text-dim); }
+  .calc-close {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    border-radius: 0.35rem;
+    padding: 0.05rem 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+  .calc-host { flex: 1; min-height: 0; }
+
+  @media (max-width: 720px) {
+    .nav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-inner">
+    <div class="header-row">
+      <div class="brand">
+        <span aria-hidden="true" style="font-size:1.35rem;">🛡️</span>
+        <h1>Potential Energy Study Sheet — Interactive Review Key</h1>
+      </div>
+      <div class="tools">
+        <button type="button" id="btnCalcToggle" class="btn-tool" title="Open or hide the Desmos scientific calculator">🧮 Calc</button>
+        <button type="button" class="btn-tool active" data-size="normal" title="Normal text size">A</button>
+        <button type="button" class="btn-tool" data-size="large" title="Large text size">A+</button>
+        <button type="button" class="btn-tool" data-size="projector" title="Projector text size">🖥️ Projector</button>
+        <button type="button" id="btn-theme-toggle" class="btn-tool" title="Toggle light or dark theme">🌙 Dark</button>
+        <button type="button" id="btnHideAll" class="btn-tool" title="Re-hide all revealed solutions">🙈 Hide All</button>
+        <a href="Potential_Energy_Study_Sheet.pdf" target="_blank" class="btn-tool">📄 Study Sheet PDF</a>
+        <a href="../../unit3-dashboard.html" class="btn-tool">🏠 Unit 3</a>
+      </div>
+    </div>
+    <nav class="nav-grid" aria-label="Filter by Study Sheet section">
+      <button type="button" class="nav-tab active" data-filter="all">All (10)</button>
+      <button type="button" class="nav-tab" data-filter="sec1">1. Gravity PE<sub>g</sub></button>
+      <button type="button" class="nav-tab" data-filter="sec2">2. Elastic PE<sub>s</sub></button>
+      <button type="button" class="nav-tab" data-filter="sec3">3. Graphs &amp; Transfer</button>
+      <button type="button" class="nav-tab" data-filter="sec4">4. Plotting Q10</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="notice-banner" role="note">
+    <div>
+      <strong>⚠️ Spoiler Alert Study Rule:</strong> Always try each question on your paper Study Sheet <em>before</em> opening the worked solution. Use <strong>💡 Hint Only</strong> first if you get stuck! (Use <strong>g = 10 m/s²</strong>.)
+    </div>
+    <span class="progress-pill" id="progressPill">0 / 10 Self-Checked</span>
+  </div>
+
+  <div id="cardsHost" style="display:grid; gap:0.9rem;"></div>
+</main>
+
+<div id="calcPanel" class="calc-panel" hidden>
+  <div id="calcHead" class="calc-head" title="Drag to move the calculator">
+    <span><strong>🧮 Desmos Calculator</strong> <span class="calc-drag" aria-hidden="true">· ⠿ drag</span></span>
+    <button type="button" id="btnCalcClose" class="calc-close" aria-label="Close calculator">✕</button>
+  </div>
+  <div id="calcHost" class="calc-host"></div>
+</div>
+
+<script>
+(function () {
+  const QUESTIONS = [
+    {
+      id: 'Q1', sec: 'sec1', secLabel: 'Section 1 • Gravity PE<sub>g</sub>', cls: 'sec-g',
+      prompt: 'A <strong>6 kg</strong> backpack is lifted <strong>2.5 m</strong> onto a top shelf. Calculate its gravitational potential energy (PE<sub>g</sub>).',
+      hint: 'Use <strong>PE<sub>g</sub> = m × g × h</strong> with m = 6 kg, g = 10 m/s², and h = 2.5 m.',
+      steps: [
+        'PE<sub>g</sub> = m × g × h',
+        'PE<sub>g</sub> = 6 kg × 10 m/s² × 2.5 m',
+        'PE<sub>g</sub> = <span class="sol-ans">150 J</span>'
+      ],
+      note: 'Tip: 6 × 10 = 60 N (weight), then 60 N × 2.5 m = 150 J.'
+    },
+    {
+      id: 'Q2', sec: 'sec1', secLabel: 'Section 1 • Gravity PE<sub>g</sub>', cls: 'sec-g',
+      prompt: 'A <strong>5 kg</strong> crate has <strong>200 J</strong> of PE<sub>g</sub>. How high (<strong>h</strong>) is the crate above the floor?',
+      hint: 'Rearrange PE<sub>g</sub> = m × g × h to solve for height: <strong>h = PE<sub>g</sub> ÷ (m × g)</strong>. Multiply 5 × 10 first!',
+      steps: [
+        'h = PE<sub>g</sub> ÷ (m × g)',
+        'h = 200 J ÷ (5 kg × 10 m/s²)',
+        'h = 200 J ÷ 50 N',
+        'h = <span class="sol-ans">4 m</span>'
+      ],
+      note: 'Check it backwards: 5 kg × 10 m/s² × 4 m = 200 J. Matches!'
+    },
+    {
+      id: 'Q3', sec: 'sec1', secLabel: 'Section 1 • Gravity PE<sub>g</sub>', cls: 'sec-g',
+      prompt: 'A PE<sub>g</sub> vs. height graph shows <strong>320 J</strong> at <strong>h = 4 m</strong>. Find the graph\'s slope (J/m), then find the object\'s mass (<strong>m</strong>).',
+      hint: 'Slope = Rise ÷ Run = 320 ÷ 4. On a PE<sub>g</sub> vs. h graph, Slope = m × g = m × 10, so divide the slope by 10 to find m.',
+      steps: [
+        'Slope = Rise ÷ Run = 320 J ÷ 4 m = <span class="sol-ans">80 J/m</span>',
+        'Slope = m × g  →  m = Slope ÷ 10',
+        'm = 80 ÷ 10 = <span class="sol-ans">8 kg</span>'
+      ],
+      note: 'Every 1 meter higher adds 80 J of energy, which is the object\'s weight (80 N → 8 kg).'
+    },
+    {
+      id: 'Q4', sec: 'sec2', secLabel: 'Section 2 • Elastic PE<sub>s</sub>', cls: 'sec-s',
+      prompt: 'A spring with stiffness <strong>k = 100 N/m</strong> is stretched <strong>40 cm</strong>. Convert cm to m first, then calculate PE<sub>s</sub>.',
+      hint: 'Step 1: Divide 40 cm by 100 to get meters (0.40 m). Step 2: Plug into <strong>PE<sub>s</sub> = 0.5 × k × x²</strong> and remember to square 0.40!',
+      steps: [
+        'x = 40 cm ÷ 100 = <span class="sol-ans">0.40 m</span>',
+        'PE<sub>s</sub> = 0.5 × k × x²',
+        'PE<sub>s</sub> = 0.5 × 100 N/m × (0.40 m)²',
+        'PE<sub>s</sub> = 0.5 × 100 × 0.16 = <span class="sol-ans">8 J</span>'
+      ],
+      note: 'Watch out: 0.40² = 0.40 × 0.40 = 0.16 (NOT 0.80!).'
+    },
+    {
+      id: 'Q5', sec: 'sec2', secLabel: 'Section 2 • Elastic PE<sub>s</sub>', cls: 'sec-s',
+      prompt: 'A bungee cord stretched <strong>0.50 m</strong> stores <strong>25 J</strong> of elastic potential energy. Calculate its stiffness (<strong>k</strong>).',
+      hint: 'Use <strong>k = (2 × PE<sub>s</sub>) ÷ x²</strong>. First compute 2 × 25 = 50 and 0.50² = 0.25.',
+      steps: [
+        'k = (2 × PE<sub>s</sub>) ÷ x²',
+        'k = (2 × 25 J) ÷ (0.50 m)²',
+        'k = 50 ÷ 0.25',
+        'k = <span class="sol-ans">200 N/m</span>'
+      ],
+      note: 'Check it backwards: 0.5 × 200 × (0.50)² = 100 × 0.25 = 25 J. Matches!'
+    },
+    {
+      id: 'Q6', sec: 'sec2', secLabel: 'Section 2 • Elastic PE<sub>s</sub>', cls: 'sec-s',
+      prompt: 'A slingshot stretched <strong>10 cm</strong> stores <strong>3 J</strong>. How much PE<sub>s</sub> does it store at <strong>20 cm</strong>? Explain why in one sentence.',
+      hint: 'Going from 10 cm to 20 cm doubles the stretch (2×). Because PE<sub>s</sub> = 0.5 × k × x² has x², how many times bigger is 2²?',
+      steps: [
+        'Stretch doubles (2×) → Energy multiplies by 2² = 4×',
+        'PE<sub>s</sub> = 4 × 3 J = <span class="sol-ans">12 J</span>'
+      ],
+      note: 'Explanation: Doubling the stretch makes BOTH the stretch and the pulling force twice as big, so the stored elastic energy quadruples (2² = 4×).'
+    },
+    {
+      id: 'Q7', sec: 'sec3', secLabel: 'Section 3 • Graphs &amp; Transfer', cls: 'sec-s',
+      prompt: 'A Force vs. Stretch graph forms a triangle up to <strong>F = 40 N</strong> at <strong>x = 0.25 m</strong>. Use triangle area (0.5 × x × F) to find PE<sub>s</sub>.',
+      hint: 'Triangle Area = <strong>0.5 × base × height = 0.5 × x × F</strong>. Plug in x = 0.25 m and F = 40 N.',
+      steps: [
+        'PE<sub>s</sub> = Area = 0.5 × x × F',
+        'PE<sub>s</sub> = 0.5 × 0.25 m × 40 N',
+        'PE<sub>s</sub> = <span class="sol-ans">5 J</span>'
+      ],
+      note: 'You do not even need to find k first when F and x are given on the graph!'
+    },
+    {
+      id: 'Q8', sec: 'sec3', secLabel: 'Section 3 • Graphs &amp; Transfer', cls: 'sec-g',
+      prompt: 'A <strong>0.05 kg</strong> pop-up toy stores <strong>0.60 J</strong> of PE<sub>s</sub>. Assuming all PE<sub>s</sub> becomes PE<sub>g</sub>, how high (<strong>h</strong>) will it jump?',
+      hint: 'Set <strong>PE<sub>g</sub> = PE<sub>s</sub> = 0.60 J</strong>, then solve for height: <strong>h = PE<sub>g</sub> ÷ (m × g)</strong> with m = 0.05 kg and g = 10 m/s².',
+      steps: [
+        'PE<sub>g</sub> = PE<sub>s</sub> = 0.60 J',
+        'h = PE<sub>g</sub> ÷ (m × g)',
+        'h = 0.60 J ÷ (0.05 kg × 10 m/s²)',
+        'h = 0.60 ÷ 0.50 = <span class="sol-ans">1.2 m</span>'
+      ],
+      note: 'This is the exact calculation used to predict jump height for a pop-up toy!'
+    },
+    {
+      id: 'Q9', sec: 'sec3', secLabel: 'Section 3 • Graphs &amp; Transfer', cls: 'sec-s',
+      prompt: 'A <strong>0.04 kg</strong> popper squeezed <strong>4 cm</strong> (0.04 m) jumps <strong>0.80 m</strong> high. Find its peak PE<sub>g</sub>, then find its spring stiffness <strong>k</strong>.',
+      hint: 'Step 1: Find peak PE<sub>g</sub> = m × 10 × h. Step 2: Set PE<sub>s</sub> = PE<sub>g</sub> and use <strong>k = (2 × PE<sub>s</sub>) ÷ x²</strong> with x = 0.04 m.',
+      steps: [
+        'PE<sub>g</sub> = 0.04 kg × 10 m/s² × 0.80 m = <span class="sol-ans">0.32 J</span>',
+        'PE<sub>s</sub> = PE<sub>g</sub> = 0.32 J',
+        'k = (2 × PE<sub>s</sub>) ÷ x² = (2 × 0.32 J) ÷ (0.04 m)²',
+        'k = 0.64 ÷ 0.0016 = <span class="sol-ans">400 N/m</span>'
+      ],
+      note: 'Always use x in meters (0.04 m) and square it (0.04² = 0.0016) before dividing!'
+    },
+    {
+      id: 'Q10', sec: 'sec4', secLabel: 'Section 4 • Plotting Q10', cls: 'sec-g',
+      prompt: 'A <strong>3 kg</strong> block is lifted to heights 1 m, 2 m, 3 m, and 4 m (PE<sub>g</sub> = 30, 60, 90, 120 J). Plot all 4 points, draw the straight line, and find the slope.',
+      hint: 'For each row, move <strong>RIGHT</strong> to h on the bottom axis first, then <strong>UP</strong> to PE<sub>g</sub> on the side axis. Slope = Rise ÷ Run.',
+      steps: [
+        'Points plotted: (1, 30), (2, 60), (3, 90), (4, 120)',
+        'Slope = Rise ÷ Run = 120 J ÷ 4 m = <span class="sol-ans">30 J/m</span>'
+      ],
+      note: 'Notice that Slope = 30 J/m = m × g = 3 kg × 10 m/s²!',
+      plotSVG: true
+    }
+  ];
+
+  const STORAGE_KEY = 'pep_study_review_status_v1';
+  let statusMap = {};
+  try { statusMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) {}
+
+  let activeFilter = 'all';
+  const uiState = {}; // { Q1: { hint: bool, gate: bool, revealed: bool } }
+
+  function saveStatus() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(statusMap)); } catch (e) {}
+    updateProgress();
+  }
+  function updateProgress() {
+    const done = QUESTIONS.filter(q => statusMap[q.id] === 'got').length;
+    document.getElementById('progressPill').textContent = `${done} / ${QUESTIONS.length} Checked "Got It"`;
+  }
+
+  function q10SVG() {
+    const pts = [[1, 30], [2, 60], [3, 90], [4, 120]];
+    const px = h => 56 + h * 70;
+    const py = pe => 176 - (pe / 120) * 160;
+    const gridV = [0, 1, 2, 3, 4].map(h => `<line x1="${px(h)}" y1="16" x2="${px(h)}" y2="176" class="svg-grid"/>`).join('');
+    const gridH = [0, 30, 60, 90, 120].map(pe => `<line x1="56" y1="${py(pe)}" x2="336" y2="${py(pe)}" class="svg-grid"/>`).join('');
+    const dots = pts.map(([h, pe]) => `
+      <line x1="${px(h)}" y1="176" x2="${px(h)}" y2="${py(pe)}" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.55"/>
+      <line x1="56" y1="${py(pe)}" x2="${px(h)}" y2="${py(pe)}" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.55"/>
+      <circle cx="${px(h)}" cy="${py(pe)}" r="6" class="svg-dot"/>
+      <text x="${px(h) - 8}" y="${py(pe) - 10}" text-anchor="end" class="svg-txt" style="font-size:11px">(${h}, ${pe})</text>
+    `).join('');
+    return `<svg class="q10-svg" viewBox="0 0 360 220" role="img" aria-label="Plotted PEg vs Height line through (1,30), (2,60), (3,90), and (4,120)">
+      ${gridV}${gridH}
+      <line x1="56" y1="12" x2="56" y2="176" class="svg-axis"/>
+      <line x1="56" y1="176" x2="342" y2="176" class="svg-axis"/>
+      <line x1="56" y1="176" x2="336" y2="16" class="svg-line"/>
+      ${dots}
+      ${[0, 1, 2, 3, 4].map(h => `<text x="${px(h)}" y="193" text-anchor="middle" class="svg-txt" style="font-size:11px">${h}</text>`).join('')}
+      ${[0, 30, 60, 90, 120].map(pe => `<text x="48" y="${py(pe) + 4}" text-anchor="end" class="svg-txt" style="font-size:11px">${pe}</text>`).join('')}
+      <text x="196" y="213" text-anchor="middle" class="svg-txt" style="font-size:12px">Height, h (m)</text>
+      <text x="16" y="96" text-anchor="middle" transform="rotate(-90 16 96)" class="svg-txt" style="font-size:12px">PE<tspan baseline-shift="sub" font-size="8.5">g</tspan> (J)</text>
+    </svg>`;
+  }
+
+  function render() {
+    const host = document.getElementById('cardsHost');
+    const list = activeFilter === 'all' ? QUESTIONS : QUESTIONS.filter(q => q.sec === activeFilter);
+    host.innerHTML = list.map(q => {
+      const st = uiState[q.id] || (uiState[q.id] = { hint: false, gate: false, revealed: false });
+      const selfSt = statusMap[q.id] || '';
+      const cardCls = selfSt === 'got' ? 'status-got' : selfSt === 'review' ? 'status-review' : '';
+      return `<article class="q-card ${cardCls}" data-qid="${q.id}">
+        <div class="q-head">
+          <span class="q-badge ${q.cls}"><strong>${q.id}</strong> · ${q.secLabel}</span>
+          <span style="font-size:0.84rem; font-weight:700; color:var(--text-dim);">
+            ${selfSt === 'got' ? '✅ Got It' : selfSt === 'review' ? '🔁 Review Again' : '⬜ Not Checked Yet'}
+          </span>
+        </div>
+        <p class="q-prompt">${q.prompt}</p>
+        <div class="q-controls">
+          <button type="button" class="btn-hint" data-act="hint">${st.hint ? '💡 Hide Hint' : '💡 Hint Only (No Answer)'}</button>
+          ${!st.revealed
+            ? `<button type="button" class="btn-spoiler" data-act="spoiler">⚠️ Spoiler Alert — Reveal Worked Solution</button>`
+            : `<button type="button" class="btn-hide" data-act="hide">🙈 Hide Solution</button>`}
+        </div>
+        ${st.hint ? `<div class="hint-box"><strong>💡 Hint:</strong> ${q.hint}</div>` : ''}
+        ${st.gate && !st.revealed ? `
+          <div class="spoiler-gate" role="alert">
+            <div class="spoiler-title">⚠️ SPOILER ALERT! Did you try writing your own work for ${q.id} on paper first?</div>
+            <div style="font-size:0.9rem;">Trying it yourself first—even if you are unsure—is what actually prepares you for the quiz!</div>
+            <div class="spoiler-actions">
+              <button type="button" class="btn-hide" data-act="cancel-gate">← Not yet, keep hidden</button>
+              <button type="button" class="btn-confirm-spoiler" data-act="confirm-spoiler">Yes, I tried it — show worked solution</button>
+            </div>
+          </div>` : ''}
+        ${st.revealed ? `
+          <div class="solution-box">
+            <div style="font-weight:800; color:var(--good);">✓ Worked Solution (${q.id})</div>
+            <div class="sol-steps">${q.steps.join('<br>')}</div>
+            ${q.plotSVG ? q10SVG() : ''}
+            <p class="sol-note"><strong>Why / Check:</strong> ${q.note}</p>
+            <div class="self-check">
+              <span style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">How did your work compare?</span>
+              <div class="status-btns">
+                <button type="button" class="btn-status ${selfSt === 'got' ? 'on-got' : ''}" data-act="mark-got">✅ Got It</button>
+                <button type="button" class="btn-status ${selfSt === 'review' ? 'on-review' : ''}" data-act="mark-review">🔁 Need Review</button>
+              </div>
+            </div>
+          </div>` : ''}
+      </article>`;
+    }).join('');
+    updateProgress();
+  }
+
+  document.getElementById('cardsHost').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const card = btn.closest('[data-qid]');
+    const id = card.dataset.qid;
+    const st = uiState[id] || (uiState[id] = { hint: false, gate: false, revealed: false });
+    const act = btn.dataset.act;
+    if (act === 'hint') st.hint = !st.hint;
+    if (act === 'spoiler') st.gate = true;
+    if (act === 'cancel-gate') st.gate = false;
+    if (act === 'confirm-spoiler') { st.gate = false; st.revealed = true; }
+    if (act === 'hide') { st.revealed = false; st.gate = false; }
+    if (act === 'mark-got') { statusMap[id] = statusMap[id] === 'got' ? '' : 'got'; saveStatus(); }
+    if (act === 'mark-review') { statusMap[id] = statusMap[id] === 'review' ? '' : 'review'; saveStatus(); }
+    render();
+  });
+
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      activeFilter = tab.dataset.filter;
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t === tab));
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  document.getElementById('btnHideAll').addEventListener('click', () => {
+    Object.values(uiState).forEach(st => { st.revealed = false; st.gate = false; st.hint = false; });
+    render();
+  });
+
+  // Theme, Desmos Calculator & Font Size Controls
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('btn-theme-toggle');
+  const calcPanel = document.getElementById('calcPanel');
+  const calcBtn = document.getElementById('btnCalcToggle');
+  let desmos = null;
+
+  function setCalcOpen(open) {
+    calcPanel.hidden = !open;
+    calcBtn.classList.toggle('active', open);
+    calcBtn.setAttribute('aria-pressed', String(open));
+    if (!open) return;
+    if (!window.Desmos) {
+      document.getElementById('calcHost').innerHTML = '<p style="padding:1rem;font-weight:700;">Calculator could not load. Refresh to try again.</p>';
+      return;
+    }
+    if (!desmos) {
+      desmos = window.Desmos.ScientificCalculator(document.getElementById('calcHost'), {
+        degreeMode: true,
+        invertedColors: root.classList.contains('theme-dark')
+      });
+    }
+    requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
+  }
+  calcBtn.addEventListener('click', () => setCalcOpen(calcPanel.hidden));
+  document.getElementById('btnCalcClose').addEventListener('click', () => setCalcOpen(false));
+  window.addEventListener('resize', () => { if (desmos && desmos.resize) desmos.resize(); });
+
+  // Drag calculator by header bar
+  (function () {
+    const head = document.getElementById('calcHead');
+    let grab = null;
+    head.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      const r = calcPanel.getBoundingClientRect();
+      grab = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      head.setPointerCapture(e.pointerId);
+    });
+    head.addEventListener('pointermove', e => {
+      if (!grab) return;
+      const r = calcPanel.getBoundingClientRect();
+      calcPanel.style.left = `${Math.max(0, Math.min(innerWidth - r.width, e.clientX - grab.dx))}px`;
+      calcPanel.style.top = `${Math.max(0, Math.min(innerHeight - r.height, e.clientY - grab.dy))}px`;
+      calcPanel.style.right = 'auto';
+      calcPanel.style.bottom = 'auto';
+    });
+    head.addEventListener('pointerup', () => { grab = null; });
+  })();
+
+  function applyTheme(dark) {
+    root.classList.toggle('theme-dark', dark);
+    themeBtn.textContent = dark ? '☀️ Light' : '🌙 Dark';
+    if (desmos && desmos.updateSettings) desmos.updateSettings({ invertedColors: dark });
+    try { localStorage.setItem('pep_review_theme', dark ? 'dark' : 'light'); } catch (e) {}
+  }
+  try { applyTheme(localStorage.getItem('pep_review_theme') === 'dark'); } catch (e) {}
+  themeBtn.addEventListener('click', () => applyTheme(!root.classList.contains('theme-dark')));
+
+  document.querySelectorAll('[data-size]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sz = btn.dataset.size;
+      root.classList.toggle('size-large', sz === 'large');
+      root.classList.toggle('size-projector', sz === 'projector');
+      document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classroom Modeling Demo — Plotting, Solving for h &amp; k, and Energy Bars</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+<style>
+  :root {
+    --bg-page: #f1f5f9;
+    --bg-header: rgba(255, 255, 255, 0.97);
+    --bg-card: #ffffff;
+    --bg-subcard: #f8fafc;
+    --border-color: #cbd5e1;
+    --text-main: #0f172a;
+    --text-muted: #334155;
+    --text-dim: #475569;
+    --accent: #0284c7;
+    --accent-purple: #7c3aed;
+    --accent-amber: #d97706;
+    --good: #15803d;
+    --bad: #be123c;
+    --good-bg: #dcfce7;
+    --bad-bg: #ffe4e6;
+    --warn-bg: #fef3c7;
+    --sky: #f0f9ff;
+    --grid: #cbd5e1;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  html.theme-dark {
+    --bg-page: #070d19;
+    --bg-header: rgba(15, 23, 42, 0.96);
+    --bg-card: #0f172a;
+    --bg-subcard: #1e293b;
+    --border-color: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --text-dim: #94a3b8;
+    --accent: #38bdf8;
+    --accent-purple: #c4b5fd;
+    --accent-amber: #fbbf24;
+    --good: #4ade80;
+    --bad: #fb7185;
+    --good-bg: #052e16;
+    --bad-bg: #4c0519;
+    --warn-bg: #451a03;
+    --sky: #0b1324;
+    --grid: #334155;
+  }
+  html.size-large { font-size: 20px; }
+  html.size-projector { font-size: 25px; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg-page);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.45;
+    font-variant-numeric: normal;
+    font-feature-settings: "zero" 0;
+  }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  sub { font-size: 0.72em; line-height: 0; }
+
+  /* Sticky Header */
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg-header);
+    border-bottom: 2px solid var(--border-color);
+    padding: 0.6rem 1rem 0.5rem;
+    backdrop-filter: blur(8px);
+  }
+  .header-inner {
+    max-width: 82rem;
+    margin: 0 auto;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 0.5rem; }
+  .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+  .tools { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+  .btn-tool {
+    background: var(--bg-subcard);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 0.24rem 0.58rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .btn-tool.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  html.theme-dark .btn-tool.active { color: #0f172a; }
+
+  .step-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  .step-tab {
+    background: var(--bg-subcard);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-color);
+    border-radius: 0.55rem;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.86rem;
+    font-weight: 800;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .step-tab.active {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--accent);
+  }
+
+  /* Main Layout */
+  .wrap {
+    max-width: 82rem;
+    margin: 0.9rem auto 2rem;
+    padding: 0 1rem;
+  }
+  .two-pane {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: start;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-color);
+    border-radius: 0.85rem;
+    padding: 1rem 1.15rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .card h2 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+  .pill-row { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    border: 0;
+    border-radius: 0.55rem;
+    padding: 0.46rem 1rem;
+    font-weight: 800;
+    font-size: 0.94rem;
+  }
+  html.theme-dark .btn-primary { color: #0f172a; }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sec {
+    background: var(--bg-subcard);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-color);
+    border-radius: 0.55rem;
+    padding: 0.42rem 0.85rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .btn-sec.active {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+    color: var(--accent);
+  }
+
+  /* Data Table */
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  .tbl th, .tbl td {
+    border: 1.5px solid var(--border-color);
+    padding: 0.38rem 0.55rem;
+    text-align: center;
+  }
+  .tbl th { background: var(--bg-subcard); font-weight: 800; }
+  .tbl tr.row-active { background: color-mix(in srgb, var(--accent) 16%, var(--bg-card)); font-weight: 800; }
+  .tbl tr.row-done { background: color-mix(in srgb, var(--good) 14%, var(--bg-card)); }
+  .tbl tr.row-click { cursor: pointer; }
+
+  /* Step-by-Step Solver Cards */
+  .step-list { display: grid; gap: 0.55rem; }
+  .solve-step {
+    background: var(--bg-subcard);
+    border: 1.5px solid var(--border-color);
+    border-left: 5px solid var(--accent);
+    border-radius: 0.55rem;
+    padding: 0.55rem 0.85rem;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .solve-step.final-step {
+    border-left-color: var(--good);
+    background: var(--good-bg);
+  }
+  .solve-label { font-size: 0.82rem; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.03em; }
+  .solve-math { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 800; }
+  .solve-tip { font-size: 0.88rem; color: var(--text-muted); }
+
+  .input-grid {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    background: var(--bg-subcard);
+    border: 1.5px solid var(--border-color);
+    border-radius: 0.6rem;
+    padding: 0.55rem 0.75rem;
+    align-items: center;
+  }
+  .input-grid label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .input-grid input[type="number"] {
+    width: 4.8rem;
+    padding: 0.22rem 0.4rem;
+    border: 1.5px solid var(--accent);
+    border-radius: 0.4rem;
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-weight: 800;
+  }
+
+  .fb-banner {
+    border-radius: 0.55rem;
+    padding: 0.55rem 0.8rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-subcard);
+  }
+  .fb-banner.ok { border-color: var(--good); background: var(--good-bg); }
+  .fb-banner.bad { border-color: var(--bad); background: var(--bad-bg); }
+  .fb-banner.warn { border-color: var(--accent-amber); background: var(--warn-bg); }
+
+  /* SVG styling */
+  .stage-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: var(--sky);
+    border: 1.5px solid var(--border-color);
+    border-radius: 0.65rem;
+  }
+  .svg-axis { stroke: var(--text-main); stroke-width: 2.5; }
+  .svg-grid { stroke: var(--grid); stroke-width: 1; }
+  .svg-txt { fill: var(--text-main); font-family: var(--font-sans); font-weight: 700; }
+  .svg-dim { fill: var(--text-dim); font-family: var(--font-sans); font-weight: 700; }
+  .grid-hit { cursor: crosshair; }
+  .grid-hit:hover circle.hit-ring { stroke: var(--accent); stroke-width: 2.5; fill: color-mix(in srgb, var(--accent) 20%, transparent); }
+
+  @media (max-width: 900px) {
+    .two-pane { grid-template-columns: 1fr; }
+    .step-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-inner">
+    <div class="header-row">
+      <div class="brand">
+        <span aria-hidden="true" style="font-size:1.35rem;">🎯</span>
+        <h1>Classroom Modeling Demo — Unit 3 Potential Energy</h1>
+      </div>
+      <div class="tools">
+        <button type="button" class="btn-tool active" data-size="normal" title="Normal text (16px)">A</button>
+        <button type="button" class="btn-tool" data-size="large" title="Large text (20px)">A+</button>
+        <button type="button" class="btn-tool" data-size="projector" title="Projector text (25px)">🖥️ Projector</button>
+        <button type="button" id="btn-theme-toggle" class="btn-tool" title="Toggle light/dark mode">🌙 Dark</button>
+        <a href="../worksheets/Potential_Energy_Study_Review.html" target="_blank" class="btn-tool">🛡️ Review Key</a>
+        <a href="../worksheets/Potential_Energy_Study_Sheet.pdf" target="_blank" class="btn-tool">📄 Study Sheet</a>
+      </div>
+    </div>
+    <nav class="step-nav" aria-label="Modeling steps">
+      <button type="button" class="step-tab active" data-tab="plot">1. Plot (x, y) Points</button>
+      <button type="button" class="step-tab" data-tab="solveH">2. Solve for Height h</button>
+      <button type="button" class="step-tab" data-tab="solveK">3. Solve for Stiffness k</button>
+      <button type="button" class="step-tab" data-tab="bars">4. 2× vs 4× &amp; Pogo KE</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="appHost"></main>
+
+<script>
+(function () {
+  const host = document.getElementById('appHost');
+  let activeTab = 'plot';
+
+  // ---------- TAB 1: PLOTTING STATE ----------
+  const DATASETS = {
+    peg: {
+      name: 'PE_g vs. Height (3 kg block — Study Sheet Q10)',
+      xLabel: 'Height, h (m)', yLabel: 'PE_g (J)',
+      xUnit: 'm', yUnit: 'J',
+      xTicks: [0, 1, 2, 3, 4], yTicks: [0, 30, 60, 90, 120],
+      pts: [[1, 30], [2, 60], [3, 90], [4, 120]],
+      slopeText: 'Slope = 120 J ÷ 4 m = 30 J/m (= m × g = 3 kg × 10)'
+    },
+    hooke: {
+      name: 'Force vs. Stretch (k = 20 N/m — Hooke\'s Law Lab)',
+      xLabel: 'Stretch, x (m)', yLabel: 'Force, F (N)',
+      xUnit: 'm', yUnit: 'N',
+      xTicks: [0, 0.1, 0.2, 0.3, 0.4], yTicks: [0, 2, 4, 6, 8],
+      pts: [[0.1, 2], [0.2, 4], [0.3, 6], [0.4, 8]],
+      slopeText: 'Slope = 8 N ÷ 0.4 m = 20 N/m (= stiffness k)'
+    }
+  };
+  let plotKey = 'peg';
+  let plotActiveIdx = 0;
+  let plotted = new Set();
+  let tracePt = null;
+  let showLine = false;
+  let plotFeedback = { cls: '', msg: 'Click a row or click directly on the grid to plot Point 1 — or press "▶ Trace Over & Up" to model!' };
+
+  // ---------- TAB 2: SOLVE FOR h STATE ----------
+  let hPreset = 'crate';
+  let hVals = { m: 5, pe: 200 };
+  let hStep = 1;
+
+  // ---------- TAB 3: SOLVE FOR k STATE ----------
+  let kPreset = 'spring';
+  let kVals = { xCm: 30, pe: 9, m: 0.04, h: 0.80 };
+  let kStep = 1;
+
+  // ---------- TAB 4: BARS & POGO STATE ----------
+  let scaleMult = 1;
+  let pogoStage = 1; // 0=Peak, 1=Falling, 2=Bottom, 3=Bouncing
+  let showKE = false;
+
+  const fmt = v => {
+    const r = Math.round(Number(v) * 10000) / 10000;
+    return String(Object.is(r, -0) ? 0 : r);
+  };
+  const subSVG = s => String(s).replace(/(PE|F)_(g|s)/g, '$1<tspan baseline-shift="sub" font-size="0.72em">$2</tspan>');
+
+  function renderPlotTab() {
+    const ds = DATASETS[plotKey];
+    const W = 540, H = 370, L = 76, R = 504, T = 26, B = 310;
+    const xMax = ds.xTicks[ds.xTicks.length - 1];
+    const yMax = ds.yTicks[ds.yTicks.length - 1];
+    const px = x => L + (x / xMax) * (R - L);
+    const py = y => B - (y / yMax) * (B - T);
+
+    const gridV = ds.xTicks.map(x => `<line x1="${px(x)}" y1="${T}" x2="${px(x)}" y2="${B}" class="svg-grid"/>`).join('');
+    const gridH = ds.yTicks.map(y => `<line x1="${L}" y1="${py(y)}" x2="${R}" y2="${py(y)}" class="svg-grid"/>`).join('');
+
+    // Clickable intersections
+    let hits = '';
+    for (const x of ds.xTicks) {
+      if (x === 0) continue;
+      for (const y of ds.yTicks) {
+        if (y === 0) continue;
+        hits += `<g class="grid-hit" data-gx="${x}" data-gy="${y}">
+          <circle class="hit-ring" cx="${px(x)}" cy="${py(y)}" r="15" fill="transparent"/>
+        </g>`;
+      }
+    }
+
+    // Animated/highlighted Over-then-Up trace
+    let traceSVG = '';
+    if (tracePt) {
+      const [tx, ty] = tracePt;
+      const cx = px(tx), cy = py(ty);
+      traceSVG = `
+        <line x1="${L}" y1="${B}" x2="${cx - 10}" y2="${B}" stroke="var(--accent)" stroke-width="5"/>
+        <polygon points="${cx},${B} ${cx - 12},${B - 7} ${cx - 12},${B + 7}" fill="var(--accent)"/>
+        <rect x="${(L + cx) / 2 - 48}" y="${B - 30}" width="96" height="22" rx="6" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="${(L + cx) / 2}" y="${B - 14}" text-anchor="middle" class="svg-txt" style="font-size:13px; fill:var(--accent)">1. Over to ${tx}</text>
+        <line x1="${cx}" y1="${B}" x2="${cx}" y2="${cy + 10}" stroke="var(--accent-purple)" stroke-width="5" stroke-dasharray="7 5"/>
+        <polygon points="${cx},${cy} ${cx - 7},${cy + 12} ${cx + 7},${cy + 12}" fill="var(--accent-purple)"/>
+        <rect x="${cx + 10}" y="${(B + cy) / 2 - 12}" width="84" height="22" rx="6" fill="var(--bg-card)" stroke="var(--accent-purple)" stroke-width="1.5"/>
+        <text x="${cx + 52}" y="${(B + cy) / 2 + 3}" text-anchor="middle" class="svg-txt" style="font-size:13px; fill:var(--accent-purple)">2. Up to ${ty}</text>`;
+    }
+
+    const lineSVG = showLine
+      ? `<line x1="${px(0)}" y1="${py(0)}" x2="${px(xMax)}" y2="${py(yMax)}" stroke="var(--good)" stroke-width="4"/>`
+      : '';
+
+    const dotsSVG = [...plotted].map(idx => {
+      const [x, y] = ds.pts[idx];
+      return `<circle cx="${px(x)}" cy="${py(y)}" r="8" fill="var(--good)" stroke="var(--bg-card)" stroke-width="2.5"/>
+              <text x="${px(x) - 10}" y="${py(y) - 12}" text-anchor="end" class="svg-txt" style="font-size:13px">(${x}, ${y})</text>`;
+    }).join('');
+
+    const svg = `<svg class="stage-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Interactive coordinate plotting grid">
+      ${gridV}${gridH}
+      <line x1="${L}" y1="${T - 6}" x2="${L}" y2="${B}" class="svg-axis"/>
+      <line x1="${L}" y1="${B}" x2="${R + 10}" y2="${B}" class="svg-axis"/>
+      ${lineSVG}
+      ${traceSVG}
+      ${hits}
+      ${dotsSVG}
+      ${ds.xTicks.map(x => `<text x="${px(x)}" y="${B + 22}" text-anchor="middle" class="svg-txt" style="font-size:14px">${x}</text>`).join('')}
+      ${ds.yTicks.map(y => `<text x="${L - 12}" y="${py(y) + 5}" text-anchor="end" class="svg-txt" style="font-size:14px">${y}</text>`).join('')}
+      <text x="${(L + R) / 2}" y="${H - 12}" text-anchor="middle" class="svg-txt" style="font-size:15px">${subSVG(ds.xLabel)}</text>
+      <text x="20" y="${(T + B) / 2}" text-anchor="middle" transform="rotate(-90 20 ${(T + B) / 2})" class="svg-txt" style="font-size:15px">${subSVG(ds.yLabel)}</text>
+    </svg>`;
+
+    const rows = ds.pts.map(([x, y], i) => {
+      const done = plotted.has(i);
+      const active = i === plotActiveIdx;
+      return `<tr class="row-click ${active ? 'row-active' : ''} ${done ? 'row-done' : ''}" data-row="${i}">
+        <td>${done ? '✅' : active ? '👉' : '⬜'} Pt ${i + 1}</td>
+        <td><strong>${x} ${ds.xUnit}</strong></td>
+        <td><strong>${y} ${ds.yUnit}</strong></td>
+      </tr>`;
+    }).join('');
+
+    host.innerHTML = `<div class="two-pane">
+      <section class="card">
+        <div class="pill-row" style="justify-content:space-between;">
+          <h2>Interactive Coordinate Grid</h2>
+          <div class="pill-row">
+            <button type="button" class="btn-sec ${plotKey === 'peg' ? 'active' : ''}" data-ds="peg">PE<sub>g</sub> vs. h (Q10)</button>
+            <button type="button" class="btn-sec ${plotKey === 'hooke' ? 'active' : ''}" data-ds="hooke">F vs. x (Hooke's)</button>
+          </div>
+        </div>
+        ${svg}
+      </section>
+      <section class="card">
+        <h2>Step-by-Step: "Over to x, Then Up to y"</h2>
+        <table class="tbl">
+          <thead><tr><th>Point</th><th>Bottom Axis (x)</th><th>Side Axis (y)</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="pill-row">
+          <button type="button" class="btn-primary" id="btnTrace">▶ Trace Over &amp; Up (Pt ${plotActiveIdx + 1})</button>
+          <button type="button" class="btn-sec" id="btnToggleLine">${showLine ? 'Hide Best-Fit Line' : '📈 Show Best-Fit Line & Slope'}</button>
+          <button type="button" class="btn-sec" id="btnResetPlot">↻ Clear Grid</button>
+        </div>
+        <div class="fb-banner ${plotFeedback.cls}">${plotFeedback.msg}</div>
+        ${showLine ? `<div class="fb-banner ok"><strong>Best-Fit Line:</strong> ${ds.slopeText}</div>` : ''}
+      </section>
+    </div>`;
+
+    host.querySelectorAll('[data-ds]').forEach(b => b.addEventListener('click', () => {
+      plotKey = b.dataset.ds; plotActiveIdx = 0; plotted = new Set(); tracePt = null; showLine = false;
+      plotFeedback = { cls: '', msg: 'Click a grid intersection or press "▶ Trace Over & Up" to model Point 1.' };
+      render();
+    }));
+    host.querySelectorAll('[data-row]').forEach(tr => tr.addEventListener('click', () => {
+      plotActiveIdx = Number(tr.dataset.row); tracePt = null;
+      const [x, y] = ds.pts[plotActiveIdx];
+      plotFeedback = { cls: '', msg: `Selected Point ${plotActiveIdx + 1}: (${x} ${ds.xUnit}, ${y} ${ds.yUnit}). Click on the grid or press Trace!` };
+      render();
+    }));
+    document.getElementById('btnTrace').addEventListener('click', () => {
+      const pt = ds.pts[plotActiveIdx];
+      tracePt = pt;
+      plotted.add(plotActiveIdx);
+      plotFeedback = { cls: 'ok', msg: `✓ Start at (0, 0) → go RIGHT to ${pt[0]} ${ds.xUnit} → go UP to ${pt[1]} ${ds.yUnit}!` };
+      if (plotActiveIdx < ds.pts.length - 1) plotActiveIdx++;
+      render();
+    });
+    document.getElementById('btnToggleLine').addEventListener('click', () => { showLine = !showLine; render(); });
+    document.getElementById('btnResetPlot').addEventListener('click', () => {
+      plotted = new Set(); plotActiveIdx = 0; tracePt = null; showLine = false;
+      plotFeedback = { cls: '', msg: 'Grid cleared! Ready to model again.' };
+      render();
+    });
+    host.querySelectorAll('.grid-hit').forEach(g => g.addEventListener('click', () => {
+      const gx = Number(g.dataset.gx), gy = Number(g.dataset.gy);
+      const [tx, ty] = ds.pts[plotActiveIdx];
+      if (Math.abs(gx - tx) < 1e-6 && Math.abs(gy - ty) < 1e-6) {
+        plotted.add(plotActiveIdx);
+        tracePt = [tx, ty];
+        plotFeedback = { cls: 'ok', msg: `✓ Spot on! (${tx} ${ds.xUnit}, ${ty} ${ds.yUnit}) plotted cleanly.` };
+        if (plotActiveIdx < ds.pts.length - 1) plotActiveIdx++;
+      } else if (Math.abs(gx - tx) < 1e-6) {
+        plotFeedback = { cls: 'bad', msg: `Right x (${gx}), wrong y (${gy})! Go up to ${ty} ${ds.yUnit}.` };
+      } else if (Math.abs(gy - ty) < 1e-6) {
+        plotFeedback = { cls: 'bad', msg: `Right y (${gy}), wrong x (${gx})! Go over to ${tx} ${ds.xUnit} first.` };
+      } else {
+        plotFeedback = { cls: 'bad', msg: `You clicked (${gx}, ${gy}). We want OVER to ${tx} ${ds.xUnit}, then UP to ${ty} ${ds.yUnit}.` };
+      }
+      render();
+    }));
+  }
+
+  function renderSolveHTab() {
+    const { m, pe } = hVals;
+    const denom = m * 10;
+    const ansH = denom > 0 ? pe / denom : 0;
+    const isPopup = hPreset === 'popup';
+
+    const steps = [
+      { label: 'Step 1 — List Givens & Target', math: `m = ${fmt(m)} kg,  g = 10 m/s²,  ${isPopup ? 'PE_s = PE_g' : 'PE_g'} = ${fmt(pe)} J  →  h = ? m`, tip: isPopup ? 'At peak height, all stored elastic energy PE_s turns into PE_g!' : 'Use g = 10 m/s² on Earth.' },
+      { label: 'Step 2 — Write Rearranged Formula', math: 'h = PE_g ÷ (m × g)', tip: 'Parentheses around (m × g) are critical on the calculator!' },
+      { label: 'Step 3 — Substitute Numbers', math: `h = ${fmt(pe)} J ÷ (${fmt(m)} kg × 10 m/s²)`, tip: 'Plug each number into its exact spot with units.' },
+      { label: 'Step 4 — Multiply Denominator First', math: `h = ${fmt(pe)} J ÷ ${fmt(denom)} N`, tip: `Weight force F_g = ${fmt(m)} × 10 = ${fmt(denom)} N.` },
+      { label: 'Step 5 — Final Height', math: `h = ${fmt(ansH)} m`, tip: `Check backwards: ${fmt(m)} × 10 × ${fmt(ansH)} = ${fmt(pe)} J ✓`, final: true }
+    ];
+
+    const svg = `<svg class="stage-svg" viewBox="0 0 420 320" role="img" aria-label="Visual diagram for solving height h">
+      <line x1="30" y1="280" x2="390" y2="280" stroke="var(--border-color)" stroke-width="5"/>
+      <text x="210" y="302" text-anchor="middle" class="svg-dim" style="font-size:13px">Floor (h = 0 m)</text>
+      ${isPopup
+        ? `<path d="M 110 280 L 96 264 L 124 248 L 96 232 L 124 216 L 110 202" fill="none" stroke="var(--accent-purple)" stroke-width="4.5"/>
+           <circle cx="110" cy="184" r="18" fill="var(--accent-amber)" stroke="var(--text-main)" stroke-width="2"/>
+           <path d="M 132 175 Q 190 55 245 85" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 4"/>
+           <circle cx="245" cy="85" r="22" fill="var(--accent)" stroke="var(--text-main)" stroke-width="2.5"/>
+           <text x="245" y="90" text-anchor="middle" class="svg-txt" style="fill:#fff; font-size:13px">${fmt(m)} kg</text>`
+        : `<rect x="200" y="64" width="90" height="58" rx="8" fill="var(--accent)" stroke="var(--text-main)" stroke-width="2.5"/>
+           <text x="245" y="99" text-anchor="middle" class="svg-txt" style="fill:#fff; font-size:16px">${fmt(m)} kg</text>`}
+      <line x1="316" y1="${isPopup ? 108 : 122}" x2="316" y2="280" stroke="var(--accent-amber)" stroke-width="3.5" stroke-dasharray="6 4"/>
+      <polygon points="316,${isPopup ? 108 : 122} 310,${isPopup ? 120 : 134} 322,${isPopup ? 120 : 134}" fill="var(--accent-amber)"/>
+      <rect x="326" y="176" width="84" height="34" rx="7" fill="var(--bg-card)" stroke="var(--accent-amber)" stroke-width="2"/>
+      <text x="368" y="198" text-anchor="middle" class="svg-txt" style="font-size:14px; fill:var(--accent-amber)">h = ${hStep >= 5 ? fmt(ansH) + ' m' : '? m'}</text>
+      <rect x="24" y="20" width="166" height="36" rx="7" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="107" y="43" text-anchor="middle" class="svg-txt" style="font-size:14px">${subSVG(isPopup ? 'PE_s = ' : 'PE_g = ')}${fmt(pe)} J</text>
+      <rect x="24" y="66" width="140" height="32" rx="7" fill="var(--bg-card)" stroke="var(--border-color)" stroke-width="1.5"/>
+      <text x="94" y="87" text-anchor="middle" class="svg-dim" style="font-size:13px">g = 10 m/s²</text>
+    </svg>`;
+
+    host.innerHTML = `<div class="two-pane">
+      <section class="card">
+        <div class="pill-row" style="justify-content:space-between;">
+          <h2>Model: Solving for Height (h)</h2>
+          <div class="pill-row">
+            <button type="button" class="btn-sec ${hPreset === 'crate' ? 'active' : ''}" data-hp="crate">Crate (Q2)</button>
+            <button type="button" class="btn-sec ${hPreset === 'popup' ? 'active' : ''}" data-hp="popup">Pop-Up Toy (Q8 / Jumpeez)</button>
+          </div>
+        </div>
+        <div class="input-grid">
+          <label>Mass m: <input type="number" id="inHM" step="any" value="${m}"> kg</label>
+          <label>${isPopup ? 'PE<sub>s</sub>' : 'PE<sub>g</sub>'}: <input type="number" id="inHPE" step="any" value="${pe}"> J</label>
+        </div>
+        ${svg}
+      </section>
+      <section class="card">
+        <div class="pill-row" style="justify-content:space-between;">
+          <h2>Live Board Walkthrough</h2>
+          <div class="pill-row">
+            <button type="button" class="btn-primary" id="btnHNext" ${hStep >= 5 ? 'disabled' : ''}>Next Step ▶ (${hStep}/5)</button>
+            <button type="button" class="btn-sec" id="btnHAll">Reveal All</button>
+            <button type="button" class="btn-sec" id="btnHReset">↻ Reset</button>
+          </div>
+        </div>
+        <div class="step-list">
+          ${steps.slice(0, hStep).map(s => `<div class="solve-step ${s.final ? 'final-step' : ''}">
+            <div class="solve-label">${s.label}</div>
+            <div class="solve-math">${s.math.replace(/PE_g/g, 'PE<sub>g</sub>').replace(/PE_s/g, 'PE<sub>s</sub>')}</div>
+            <div class="solve-tip">${s.tip.replace(/PE_g/g, 'PE<sub>g</sub>').replace(/PE_s/g, 'PE<sub>s</sub>').replace(/F_g/g, 'F<sub>g</sub>')}</div>
+          </div>`).join('')}
+        </div>
+        <div class="fb-banner warn">⚠️ <strong>Calculator Trap:</strong> Typing <code>${fmt(pe)} ÷ ${fmt(m)} × 10</code> without parentheses multiplies by 10 instead of dividing! Always multiply <code>m × 10</code> first or use parentheses.</div>
+      </section>
+    </div>`;
+
+    host.querySelectorAll('[data-hp]').forEach(b => b.addEventListener('click', () => {
+      hPreset = b.dataset.hp;
+      hVals = hPreset === 'crate' ? { m: 5, pe: 200 } : { m: 0.05, pe: 0.60 };
+      hStep = 1; render();
+    }));
+    document.getElementById('inHM').addEventListener('change', e => { hVals.m = Math.max(0.001, Number(e.target.value) || 1); render(); });
+    document.getElementById('inHPE').addEventListener('change', e => { hVals.pe = Math.max(0, Number(e.target.value) || 0); render(); });
+    document.getElementById('btnHNext').addEventListener('click', () => { hStep = Math.min(5, hStep + 1); render(); });
+    document.getElementById('btnHAll').addEventListener('click', () => { hStep = 5; render(); });
+    document.getElementById('btnHReset').addEventListener('click', () => { hStep = 1; render(); });
+  }
+
+  function renderSolveKTab() {
+    const isJumpee = kPreset === 'jumpee';
+    const pe = isJumpee ? Math.round(kVals.m * 10 * kVals.h * 10000) / 10000 : kVals.pe;
+    const xM = kVals.xCm / 100;
+    const x2 = xM * xM;
+    const ansK = x2 > 0 ? (2 * pe) / x2 : 0;
+
+    const steps = [
+      isJumpee
+        ? { label: 'Step 1 — Find Peak PE_g (= Stored PE_s)', math: `PE_g = ${fmt(kVals.m)} kg × 10 m/s² × ${fmt(kVals.h)} m = ${fmt(pe)} J`, tip: 'All stored spring energy PE_s became peak gravitational energy PE_g!' }
+        : { label: 'Step 1 — List Givens & Target', math: `PE_s = ${fmt(pe)} J,  x = ${fmt(kVals.xCm)} cm  →  k = ? N/m`, tip: 'Notice stretch x is in centimeters — convert to meters first!' },
+      { label: 'Step 2 — Convert cm → m (÷ 100)', math: `x = ${fmt(kVals.xCm)} cm ÷ 100 = ${fmt(xM)} m`, tip: '100 cm = 1 m. Never plug cm into PE_s = 0.5 × k × x²!' },
+      { label: 'Step 3 — Square x First (x² = x × x)', math: `x² = (${fmt(xM)} m)² = ${fmt(x2)} m²`, tip: `Multiply ${fmt(xM)} × ${fmt(xM)} (NOT × 2).` },
+      { label: 'Step 4 — Plug Into k = (2 × PE_s) ÷ x²', math: `k = (2 × ${fmt(pe)} J) ÷ ${fmt(x2)} m² = ${fmt(2 * pe)} ÷ ${fmt(x2)}`, tip: 'Multiply PE_s by 2 first because the formula has 0.5 (½).' },
+      { label: 'Step 5 — Final Stiffness k', math: `k = ${fmt(ansK)} N/m`, tip: `Check backwards: 0.5 × ${fmt(ansK)} × (${fmt(xM)})² = ${fmt(pe)} J ✓`, final: true }
+    ];
+
+    const svg = `<svg class="stage-svg" viewBox="0 0 420 260" role="img" aria-label="Spring stretch diagram for solving stiffness k">
+      <rect x="24" y="210" width="372" height="18" rx="5" fill="var(--border-color)"/>
+      <rect x="38" y="88" width="20" height="122" rx="4" fill="#475569"/>
+      <line x1="115" y1="108" x2="115" y2="188" stroke="var(--border-color)" stroke-width="2" stroke-dasharray="4 4"/>
+      <text x="115" y="100" text-anchor="middle" class="svg-dim" style="font-size:12px">Rest (0)</text>
+      <path d="M 58 145 L 78 145 L 92 125 L 112 165 L 132 125 L 152 165 L 172 125 L 192 165 L 212 125 L 232 165 L 250 145 L 270 145" fill="none" stroke="var(--accent-purple)" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="276" cy="145" r="18" fill="var(--accent-amber)" stroke="var(--bg-card)" stroke-width="3"/>
+      <line x1="115" y1="186" x2="266" y2="186" stroke="var(--accent-amber)" stroke-width="3"/>
+      <polygon points="276,186 264,180 264,192" fill="var(--accent-amber)"/>
+      <text x="195" y="204" text-anchor="middle" class="svg-txt" style="font-size:13px; fill:var(--accent-amber)">x = ${fmt(kVals.xCm)} cm = ${fmt(xM)} m</text>
+      <rect x="24" y="18" width="180" height="36" rx="7" fill="var(--bg-card)" stroke="var(--accent-purple)" stroke-width="2"/>
+      <text x="114" y="41" text-anchor="middle" class="svg-txt" style="font-size:14px">${subSVG('PE_s = ')}${fmt(pe)} J</text>
+      <rect x="220" y="18" width="176" height="36" rx="7" fill="var(--bg-card)" stroke="var(--good)" stroke-width="2"/>
+      <text x="308" y="41" text-anchor="middle" class="svg-txt" style="font-size:14px; fill:var(--good)">k = ${kStep >= 5 ? fmt(ansK) + ' N/m' : '? N/m'}</text>
+    </svg>`;
+
+    host.innerHTML = `<div class="two-pane">
+      <section class="card">
+        <div class="pill-row" style="justify-content:space-between;">
+          <h2>Model: Solving for Stiffness (k)</h2>
+          <div class="pill-row">
+            <button type="button" class="btn-sec ${kPreset === 'spring' ? 'active' : ''}" data-kp="spring">Spring (30 cm, 9 J)</button>
+            <button type="button" class="btn-sec ${kPreset === 'jumpee' ? 'active' : ''}" data-kp="jumpee">Jumpeez Popper (Q9)</button>
+          </div>
+        </div>
+        <div class="input-grid">
+          <label>Stretch x: <input type="number" id="inKX" step="any" value="${kVals.xCm}"> cm</label>
+          ${isJumpee
+            ? `<label>Mass m: <input type="number" id="inKM" step="any" value="${kVals.m}"> kg</label>
+               <label>Peak h: <input type="number" id="inKH" step="any" value="${kVals.h}"> m</label>`
+            : `<label>PE<sub>s</sub>: <input type="number" id="inKPE" step="any" value="${kVals.pe}"> J</label>`}
+        </div>
+        ${svg}
+      </section>
+      <section class="card">
+        <div class="pill-row" style="justify-content:space-between;">
+          <h2>Live Board Walkthrough</h2>
+          <div class="pill-row">
+            <button type="button" class="btn-primary" id="btnKNext" ${kStep >= 5 ? 'disabled' : ''}>Next Step ▶ (${kStep}/5)</button>
+            <button type="button" class="btn-sec" id="btnKAll">Reveal All</button>
+            <button type="button" class="btn-sec" id="btnKReset">↻ Reset</button>
+          </div>
+        </div>
+        <div class="step-list">
+          ${steps.slice(0, kStep).map(s => `<div class="solve-step ${s.final ? 'final-step' : ''}">
+            <div class="solve-label">${s.label.replace(/PE_g/g, 'PE<sub>g</sub>').replace(/PE_s/g, 'PE<sub>s</sub>')}</div>
+            <div class="solve-math">${s.math.replace(/PE_g/g, 'PE<sub>g</sub>').replace(/PE_s/g, 'PE<sub>s</sub>')}</div>
+            <div class="solve-tip">${s.tip.replace(/PE_g/g, 'PE<sub>g</sub>').replace(/PE_s/g, 'PE<sub>s</sub>')}</div>
+          </div>`).join('')}
+        </div>
+      </section>
+    </div>`;
+
+    host.querySelectorAll('[data-kp]').forEach(b => b.addEventListener('click', () => {
+      kPreset = b.dataset.kp;
+      if (kPreset === 'spring') kVals = { xCm: 30, pe: 9, m: 0.04, h: 0.80 };
+      else kVals = { xCm: 4, pe: 0.32, m: 0.04, h: 0.80 };
+      kStep = 1; render();
+    }));
+    document.getElementById('inKX').addEventListener('change', e => { kVals.xCm = Math.max(0.1, Number(e.target.value) || 1); render(); });
+    if (isJumpee) {
+      document.getElementById('inKM').addEventListener('change', e => { kVals.m = Math.max(0.001, Number(e.target.value) || 0.04); render(); });
+      document.getElementById('inKH').addEventListener('change', e => { kVals.h = Math.max(0.05, Number(e.target.value) || 0.8); render(); });
+    } else {
+      document.getElementById('inKPE').addEventListener('change', e => { kVals.pe = Math.max(0, Number(e.target.value) || 0); render(); });
+    }
+    document.getElementById('btnKNext').addEventListener('click', () => { kStep = Math.min(5, kStep + 1); render(); });
+    document.getElementById('btnKAll').addEventListener('click', () => { kStep = 5; render(); });
+    document.getElementById('btnKReset').addEventListener('click', () => { kStep = 1; render(); });
+  }
+
+  function renderBarsTab() {
+    // Left: 2x Height vs 2x Stretch
+    const gVal = 40 * scaleMult;
+    const sVal = 2 * scaleMult * scaleMult;
+    const gH = (gVal / 120) * 180;
+    const sH = (sVal / 18) * 180;
+
+    const scaleSVG = `<svg class="stage-svg" viewBox="0 0 420 270" role="img" aria-label="Comparing linear PEg scaling with quadratic PEs scaling">
+      <line x1="36" y1="224" x2="394" y2="224" class="svg-axis"/>
+      <rect x="75" y="${224 - gH}" width="84" height="${gH}" rx="6" fill="var(--accent)"/>
+      <text x="117" y="${214 - gH}" text-anchor="middle" class="svg-txt" style="font-size:15px; fill:var(--accent)">${gVal} J (${scaleMult}×)</text>
+      <text x="117" y="246" text-anchor="middle" class="svg-txt" style="font-size:14px">${subSVG('PE_g')} (${scaleMult}× h)</text>
+
+      <rect x="252" y="${224 - sH}" width="84" height="${sH}" rx="6" fill="var(--accent-purple)"/>
+      <text x="294" y="${214 - sH}" text-anchor="middle" class="svg-txt" style="font-size:15px; fill:var(--accent-purple)">${sVal} J (${scaleMult * scaleMult}×)</text>
+      <text x="294" y="246" text-anchor="middle" class="svg-txt" style="font-size:14px">${subSVG('PE_s')} (${scaleMult}× x)</text>
+    </svg>`;
+
+    // Right: Pogo Stick with KE Toggle
+    const STAGES = [
+      { name: 'High in Air (Top, v = 0)', peg: 80, pes: 0, ke: 0, note: 'Stopped at the very top: zero stretch, zero speed → all 80 J is PE_g.' },
+      { name: 'Falling Halfway Down', peg: 40, pes: 0, ke: 40, note: 'Moving fast! Half of the 80 J is still PE_g (40 J) and the other 40 J is Kinetic Energy (KE).' },
+      { name: 'Spring Squished at Bottom (v = 0)', peg: 0, pes: 80, ke: 0, note: 'Stopped at bottom (h = 0): all 80 J is stored in the squished spring (PE_s).' },
+      { name: 'Bouncing Up (Halfway)', peg: 20, pes: 40, ke: 20, note: 'Low height + compressed spring + moving upward → 20 J PE_g + 40 J PE_s + 20 J KE = 80 J total!' }
+    ];
+    const st = STAGES[pogoStage];
+    const bh = v => (v / 80) * 165;
+
+    const pogoSVG = `<svg class="stage-svg" viewBox="0 0 420 270" role="img" aria-label="Pogo stick energy bar chart">
+      <line x1="56" y1="26" x2="56" y2="218" class="svg-axis"/>
+      <line x1="56" y1="218" x2="394" y2="218" class="svg-axis"/>
+      ${[0, 20, 40, 60, 80].map(v => {
+        const y = 218 - bh(v);
+        return `<line x1="56" y1="${y}" x2="394" y2="${y}" class="svg-grid"/>
+                <text x="46" y="${y + 5}" text-anchor="end" class="svg-dim" style="font-size:12px">${v}</text>`;
+      }).join('')}
+      <rect x="86" y="${218 - bh(st.peg)}" width="66" height="${Math.max(4, bh(st.peg))}" rx="5" fill="var(--accent)"/>
+      <text x="119" y="${208 - bh(st.peg)}" text-anchor="middle" class="svg-txt" style="font-size:14px; fill:var(--accent)">${st.peg} J</text>
+      <text x="119" y="242" text-anchor="middle" class="svg-txt" style="font-size:14px">${subSVG('PE_g')}</text>
+
+      <rect x="184" y="${218 - bh(st.pes)}" width="66" height="${Math.max(4, bh(st.pes))}" rx="5" fill="var(--accent-purple)"/>
+      <text x="217" y="${208 - bh(st.pes)}" text-anchor="middle" class="svg-txt" style="font-size:14px; fill:var(--accent-purple)">${st.pes} J</text>
+      <text x="217" y="242" text-anchor="middle" class="svg-txt" style="font-size:14px">${subSVG('PE_s')}</text>
+
+      ${showKE ? `
+        <rect x="282" y="${218 - bh(st.ke)}" width="66" height="${Math.max(4, bh(st.ke))}" rx="5" fill="var(--accent-amber)"/>
+        <text x="315" y="${208 - bh(st.ke)}" text-anchor="middle" class="svg-txt" style="font-size:14px; fill:var(--accent-amber)">${st.ke} J</text>
+        <text x="315" y="242" text-anchor="middle" class="svg-txt" style="font-size:14px; fill:var(--accent-amber)">KE</text>
+        <rect x="242" y="12" width="154" height="28" rx="6" fill="var(--good-bg)" stroke="var(--good)" stroke-width="1.5"/>
+        <text x="319" y="31" text-anchor="middle" class="svg-txt" style="font-size:13px; fill:var(--good)">Total = ${st.peg + st.pes + st.ke} J</text>`
+      : `<rect x="268" y="12" width="128" height="28" rx="6" fill="var(--warn-bg)" stroke="var(--accent-amber)" stroke-width="1.5"/>
+         <text x="332" y="31" text-anchor="middle" class="svg-txt" style="font-size:12.5px">PE shown = ${st.peg + st.pes} J</text>`}
+    </svg>`;
+
+    host.innerHTML = `<div class="two-pane">
+      <section class="card">
+        <h2>A. Why Height Doubles (×2) While Stretch Quadruples (×4)</h2>
+        <div class="pill-row">
+          <button type="button" class="btn-sec ${scaleMult === 1 ? 'active' : ''}" data-mult="1">1× (Start)</button>
+          <button type="button" class="btn-sec ${scaleMult === 2 ? 'active' : ''}" data-mult="2">2× (Double)</button>
+          <button type="button" class="btn-sec ${scaleMult === 3 ? 'active' : ''}" data-mult="3">3× (Triple)</button>
+        </div>
+        ${scaleSVG}
+        <div class="fb-banner ok">
+          <strong>PE<sub>g</sub> = m × g × h</strong> (no square → ${scaleMult}× height = <strong>${scaleMult}×</strong> energy) &nbsp;|&nbsp;
+          <strong>PE<sub>s</sub> = 0.5 × k × x²</strong> (squared → ${scaleMult}× stretch = <strong>${scaleMult * scaleMult}×</strong> energy!)
+        </div>
+      </section>
+      <section class="card">
+        <div class="pill-row" style="justify-content:space-between;">
+          <h2>B. Pogo Stick: Where Did the "Missing" Energy Go?</h2>
+          <button type="button" class="btn-primary" id="btnToggleKE">${showKE ? '🙈 Hide KE Bar' : '⚡ Reveal KE (Moving Energy)!'}</button>
+        </div>
+        <div class="pill-row">
+          ${STAGES.map((s, i) => `<button type="button" class="btn-sec ${pogoStage === i ? 'active' : ''}" data-pogo="${i}">${i + 1}. ${s.name.split(' (')[0]}</button>`).join('')}
+        </div>
+        ${pogoSVG}
+        <div class="fb-banner ${showKE ? 'ok' : 'warn'}">${st.note.replace(/PE_g/g, 'PE<sub>g</sub>').replace(/PE_s/g, 'PE<sub>s</sub>')}</div>
+      </section>
+    </div>`;
+
+    host.querySelectorAll('[data-mult]').forEach(b => b.addEventListener('click', () => { scaleMult = Number(b.dataset.mult); render(); }));
+    host.querySelectorAll('[data-pogo]').forEach(b => b.addEventListener('click', () => { pogoStage = Number(b.dataset.pogo); render(); }));
+    document.getElementById('btnToggleKE').addEventListener('click', () => { showKE = !showKE; render(); });
+  }
+
+  function render() {
+    if (activeTab === 'plot') renderPlotTab();
+    else if (activeTab === 'solveH') renderSolveHTab();
+    else if (activeTab === 'solveK') renderSolveKTab();
+    else renderBarsTab();
+  }
+
+  document.querySelectorAll('.step-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll('.step-tab').forEach(t => t.classList.toggle('active', t === btn));
+      render();
+    });
+  });
+
+  // Theme & Projector Size Controls
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('btn-theme-toggle');
+  function applyTheme(dark) {
+    root.classList.toggle('theme-dark', dark);
+    themeBtn.textContent = dark ? '☀️ Light' : '🌙 Dark';
+    try { localStorage.setItem('pep_model_theme', dark ? 'dark' : 'light'); } catch (e) {}
+  }
+  try { applyTheme(localStorage.getItem('pep_model_theme') === 'dark'); } catch (e) {}
+  themeBtn.addEventListener('click', () => applyTheme(!root.classList.contains('theme-dark')));
+
+  document.querySelectorAll('[data-size]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sz = btn.dataset.size;
+      root.classList.toggle('size-large', sz === 'large');
+      root.classList.toggle('size-projector', sz === 'projector');
+      document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
