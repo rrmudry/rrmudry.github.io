@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="Kinetic Energy versus Speed graph for a 1000 kg car from 0 to 30 m/s showing points at 10 m/s (50 kJ) and 20 m/s (200 kJ)">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .grid { stroke: #cbd5e1; stroke-width: 1.5; }
+      .axis { stroke: #0f172a; stroke-width: 2.5; fill: none; stroke-linecap: round; }
+      .title { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 20px; font-weight: 800; fill: #0f172a; }
+      .axis-label { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 18px; font-weight: 800; fill: #0f172a; }
+      .tick { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; font-weight: 700; fill: #334155; }
+      .curve { stroke: #0284c7; stroke-width: 4; stroke-linecap: round; fill: none; }
+      .guide { stroke: #0284c7; stroke-width: 2; stroke-dasharray: 6 5; fill: none; }
+      .guide-q { stroke: #d97706; stroke-width: 2.2; stroke-dasharray: 6 5; fill: none; }
+      .dot { fill: #0284c7; stroke: #ffffff; stroke-width: 3; }
+      .dot-q { fill: #f59e0b; stroke: #ffffff; stroke-width: 3; }
+      .pill { fill: #ffffff; fill-opacity: 0.95; stroke: #cbd5e1; stroke-width: 1.5; }
+      .pill-q { fill: #fffbeb; stroke: #d97706; stroke-width: 1.8; }
+      .tag { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; font-weight: 800; fill: #0369a1; }
+      .tag-q { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; font-weight: 800; fill: #b45309; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="640" height="420" rx="14" class="bg"/>
+  <text x="342" y="36" text-anchor="middle" class="title">Kinetic Energy vs. Speed (1,000 kg Car)</text>
+
+  <!-- Plot Area: x=92..592 (w=500, 0..25 m/s => 20px per m/s), y=60..335 (h=275, 0..350 kJ => 0.7857px/kJ) -->
+  <!-- Wait: 0..25 m/s, 0..350 kJ: let's use 0..25 m/s (step 5 = 100px) and 0..350 kJ (step 50 = 39.28px) -> cleaner: 0..300 kJ (step 50 = 45.83px) -->
+  <!-- Vertical gridlines: 0, 5, 10, 15, 20, 25 m/s -->
+  <line x1="92"  y1="60" x2="92"  y2="335" class="grid"/>
+  <line x1="192" y1="60" x2="192" y2="335" class="grid"/>
+  <line x1="292" y1="60" x2="292" y2="335" class="grid"/>
+  <line x1="392" y1="60" x2="392" y2="335" class="grid"/>
+  <line x1="492" y1="60" x2="492" y2="335" class="grid"/>
+  <line x1="592" y1="60" x2="592" y2="335" class="grid"/>
+
+  <!-- Horizontal gridlines: 0, 50, 100, 150, 200, 250, 300 kJ (step 50 kJ = 45.83px, y = 335 - kJ * 275 / 300) -->
+  <line x1="92" y1="335"   x2="592" y2="335"   class="grid"/>
+  <line x1="92" y1="289.2" x2="592" y2="289.2" class="grid"/>
+  <line x1="92" y1="243.3" x2="592" y2="243.3" class="grid"/>
+  <line x1="92" y1="197.5" x2="592" y2="197.5" class="grid"/>
+  <line x1="92" y1="151.7" x2="592" y2="151.7" class="grid"/>
+  <line x1="92" y1="105.8" x2="592" y2="105.8" class="grid"/>
+  <line x1="92" y1="60"    x2="592" y2="60"    class="grid"/>
+
+  <!-- Dashed guides for 10 m/s (50 kJ), 20 m/s (200 kJ), and 15 m/s (? = 112.5 kJ -> y=231.9) -->
+  <line x1="292" y1="335"   x2="292" y2="289.2" class="guide"/>
+  <line x1="92"  y1="289.2" x2="292" y2="289.2" class="guide"/>
+  <line x1="492" y1="335"   x2="492" y2="151.7" class="guide"/>
+  <line x1="92"  y1="151.7" x2="492" y2="151.7" class="guide"/>
+  <line x1="392" y1="335"   x2="392" y2="231.9" class="guide-q"/>
+  <line x1="92"  y1="231.9" x2="392" y2="231.9" class="guide-q"/>
+
+  <!-- Axes -->
+  <line x1="92" y1="60"  x2="92"  y2="335" class="axis"/>
+  <line x1="92" y1="335" x2="592" y2="335" class="axis"/>
+
+  <!-- X Ticks -->
+  <text x="92"  y="359" text-anchor="middle" class="tick">0</text>
+  <text x="192" y="359" text-anchor="middle" class="tick">5</text>
+  <text x="292" y="359" text-anchor="middle" class="tick">10</text>
+  <text x="392" y="359" text-anchor="middle" class="tick">15</text>
+  <text x="492" y="359" text-anchor="middle" class="tick">20</text>
+  <text x="592" y="359" text-anchor="middle" class="tick">25</text>
+
+  <!-- Y Ticks -->
+  <text x="80" y="340"   text-anchor="end" class="tick">0</text>
+  <text x="80" y="294.2" text-anchor="end" class="tick">50</text>
+  <text x="80" y="248.3" text-anchor="end" class="tick">100</text>
+  <text x="80" y="202.5" text-anchor="end" class="tick">150</text>
+  <text x="80" y="156.7" text-anchor="end" class="tick">200</text>
+  <text x="80" y="110.8" text-anchor="end" class="tick">250</text>
+  <text x="80" y="65"    text-anchor="end" class="tick">300</text>
+
+  <!-- Axis Labels -->
+  <text x="342" y="396" text-anchor="middle" class="axis-label">Speed, v (m/s)</text>
+  <text x="26"  y="198" text-anchor="middle" transform="rotate(-90 26 198)" class="axis-label">Kinetic Energy, KE (kJ)</text>
+
+  <!-- Parabola KE = 0.5 * v^2 kJ from v=0 to v=24.5 (KE=300 kJ, x=582, y=60) -->
+  <!-- Exact quadratic Bezier for y = a*x^2 from (0,0) to (X,Y): control point is (X/2, 0) -->
+  <path d="M 92 335 Q 337 335 582 60" class="curve"/>
+
+  <!-- Highlight Points -->
+  <circle cx="292" cy="289.2" r="7.5" class="dot"/>
+  <circle cx="392" cy="231.9" r="7.5" class="dot-q"/>
+  <circle cx="492" cy="151.7" r="7.5" class="dot"/>
+
+  <!-- Callouts -->
+  <rect x="196" y="248" width="128" height="28" rx="7" class="pill"/>
+  <text x="260" y="267" text-anchor="middle" class="tag">(10 m/s, 50 kJ)</text>
+
+  <rect x="336" y="106" width="144" height="28" rx="7" class="pill"/>
+  <text x="408" y="125" text-anchor="middle" class="tag">(20 m/s, 200 kJ)</text>
+
+  <rect x="406" y="216" width="114" height="30" rx="7" class="pill-q"/>
+  <text x="463" y="236" text-anchor="middle" class="tag-q">v = 15: KE = ?</text>
+</svg>

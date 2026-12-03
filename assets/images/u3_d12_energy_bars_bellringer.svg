@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="Grouped energy bar chart showing Gravitational Potential Energy, Kinetic Energy, and Total Energy at heights 20 m, 15 m, 10 m, and 0 m with KE at 15 m missing">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .grid { stroke: #cbd5e1; stroke-width: 1.5; }
+      .axis { stroke: #0f172a; stroke-width: 2.5; fill: none; stroke-linecap: round; }
+      .title { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 20px; font-weight: 800; fill: #0f172a; }
+      .axis-label { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 17px; font-weight: 800; fill: #0f172a; }
+      .tick { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; font-weight: 700; fill: #334155; }
+      .bar-pe { fill: #7c3aed; }
+      .bar-ke { fill: #0284c7; }
+      .bar-tot { fill: #0f766e; }
+      .bar-q { fill: #fef3c7; stroke: #d97706; stroke-width: 2.5; stroke-dasharray: 6 4; }
+      .legend { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; font-weight: 800; fill: #0f172a; }
+      .q-text { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 20px; font-weight: 900; fill: #b45309; }
+      .val { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 13px; font-weight: 800; fill: #334155; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="640" height="420" rx="14" class="bg"/>
+  <text x="342" y="34" text-anchor="middle" class="title">Coaster Energy Bars vs. Track Height (m = 1.0 kg)</text>
+
+  <!-- Legend -->
+  <rect x="148" y="48" width="16" height="14" rx="3" class="bar-pe"/>
+  <text x="170" y="60" class="legend">PEg</text>
+  <rect x="242" y="48" width="16" height="14" rx="3" class="bar-ke"/>
+  <text x="264" y="60" class="legend">KE</text>
+  <rect x="330" y="48" width="16" height="14" rx="3" class="bar-tot"/>
+  <text x="352" y="60" class="legend">Total Energy (PEg + KE)</text>
+
+  <!-- Plot Area: y=82..332 (h=250px, 0..200 J => 1.25px/J) -->
+  <line x1="92" y1="332"   x2="600" y2="332"   class="grid"/>
+  <line x1="92" y1="269.5" x2="600" y2="269.5" class="grid"/>
+  <line x1="92" y1="207"   x2="600" y2="207"   class="grid"/>
+  <line x1="92" y1="144.5" x2="600" y2="144.5" class="grid"/>
+  <line x1="92" y1="82"    x2="600" y2="82"    class="grid"/>
+
+  <!-- Y Ticks -->
+  <text x="80" y="337"   text-anchor="end" class="tick">0</text>
+  <text x="80" y="274.5" text-anchor="end" class="tick">50</text>
+  <text x="80" y="212"   text-anchor="end" class="tick">100</text>
+  <text x="80" y="149.5" text-anchor="end" class="tick">150</text>
+  <text x="80" y="87"    text-anchor="end" class="tick">200</text>
+
+  <!-- Group 1: h = 20 m (PE=200, KE=0, Tot=200) center=155 -->
+  <rect x="115" y="82"  width="24" height="250" rx="3" class="bar-pe"/>
+  <text x="155" y="325" text-anchor="middle" class="val">0</text>
+  <rect x="171" y="82"  width="24" height="250" rx="3" class="bar-tot"/>
+  <text x="155" y="357" text-anchor="middle" class="tick">h = 20 m</text>
+
+  <!-- Group 2: h = 15 m (PE=150 -> y=144.5 h=187.5, KE=? mystery box, Tot=200) center=282 -->
+  <rect x="242" y="144.5" width="24" height="187.5" rx="3" class="bar-pe"/>
+  <rect x="270" y="220"   width="24" height="112"   rx="3" class="bar-q"/>
+  <text x="282" y="282"   text-anchor="middle" class="q-text">?</text>
+  <rect x="298" y="82"    width="24" height="250"   rx="3" class="bar-tot"/>
+  <text x="282" y="357"   text-anchor="middle" class="tick">h = 15 m</text>
+
+  <!-- Group 3: h = 10 m (PE=100, KE=100, Tot=200) center=409 -->
+  <rect x="369" y="207" width="24" height="125" rx="3" class="bar-pe"/>
+  <rect x="397" y="207" width="24" height="125" rx="3" class="bar-ke"/>
+  <rect x="425" y="82"  width="24" height="250" rx="3" class="bar-tot"/>
+  <text x="409" y="357" text-anchor="middle" class="tick">h = 10 m</text>
+
+  <!-- Group 4: h = 0 m (PE=0, KE=200, Tot=200) center=536 -->
+  <text x="508" y="325" text-anchor="middle" class="val">0</text>
+  <rect x="524" y="82"  width="24" height="250" rx="3" class="bar-ke"/>
+  <rect x="552" y="82"  width="24" height="250" rx="3" class="bar-tot"/>
+  <text x="536" y="357" text-anchor="middle" class="tick">h = 0 m</text>
+
+  <!-- Axes -->
+  <line x1="92" y1="82"  x2="92"  y2="332" class="axis"/>
+  <line x1="92" y1="332" x2="600" y2="332" class="axis"/>
+
+  <!-- Axis Labels -->
+  <text x="346" y="395" text-anchor="middle" class="axis-label">Track Height, h (m)</text>
+  <text x="28"  y="207" text-anchor="middle" transform="rotate(-90 28 207)" class="axis-label">Energy (J)</text>
+</svg>

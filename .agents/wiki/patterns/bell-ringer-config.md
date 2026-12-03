@@ -1,5 +1,11 @@
 # Bell-Ringer Activity Configuration Patterns
 
+## Graph-First & Data-Analysis Bell-Ringer Standard (Standing Policy)
+Starting Unit 3 Week 3 (Dec 2026) and for all future units, daily Bell-Ringers should **default to including a clean graph or data table** paired with **data-interpretation & quantitative reasoning questions** (aligned with CSTP 1.5/3.5 and CAST data literacy):
+- **Visual Format**: High-contrast, projector-ready SVG (`640×420` viewBox, white card `#ffffff`, dark-slate axes `#0f172a`, crisp `#cbd5e1` gridlines, zero LaTeX) saved in `assets/images/` (reference: `assets/images/hookes_law_bellringer_k100.svg`).
+- **Question Structure**: Pair every graph/table with 2–3 focused data questions: (1) direct value reading from the graph/table, (2) a quantitative pattern/calculation check (`g = 10 m/s²`), and (3) a prediction or physical explanation linking the data to the day's concept.
+- **Curriculum Linkage**: Reference the SVG in `assets/lessons-data.js` alongside the day's `bellRinger` prompt so both the dashboard and Bell-Ringer portal stay in sync.
+
 ## System Overview
 The Bell-Ringer system is a three-page application:
 

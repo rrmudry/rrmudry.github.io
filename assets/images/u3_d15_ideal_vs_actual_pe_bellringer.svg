@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="Comparison chart of Ideal PEg at 0.12 J versus Actual Measured PEg across 4 trials showing the energy gap on Trial 3">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .grid { stroke: #cbd5e1; stroke-width: 1.5; }
+      .axis { stroke: #0f172a; stroke-width: 2.5; fill: none; stroke-linecap: round; }
+      .title { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 20px; font-weight: 800; fill: #0f172a; }
+      .axis-label { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 18px; font-weight: 800; fill: #0f172a; }
+      .tick { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; font-weight: 700; fill: #334155; }
+      .line-ideal { stroke: #0f766e; stroke-width: 3.5; stroke-dasharray: 8 6; fill: none; }
+      .line-actual { stroke: #7c3aed; stroke-width: 4; stroke-linecap: round; fill: none; }
+      .dot-ideal { fill: #0f766e; stroke: #ffffff; stroke-width: 3; }
+      .dot-actual { fill: #7c3aed; stroke: #ffffff; stroke-width: 3; }
+      .gap { stroke: #dc2626; stroke-width: 3; fill: none; }
+      .pill { fill: #ffffff; fill-opacity: 0.96; stroke: #cbd5e1; stroke-width: 1.5; }
+      .pill-gap { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.8; }
+      .legend { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; font-weight: 800; fill: #0f172a; }
+      .tag-gap { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; font-weight: 800; fill: #b91c1c; }
+      .tag-val { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 13px; font-weight: 800; fill: #5b21b6; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="640" height="420" rx="14" class="bg"/>
+  <text x="342" y="34" text-anchor="middle" class="title">Ideal vs. Actual Measured Peak PEg Across Trials</text>
+
+  <!-- Legend -->
+  <line x1="150" y1="56" x2="184" y2="56" class="line-ideal"/>
+  <text x="192" y="61" class="legend">Ideal PEg (0.12 J)</text>
+  <line x1="358" y1="56" x2="392" y2="56" class="line-actual"/>
+  <text x="400" y="61" class="legend">Actual Measured PEg</text>
+
+  <!-- Plot Area: x=98..588, y=82..332 (h=250, 0..0.15 J => 1666.7px/J, step 0.03 J = 50px) -->
+  <line x1="98" y1="332" x2="588" y2="332" class="grid"/>
+  <line x1="98" y1="282" x2="588" y2="282" class="grid"/>
+  <line x1="98" y1="232" x2="588" y2="232" class="grid"/>
+  <line x1="98" y1="182" x2="588" y2="182" class="grid"/>
+  <line x1="98" y1="132" x2="588" y2="132" class="grid"/>
+  <line x1="98" y1="82"  x2="588" y2="82"  class="grid"/>
+
+  <!-- Y Ticks -->
+  <text x="86" y="337" text-anchor="end" class="tick">0.00</text>
+  <text x="86" y="287" text-anchor="end" class="tick">0.03</text>
+  <text x="86" y="237" text-anchor="end" class="tick">0.06</text>
+  <text x="86" y="187" text-anchor="end" class="tick">0.09</text>
+  <text x="86" y="137" text-anchor="end" class="tick">0.12</text>
+  <text x="86" y="87"  text-anchor="end" class="tick">0.15</text>
+
+  <!-- X positions: Trial 1=160, Trial 2=282, Trial 3=404, Trial 4=526 -->
+  <!-- Ideal line at 0.12 J => y=132 -->
+  <line x1="160" y1="132" x2="526" y2="132" class="line-ideal"/>
+
+  <!-- Actual points: T1=0.11 (y=148.7), T2=0.105 (y=157), T3=0.096 (y=172), T4=0.090 (y=182) -->
+  <polyline points="160,148.7 282,157 404,172 526,182" class="line-actual"/>
+
+  <!-- Gap highlight on Trial 3 -->
+  <line x1="404" y1="132" x2="404" y2="172" class="gap"/>
+  <rect x="416" y="138" width="112" height="30" rx="7" class="pill-gap"/>
+  <text x="472" y="158" text-anchor="middle" class="tag-gap">ΔE = ? J</text>
+
+  <!-- Points -->
+  <circle cx="160" cy="132"   r="6.5" class="dot-ideal"/>
+  <circle cx="282" cy="132"   r="6.5" class="dot-ideal"/>
+  <circle cx="404" cy="132"   r="6.5" class="dot-ideal"/>
+  <circle cx="526" cy="132"   r="6.5" class="dot-ideal"/>
+
+  <circle cx="160" cy="148.7" r="7" class="dot-actual"/>
+  <circle cx="282" cy="157"   r="7" class="dot-actual"/>
+  <circle cx="404" cy="172"   r="7" class="dot-actual"/>
+  <circle cx="526" cy="182"   r="7" class="dot-actual"/>
+
+  <!-- Value Labels -->
+  <text x="160" y="172" text-anchor="middle" class="tag-val">0.110 J</text>
+  <text x="282" y="181" text-anchor="middle" class="tag-val">0.105 J</text>
+  <text x="404" y="196" text-anchor="middle" class="tag-val">0.096 J</text>
+  <text x="526" y="206" text-anchor="middle" class="tag-val">0.090 J</text>
+
+  <!-- Axes -->
+  <line x1="98" y1="82"  x2="98"  y2="332" class="axis"/>
+  <line x1="98" y1="332" x2="588" y2="332" class="axis"/>
+
+  <!-- X Ticks -->
+  <text x="160" y="357" text-anchor="middle" class="tick">Trial 1</text>
+  <text x="282" y="357" text-anchor="middle" class="tick">Trial 2</text>
+  <text x="404" y="357" text-anchor="middle" class="tick">Trial 3</text>
+  <text x="526" y="357" text-anchor="middle" class="tick">Trial 4</text>
+
+  <!-- Axis Labels -->
+  <text x="343" y="395" text-anchor="middle" class="axis-label">Added-Mass Trial</text>
+  <text x="26"  y="207" text-anchor="middle" transform="rotate(-90 26 207)" class="axis-label">Peak PEg (J)</text>
+</svg>

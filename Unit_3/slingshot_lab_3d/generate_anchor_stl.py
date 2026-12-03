@@ -273,6 +273,20 @@ def main():
     verify_manifold(*right_thk, "thick_right")
     write_binary_stl(os.path.join(out_dir, "clipboard_anchor_pair_thick.stl"), [left_thk, right_thk])
 
+    # 3. Tight fit for standard hardboard clipboards (tapered slot 2.8 -> 3.2 mm)
+    left_tight = build_anchor_mesh(slot_back=2.8, slot_mouth=3.2, mirror_z=False, x_offset=0.0)
+    right_tight = build_anchor_mesh(slot_back=2.8, slot_mouth=3.2, mirror_z=True, x_offset=34.0)
+    verify_manifold(*left_tight, "tight_left")
+    verify_manifold(*right_tight, "tight_right")
+    write_binary_stl(os.path.join(out_dir, "clipboard_anchor_pair_tight.stl"), [left_tight, right_tight])
+
+    # 4. Extra-tight press-fit for thin/slippery clipboards (tapered slot 2.3 -> 2.7 mm)
+    left_xtight = build_anchor_mesh(slot_back=2.3, slot_mouth=2.7, mirror_z=False, x_offset=0.0)
+    right_xtight = build_anchor_mesh(slot_back=2.3, slot_mouth=2.7, mirror_z=True, x_offset=34.0)
+    verify_manifold(*left_xtight, "extra_tight_left")
+    verify_manifold(*right_xtight, "extra_tight_right")
+    write_binary_stl(os.path.join(out_dir, "clipboard_anchor_pair_extra_tight.stl"), [left_xtight, right_xtight])
+
 
 if __name__ == "__main__":
     main()

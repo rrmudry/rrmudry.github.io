@@ -1,0 +1,3538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var m = document.querySelector('meta[name="color-scheme"]');
+      var saved = localStorage.getItem('jl_theme');
+      if (localStorage.getItem('jl_projector') === 'on') {
+        document.documentElement.classList.add('projector');
+        if (m) m.content = 'light';
+      } else if (saved === 'dark') {
+        document.documentElement.classList.add('theme-dark');
+        if (m) m.content = 'dark';
+      } else if (saved === 'light' && m) {
+        m.content = 'light';
+      }
+    } catch (e) { /* storage blocked */ }
+    window.flFit = function () {
+      var root = document.documentElement, rem = parseFloat(getComputedStyle(root).fontSize) || 16;
+      var tall = window.innerHeight / rem, wide = window.innerWidth > 900;
+      root.classList.toggle('compact', wide && tall <= 75);
+      root.classList.toggle('short', wide && tall <= 43.75);
+    };
+    window.flFit();
+    window.addEventListener('resize', window.flFit);
+    document.addEventListener('DOMContentLoaded', window.flFit);
+  </script>
+  <title>Jumpeez Pop-Up Energy Challenge</title>
+  <meta name="description" content="Measure Jumpee compression, mass, and peak jump height across 4 mass trials, graph Peak Height vs. Mass and PEg/KE vs. Height, and predict a mystery jump height.">
+  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+/* === Unit_3/jumpeez_lab/css/style.css === */
+/* Rubber Band Stretch Lab — high-contrast light mode (default), dark mode, projector mode.
+   Sizes are in rem so projector mode scales everything cleanly on Chromebooks (1366 x 768 and 1366 x 650).
+   Amber = stretch (x, L), Cyan = 1-band force (F_1), Purple = 2-band force (F_2), Emerald = stiffness/series (k, F_s). */
+
+:root {
+  color-scheme: light dark;
+  --bg-page: #f1f5f9;
+  --bg-header: rgba(255, 255, 255, 0.97);
+  --bg-card: #ffffff;
+  --bg-subcard: #f8fafc;
+  --border-color: #cbd5e1;
+  --border-subtle: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #334155;
+  --text-dim: #475569;
+  --accent: #0284c7;
+  --good: #15803d;
+  --bad: #be123c;
+  --warn: #b45309;
+  --sky: #f0f9ff;
+  --grid: #cbd5e1;
+  --c-x: #b45309;
+  --c-F: #0e7490;
+  --c-F2: #7c3aed;
+  --c-k: #047857;
+  --radius: 0.85rem;
+  --font-sans: 'Outfit', system-ui, sans-serif;
+  font-size: 16px;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+html.theme-dark {
+  color-scheme: dark;
+  --bg-page: #070d19;
+  --bg-header: rgba(7, 13, 25, 0.95);
+  --bg-card: #0f172a;
+  --bg-subcard: #1e293b;
+  --border-color: rgba(56, 189, 248, 0.3);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --text-main: #f8fafc;
+  --text-muted: #cbd5e1;
+  --text-dim: #94a3b8;
+  --accent: #38bdf8;
+  --good: #34d399;
+  --bad: #fb7185;
+  --warn: #fbbf24;
+  --sky: #0b1324;
+  --grid: #334155;
+  --c-x: #fbbf24;
+  --c-F: #22d3ee;
+  --c-F2: #c4b5fd;
+  --c-k: #34d399;
+}
+
+html.projector {
+  font-size: clamp(16px, min(2.46vh, 1.17vw), 22px);
+  --bg-page: #ffffff;
+  --bg-subcard: #ffffff;
+  --border-color: #000000;
+  --border-subtle: #000000;
+  --text-muted: #0f172a;
+  --text-dim: #1e293b;
+  --grid: #94a3b8;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg-page); color: var(--text-main); font-family: var(--font-sans); font-size: 1rem; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+p { margin: 0 0 0.5rem; }
+p:last-child { margin-bottom: 0; }
+sub { font-size: 0.72em; line-height: 0; }
+.formula { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
+.calc-stack { display: grid; grid-template-columns: auto auto auto; gap: 0.1rem 0.35rem; width: fit-content; margin: 0.2rem 0; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+.calc-sym { text-align: right; }
+.worked { display: inline-block; margin-top: 0.35rem; }
+
+/* ---------- Header ---------- */
+.app-header { flex-shrink: 0; position: sticky; top: 0; z-index: 100; background: var(--bg-header); border-bottom: 1px solid var(--border-color); padding: 0.35rem 0.75rem 0.45rem; }
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; max-width: 110rem; margin: 0 auto; }
+.header-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.app-icon { font-size: 1.4rem; }
+.app-title { margin: 0; font-size: 1.1rem; font-weight: 800; }
+.header-right { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.btn-tool { background: var(--bg-subcard); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.2rem 0.55rem; font-size: 0.82rem; font-weight: 600; text-decoration: none; }
+.btn-tool.btn-on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.view-wrap { font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 0.3rem; }
+.view-wrap select { font: inherit; color: var(--text-main); background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 0.4rem; padding: 0.15rem 0.3rem; }
+.user-chip { display: flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; padding-left: 0.35rem; }
+.user-name { font-weight: 700; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-track { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+.score-chip { font-weight: 800; background: var(--bg-subcard); border: 1px solid var(--border-color); border-radius: 999px; padding: 0.05rem 0.55rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.save-indicator { font-weight: 600; white-space: nowrap; }
+.cert-chip { background: var(--bg-card); color: var(--good); border: 2px solid var(--good); border-radius: 999px; padding: 0.1rem 0.65rem; font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
+.cert-box { border: 2px solid var(--border-color); border-radius: 0.6rem; padding: 0.5rem 0.7rem; }
+.cert-ready { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--bg-card)); font-size: 1.05rem; }
+.cert-wait { background: var(--bg-subcard); font-size: 0.95rem; }
+.save-ok { color: var(--good); }
+.save-busy, .save-guest { color: var(--text-dim); }
+.save-error { color: var(--bad); }
+.btn-signout { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 0.4rem; font-size: 0.78rem; padding: 0.1rem 0.4rem; }
+
+.part-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; max-width: 110rem; margin: 0.35rem auto 0; }
+.part-tab { background: var(--bg-subcard); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 0.55rem; padding: 0.22rem 0.5rem; text-align: left; min-width: 0; }
+.part-tab:disabled { color: var(--text-dim); background: transparent; }
+.part-on { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.part-name { display: block; font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.part-bar { display: block; height: 0.28rem; margin-top: 0.18rem; background: var(--border-subtle); border-radius: 999px; overflow: hidden; }
+.part-bar span { display: block; height: 100%; background: var(--accent); }
+.part-done .part-bar span { background: var(--good); }
+html.projector .part-bar { background: #cbd5e1; }
+
+/* ---------- Layout ---------- */
+.workbench { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0.65rem; padding: 0.65rem; width: 100%; max-width: 110rem; margin: 0 auto; flex: 1; min-height: 0; }
+.card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); min-width: 0; min-height: 0; }
+.stage-card { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.5rem; }
+.stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 0.6rem; overflow: hidden; border: 1px solid var(--border-subtle); background: var(--sky); }
+.scene-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.stage-foot { flex: none; display: flex; flex-direction: column; gap: 0.3rem; }
+.foot-row { display: flex; align-items: center; gap: 0.5rem; height: 2.3rem; overflow: hidden; }
+.foot-row:empty { display: none; }
+.ctl-note { color: var(--text-dim); font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* ---------- Data Table ---------- */
+.table-wrapper { overflow: auto; max-inline-size: 100%; container-type: inline-size; }
+.data-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 15px; line-height: 1; font-variant-numeric: tabular-nums; }
+.data-table th, .data-table td { border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); height: 24px; padding: 0 4px; text-align: center; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.data-table tr:first-child th, .data-table tr:first-child td { border-top: 1px solid var(--border-color); }
+.data-table th:first-child, .data-table td:first-child { border-left: 1px solid var(--border-color); }
+.data-table thead { position: sticky; inset-block-start: 0; z-index: 2; }
+.data-table th { background: var(--bg-subcard); font-weight: 800; }
+.data-table tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--bg-subcard); }
+.data-table th:first-child { width: 11.2em; text-align: left; }
+.data-table .cell-now { box-shadow: inset 0 0 0 2px var(--accent); }
+.data-table .row-dim td, .data-table .row-dim th { opacity: 0.45; }
+.axis-chip { display: inline-block; min-width: 1.2em; margin-right: 0.35em; padding: 0 0.3em; border-radius: 0.3em; background: var(--text-main); color: var(--bg-card); text-align: center; font-weight: 800; }
+.table-strip { margin-top: 0.25rem; padding: 0.22rem 0.5rem; background: var(--bg-subcard); border: 1px solid var(--border-color); border-radius: 0.45rem; font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow-x: auto; font-variant-numeric: tabular-nums; }
+.strip-item.strip-now { padding: 0.05rem 0.3rem; border-radius: 0.3rem; box-shadow: inset 0 0 0 2px var(--accent); font-weight: 800; }
+html.projector .data-table { font-size: 17px; }
+html.projector .data-table th, html.projector .data-table td { height: 27px; }
+
+/* ---------- Color tokens ---------- */
+.hl-x-text { color: var(--c-x); fill: var(--c-x); }
+.hl-F-text { color: var(--c-F); fill: var(--c-F); }
+.hl-F2-text { color: var(--c-F2); fill: var(--c-F2); }
+.hl-k-text { color: var(--c-k); fill: var(--c-k); }
+.hl-other-text { fill: var(--text-muted); }
+.hl-x line { stroke: var(--c-x); } .hl-x polygon { fill: var(--c-x); }
+.hl-F line { stroke: var(--c-F); } .hl-F polygon { fill: var(--c-F); }
+.hl-F2 line { stroke: var(--c-F2); } .hl-F2 polygon { fill: var(--c-F2); }
+.hl-k line { stroke: var(--c-k); } .hl-k polygon { fill: var(--c-k); }
+.hl-dim line { stroke-width: 2.5; }
+.data-table th.hl-x-text, .data-table th.hl-F-text, .data-table th.hl-F2-text, .data-table th.hl-k-text { font-weight: 800; }
+
+/* ---------- SVG Apparatus & Graphs ---------- */
+.sv-text { font-family: var(--font-sans); font-weight: 700; font-size: 17px; fill: var(--text-main); }
+.sv-small { font-size: 14px; font-weight: 600; }
+.sv-plate { fill: var(--bg-card); fill-opacity: 0.93; }
+.sv-floor { fill: var(--sky); }
+.fl-dim { fill: var(--text-dim); }
+.fl-title { font-size: 19px; font-weight: 800; }
+.fl-box { fill: var(--bg-card); stroke: var(--border-color); stroke-width: 1.5; }
+.fl-value { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fl-click { cursor: pointer; }
+.fl-cross { cursor: crosshair; }
+
+.hl-bench { fill: #e2e8f0; stroke: var(--border-color); stroke-width: 1.5; }
+html.theme-dark .hl-bench { fill: #1e293b; }
+.hl-ruler { fill: #fef3c7; stroke: #92400e; stroke-width: 1.5; }
+.hl-ruler-tick { stroke: #1c1917; stroke-width: 1.2; }
+.hl-ruler-major { stroke-width: 2.2; }
+.hl-ruler-num { font-size: 13px; font-weight: 800; fill: #1c1917; }
+.hl-anchor { fill: #475569; stroke: var(--text-main); stroke-width: 2; }
+.hl-pin { fill: var(--c-x); stroke: var(--bg-card); stroke-width: 1.5; }
+.hl-target-zone { fill: color-mix(in srgb, var(--c-x) 20%, transparent); stroke: var(--c-x); stroke-width: 2; stroke-dasharray: 5 4; }
+.hl-band1 { fill: none; stroke: var(--c-F); stroke-width: 5.5; stroke-linecap: round; }
+.hl-band2 { fill: none; stroke: var(--c-F2); stroke-width: 5; stroke-linecap: round; }
+.hl-band3 { fill: none; stroke: #0284c7; stroke-width: 4.5; stroke-linecap: round; }
+.hl-bands { fill: none; stroke: var(--c-k); stroke-width: 5; stroke-linecap: round; }
+.hl-scale-body { fill: var(--bg-card); stroke: var(--text-main); stroke-width: 2; }
+.hl-scale-slot { fill: var(--bg-subcard); stroke: var(--border-color); stroke-width: 1.2; }
+.hl-scale-badge { fill: var(--accent); }
+.hl-scale-card { cursor: pointer; }
+.hl-scale-card rect.hl-sc-frame { fill: var(--bg-card); stroke: var(--border-color); stroke-width: 2.5; }
+.hl-scale-card:hover rect.hl-sc-frame { stroke: var(--accent); }
+.hl-scale-card.on rect.hl-sc-frame { stroke: var(--accent); stroke-width: 4; fill: color-mix(in srgb, var(--accent) 10%, var(--bg-card)); }
+.hl-safe-ok { fill: color-mix(in srgb, var(--good) 12%, var(--bg-card)); stroke: var(--good); stroke-width: 2; }
+.hl-safe-no { fill: color-mix(in srgb, var(--bad) 10%, var(--bg-card)); stroke: var(--bad); stroke-width: 2; }
+.hl-pointer { stroke: var(--bad); stroke-width: 2.4; }
+.hl-pointer-head { fill: var(--bad); }
+
+.fl-plot { fill: var(--bg-card); }
+.fl-grid-major { stroke: var(--grid); stroke-width: 1.5; }
+.fl-grid-minor { stroke: var(--grid); stroke-width: 0.6; opacity: 0.75; }
+.fl-axis { fill: none; stroke: var(--text-main); stroke-width: 2.5; }
+.fl-axis-label { font-size: 19px; }
+.fl-tick-num { font-size: 16px; font-weight: 700; }
+.fl-axis-tag { font-size: 22px; font-weight: 800; font-style: italic; }
+.fl-guide { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-dasharray: 7 6; }
+.fl-fit { fill: none; stroke: var(--c-F); stroke-width: 3.5; }
+.fl-fit2 { fill: none; stroke: var(--c-F2); stroke-width: 3.5; }
+.fl-fits { fill: none; stroke: var(--c-k); stroke-width: 3.5; }
+.fl-pt { fill: var(--c-F); stroke: var(--bg-card); stroke-width: 2; }
+.fl-pt2 { fill: var(--c-F2); stroke: var(--bg-card); stroke-width: 2; }
+.fl-pts { fill: var(--c-k); stroke: var(--bg-card); stroke-width: 2; }
+.fl-pt-new { fill: var(--warn); stroke: var(--bg-card); stroke-width: 2.5; }
+.fl-pt[data-pt] { cursor: pointer; }
+.fl-pt-label { paint-order: stroke; stroke: var(--bg-card); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.fl-miss { fill: none; stroke: var(--text-dim); stroke-width: 3; }
+.hl-area { fill: var(--c-F); fill-opacity: 0.16; stroke: var(--c-F); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.hl-slope-run { stroke: var(--c-x); stroke-width: 2.5; stroke-dasharray: 6 5; }
+.hl-slope-rise { stroke: var(--c-F); stroke-width: 2.5; stroke-dasharray: 6 5; }
+.hl-read-line { stroke: var(--c-x); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.hl-90-sq { fill: none; stroke: var(--text-dim); stroke-width: 2; }
+
+.hl-chip { cursor: grab; touch-action: none; }
+.hl-chip-box { fill: var(--bg-card); stroke-width: 3; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.25)); }
+.hl-x-chip .hl-chip-box { stroke: var(--c-x); } .hl-F-chip .hl-chip-box { stroke: var(--c-F); }
+.hl-x-chip .hl-chip-text { fill: var(--c-x); } .hl-F-chip .hl-chip-text { fill: var(--c-F); }
+.hl-chip-text { font-size: 19px; font-weight: 800; }
+.hl-chip-picked .hl-chip-box { stroke-width: 5; }
+.hl-slot rect { fill: var(--bg-subcard); stroke: var(--text-dim); stroke-width: 2.5; stroke-dasharray: 8 6; }
+.hl-slot-hot rect { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 14%, var(--bg-card)); }
+.hl-slot-bad rect { stroke: var(--bad); }
+.hl-slot-text { font-size: 17px; font-weight: 800; fill: var(--text-dim); }
+.hl-slot-fill { font-size: 19px; font-weight: 800; }
+
+/* ---------- Task card ---------- */
+.task-card { display: flex; flex-direction: column; gap: 0.65rem; overflow-y: auto; padding: 0.85rem 1rem; }
+.task-card > * { flex-shrink: 0; }
+body.calc-open .task-card { padding-bottom: calc(var(--calc-height) + 1rem); }
+.task-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.task-top-tools { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.step-jump { font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--text-main); background: var(--bg-subcard); border: 1px solid var(--border-color); border-radius: 0.45rem; padding: 0.08rem 0.35rem; max-width: 15rem; }
+.task-count { font-size: 0.85rem; font-weight: 700; color: var(--text-dim); }
+.btn-read { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 0.45rem; padding: 0.08rem 0.45rem; font-size: 0.78rem; font-weight: 600; }
+.task-title { margin: 0; font-size: 1.28rem; line-height: 1.22; font-weight: 800; }
+.launch-tag { margin: 0; font-size: 0.85rem; font-weight: 800; color: var(--accent); }
+.task-body { font-size: 1.04rem; }
+.formula-box { margin: 0; padding: 0.35rem 0.65rem; font-size: 1.15rem; background: var(--bg-subcard); border: 1px solid var(--border-subtle); border-radius: 0.5rem; text-align: center; overflow-x: auto; display: grid; gap: 0.12rem; }
+.formula-sub { font-size: 0.86rem; font-weight: 600; color: var(--text-muted); white-space: normal; }
+.conv-tip { margin: 0; padding: 0.25rem 0.55rem; background: var(--bg-subcard); border: 1px solid var(--border-color); border-radius: 0.45rem; font-size: 0.86rem; color: var(--text-muted); }
+.ans-row { display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; font-weight: 700; white-space: nowrap; }
+.ans-sym { white-space: nowrap; }
+.ans-row input { font: inherit; width: 7.5rem; padding: 0.28rem 0.5rem; border: 2px solid var(--accent); border-radius: 0.5rem; color: var(--text-main); background: var(--bg-card); font-variant-numeric: tabular-nums; }
+.ans-row input.calc-readonly { background: var(--bg-subcard); border-color: var(--border-color); cursor: default; }
+.ans-row input.calc-readonly::placeholder { font-size: 0.8rem; font-weight: 500; color: var(--text-dim); }
+.ans-row input:disabled { border-color: var(--border-color); }
+.task-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.btn-primary { background: #0369a1; color: #fff; border: 0; border-radius: 0.55rem; padding: 0.46rem 1.15rem; font-weight: 800; font-size: 1.02rem; }
+html.theme-dark .btn-primary { background: #38bdf8; color: #0f172a; }
+.btn-primary:disabled { background: var(--border-color); color: var(--text-dim); font-weight: 600; }
+.btn-secondary { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 0.55rem; padding: 0.46rem 0.85rem; font-weight: 700; }
+.btn-ghost { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 0.55rem; padding: 0.42rem 0.7rem; font-weight: 600; white-space: nowrap; }
+.feedback { border-radius: 0.55rem; padding: 0.5rem 0.7rem; font-size: 0.98rem; border: 1.5px solid; }
+.fb-ok { border-color: var(--good); color: var(--text-main); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.fb-bad { border-color: var(--bad); color: var(--text-main); background: color-mix(in srgb, var(--bad) 8%, transparent); }
+.fb-retry { border-color: var(--warn); color: var(--text-main); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.hints { display: grid; gap: 0.3rem; justify-items: start; }
+.hint { background: var(--bg-subcard); border-radius: 0.45rem; padding: 0.28rem 0.55rem; font-size: 0.94rem; }
+.btn-hint { background: transparent; border: 0; color: var(--accent); font-weight: 700; padding: 0.1rem 0; text-decoration: underline; }
+.opts { display: grid; gap: 0.45rem; }
+.opt { text-align: left; background: var(--bg-card); color: var(--text-main); border: 2px solid var(--border-color); border-radius: 0.6rem; padding: 0.5rem 0.75rem; font-size: 1.02rem; font-weight: 600; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt-picked { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.done-card { display: grid; gap: 0.6rem; justify-items: center; text-align: center; margin: auto 0; }
+.done-mark { font-size: 2.6rem; line-height: 1; }
+.quiz-msg { color: var(--bad); font-weight: 700; margin: 0; min-height: 0; }
+.quiz-msg:empty { display: none; }
+.score-big { display: flex; align-items: baseline; gap: 0.6rem; }
+.score-big strong { font-size: 2.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.score-big span { color: var(--text-dim); font-weight: 600; }
+.grade-line { margin: 0; font-size: 1.05rem; }
+.misses { margin: 0.2rem 0 0; padding-left: 1.1rem; font-size: 0.95rem; display: grid; gap: 0.3rem; }
+
+/* Setup checklists & scale picker */
+.check-list { display: grid; gap: 0.45rem; }
+.check-item { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.5rem 0.65rem; background: var(--bg-subcard); border: 1.5px solid var(--border-color); border-radius: 0.55rem; font-size: 0.98rem; font-weight: 600; cursor: pointer; }
+.check-item.checked { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--bg-card)); }
+.check-item input { width: 1.2rem; height: 1.2rem; margin-top: 0.1rem; accent-color: var(--good); flex-shrink: 0; }
+.scale-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.scale-btn { display: grid; gap: 0.15rem; padding: 0.6rem 0.45rem; background: var(--bg-card); color: var(--text-main); border: 2px solid var(--border-color); border-radius: 0.6rem; text-align: center; font-weight: 700; }
+.scale-btn:hover { border-color: var(--accent); }
+.scale-btn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg-card)); box-shadow: inset 0 0 0 1px var(--accent); }
+.scale-btn strong { font-size: 1.15rem; }
+.scale-btn small { font-size: 0.78rem; color: var(--text-dim); font-weight: 600; }
+
+/* Compact 2x2 measurement entry grid */
+.rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem 0.65rem; }
+.rec-field { display: grid; gap: 0.18rem; padding: 0.4rem 0.55rem; background: var(--bg-subcard); border: 1px solid var(--border-color); border-radius: 0.55rem; font-weight: 700; font-size: 0.94rem; }
+.rec-field-head { display: flex; justify-content: space-between; gap: 0.3rem; align-items: baseline; }
+.rec-field-sub { font-size: 0.76rem; color: var(--text-dim); font-weight: 600; }
+.rec-field-inp { display: flex; align-items: center; gap: 0.35rem; }
+.rec-field-inp input { font: inherit; font-size: 1.08rem; width: 100%; min-width: 0; padding: 0.22rem 0.45rem; border: 2px solid var(--accent); border-radius: 0.45rem; color: var(--text-main); background: var(--bg-card); font-variant-numeric: tabular-nums; }
+.rec-row { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; align-items: center; font-weight: 700; font-size: 1.08rem; }
+.rec-row label { display: flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+.rec-row input { font: inherit; width: 5.5rem; padding: 0.25rem 0.45rem; border: 2px solid var(--accent); border-radius: 0.5rem; color: var(--text-main); background: var(--bg-card); font-variant-numeric: tabular-nums; }
+
+.ratio { display: grid; grid-template-columns: auto auto auto auto; gap: 0.3rem 0.7rem; align-items: center; justify-content: start; width: fit-content;
+  padding: 0.5rem 0.85rem; border: 2px solid var(--border-color); border-radius: 0.6rem; background: var(--bg-subcard); font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.r-lab { font-size: 0.95rem; }
+.r-val { text-align: right; min-width: 3.2em; white-space: nowrap; }
+.r-op { color: var(--text-muted); white-space: nowrap; }
+.r-ask { color: var(--accent); }
+
+/* ---------- Floating calculator ---------- */
+:root { --calc-height: clamp(23rem, calc(100vh - 22.5rem), 36rem); }
+.calc-panel { position: fixed; right: 1.1rem; bottom: 0.8rem; width: min(29rem, calc(41vw - 1.5rem)); max-width: calc(100vw - 1.2rem); height: var(--calc-height); z-index: 90; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; background: var(--bg-card); border: 2px solid var(--accent); border-radius: 0.7rem; overflow: hidden; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); }
+.calc-head { grid-area: 1 / 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0.65rem; background: var(--bg-subcard); border-bottom: 1px solid var(--border-color); cursor: move; touch-action: none; font-size: 0.88rem; }
+.calc-drag { font-size: 0.75rem; font-weight: 600; color: var(--text-dim); }
+.calc-host { grid-area: 2 / 1 / 3 / 3; min-height: 0; }
+.calc-foot { display: contents; }
+.calc-msg { grid-area: 3 / 1 / 4 / 3; margin: 0; padding: 0.3rem 0.55rem; background: var(--bg-subcard); border-top: 1px solid var(--border-color); color: var(--bad); font-size: 0.88rem; font-weight: 700; line-height: 1.2; }
+.calc-missing { padding: 0.8rem; }
+.calc-foot .btn-grab { grid-area: 1 / 2; width: auto; background: var(--c-F2); color: #fff; border: 0; border-radius: 0; border-bottom: 1px solid var(--border-color); padding: 0.28rem 0.8rem; font-weight: 800; font-size: 0.92rem; white-space: nowrap; }
+html.theme-dark .btn-grab { color: #0f172a; }
+
+/* ---------- Sign-in gate ---------- */
+.login-gate { position: fixed; inset: 0; z-index: 200; background: var(--bg-page); display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
+.gate-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem; width: min(30rem, 100%); text-align: center; display: grid; gap: 0.7rem; }
+.gate-icon { font-size: 2.4rem; line-height: 1; }
+.gate-title { margin: 0; font-size: 1.5rem; font-weight: 800; }
+.gate-sub { margin: 0; color: var(--text-dim); font-weight: 600; }
+.gate-text { margin: 0; }
+.gate-grading { text-align: left; background: var(--bg-subcard); border-radius: 0.6rem; padding: 0.55rem 0.75rem; display: grid; gap: 0.3rem; font-size: 0.95rem; }
+.btn-google { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; background: #fff; color: #1f2937; border: 1px solid #94a3b8; border-radius: 0.55rem; padding: 0.55rem 1rem; font-weight: 700; }
+.btn-guest { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 0.55rem; padding: 0.35rem 0.9rem; font-weight: 600; }
+.gate-guest-note { margin: 0.3rem 0 0; font-size: 0.85rem; color: var(--text-dim); }
+.gate-status { margin: 0; font-weight: 600; }
+.gate-status:empty { display: none; }
+.gate-error { margin: 0; color: var(--bad); font-weight: 700; }
+
+/* ---------- Short screens (Chromebooks) ---------- */
+html.compact body.calc-open .task-card { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 0.4rem 0.6rem; padding-top: 0.5rem; }
+html.compact body.calc-open .task-card > * { flex: 0 0 100%; }
+html.compact body.calc-open .task-card > .launch-tag { flex: 0 0 auto; order: -1; }
+html.compact body.calc-open .task-card > .task-top { flex: 1 1 0; order: -1; }
+html.compact body.calc-open .task-card > .ans-row, html.compact body.calc-open .task-card > .task-actions { flex: 0 0 auto; }
+html.compact body.calc-open .task-title { font-size: 1.1rem; line-height: 1.2; }
+html.compact body.calc-open .formula-box { padding: 0.12rem 0.5rem; font-size: 1.02rem; }
+html.compact body.calc-open .ans-row { font-size: 1.02rem; }
+html.compact body.calc-open .hint { padding: 0.15rem 0.5rem; font-size: 0.88rem; line-height: 1.2; }
+html.compact body.calc-open .task-actions .btn-primary, html.compact body.calc-open .task-actions .btn-secondary { padding: 0.32rem 0.78rem; font-size: 0.96rem; }
+html.compact body.calc-open .task-card > .feedback { order: 1; padding: 0.25rem 0.55rem; font-size: 0.92rem; line-height: 1.25; }
+html.compact body.calc-open .task-card > .hints { display: contents; }
+html.compact body.calc-open .task-card > .hints > .hint { flex: 0 0 100%; order: 2; }
+html.compact body.calc-open .task-card > .hints > .btn-hint { flex: 0 0 auto; }
+html.compact body.calc-open .task-card > .feedback ~ .hints > .hint:not(:last-of-type) { display: none; }
+
+html.short { --calc-height: 21rem; }
+html.short .app-header { padding: 0.15rem 0.75rem 0.25rem; }
+html.short .app-icon { font-size: 1.1rem; line-height: 1; }
+html.short .app-title { font-size: 1rem; }
+html.short .part-strip { margin-top: 0.2rem; }
+html.short .part-tab { padding: 0.08rem 0.5rem 0.14rem; }
+html.short .part-bar { height: 0.22rem; margin-top: 0.08rem; }
+html.short .workbench { padding-top: 0.35rem; padding-bottom: 0.35rem; }
+html.short .task-card { gap: 0.45rem; padding: 0.65rem 0.85rem; }
+html.short .rec-field { padding: 0.3rem 0.45rem; }
+html.short .calc-head { padding: 0.1rem 0.6rem; }
+html.short body.calc-open .task-card { padding-bottom: calc(var(--calc-height) + 0.1rem); }
+html.short body.calc-open .task-actions .btn-ghost { padding: 0.3rem 0.6rem; font-size: 0.94rem; }
+html.short .calc-panel { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; bottom: 0.25rem; }
+html.short .calc-head { grid-area: 1 / 1; }
+html.short .calc-drag { display: none; }
+html.short .calc-foot { display: contents; }
+html.short .calc-foot .btn-grab { grid-area: 1 / 2; width: auto; border-radius: 0; padding: 0.22rem 0.7rem; font-size: 0.92rem; }
+html.short .calc-host { grid-area: 2 / 1 / 3 / 3; }
+html.short .calc-msg { grid-area: 3 / 1 / 4 / 3; padding: 0.3rem 0.55rem; background: var(--bg-subcard); border-top: 1px solid var(--border-color); }
+html.short .opts { gap: 0.3rem; }
+html.short .opt { padding: 0.36rem 0.75rem; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  body { height: auto; display: block; }
+  .workbench { display: flex; flex-direction: column; }
+  .stage { aspect-ratio: 760 / 520; flex: none; }
+  .foot-row { height: auto; min-height: 2.3rem; flex-wrap: wrap; overflow: visible; }
+  .task-card { overflow: visible; }
+  .calc-panel { position: static; width: auto; max-width: none; height: 26rem; margin: 0 0.65rem 0.65rem; }
+  body.calc-open .task-card { padding-bottom: 0.9rem; }
+}
+
+@media print { .calc-panel, .app-header { display: none; } }
+</style>
+  <style>
+    .scene-svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+    .svg-bg { fill: #ffffff; }
+    .theme-dark .svg-bg { fill: #0f172a; }
+    .svg-title { font-family: 'Outfit', system-ui, sans-serif; font-size: 18px; font-weight: 800; fill: #0f172a; }
+    .theme-dark .svg-title { fill: #f8fafc; }
+    .svg-sub { font-family: 'Outfit', system-ui, sans-serif; font-size: 13.5px; font-weight: 700; fill: #334155; }
+    .theme-dark .svg-sub { fill: #cbd5e1; }
+    .svg-tick { font-family: 'Outfit', system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #475569; }
+    .theme-dark .svg-tick { fill: #94a3b8; }
+    .svg-axis-label { font-family: 'Outfit', system-ui, sans-serif; font-size: 15px; font-weight: 800; fill: #0f172a; }
+    .theme-dark .svg-axis-label { fill: #f8fafc; }
+    .svg-accent-cyan { font-family: 'Outfit', system-ui, sans-serif; font-size: 13.5px; font-weight: 800; fill: #0284c7; }
+    .svg-accent-purple { font-family: 'Outfit', system-ui, sans-serif; font-size: 13.5px; font-weight: 800; fill: #7c3aed; }
+    .svg-accent-teal { font-family: 'Outfit', system-ui, sans-serif; font-size: 13.5px; font-weight: 800; fill: #0f766e; }
+    .svg-accent-amber { font-family: 'Outfit', system-ui, sans-serif; font-size: 13.5px; font-weight: 800; fill: #b45309; }
+    .g-grid { stroke: #cbd5e1; stroke-width: 1.2; }
+    .theme-dark .g-grid { stroke: #334155; }
+    .g-axis { stroke: #0f172a; stroke-width: 2.4; stroke-linecap: round; }
+    .theme-dark .g-axis { stroke: #e2e8f0; }
+    .graph-svg { cursor: crosshair; }
+  </style>
+
+  <!-- Firebase (compat SDK, same as the rest of the site) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  </script>
+  <!-- Desmos Scientific Calculator API -->
+  <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
+  <script src="../../assets/ngss-helper.js" defer></script>
+</head>
+<body oncontextmenu="return false;">
+
+  <!-- Sign-in gate -->
+  <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <div class="gate-icon" aria-hidden="true">🚀</div>
+      <h1 id="gateTitle" class="gate-title">Jumpeez Pop-Up Energy Challenge</h1>
+      <p class="gate-sub">Unit 3 · Energy · Day 14</p>
+      <p class="gate-text">Sign in with your <strong>@orangeusd.org</strong> Google account. Your measurements, graphs, and predictions save automatically as you work through each step.</p>
+      <div class="gate-grading">
+        <div><span aria-hidden="true">📚</span> Guided parts (6 pts): Setup, 4 Mass Trials, Both Graphs &amp; Prediction Showdown</div>
+        <div><span aria-hidden="true">🏆</span> Mastery Check (4 pts): your best score counts</div>
+      </div>
+      <button type="button" id="btnGateSignIn" class="btn-google">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20">
+        Sign in with Google
+      </button>
+      <div class="gate-guest">
+        <button type="button" id="btnGateGuest" class="btn-guest">Continue as Guest</button>
+        <p class="gate-guest-note">Guest progress stays on this device only and is <strong>not graded</strong>.</p>
+      </div>
+      <p id="gateStatus" class="gate-status" aria-live="polite"></p>
+      <p id="gateError" class="gate-error" role="alert" hidden></p>
+      <div class="gate-ngss" data-ngss="HS-PS3-1,HS-PS3-2"></div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="header-row">
+      <div class="header-left">
+        <span class="app-icon" aria-hidden="true">🚀</span>
+        <h1 class="app-title">Jumpeez Pop-Up Energy Challenge</h1>
+      </div>
+      <div class="header-right">
+        <label id="viewWrap" class="view-wrap" hidden>View as
+          <select id="viewSelect" aria-label="Teacher: view the studio as">
+            <option value="teacher">Teacher</option>
+            <option value="conceptual">Conceptual (P1–3)</option>
+            <option value="cp">CP (P4–6)</option>
+            <option value="honors">Honors (P0)</option>
+          </select>
+        </label>
+        <button type="button" id="btnSampleData" class="btn-tool" title="Fill in realistic sample Jumpeez data so you can inspect the graphs and questions" hidden>🧪 Sample Data</button>
+        <button type="button" id="btn-projector-mode" class="btn-tool" title="Big text and extra contrast for the classroom projector">🖥️ Projector</button>
+        <button type="button" id="btn-theme-toggle" class="btn-tool" title="Toggle light / dark theme">🌙 Dark</button>
+        <a id="btnMonitor" href="../../admin/jumpeez_lab_monitor.html" target="_blank" class="btn-tool" title="See class progress and common mistakes" hidden>📊 Class Progress</a>
+        <button type="button" id="btnCert" class="cert-chip" title="Download your certificate as a PDF" hidden>🎓 Certificate</button>
+        <a href="../../unit3-dashboard.html" class="btn-tool" title="Back to Unit 3 Dashboard">🏠 Unit 3</a>
+        <div id="userChip" class="user-chip" hidden>
+          <span id="scoreChip" class="score-chip" title="Your grade so far"></span>
+          <span id="saveIndicator" class="save-indicator save-busy" aria-live="polite">⏳ Saving…</span>
+          <span id="userName" class="user-name"></span>
+          <span id="userTrack" class="user-track"></span>
+          <button type="button" id="btnSignOut" class="btn-signout" title="Sign out">Sign out</button>
+          <button type="button" id="btnChipSignIn" class="btn-signout" title="Sign in for credit" hidden>Sign in for credit</button>
+        </div>
+      </div>
+    </div>
+    <nav id="partStrip" class="part-strip" aria-label="Parts"></nav>
+  </header>
+
+  <main class="workbench">
+    <section class="card stage-card" aria-label="Picture">
+      <div id="stage" class="stage" tabindex="0" role="img" aria-label="Bench guide or graph for the current step."></div>
+      <div class="stage-foot">
+        <div id="stageCtl" class="foot-row"></div>
+        <div id="dataTable" class="table-wrapper" tabindex="0" role="region" aria-label="Your Jumpeez data table" hidden></div>
+      </div>
+    </section>
+
+    <section class="card task-card" id="taskCard" aria-live="polite"></section>
+  </main>
+
+  <!-- Floating Desmos Scientific Calculator -->
+  <div id="calcPanel" class="calc-panel" hidden>
+    <div id="calcHead" class="calc-head" title="Drag to move the calculator"><strong>🧮 Calculator</strong><span class="calc-drag" aria-hidden="true">⠿ drag to move</span></div>
+    <div id="calcHost" class="calc-host"></div>
+    <div class="calc-foot">
+      <p id="calcMsg" class="calc-msg" role="alert" hidden></p>
+      <button type="button" id="btnUseCalc" class="btn-grab">📥 Use calculator answer</button>
+    </div>
+  </div>
+
+  <script>
+// === Unit_3/jumpeez_lab/js/ngss-data.js ===
+// NGSS standards shown on the sign-in card, inlined so it works even if standards-data.js is filtered.
+window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
+  {
+    code: "HS-PS3-1",
+    domain: "Physical Science",
+    domainCode: "PS",
+    is: "IS3",
+    topic: "Energy",
+    title: "Conservation of Energy & Energy Transformations",
+    pe: "Create a computational model or mathematical representation to calculate the change in the energy of one component in a system when the change in energy of the other component(s) and energy flows in and out of the system are known.",
+    clarification: "Emphasis is on measuring elastic restoring force against stretch (Fs = k · x) as the foundation for elastic potential energy.",
+    boundary: "Assessment is limited to basic algebraic expressions and simple closed/open systems.",
+    sep: "Using Mathematics and Computational Thinking",
+    dci: "PS3.A: Definitions of Energy",
+    ccc: "Energy and Matter",
+    unitLink: "../../unit3-dashboard.html",
+    keywords: ["hookes law", "spring constant", "elastic", "force", "stretch", "rubber band"]
+  },
+  {
+    code: "HS-PS3-2",
+    domain: "Physical Science",
+    domainCode: "PS",
+    is: "IS3",
+    topic: "Energy",
+    title: "Macroscopic Energy & Relative Position",
+    pe: "Develop and use models to illustrate that energy at the macroscopic scale can be accounted for as a combination of energy associated with the motion of particles (objects) and energy associated with the relative position of particles (objects).",
+    clarification: "Examples include elastic potential energy stored when stretching a rubber band or spring relative to its resting length.",
+    boundary: "Quantitative assessment uses algebraic expressions with g = 10 m/s².",
+    sep: "Developing and Using Models",
+    dci: "PS3.A: Definitions of Energy",
+    ccc: "Energy and Matter",
+    unitLink: "../../unit3-dashboard.html",
+    keywords: ["elastic potential energy", "stiffness", "stretch", "rubber band"]
+  }
+];
+
+// === Unit_3/jumpeez_lab/js/text.js ===
+// Rubber Band Stretch Lab — real subscripts and no-wrap math in the task card.
+(function () {
+  const SUB_RE = /\b(L|F|k|x|PE|W)_(0|1|2|3|s|g|eff|real|max|series)\b/g;
+  const NBSP = '\u00a0';
+  window.subHTML = str => String(str).split(/(<[^>]+>)/).map(part => (part.startsWith('<') ? part : part
+    .replace(SUB_RE, '$1<sub>$2</sub>')
+    .replace(/(\d)\s+(?=(?:m\/s²|N\/m|cm|mm|kg|m|N|J|s|times)(?![A-Za-z]))/g, '$1' + NBSP)
+    .replace(/\s+([=−+×÷])\s+/g, NBSP + '$1' + NBSP)
+  )).join('');
+  window.SUB_RE = SUB_RE;
+})();
+
+// === Unit_2/vector_decomposition_studio/js/engine.js ===
+// Vector Decomposition Studio — Physics, scenario generators, answer checking, diagnostics, quiz builder
+// Angle θ is measured up from the ground unless a scenario says fromVertical.
+// Every wrong answer is compared against known mistakes so the student hears WHY, not just "wrong".
+// Questions are plain JSON so an unfinished Mastery Check can be saved and resumed with the same numbers.
+
+(function () {
+  const rad = d => d * Math.PI / 180;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  const Phys = {
+    vx: (v0, th) => v0 * Math.cos(rad(th)),
+    vy: (v0, th) => v0 * Math.sin(rad(th)),
+    speed: (x, y) => Math.hypot(x, y),
+    angle: (x, y) => Math.atan2(y, x) * 180 / Math.PI
+  };
+
+  function fmt(v, d) {
+    const s = Number(v).toFixed(d);
+    return /^-0\.?0*$/.test(s) ? s.slice(1) : s;
+  }
+  // Answers students compute: 1 decimal, 2 when small
+  const fmtAns = v => fmt(v, Math.abs(v) < 10 ? 2 : 1);
+
+  const near = (v, target, rel = 0.02, abs = 0.1) => Math.abs(v - target) <= Math.max(Math.abs(target) * rel, abs);
+
+  function parseNum(raw) {
+    const v = parseFloat(String(raw).replace(',', '.').replace(/[−–]/g, '-').replace(/[^0-9.\-eE]/g, ''));
+    return isFinite(v) ? v : null;
+  }
+
+  // ---------- Scenario contexts: the words never contain the numbers (those live on the picture) ----------
+  const THINGS = [
+    { icon: '⚽', name: 'soccer ball', verb: 'is kicked' },
+    { icon: '🏀', name: 'basketball', verb: 'is shot' },
+    { icon: '🏈', name: 'football', verb: 'is punted' },
+    { icon: '⛳', name: 'golf ball', verb: 'is hit' },
+    { icon: '🎾', name: 'tennis ball', verb: 'is lobbed' },
+    { icon: '🐸', name: 'frog', verb: 'jumps' },
+    { icon: '💣', name: 'cannonball', verb: 'is fired' },
+    { icon: '🚀', name: 'toy rocket', verb: 'is launched' }
+  ];
+
+  // No angles close to 45° in calculations: sin and cos must give clearly different answers.
+  const EASY_ANGLES = [30, 60];
+  const ALL_ANGLES = [15, 20, 25, 30, 35, 37, 40, 50, 53, 55, 60, 65, 70, 75];
+  const FIVE_ANGLES = [20, 25, 30, 35, 40, 50, 55, 60, 65, 70];
+  const EASY_SPEEDS = [10, 20, 30, 40];
+  const ALL_SPEEDS = [12, 14, 15, 16, 18, 20, 22, 24, 25, 26, 28, 30, 32, 35, 36, 40, 45, 50];
+
+  function launch(level = 2, not) {
+    let sc;
+    do {
+      sc = {
+        v0: pick(level <= 1 ? EASY_SPEEDS : ALL_SPEEDS),
+        th: pick(level <= 1 ? EASY_ANGLES : level === 'five' ? FIVE_ANGLES : ALL_ANGLES),
+        thing: Math.floor(Math.random() * THINGS.length)
+      };
+    } while (not && not.v0 === sc.v0 && not.th === sc.th);
+    sc.x = Phys.vx(sc.v0, sc.th);
+    sc.y = Phys.vy(sc.v0, sc.th);
+    return sc;
+  }
+
+  // Whole-number arrows that land exactly on grid corners, for reading squares with no trig
+  const TRIPLES = [[8, 6], [6, 8], [12, 5], [5, 12], [12, 9], [9, 12], [15, 8], [8, 15], [4, 3], [3, 4], [16, 12], [12, 16]];
+  function gridArrow(scales = [1], not) {
+    let sc;
+    do {
+      const [gx, gy] = pick(TRIPLES);
+      const scale = pick(scales);
+      sc = { gx, gy, scale, x: gx * scale, y: gy * scale, v0: Math.hypot(gx, gy) * scale, thing: Math.floor(Math.random() * THINGS.length) };
+    } while (not && not.gx === sc.gx && not.gy === sc.gy && not.scale === sc.scale);
+    sc.th = Phys.angle(sc.x, sc.y);
+    return sc;
+  }
+
+  // ---------- Worked solutions ----------
+  const fn = asked => asked === 'x' ? 'cos' : 'sin';
+  const sym = asked => asked === 'x' ? 'v_0x' : 'v_0y';
+  const work = (asked, sc) =>
+    `${sym(asked)} = v_0 × ${fn(asked)}(θ) = ${sc.v0} m/s × ${fn(asked)}(${sc.th}°) = ${fmtAns(asked === 'x' ? sc.x : sc.y)} m/s`;
+
+  // ---------- Diagnostics: [id, test(v, sc), message(sc)] — first match wins. Ids feed the teacher monitor. ----------
+  function calcMistakes(asked) {
+    const f = asked === 'x' ? Math.cos : Math.sin;
+    const part = asked === 'x' ? 'sideways' : 'upward';
+    const other = asked === 'x' ? 'upward' : 'sideways';
+    const value = sc => f(rad(sc.th));
+    return [
+      ['swap', (v, s) => near(v, asked === 'x' ? s.y : s.x),
+        () => `You found the ${other} part. The ${part} part is the side that ${asked === 'x' ? 'touches' : 'is across from'} θ, so it uses ${fn(asked)}.`],
+      ['radians', (v, s) => near(v, s.v0 * f(s.th)) || near(v, f(s.th)),
+        () => `Your calculator is in radian mode. Switch it to degrees (DEG) and try again.`],
+      ['no_speed', (v, s) => near(v, value(s), 0.03, 0.01),
+        s => `${fn(asked)}(${s.th}°) only tells how much of the speed, as a decimal. Multiply it by v_0 to get m/s.`],
+      ['divided', (v, s) => near(v, s.v0 / value(s)),
+        () => `You divided. A part can never be bigger than the whole speed. Multiply v_0 by the decimal.`],
+      ['tan', (v, s) => near(v, s.v0 * Math.tan(rad(s.th))),
+        () => `That is tangent. Use sin or cos, because v_0 is the long side (the hypotenuse) of the triangle.`],
+      ['no_trig', (v, s) => near(v, s.v0 * s.th),
+        () => `You multiplied by the angle itself. Multiply by ${fn(asked)} of the angle.`],
+      ['added', (v, s) => near(v, s.v0 + value(s)),
+        () => `You added. Multiply the speed by the decimal: v_0 × ${fn(asked)}(θ).`],
+      ['whole_speed', (v, s) => near(v, s.v0),
+        () => `That is the whole launch speed v_0. Only part of it goes ${asked === 'x' ? 'sideways' : 'up'}.`],
+      ['angle_read', (v, s) => near(v, s.th),
+        () => `That is the angle. The answer is a speed in m/s. Use v_0 × ${fn(asked)}(θ).`],
+      ['decimal', (v, s) => { const t = asked === 'x' ? s.x : s.y; return near(v, t * 10) || near(v, t / 10); },
+        () => `Your digits are right but the decimal point moved. Check your typing.`]
+    ];
+  }
+
+  // Check a calculated component. Returns { ok, msg, mistake }.
+  function checkCalc(asked, raw, sc) {
+    const v = parseNum(raw);
+    if (v === null) return { ok: null, msg: 'Type a number first.' };
+    const target = asked === 'x' ? sc.x : sc.y;
+    if (near(v, target)) return { ok: true, msg: `<span class="formula">${work(asked, sc)}</span>` };
+    const hit = calcMistakes(asked).find(([, test]) => test(v, sc));
+    const why = hit ? hit[2](sc) : 'Not quite. Check each step: which function, then multiply by v_0.';
+    return {
+      ok: false,
+      mistake: hit ? hit[0] : 'other',
+      msg: `${why}<br><span class="worked">The right way: <span class="formula">${work(asked, sc)}</span></span>`
+    };
+  }
+
+  // ---------- Mastery Check questions ----------
+  // Each is plain JSON: { kind, skill, sc, asked?, order? }. QUESTION[kind] knows how to show and grade it.
+  const SKILLS = {
+    read: { label: 'Read parts off a grid' },
+    concept: { label: 'Angle and the parts' },
+    choose: { label: 'Choose sin or cos' },
+    calc_x: { label: 'Calculate v_0x' },
+    calc_y: { label: 'Calculate v_0y' },
+    sense: { label: 'Does the answer make sense?' },
+    honors: { label: 'Honors challenges' }
+  };
+
+  function shuffled(n) {
+    const a = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const QUESTION = {
+    // Read one part off a grid (the scale changes, so students must read the key)
+    read: {
+      make: () => ({ kind: 'read', skill: 'read', asked: pick(['x', 'y']), sc: gridArrow([1, 2, 5]) }),
+      type: 'num',
+      text: q => `Use the grid. Read the scale first. How fast is the ${q.asked === 'x' ? 'sideways' : 'upward'} part, ${sym(q.asked)}?`,
+      scene: q => ({ mode: 'grid', sc: q.sc, showArrow: true, showX: q.asked === 'x', showY: q.asked === 'y', keyLabel: true }),
+      unit: 'm/s',
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const t = q.asked === 'x' ? q.sc.x : q.sc.y;
+        if (v === null) return { ok: false, msg: `No answer. ${sym(q.asked)} = ${t} m/s.`, mistake: 'blank' };
+        if (near(v, t, 0, 0.01)) return { ok: true, msg: `${sym(q.asked)} = ${t} m/s.` };
+        const squares = q.asked === 'x' ? q.sc.gx : q.sc.gy;
+        if (near(v, squares, 0, 0.01) && q.sc.scale !== 1) {
+          return { ok: false, mistake: 'scale', msg: `You counted ${squares} squares, but each square is worth ${q.sc.scale} m/s here. ${squares} × ${q.sc.scale} = ${t} m/s.` };
+        }
+        if (near(v, q.asked === 'x' ? q.sc.y : q.sc.x, 0, 0.01)) {
+          return { ok: false, mistake: 'swap', msg: `You read the other part. ${q.asked === 'x' ? 'Sideways is along the ground' : 'Upward is the height of the tip'}. ${sym(q.asked)} = ${t} m/s.` };
+        }
+        return { ok: false, mistake: 'read', msg: `Count squares, then multiply by the scale. ${sym(q.asked)} = ${t} m/s.` };
+      }
+    },
+
+    // Which part is bigger at this angle?
+    concept: {
+      make: () => {
+        const th = pick([15, 20, 30, 45, 60, 70, 75]);
+        return { kind: 'concept', skill: 'concept', sc: { v0: pick([20, 30, 40]), th, thing: Math.floor(Math.random() * THINGS.length) }, order: shuffled(3) };
+      },
+      type: 'mc',
+      text: () => 'Look at the launch angle. Which part of the launch velocity is bigger?',
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: false, showY: false, labelV0: false }),
+      options: () => [{ t: 'The sideways part, v_0x', id: 'x' }, { t: 'The upward part, v_0y', id: 'y' }, { t: 'They are equal', id: 'eq' }],
+      grade: (q, id) => {
+        const right = q.sc.th === 45 ? 'eq' : q.sc.th < 45 ? 'x' : 'y';
+        const why = q.sc.th === 45 ? 'At 45° the speed splits evenly.' : q.sc.th < 45 ? 'A low angle aims mostly sideways, so v_0x is bigger.' : 'A steep angle aims mostly up, so v_0y is bigger.';
+        return { ok: id === right, msg: why, mistake: id === right ? null : 'angle_concept' };
+      }
+    },
+
+    // Pick the correct setup from symbols
+    choose: {
+      make: () => ({ kind: 'choose', skill: 'choose', asked: pick(['x', 'y']), sc: launch(2), order: shuffled(4) }),
+      type: 'mc',
+      text: q => `Which setup finds the part marked with "?" in the picture?`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: q.asked === 'x', showY: q.asked === 'y', mark: q.asked }),
+      options: () => [
+        { t: 'v_0 × cos(θ)', id: 'x', formula: true }, { t: 'v_0 × sin(θ)', id: 'y', formula: true },
+        { t: 'v_0 ÷ cos(θ)', id: 'dc', formula: true }, { t: 'v_0 × tan(θ)', id: 't', formula: true }
+      ],
+      grade: (q, id) => {
+        const ok = id === q.asked;
+        return {
+          ok,
+          mistake: ok ? null : (id === 'x' || id === 'y') ? 'swap' : id === 't' ? 'tan' : 'divided',
+          msg: q.asked === 'x' ? 'The sideways side touches θ (adjacent), so it uses cos.' : 'The upward side is across from θ (opposite), so it uses sin.'
+        };
+      }
+    },
+
+    calc_x: {
+      make: () => ({ kind: 'calc_x', skill: 'calc_x', asked: 'x', sc: launch(2) }),
+      type: 'num',
+      text: q => `A ${THINGS[q.sc.thing].name} ${THINGS[q.sc.thing].verb}. Use the picture to find the sideways part, v_0x.`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: true, showY: false, mark: 'x' }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, q.sc.th] }),
+      grade: (q, raw) => gradeCalc('x', raw, q.sc)
+    },
+
+    calc_y: {
+      make: () => ({ kind: 'calc_y', skill: 'calc_y', asked: 'y', sc: launch(2) }),
+      type: 'num',
+      text: q => `A ${THINGS[q.sc.thing].name} ${THINGS[q.sc.thing].verb}. Use the picture to find the upward part, v_0y.`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: false, showY: true, mark: 'y' }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, q.sc.th] }),
+      grade: (q, raw) => gradeCalc('y', raw, q.sc)
+    },
+
+    // A claimed answer: possible or not, and why?
+    sense: {
+      make: () => {
+        const sc = launch(2);
+        const bad = Math.random() < 0.5;
+        const asked = pick(['x', 'y']);
+        // Bad claims are bigger than the launch speed, a mistake students can catch without a calculator
+        const claim = bad ? Math.round(sc.v0 * pick([1.2, 1.4, 1.5])) : Math.round(asked === 'x' ? sc.x : sc.y);
+        return { kind: 'sense', skill: 'sense', asked, sc, claim, bad, order: shuffled(3) };
+      },
+      type: 'mc',
+      text: q => `A student says the ${q.asked === 'x' ? 'sideways' : 'upward'} part of this launch is ${q.claim} m/s. Without calculating, could that be right?`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: q.asked === 'x', showY: q.asked === 'y', mark: q.asked }),
+      options: () => [
+        { t: 'No. A part cannot be bigger than the launch speed.', id: 'no' },
+        { t: 'Yes. It could be right, because it is smaller than the launch speed.', id: 'yes' },
+        { t: 'Yes. Parts are always bigger than the launch speed.', id: 'bigger' }
+      ],
+      grade: (q, id) => {
+        const right = q.bad ? 'no' : 'yes';
+        return {
+          ok: id === right,
+          mistake: id === right ? null : 'part_bigger',
+          msg: q.bad ? `v_0 is the long side of the triangle, so each part must be smaller than ${q.sc.v0} m/s.` : `${q.claim} m/s is smaller than ${q.sc.v0} m/s, so it passes the check.`
+        };
+      }
+    },
+
+    // ---------- Honors (Period 0 only) ----------
+    h_vertical: {
+      make: () => ({ kind: 'h_vertical', skill: 'honors', asked: pick(['x', 'y']), sc: Object.assign(launch(2), {}) }),
+      type: 'num',
+      text: q => `Careful: this angle is measured from the vertical, not the ground. Find ${sym(q.asked)}.`,
+      hints: () => ['Look at which side touches the marked angle. Here it is the upward side.', 'The side that touches the angle uses cos. The side across from it uses sin.'],
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: q.asked === 'x', showY: q.asked === 'y', mark: q.asked, fromVertical: true }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, 90 - q.sc.th] }),
+      // sc.th is the angle from the GROUND; the picture shows 90° − th from the vertical.
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const t = q.asked === 'x' ? q.sc.x : q.sc.y;
+        const shown = 90 - q.sc.th;
+        const right = `${sym(q.asked)} = ${q.sc.v0} m/s × ${q.asked === 'x' ? 'sin' : 'cos'}(${shown}°) = ${fmtAns(t)} m/s`;
+        if (v !== null && near(v, t)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const flipped = v !== null && near(v, q.asked === 'x' ? q.sc.y : q.sc.x);
+        return {
+          ok: false,
+          mistake: flipped ? 'vertical_angle' : 'other',
+          msg: `${flipped ? `You used the ground rule. Here the UPWARD side touches the angle, so cos goes with v_0y and sin goes with v_0x.<br>` : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>`
+        };
+      }
+    },
+
+    h_down: {
+      make: () => ({ kind: 'h_down', skill: 'honors', asked: 'y', sc: launch(2) }),
+      type: 'num',
+      text: () => 'This launch aims BELOW the horizontal. Up is positive and down is negative. Calculate how fast the vertical part is. Then choose its direction.',
+      signed: true,
+      hints: () => ['Use v_0 × sin(θ) in the calculator. You do not need a minus sign there.', 'Look at the arrow. Which way does the vertical part point? Choose Up or Down.'],
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: false, showY: true, mark: 'y', downward: true }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, q.sc.th] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const t = -q.sc.y;
+        const right = `v_0y = −(${q.sc.v0} m/s × sin(${q.sc.th}°)) = ${fmtAns(t).replace('-', '−')} m/s`;
+        if (v !== null && near(v, t)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const noSign = v !== null && near(v, q.sc.y);
+        return { ok: false, mistake: noSign ? 'sign' : 'other', msg: `${noSign ? 'Right size, wrong sign. Downward is negative.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    },
+
+    h_speed: {
+      make: () => ({ kind: 'h_speed', skill: 'honors', sc: gridArrow([1, 2]) }),
+      type: 'num',
+      text: () => 'Work backward. Read both parts off the grid, then find the launch speed v_0.',
+      hints: () => ['The parts are at a right angle, so use the Pythagorean theorem.', 'On the calculator: press the √ button. Inside it, type the first part, press a², press +, type the second part, press a².'],
+      scene: q => ({ mode: 'grid', sc: q.sc, showArrow: true, showX: true, showY: true, keyLabel: true }),
+      unit: 'm/s',
+      needs: q => ({ fn: 'sqrt', nums: [q.sc.x, q.sc.y] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const right = `v_0 = √(v_0x² + v_0y²) = √(${q.sc.x}² + ${q.sc.y}²) = ${fmtAns(q.sc.v0)} m/s`;
+        if (v !== null && near(v, q.sc.v0)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const added = v !== null && near(v, q.sc.x + q.sc.y);
+        return { ok: false, mistake: added ? 'added_parts' : 'other', msg: `${added ? 'You added the parts. They are at a right angle, so use the Pythagorean theorem.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    },
+
+    h_angle: {
+      make: () => ({ kind: 'h_angle', skill: 'honors', sc: gridArrow([1, 2]) }),
+      type: 'num',
+      text: () => 'Work backward. Read both parts off the grid, then find the launch angle θ above the ground.',
+      hints: () => ['Use θ = tan⁻¹(v_0y ÷ v_0x).', 'The tan⁻¹ button is on the calculator\'s func tab. Press func, then tan⁻¹.', 'Press main to get the numbers back. Type the upward part, press ÷, then type the sideways part.'],
+      scene: q => ({ mode: 'grid', sc: q.sc, showArrow: true, showX: true, showY: true, keyLabel: true }),
+      unit: '°',
+      needs: q => ({ fn: 'atan', nums: [q.sc.x, q.sc.y] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const right = `θ = tan⁻¹(v_0y ÷ v_0x) = tan⁻¹(${q.sc.y} ÷ ${q.sc.x}) = ${fmt(q.sc.th, 1)}°`;
+        if (v !== null && Math.abs(v - q.sc.th) <= 1) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const flipped = v !== null && Math.abs(v - (90 - q.sc.th)) <= 1;
+        return { ok: false, mistake: flipped ? 'vertical_angle' : 'other', msg: `${flipped ? 'That angle is from the vertical. Divide up by sideways.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    },
+
+    h_back: {
+      make: () => ({ kind: 'h_back', skill: 'honors', sc: launch(2) }),
+      type: 'num',
+      text: () => 'The picture gives v_0x and θ. Work backward to find the launch speed v_0.',
+      hints: () => ['Normally v_0x = v_0 × cos(θ). Here you know v_0x, so divide instead.', 'On the calculator: type v_0x, press ÷, then press cos and type the angle.'],
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: true, showY: false, labelV0: false, giveX: true }),
+      unit: 'm/s',
+      needs: q => ({ fn: 'cos', nums: [Number(fmt(q.sc.x, 1)), q.sc.th] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const shownX = Number(fmt(q.sc.x, 1));
+        const t = shownX / Math.cos(rad(q.sc.th));
+        const right = `v_0 = v_0x ÷ cos(θ) = ${fmt(shownX, 1)} ÷ cos(${q.sc.th}°) = ${fmtAns(t)} m/s`;
+        if (v !== null && near(v, t)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const times = v !== null && near(v, shownX * Math.cos(rad(q.sc.th)));
+        return { ok: false, mistake: times ? 'multiplied' : 'other', msg: `${times ? 'You multiplied, so your answer came out smaller than v_0x. The whole speed must be bigger. Divide.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    }
+  };
+
+  function gradeCalc(asked, raw, sc) {
+    const r = checkCalc(asked, raw, sc);
+    if (r.ok === null) return { ok: false, mistake: 'blank', msg: `No answer. <span class="formula">${work(asked, sc)}</span>` };
+    return r;
+  }
+
+  // Mastery Check: one blueprint so every retake tests the same skills with new numbers.
+  function buildQuiz(honors) {
+    const list = ['read', 'concept', 'choose', 'calc_x', 'calc_x', 'calc_y', 'calc_y', 'sense'];
+    if (honors) list.push(pick(['h_speed', 'h_angle']), pick(['h_vertical', 'h_down', 'h_back']));
+    return list.map(kind => QUESTION[kind].make());
+  }
+
+  function gradeQuiz(questions, answers) {
+    const results = questions.map((q, i) => {
+      const r = QUESTION[q.kind].grade(q, answers[i]);
+      return { skill: q.skill, ok: !!r.ok, msg: r.msg, mistake: r.mistake || null };
+    });
+    const correct = results.filter(r => r.ok).length;
+    const skills = {};
+    results.forEach(r => {
+      skills[r.skill] = skills[r.skill] || { right: 0, total: 0 };
+      skills[r.skill].total++;
+      if (r.ok) skills[r.skill].right++;
+    });
+    return { results, correct, total: questions.length, pct: Math.round(100 * correct / questions.length), skills };
+  }
+
+  // ---------- Reading the Desmos scientific calculator ----------
+  // Its API reports what was typed (LaTeX) but not the result, so this evaluates the LaTeX itself.
+  // It also records which numbers and functions were used, so "17.3" alone can't pass as work.
+  function parseCalc(latex, degrees, prev) {
+    let src = String(latex)
+      .replace(/\\left|\\right/g, '').replace(/\\cdot|\\times/g, '*').replace(/\\div/g, '/')
+      .replace(/\\operatorname\{([a-z]+)\}/g, '\\$1').replace(/\\ /g, '').replace(/\s+/g, '')
+      .replace(/−/g, '-').replace(/\^\{?\\circ\}?|°/g, '°');
+    let i = 0;
+    const nums = [], fns = [];
+    const peek = t => src.startsWith(t, i);
+    const take = t => (peek(t) ? (i += t.length, true) : false);
+    const fail = () => { throw new Error('unreadable'); };
+    const need = t => { if (!take(t)) fail(); };
+    const group = () => { need('{'); const v = expr(); need('}'); return v; };
+
+    const FN = { sin: Math.sin, cos: Math.cos, tan: Math.tan };
+    const INV = { sin: Math.asin, cos: Math.acos, tan: Math.atan };
+    const toRad = x => (degrees ? rad(x) : x);
+    const fromRad = x => (degrees ? x * 180 / Math.PI : x);
+
+    function funcCall() {
+      for (const name of ['arcsin', 'arccos', 'arctan', 'sin', 'cos', 'tan']) {
+        if (!take('\\' + name)) continue;
+        const base = name.replace('arc', '');
+        let inverse = name.startsWith('arc');
+        if (take('^{-1}')) inverse = true;
+        const arg = unary();
+        fns.push((inverse ? 'a' : '') + base);
+        return inverse ? fromRad(INV[base](arg)) : FN[base](toRad(arg));
+      }
+      return null;
+    }
+
+    function atom() {
+      if (take('(')) { const v = expr(); need(')'); return v; }
+      if (take('\\frac')) { const a = group(); const b = group(); return a / b; }
+      if (take('\\sqrt')) {
+        let n = 2;
+        if (take('[')) { n = expr(); need(']'); }
+        fns.push('sqrt');
+        return Math.pow(group(), 1 / n);
+      }
+      if (take('\\pi')) return Math.PI;
+      if (take('ans') || take('\\ans')) {
+        if (!prev) fail();
+        nums.push(...prev.nums); fns.push(...prev.fns);
+        return prev.value;
+      }
+      const m = src.slice(i).match(/^(\d+\.?\d*|\.\d+)/);
+      if (m) { i += m[0].length; const v = parseFloat(m[0]); nums.push(v); return v; }
+      const f = funcCall();
+      if (f !== null) return f;
+      return fail();
+    }
+
+    function postfix() {
+      let v = atom();
+      for (;;) {
+        if (take('°')) { if (!degrees) v = rad(v); }
+        else if (take('\\%')) v /= 100;
+        else if (take('^')) {
+          if (peek('{')) v = Math.pow(v, group());
+          else { const m = src.slice(i).match(/^\d/); if (!m) fail(); i++; v = Math.pow(v, Number(m[0])); }
+        } else return v;
+      }
+    }
+    function unary() { return take('-') ? -unary() : postfix(); }
+    function term() {
+      let v = unary();
+      for (;;) {
+        if (take('*')) v *= unary();
+        else if (take('/')) v /= unary();
+        else if (i < src.length && /[\d(\\.a]/.test(src[i])) v *= unary();   // 20\cos(30)
+        else return v;
+      }
+    }
+    function expr() {
+      let v = term();
+      for (;;) {
+        if (take('+')) v += term();
+        else if (take('-')) v -= term();
+        else return v;
+      }
+    }
+
+    try {
+      const value = expr();
+      if (i !== src.length || !isFinite(value)) return null;
+      return { value, nums, fns, latex };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // state = desmos.getState(). Uses the student's latest line, as the calculator itself would show it.
+  function readCalculator(state) {
+    const list = (state && state.expressions && state.expressions.list) || [];
+    const degrees = !state || !state.settings || state.settings.degreeMode !== false;
+    let prev = null, last = null, unreadable = false;
+    list.forEach(item => {
+      if (!item || !item.latex) return;
+      const parsed = parseCalc(item.latex, degrees, prev);
+      unreadable = !parsed;
+      last = item.latex;
+      if (parsed) prev = parsed;
+    });
+    if (last === null) return { empty: true };
+    if (unreadable) return { unreadable: true };
+    return prev;
+  }
+
+  // needs = { nums: [...], fn: 'sin' | 'cos' | 'sqrt' | 'atan', trig: true }. Returns a message, or null when it is real work.
+  // These stop a looked-up answer without costing a streak, so a real mistake still gets its diagnosis at Check.
+  function checkWork(work, needs = {}) {
+    if (!work.fns.length && work.nums.length <= 1) {
+      return 'Type the whole calculation into the calculator, not just the answer.';
+    }
+    if (needs.fn && !work.fns.includes(needs.fn)) {
+      const names = { sin: 'the sin button', cos: 'the cos button', sqrt: 'the square root button', atan: 'the tan⁻¹ button' };
+      return `Your calculation needs to use ${names[needs.fn]}.`;
+    }
+    if (needs.trig && !work.fns.some(f => ['sin', 'cos', 'tan'].includes(f))) {
+      return 'Your calculation needs to use the sin or cos button.';
+    }
+    const missing = (needs.nums || []).filter(n => !work.nums.some(w => Math.abs(w - Math.abs(n)) < 1e-6));
+    if (missing.length) return `Your calculation needs to use the numbers from the problem. Look for ${missing.join(' and ')}.`;
+    return null;
+  }
+
+  window.Engine = { parseCalc, readCalculator, checkWork, Phys, THINGS, SKILLS, QUESTION, fmt, fmtAns, near, parseNum, pick, shuffled, rad, launch, gridArrow, work, fn, sym, checkCalc, buildQuiz, gradeQuiz };
+})();
+
+// === Unit_3/jumpeez_lab/js/physics.js ===
+// Jumpeez Pop-Up Energy Lab — pure physics, hardware bounds, data audits, energy calculations, and sample data.
+// Standard classroom gravity: g = 10 m/s².
+(function (root) {
+  const G = 10;
+
+  // Hardware configuration — tune these once we measure the actual classroom Jumpeez & added masses.
+  const HW = {
+    G,
+    L0_MIN_CM: 3,
+    L0_MAX_CM: 25,
+    COMP_MIN_CM: 1,
+    COMP_MAX_CM: 15,
+    MASS_MIN_G: 2,
+    MASS_MAX_G: 250,
+    HEIGHT_MIN_CM: 5,
+    HEIGHT_MAX_CM: 300,
+    TRIALS: [
+      { id: 1, label: 'Bare Jumpee', short: 'Bare' },
+      { id: 2, label: '+1 Added Mass', short: '+1 Mass' },
+      { id: 3, label: '+2 Added Masses', short: '+2 Masses' },
+      { id: 4, label: '+3 Added Masses', short: '+3 Masses' }
+    ]
+  };
+
+  function parseNum(raw) {
+    if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+    const s = String(raw === null || raw === undefined ? '' : raw).trim().replace(/,/g, '').replace(/−/g, '-');
+    if (!s || !/^-?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function fmt(n, digits = 3) {
+    if (n === null || n === undefined || !Number.isFinite(Number(n))) return '';
+    const v = Number(Number(n).toFixed(digits));
+    return String(Object.is(v, -0) ? 0 : v);
+  }
+
+  function close(got, want, rel = 0.04, abs = 0.005) {
+    if (!Number.isFinite(got) || !Number.isFinite(want)) return false;
+    return Math.abs(got - want) <= Math.max(abs, Math.abs(want) * rel);
+  }
+
+  function stack(lines) {
+    return `<div class="stack">${lines.map(l => `<div>${l}</div>`).join('')}</div>`;
+  }
+
+  // Core energy equations (g = 10 m/s²)
+  const peG = (m_kg, h_m) => m_kg * G * h_m;
+  const springK = (pe_J, x_m) => (x_m > 0 ? (2 * pe_J) / (x_m * x_m) : 0);
+  const launchSpeed = h_m => (h_m > 0 ? Math.sqrt(2 * G * h_m) : 0);
+  const predictHeight = (e_J, m_kg) => (m_kg > 0 ? e_J / (m_kg * G) : 0);
+  const pctDiff = (pred, actual) => (pred > 0 ? (Math.abs(actual - pred) / pred) * 100 : 0);
+
+  function avgEnergy(trials) {
+    const valid = (trials || []).filter(t => t && t.m_kg > 0 && t.h_m > 0);
+    if (!valid.length) return 0;
+    const sum = valid.reduce((acc, t) => acc + peG(t.m_kg, t.h_m), 0);
+    return sum / valid.length;
+  }
+
+  // Check Desmos calculator work (reject bare numbers without an operation)
+  function workProblem(work, needs = {}) {
+    if (!work || !Number.isFinite(work.value)) return 'Type a complete calculation into the calculator first.';
+    const raw = String(work.latex || '');
+    const hasOp = /[+\-*/×÷^]|\\frac|\\times|\\div|\\cdot|\\sqrt/.test(raw);
+    if (needs.op !== false && !hasOp) return 'Show your calculation step in the calculator (not just a single number).';
+    if (needs.sqrt && !/\\sqrt|\^\{?0\.5\}?|\^\(1\/2\)/.test(raw)) return 'Use the square root (√) button in the calculator for this speed calculation.';
+    return null;
+  }
+
+  // Generic numeric grader
+  function grade(q, raw) {
+    const v = parseNum(raw);
+    if (v === null) return { ok: false, mistake: 'blank', retry: true, msg: 'Enter a number first.' };
+    const want = q.want;
+    const rel = q.rel !== undefined ? q.rel : 0.04;
+    const abs = q.abs !== undefined ? q.abs : 0.005;
+    if (close(v, want, rel, abs)) return { ok: true, msg: q.okMsg || `Nice work — ${fmt(want)} ${q.unit || ''}.` };
+    if (q.traps) {
+      for (const tr of q.traps) {
+        if (tr.test(v)) return { ok: false, mistake: tr.id, retry: !!tr.retry, msg: tr.msg };
+      }
+    }
+    return { ok: false, mistake: q.mistake || 'calc', retry: !!q.retry, msg: q.badMsg || 'Check your numbers and formula, then try again.' };
+  }
+
+  // Audit Part 1 baseline measurements: L0 (cm), Lc (cm), x (cm -> m), m0 (g -> kg)
+  function auditBaseline(inp) {
+    const L0 = parseNum(inp.L0_cm), Lc = parseNum(inp.Lc_cm), x_cm = parseNum(inp.x_cm), x_m = parseNum(inp.x_m);
+    const m0_g = parseNum(inp.m0_g), m0_kg = parseNum(inp.m0_kg);
+    if ([L0, Lc, x_cm, x_m, m0_g, m0_kg].some(v => v === null)) {
+      return { ok: false, mistake: 'blank', msg: 'Fill in every measurement box first.' };
+    }
+    if (L0 < HW.L0_MIN_CM || L0 > HW.L0_MAX_CM) {
+      return { ok: false, mistake: 'L0_range', msg: `Check L_0 (${fmt(L0)} cm). A Jumpee resting height should be between ${HW.L0_MIN_CM} and ${HW.L0_MAX_CM} cm.` };
+    }
+    if (Lc <= 0 || Lc >= L0) {
+      return { ok: false, mistake: 'Lc_ge_L0', msg: `Compressed height L_c (${fmt(Lc)} cm) must be smaller than resting height L_0 (${fmt(L0)} cm).` };
+    }
+    const wantXcm = L0 - Lc;
+    if (!close(x_cm, wantXcm, 0.03, 0.15)) {
+      return { ok: false, mistake: 'x_sub', msg: `Compression x = L_0 − L_c = ${fmt(L0)} − ${fmt(Lc)}. Re-check your subtraction.` };
+    }
+    if (x_cm < HW.COMP_MIN_CM || x_cm > HW.COMP_MAX_CM) {
+      return { ok: false, mistake: 'x_range', msg: `Compression x (${fmt(x_cm)} cm) looks out of range (${HW.COMP_MIN_CM}–${HW.COMP_MAX_CM} cm). Re-measure with your ruler.` };
+    }
+    if (close(x_m, x_cm, 0.05, 0.05) && x_cm >= 1) {
+      return { ok: false, mistake: 'cm_not_m', msg: `It looks like you entered centimeters (${fmt(x_m)}) in the meters box. Divide cm by 100 to get meters!` };
+    }
+    if (!close(x_m, x_cm / 100, 0.03, 0.002)) {
+      return { ok: false, mistake: 'cm_to_m', msg: `Convert ${fmt(x_cm)} cm to meters by dividing by 100 (x ÷ 100).` };
+    }
+    if (m0_g < HW.MASS_MIN_G || m0_g > HW.MASS_MAX_G) {
+      return { ok: false, mistake: 'm_range', msg: `Check your scale reading (${fmt(m0_g)} g). A bare Jumpee should be between ${HW.MASS_MIN_G} and ${HW.MASS_MAX_G} g.` };
+    }
+    if (close(m0_kg, m0_g, 0.05, 0.1) && m0_g >= 1) {
+      return { ok: false, mistake: 'g_not_kg', msg: `It looks like you typed grams (${fmt(m0_kg)}) into the kg box. Divide grams by 1,000!` };
+    }
+    if (!close(m0_kg, m0_g / 1000, 0.03, 0.0005)) {
+      return { ok: false, mistake: 'g_to_kg', msg: `Convert ${fmt(m0_g)} g to kilograms by dividing by 1,000.` };
+    }
+    return {
+      ok: true,
+      data: { L0_cm: L0, Lc_cm: Lc, x_cm: Number(x_cm.toFixed(2)), x_m: Number(x_m.toFixed(4)), m0_g: Number(m0_g.toFixed(2)), m0_kg: Number(m0_kg.toFixed(4)) }
+    };
+  }
+
+  // Audit one added-mass trial (3 pops averaged)
+  function auditTrial(inp, prevTrials = []) {
+    const m_g = parseNum(inp.m_g), m_kg = parseNum(inp.m_kg);
+    const h1 = parseNum(inp.h1_cm), h2 = parseNum(inp.h2_cm), h3 = parseNum(inp.h3_cm);
+    const h_avg_cm = parseNum(inp.h_avg_cm), h_m = parseNum(inp.h_m);
+    if ([m_g, m_kg, h1, h2, h3, h_avg_cm, h_m].some(v => v === null)) {
+      return { ok: false, mistake: 'blank', msg: 'Fill in the mass, all 3 pop heights, the average (cm), and height (m).' };
+    }
+    if (m_g < HW.MASS_MIN_G || m_g > HW.MASS_MAX_G) {
+      return { ok: false, mistake: 'm_range', msg: `Mass (${fmt(m_g)} g) is outside expected lab range (${HW.MASS_MIN_G}–${HW.MASS_MAX_G} g). Check your scale.` };
+    }
+    if (close(m_kg, m_g, 0.05, 0.1) && m_g >= 1) {
+      return { ok: false, mistake: 'g_not_kg', msg: `Did you forget to divide grams by 1,000? ${fmt(m_g)} g ÷ 1,000 = ${fmt(m_g / 1000, 4)} kg.` };
+    }
+    if (!close(m_kg, m_g / 1000, 0.03, 0.0005)) {
+      return { ok: false, mistake: 'g_to_kg', msg: `Check your g → kg conversion: divide ${fmt(m_g)} g by 1,000.` };
+    }
+    const prev = prevTrials.length ? prevTrials[prevTrials.length - 1] : null;
+    if (prev && m_g <= prev.m_g + 0.2) {
+      return { ok: false, mistake: 'm_not_inc', msg: `This trial adds more mass, so total mass must be greater than your previous trial (${fmt(prev.m_g)} g).` };
+    }
+    for (const [k, h] of [['Pop 1', h1], ['Pop 2', h2], ['Pop 3', h3]]) {
+      if (h < HW.HEIGHT_MIN_CM || h > HW.HEIGHT_MAX_CM) {
+        return { ok: false, mistake: 'h_range', msg: `${k} (${fmt(h)} cm) is outside realistic meter-stick range (${HW.HEIGHT_MIN_CM}–${HW.HEIGHT_MAX_CM} cm).` };
+      }
+    }
+    const wantAvg = (h1 + h2 + h3) / 3;
+    if (!close(h_avg_cm, wantAvg, 0.03, 1.0)) {
+      return { ok: false, mistake: 'avg_err', msg: `Re-check your average: add (${fmt(h1)} + ${fmt(h2)} + ${fmt(h3)}) and divide by 3.` };
+    }
+    if (close(h_m, h_avg_cm, 0.05, 0.1) && h_avg_cm >= 4) {
+      return { ok: false, mistake: 'cm_not_m', msg: `It looks like you entered centimeters (${fmt(h_m)}) in the meters box. Divide cm by 100!` };
+    }
+    if (!close(h_m, h_avg_cm / 100, 0.03, 0.01)) {
+      return { ok: false, mistake: 'cm_to_m', msg: `Convert average height (${fmt(h_avg_cm)} cm) to meters by dividing by 100.` };
+    }
+    if (prev && h_m > prev.h_m * 1.18) {
+      return { ok: false, mistake: 'h_increased', msg: `A heavier Jumpee (${fmt(m_g)} g) jumped much higher than a lighter one (${fmt(prev.m_g)} g). Re-check your meter stick readings!` };
+    }
+    const pe = peG(m_kg, h_m);
+    return {
+      ok: true,
+      row: {
+        m_g: Number(m_g.toFixed(2)),
+        m_kg: Number(m_kg.toFixed(4)),
+        pops: [h1, h2, h3],
+        h_avg_cm: Number(h_avg_cm.toFixed(1)),
+        h_m: Number(h_m.toFixed(3)),
+        pe_J: Number(pe.toFixed(4))
+      }
+    };
+  }
+
+  // Realistic sample data for Teacher / Preview mode
+  function sampleData() {
+    return {
+      setup: {
+        safety: [true, true, true],
+        L0_cm: 9.0,
+        Lc_cm: 4.0,
+        x_cm: 5.0,
+        x_m: 0.05,
+        m0_g: 10.0,
+        m0_kg: 0.01
+      },
+      trials: [
+        { m_g: 10.0, m_kg: 0.010, pops: [118, 121, 121], h_avg_cm: 120.0, h_m: 1.20, pe_J: 0.120 },
+        { m_g: 15.0, m_kg: 0.015, pops: [78, 81, 81],    h_avg_cm: 80.0,  h_m: 0.80, pe_J: 0.120 },
+        { m_g: 20.0, m_kg: 0.020, pops: [58, 60, 62],    h_avg_cm: 60.0,  h_m: 0.60, pe_J: 0.120 },
+        { m_g: 25.0, m_kg: 0.025, pops: [46, 48, 50],    h_avg_cm: 48.0,  h_m: 0.48, pe_J: 0.120 }
+      ],
+      test: { m_g: 30.0, m_kg: 0.030, h_pred_m: 0.40, h_actual_m: 0.38 }
+    };
+  }
+
+  const JL = {
+    G, HW, parseNum, fmt, close, stack,
+    peG, springK, launchSpeed, predictHeight, pctDiff, avgEnergy,
+    workProblem, grade, auditBaseline, auditTrial, sampleData
+  };
+
+  root.JL = JL;
+  if (typeof module !== 'undefined' && module.exports) module.exports = JL;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// === Unit_3/jumpeez_lab/js/questions.js ===
+// Jumpeez Pop-Up Energy Lab — dynamic data-driven questions and 5-question Mastery Check.
+(function (root) {
+  const JL = root.JL || (typeof require === 'function' ? require('./physics') : null);
+  const { fmt, close, parseNum, peG, springK, launchSpeed } = JL;
+
+  const QUIZ_SKILLS = {
+    crossing: 'Reading a PE_g & KE vs. Height graph',
+    mid:      'Calculating PE_g and KE mid-flight',
+    scale:    'Predicting height when mass changes',
+    spring:   'Elastic Potential Energy (PE_s = ½ · k · x²)',
+    loss:     'Explaining real-world energy losses'
+  };
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  // Build 5 fresh Mastery Check items (not recycled lab numbers)
+  function buildQuiz(tier = 'cp') {
+    // Q1: Read crossing X-graph (PEg & KE vs Height)
+    const e1 = pick([12, 16, 20, 24, 30]);
+    const h1 = pick([2, 4, 5]);
+    const q1 = {
+      id: 'q_cross', skill: 'crossing', type: 'graph',
+      E: e1, hMax: h1, queryH: h1 / 2,
+      ask: `Look at the PE_g & KE vs. Height graph (Total Energy = ${e1} J). What is the Kinetic Energy (KE) at the crossing point (h = ${fmt(h1 / 2)} m)?`,
+      sym: 'KE', unit: 'J', want: e1 / 2, abs: 0.5, rel: 0.04, calc: false,
+      explain: `At the crossing point (halfway up, h = ${fmt(h1 / 2)} m), energy splits 50/50: PE_g = ${e1 / 2} J and KE = ${e1 / 2} J.`
+    };
+
+    // Q2: Calculate PE_g and remaining KE mid-flight
+    const m2 = pick([0.02, 0.04, 0.05]);
+    const hMax2 = pick([1.0, 1.2, 1.6]);
+    const hNow2 = Number((hMax2 * 0.25).toFixed(2));
+    const eTot2 = Number((m2 * 10 * hMax2).toFixed(3));
+    const peNow2 = Number((m2 * 10 * hNow2).toFixed(3));
+    const keNow2 = Number((eTot2 - peNow2).toFixed(3));
+    const q2 = {
+      id: 'q_mid', skill: 'mid', type: 'calc',
+      m: m2, hMax: hMax2, hNow: hNow2, eTot: eTot2,
+      ask: `A ${fmt(m2)} kg popper launches with ${fmt(eTot2)} J of total energy. When it reaches h = ${fmt(hNow2)} m, find its Kinetic Energy (KE).`,
+      formula: 'PE_g = m × g × h   then   KE = E_total − PE_g',
+      note: 'Use g = 10 m/s²',
+      sym: 'KE', unit: 'J', want: keNow2, abs: 0.005, rel: 0.04, calc: true,
+      needs: { op: true },
+      explain: `At h = ${fmt(hNow2)} m, PE_g = ${fmt(m2)} × 10 × ${fmt(hNow2)} = ${fmt(peNow2)} J, so KE = ${fmt(eTot2)} − ${fmt(peNow2)} = ${fmt(keNow2)} J.`
+    };
+
+    // Q3: Mass scaling prediction (doubling / tripling mass)
+    const mult = pick([2, 3]);
+    const hBase3 = mult === 2 ? pick([0.80, 1.00, 1.20, 1.40]) : pick([0.90, 1.20, 1.50]);
+    const wantH3 = Number((hBase3 / mult).toFixed(2));
+    const q3 = tier === 'conceptual'
+      ? {
+        id: 'q_scale', skill: 'scale', type: 'choice',
+        hBase: hBase3, mult,
+        ask: `A spring popper jumps ${fmt(hBase3)} m high. You tape on extra mass so its total mass is ${mult}× heavier (same spring, same compression). How high will it jump now?`,
+        options: [
+          { id: 'same', label: `Still ${fmt(hBase3)} m (mass does not change height)` },
+          { id: 'div',  label: `${fmt(wantH3)} m (${mult}× lower because the same energy lifts ${mult}× the mass)` },
+          { id: 'mul',  label: `${fmt(hBase3 * mult)} m (${mult}× higher because it is heavier)` }
+        ],
+        wantChoice: 'div',
+        explain: `The compressed spring stores the same energy E_total. Lifting ${mult}× the mass means it reaches 1/${mult} the height (${fmt(wantH3)} m).`
+      }
+      : {
+        id: 'q_scale', skill: 'scale', type: 'calc',
+        hBase: hBase3, mult,
+        ask: `A popper jumps ${fmt(hBase3)} m high. If you tape on washers so its total mass becomes ${mult}× larger (same stored energy), calculate its new ideal peak height.`,
+        formula: 'h_new = h_original ÷ mass multiplier',
+        note: 'Same PE_s → same m · g · h',
+        sym: 'h_new', unit: 'm', want: wantH3, abs: 0.02, rel: 0.04, calc: true,
+        needs: { op: true },
+        explain: `Because E_total = m · g · h stays constant, ${mult}× the mass gives h_new = ${fmt(hBase3)} ÷ ${mult} = ${fmt(wantH3)} m.`
+      };
+
+    // Q4: Recall Hooke's Law / PE_s = ½ · k · x² from Day 7–8
+    const k4 = pick([40, 80, 100, 200]);
+    const x4 = pick([0.05, 0.10]);
+    const wantPEs4 = Number((0.5 * k4 * x4 * x4).toFixed(3));
+    const q4 = {
+      id: 'q_spring', skill: 'spring', type: 'calc',
+      k: k4, x: x4,
+      ask: `Recall Day 8: A popper mesh has stiffness k = ${k4} N/m and is compressed x = ${fmt(x4)} m. Calculate its stored Elastic Potential Energy (PE_s).`,
+      formula: 'PE_s = 0.5 × k × x²',
+      note: 'Remember to square x!',
+      sym: 'PE_s', unit: 'J', want: wantPEs4, abs: 0.005, rel: 0.04, calc: true,
+      needs: { op: true },
+      explain: `PE_s = 0.5 × ${k4} × (${fmt(x4)})² = ${fmt(wantPEs4)} J.`
+    };
+
+    // Q5: Real-world energy loss / conservation reasoning
+    const q5 = {
+      id: 'q_loss', skill: 'loss', type: 'choice',
+      E: e1, hMax: h1,
+      ask: 'In lab, a student predicted a Jumpee would reach 0.50 m, but it actually reached 0.44 m. What best explains the 0.06 m difference?',
+      options: [
+        { id: 'destroy', label: 'Energy was destroyed halfway up the jump.' },
+        { id: 'loss',    label: 'Some stored mechanical energy was lost to air resistance, sound, and bending friction in the mesh.' },
+        { id: 'gravity', label: 'Gravity turned off before the Jumpee reached the peak.' }
+      ],
+      wantChoice: 'loss',
+      explain: 'Energy is never destroyed—some mechanical energy transfers out through air drag, sound, and internal friction in the plastic mesh.'
+    };
+
+    return [q1, q2, q3, q4, q5];
+  }
+
+  function quizQuestion(it) {
+    return {
+      ask: it.ask,
+      formula: it.formula || '',
+      note: it.note || '',
+      sym: it.sym || '',
+      unit: it.unit || '',
+      calc: !!it.calc,
+      needs: it.needs || {},
+      options: it.options || []
+    };
+  }
+
+  function gradeQuiz(items, answers) {
+    const results = [], mistakes = [], skills = {};
+    let score = 0;
+    items.forEach((it, i) => {
+      const a = answers[i] || {};
+      let ok = false;
+      if (it.type === 'choice') {
+        ok = a.choice === it.wantChoice;
+      } else {
+        const v = parseNum(a.value);
+        ok = v !== null && close(v, it.want, it.rel || 0.04, it.abs || 0.01);
+      }
+      if (ok) score++;
+      else mistakes.push(`quiz_${it.skill}`);
+      skills[it.skill] = ok;
+      results.push({ ok, skill: it.skill, msg: it.explain });
+    });
+    const total = items.length;
+    const percent = Math.round((score / total) * 100);
+    return { score, total, percent, results, mistakes, skills };
+  }
+
+  const Q = { QUIZ_SKILLS, buildQuiz, quizQuestion, gradeQuiz };
+  Object.assign(JL, Q);
+  if (typeof module !== 'undefined' && module.exports) module.exports = Q;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// === Unit_3/jumpeez_lab/js/scene.js ===
+// Jumpeez Pop-Up Energy Lab — crisp high-contrast SVG bench apparatus scenes (Jumpee + vertical meter stick).
+(function () {
+  const JL = window.JL;
+  const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+
+  // Draw a cute, high-contrast mesh Jumpee at (cx, bottomY) with given height hPx and added masses count
+  function drawJumpee(cx, bottomY, hPx, masses = 0, compressed = false) {
+    const topY = bottomY - hPx;
+    const w = compressed ? 34 : 26;
+    const meshColor = '#0f766e';
+    const headColor = '#f59e0b';
+    let out = '';
+    // Base ring
+    out += `<ellipse cx="${cx}" cy="${bottomY - 3}" rx="${w * 0.6}" ry="5" fill="#1e293b"/>`;
+    // Mesh criss-cross body
+    out += `<path d="M ${cx - w / 2} ${bottomY - 4} Q ${cx - w * 0.65} ${(bottomY + topY) / 2} ${cx - 12} ${topY + 14} L ${cx + 12} ${topY + 14} Q ${cx + w * 0.65} ${(bottomY + topY) / 2} ${cx + w / 2} ${bottomY - 4} Z" fill="#ccfbf1" stroke="${meshColor}" stroke-width="2.5"/>`;
+    const bands = 4;
+    for (let i = 1; i < bands; i++) {
+      const y = topY + 16 + (i / bands) * (hPx - 20);
+      out += `<line x1="${cx - w * 0.45}" y1="${y}" x2="${cx + w * 0.45}" y2="${y}" stroke="${meshColor}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    }
+    // Foam head
+    out += `<circle cx="${cx}" cy="${topY + 10}" r="14" fill="${headColor}" stroke="#0f172a" stroke-width="2"/>`;
+    out += `<circle cx="${cx - 4.5}" cy="${topY + 8}" r="2.2" fill="#0f172a"/><circle cx="${cx + 4.5}" cy="${topY + 8}" r="2.2" fill="#0f172a"/>`;
+    out += `<path d="M ${cx - 5} ${topY + 14} Q ${cx} ${topY + 18} ${cx + 5} ${topY + 14}" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>`;
+    // Taped added masses on head
+    for (let m = 0; m < masses; m++) {
+      const my = topY - 6 - m * 7;
+      out += `<rect x="${cx - 12}" y="${my}" width="24" height="6" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="1.4"/>`;
+    }
+    return out;
+  }
+
+  // Bench scene: compression (setup) OR vertical jump next to meter stick (measure / predict)
+  function benchScene(opts = {}) {
+    const mode = opts.mode || 'jump';
+    const masses = opts.masses || 0;
+    const h_m = opts.h_m || 0;
+    const h_pred = opts.h_pred || 0;
+    const L0 = opts.L0 || 9.0;
+    const Lc = opts.Lc || 4.0;
+    const label = opts.label || '';
+
+    if (mode === 'compress') {
+      return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Diagram comparing resting Jumpee height L0 and compressed height Lc to measure compression x">
+        <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
+        <text x="300" y="34" text-anchor="middle" class="svg-title">Measure Compression: x = L₀ − Lc</text>
+        <!-- Desk line -->
+        <line x1="40" y1="290" x2="560" y2="290" stroke="#0f172a" stroke-width="3"/>
+        <rect x="40" y="290" width="520" height="16" fill="#e2e8f0"/>
+
+        <!-- Left: Resting Jumpee (L0) -->
+        ${drawJumpee(180, 290, 120, 0, false)}
+        <line x1="120" y1="170" x2="120" y2="290" stroke="#0284c7" stroke-width="2.5"/>
+        <line x1="112" y1="170" x2="128" y2="170" stroke="#0284c7" stroke-width="2.5"/>
+        <line x1="112" y1="290" x2="128" y2="290" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="104" y="234" text-anchor="end" class="svg-accent-cyan">L₀ (${JL.fmt(L0)} cm)</text>
+        <text x="180" y="330" text-anchor="middle" class="svg-sub">1. Resting (0 N)</text>
+
+        <!-- Right: Compressed Jumpee (Lc) -->
+        ${drawJumpee(410, 290, 56, 0, true)}
+        <!-- Dashed L0 reference -->
+        <line x1="340" y1="170" x2="480" y2="170" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <!-- x bracket -->
+        <line x1="472" y1="170" x2="472" y2="234" stroke="#7c3aed" stroke-width="3"/>
+        <line x1="464" y1="170" x2="480" y2="170" stroke="#7c3aed" stroke-width="3"/>
+        <line x1="464" y1="234" x2="480" y2="234" stroke="#7c3aed" stroke-width="3"/>
+        <text x="488" y="207" class="svg-accent-purple">x = L₀ − Lc</text>
+        <!-- Lc bracket -->
+        <line x1="350" y1="234" x2="350" y2="290" stroke="#0f766e" stroke-width="2.5"/>
+        <text x="340" y="266" text-anchor="end" class="svg-sub">Lc (${JL.fmt(Lc)} cm)</text>
+        <text x="410" y="330" text-anchor="middle" class="svg-sub">2. Pressed Flat (PEs stored)</text>
+      </svg>`;
+    }
+
+    // Jump scene next to vertical meter stick (0 to 1.6 m mapped to y=300..60)
+    const maxM = Math.max(1.5, h_m * 1.15, h_pred * 1.15);
+    const yOf = m => 300 - (Math.min(m, maxM) / maxM) * 230;
+    const peakY = h_m > 0 ? yOf(h_m) : yOf(maxM * 0.65);
+    const predY = h_pred > 0 ? yOf(h_pred) : null;
+
+    let ticks = '';
+    const step = maxM <= 1.6 ? 0.2 : 0.5;
+    for (let m = 0; m <= maxM + 0.001; m += step) {
+      const y = yOf(m);
+      ticks += `<line x1="118" y1="${y}" x2="132" y2="${y}" stroke="#0f172a" stroke-width="2"/>`;
+      ticks += `<text x="110" y="${y + 5}" text-anchor="end" class="svg-tick">${JL.fmt(m, 1)} m</text>`;
+    }
+
+    return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Jumpee vertical launch beside a meter stick showing PEs at bottom, KE during launch, and PEg at peak height">
+      <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
+      <text x="320" y="32" text-anchor="middle" class="svg-title">${esc(label || 'Vertical Launch Next to Meter Stick')}</text>
+
+      <!-- Desk -->
+      <line x1="60" y1="300" x2="540" y2="300" stroke="#0f172a" stroke-width="3"/>
+      <rect x="60" y="300" width="480" height="14" fill="#e2e8f0"/>
+
+      <!-- Vertical Meter Stick -->
+      <rect x="122" y="62" width="16" height="238" rx="3" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>
+      ${ticks}
+
+      <!-- Launch trajectory arrow -->
+      <line x1="290" y1="265" x2="290" y2="${peakY + 26}" stroke="#0284c7" stroke-width="3" stroke-dasharray="7 5"/>
+      <polygon points="290,${peakY + 18} 283,${peakY + 32} 297,${peakY + 32}" fill="#0284c7"/>
+
+      <!-- Compressed Jumpee at desk -->
+      ${drawJumpee(220, 300, 48, masses, true)}
+      <text x="220" y="336" text-anchor="middle" class="svg-sub">1. Compressed (PEs)</text>
+
+      <!-- Peak Jumpee -->
+      ${drawJumpee(290, peakY + 20, 68, masses, false)}
+      ${h_m > 0 ? `<line x1="138" y1="${peakY}" x2="365" y2="${peakY}" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 4"/>
+        <rect x="370" y="${peakY - 14}" width="155" height="28" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="447" y="${peakY + 5}" text-anchor="middle" class="svg-accent-purple">Peak h = ${JL.fmt(h_m, 2)} m</text>` : ''}
+
+      ${predY !== null ? `<line x1="138" y1="${predY}" x2="365" y2="${predY}" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <rect x="370" y="${predY - 14}" width="175" height="28" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="457" y="${predY + 5}" text-anchor="middle" class="svg-accent-amber">Predicted h = ${JL.fmt(h_pred, 2)} m</text>` : ''}
+
+      <!-- Energy Stage Legend -->
+      <rect x="378" y="214" width="188" height="72" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+      <text x="392" y="236" class="svg-sub">1. Pressed: max PEs</text>
+      <text x="392" y="256" class="svg-accent-cyan">2. Launch: max KE</text>
+      <text x="392" y="276" class="svg-accent-purple">3. Peak: max PEg = m·g·h</text>
+    </svg>`;
+  }
+
+  // Mastery Check problem card scene
+  function quizProblem(it) {
+    return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Mastery Check physics diagram">
+      <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
+      <text x="300" y="42" text-anchor="middle" class="svg-title">Mastery Check · Energy Conservation</text>
+      <rect x="60" y="74" width="480" height="220" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      ${drawJumpee(160, 260, 74, it.mult ? Math.min(3, it.mult - 1) : 1, false)}
+      <text x="240" y="130" class="svg-accent-purple">PEs = ½ · k · x²</text>
+      <text x="240" y="168" class="svg-accent-cyan">KE = ½ · m · v²</text>
+      <text x="240" y="206" class="svg-accent-teal">PEg = m · g · h  (g = 10 m/s²)</text>
+      <text x="240" y="248" class="svg-sub">PEs (bottom) = KE (launch) = PEg (peak)</text>
+    </svg>`;
+  }
+
+  window.Scene = Object.assign(window.Scene || {}, { benchScene, quizProblem, drawJumpee });
+})();
+
+// === Unit_3/jumpeez_lab/js/scene-graph.js ===
+// Jumpeez Pop-Up Energy Lab — Interactive Graph A (Peak Height vs. Mass) and Graph B (PE_g & KE vs. Height).
+(function () {
+  const JL = window.JL;
+
+  // Plot frame constants (600 x 360 viewBox)
+  const BOX = { x0: 84, y0: 54, w: 468, h: 236 };
+
+  function niceMax(val, minVal) {
+    const v = Math.max(val || 0, minVal);
+    const mag = Math.pow(10, Math.floor(Math.log10(v)));
+    const norm = v / mag;
+    const step = norm <= 1.2 ? 1.2 : norm <= 1.5 ? 1.5 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 3 ? 3 : norm <= 4 ? 4 : norm <= 5 ? 5 : norm <= 6 ? 6 : norm <= 8 ? 8 : 10;
+    return Number((step * mag).toPrecision(2));
+  }
+
+  // Graph A: Peak Height h (m) vs. Total Mass m (kg)
+  function heightMassGraph(opts = {}) {
+    const trials = opts.trials || [];
+    const plotted = opts.plotted !== undefined ? opts.plotted : trials.length;
+    const showCurve = !!opts.showCurve;
+    const eAvg = opts.eAvg || JL.avgEnergy(trials);
+    const maxM = niceMax(Math.max(...trials.map(t => t.m_kg), 0.03) * 1.25, 0.04);
+    const maxH = niceMax(Math.max(...trials.map(t => t.h_m), 1.0) * 1.2, 1.2);
+    const px = m => BOX.x0 + (m / maxM) * BOX.w;
+    const py = h => BOX.y0 + BOX.h - (h / maxH) * BOX.h;
+
+    let grid = '';
+    for (let i = 0; i <= 5; i++) {
+      const gx = BOX.x0 + (i / 5) * BOX.w;
+      const gy = BOX.y0 + (i / 5) * BOX.h;
+      const mv = (i / 5) * maxM;
+      const hv = maxH * (1 - i / 5);
+      grid += `<line x1="${gx}" y1="${BOX.y0}" x2="${gx}" y2="${BOX.y0 + BOX.h}" class="g-grid"/>`;
+      grid += `<line x1="${BOX.x0}" y1="${gy}" x2="${BOX.x0 + BOX.w}" y2="${gy}" class="g-grid"/>`;
+      grid += `<text x="${gx}" y="${BOX.y0 + BOX.h + 22}" text-anchor="middle" class="svg-tick">${JL.fmt(mv, 3)}</text>`;
+      grid += `<text x="${BOX.x0 - 10}" y="${gy + 5}" text-anchor="end" class="svg-tick">${JL.fmt(hv, 2)}</text>`;
+    }
+
+    let curve = '';
+    if (showCurve && eAvg > 0) {
+      const pts = [];
+      for (let i = 1; i <= 60; i++) {
+        const m = (i / 60) * maxM;
+        const h = eAvg / (m * JL.G);
+        if (h <= maxH && h >= 0) pts.push(`${px(m).toFixed(1)},${py(h).toFixed(1)}`);
+      }
+      if (pts.length > 2) curve = `<polyline points="${pts.join(' ')}" fill="none" stroke="#0f766e" stroke-width="3.5" stroke-linecap="round"/>`;
+    }
+
+    let dots = '';
+    for (let i = 0; i < Math.min(plotted, trials.length); i++) {
+      const t = trials[i];
+      dots += `<circle cx="${px(t.m_kg)}" cy="${py(t.h_m)}" r="7" fill="#0f766e" stroke="#ffffff" stroke-width="2.5"/>`;
+    }
+    if (opts.ghost) {
+      dots += `<circle cx="${px(opts.ghost.m)}" cy="${py(opts.ghost.h)}" r="8" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>`;
+    }
+    if (opts.testPt) {
+      dots += `<circle cx="${px(opts.testPt.m)}" cy="${py(opts.testPt.h_pred)}" r="7.5" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>`;
+      if (opts.testPt.h_actual) {
+        dots += `<circle cx="${px(opts.testPt.m)}" cy="${py(opts.testPt.h_actual)}" r="7.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2.5"/>`;
+      }
+    }
+
+    const clickHint = opts.clickPrompt ? `<text x="${BOX.x0 + BOX.w / 2}" y="${BOX.y0 - 10}" text-anchor="middle" class="svg-accent-amber">${opts.clickPrompt}</text>` : '';
+
+    return `<svg viewBox="0 0 600 360" class="scene-svg graph-svg" data-gtype="hm" data-maxm="${maxM}" data-maxh="${maxH}" role="img" aria-label="Graph A: Peak Jump Height versus Total Mass">
+      <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
+      <text x="318" y="28" text-anchor="middle" class="svg-title">Graph A: Peak Jump Height vs. Total Mass</text>
+      ${clickHint}
+      ${grid}
+      ${curve}
+      <line x1="${BOX.x0}" y1="${BOX.y0}" x2="${BOX.x0}" y2="${BOX.y0 + BOX.h}" class="g-axis"/>
+      <line x1="${BOX.x0}" y1="${BOX.y0 + BOX.h}" x2="${BOX.x0 + BOX.w}" y2="${BOX.y0 + BOX.h}" class="g-axis"/>
+      ${dots}
+      <text x="${BOX.x0 + BOX.w / 2}" y="346" text-anchor="middle" class="svg-axis-label">Total Mass, m (kg)</text>
+      <text x="24" y="${BOX.y0 + BOX.h / 2}" text-anchor="middle" transform="rotate(-90 24 ${BOX.y0 + BOX.h / 2})" class="svg-axis-label">Peak Height, h (m)</text>
+    </svg>`;
+  }
+
+  // Graph B: Crossing X-Graph of PE_g & KE vs. Height h
+  function energyCrossingGraph(opts = {}) {
+    const E = opts.E || 0.12;
+    const hMax = opts.hMax || 1.2;
+    const showCross = !!opts.showCross;
+    const queryH = opts.queryH !== undefined ? opts.queryH : null;
+    const px = h => BOX.x0 + (h / hMax) * BOX.w;
+    const py = e => BOX.y0 + BOX.h - (e / E) * BOX.h;
+
+    let grid = '';
+    for (let i = 0; i <= 4; i++) {
+      const gx = BOX.x0 + (i / 4) * BOX.w;
+      const gy = BOX.y0 + (i / 4) * BOX.h;
+      const hv = (i / 4) * hMax;
+      const ev = E * (1 - i / 4);
+      grid += `<line x1="${gx}" y1="${BOX.y0}" x2="${gx}" y2="${BOX.y0 + BOX.h}" class="g-grid"/>`;
+      grid += `<line x1="${BOX.x0}" y1="${gy}" x2="${BOX.x0 + BOX.w}" y2="${gy}" class="g-grid"/>`;
+      grid += `<text x="${gx}" y="${BOX.y0 + BOX.h + 22}" text-anchor="middle" class="svg-tick">${JL.fmt(hv, 2)}</text>`;
+      grid += `<text x="${BOX.x0 - 10}" y="${gy + 5}" text-anchor="end" class="svg-tick">${JL.fmt(ev, 3)}</text>`;
+    }
+
+    const qGuide = queryH !== null
+      ? `<line x1="${px(queryH)}" y1="${BOX.y0 + BOX.h}" x2="${px(queryH)}" y2="${BOX.y0}" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6 4"/>
+         <circle cx="${px(queryH)}" cy="${py((queryH / hMax) * E)}" r="6.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+         <circle cx="${px(queryH)}" cy="${py((1 - queryH / hMax) * E)}" r="6.5" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>`
+      : '';
+
+    const crossDot = showCross
+      ? `<circle cx="${px(hMax / 2)}" cy="${py(E / 2)}" r="9" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
+         <rect x="${px(hMax / 2) - 82}" y="${py(E / 2) - 42}" width="164" height="26" rx="7" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+         <text x="${px(hMax / 2)}" y="${py(E / 2) - 24}" text-anchor="middle" class="svg-sub">PEg = KE = ${JL.fmt(E / 2, 3)} J</text>`
+      : '';
+
+    return `<svg viewBox="0 0 600 360" class="scene-svg graph-svg" data-gtype="ek" data-maxh="${hMax}" data-maxe="${E}" role="img" aria-label="Graph B: PEg and KE versus Height crossing graph">
+      <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
+      <text x="318" y="28" text-anchor="middle" class="svg-title">${opts.title || 'Graph B: PEg & KE vs. Height (Your Jumpee)'}</text>
+      ${opts.clickPrompt ? `<text x="${BOX.x0 + BOX.w / 2}" y="${BOX.y0 - 10}" text-anchor="middle" class="svg-accent-amber">${opts.clickPrompt}</text>` : ''}
+      ${grid}
+      <!-- Total energy dashed line -->
+      <line x1="${BOX.x0}" y1="${BOX.y0}" x2="${BOX.x0 + BOX.w}" y2="${BOX.y0}" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="8 5"/>
+      <!-- PEg line (rising) -->
+      <line x1="${BOX.x0}" y1="${BOX.y0 + BOX.h}" x2="${BOX.x0 + BOX.w}" y2="${BOX.y0}" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/>
+      <!-- KE line (falling) -->
+      <line x1="${BOX.x0}" y1="${BOX.y0}" x2="${BOX.x0 + BOX.w}" y2="${BOX.y0 + BOX.h}" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+      ${qGuide}
+      ${crossDot}
+      <line x1="${BOX.x0}" y1="${BOX.y0}" x2="${BOX.x0}" y2="${BOX.y0 + BOX.h}" class="g-axis"/>
+      <line x1="${BOX.x0}" y1="${BOX.y0 + BOX.h}" x2="${BOX.x0 + BOX.w}" y2="${BOX.y0 + BOX.h}" class="g-axis"/>
+      <!-- Legend tags -->
+      <rect x="430" y="72" width="110" height="24" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+      <text x="485" y="89" text-anchor="middle" class="svg-accent-purple">PEg (rising)</text>
+      <rect x="430" y="248" width="110" height="24" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+      <text x="485" y="265" text-anchor="middle" class="svg-accent-cyan">KE (falling)</text>
+      <text x="${BOX.x0 + BOX.w / 2}" y="346" text-anchor="middle" class="svg-axis-label">Height, h (m)</text>
+      <text x="24" y="${BOX.y0 + BOX.h / 2}" text-anchor="middle" transform="rotate(-90 24 ${BOX.y0 + BOX.h / 2})" class="svg-axis-label">Energy (J)</text>
+    </svg>`;
+  }
+
+  function mapClickToHM(pt, maxM, maxH) {
+    return {
+      m: ((pt.x - BOX.x0) / BOX.w) * maxM,
+      h: ((BOX.y0 + BOX.h - pt.y) / BOX.h) * maxH
+    };
+  }
+
+  function mapClickToEK(pt, hMax, E) {
+    return {
+      h: ((pt.x - BOX.x0) / BOX.w) * hMax,
+      e: ((BOX.y0 + BOX.h - pt.y) / BOX.h) * E
+    };
+  }
+
+  window.Scene = Object.assign(window.Scene || {}, {
+    BOX, heightMassGraph, energyCrossingGraph, mapClickToHM, mapClickToEK
+  });
+})();
+
+// === Unit_3/jumpeez_lab/js/lesson.js ===
+// Jumpeez Pop-Up Energy Lab — parts, tiered page sequences, and step-by-step credit calculation.
+(function (root) {
+  const PARTS = [
+    { id: 'setup',   name: 'Setup',          icon: '📐', weight: 1.0 },
+    { id: 'measure', name: 'Measure',        icon: '📏', weight: 2.0 },
+    { id: 'graph',   name: 'Graph & Math',   icon: '📈', weight: 2.0 },
+    { id: 'predict', name: 'Predict & Test', icon: '🎯', weight: 1.0 },
+    { id: 'quiz',    name: 'Mastery Check',  icon: '🏆', weight: 0 }
+  ];
+
+  function pages(partId, tier = 'cp') {
+    if (partId === 'setup') {
+      return [
+        { id: 's_safe',  kind: 'safety',   title: 'Lab Safety & Setup' },
+        { id: 's_base',  kind: 'baseline', title: 'Measure Compression x & Mass m_0' },
+        { id: 's_pred',  kind: 'pred0',    title: 'Your Prediction' }
+      ];
+    }
+    if (partId === 'measure') {
+      return [
+        { id: 'm1', kind: 'trial', n: 1, title: 'Trial 1: Bare Jumpee' },
+        { id: 'm2', kind: 'trial', n: 2, title: 'Trial 2: +1 Added Mass' },
+        { id: 'm3', kind: 'trial', n: 3, title: 'Trial 3: +2 Added Masses' },
+        { id: 'm4', kind: 'trial', n: 4, title: 'Trial 4: +3 Added Masses' }
+      ];
+    }
+    if (partId === 'graph') {
+      const list = [
+        { id: 'g_pe',    kind: 'calcPE',     title: 'Calculate Peak PE_g (Your Data)' },
+        { id: 'g_axes',  kind: 'axes',       title: 'Choose Graph A Axes (h vs. m)' },
+        { id: 'g_p1',    kind: 'plot', n: 1, title: 'Plot Trial 1 (Bare)' },
+        { id: 'g_p2',    kind: 'plot', n: 2, title: 'Plot Trial 2 (+1 Mass)' },
+        { id: 'g_p3',    kind: 'plot', n: 3, title: 'Plot Trial 3 (+2 Masses)' },
+        { id: 'g_p4',    kind: 'plot', n: 4, title: 'Plot Trial 4 (+3 Masses)' },
+        { id: 'g_pat',   kind: 'pattern',    title: 'Interpret Graph A (Height vs. Mass)' },
+        { id: 'g_cross', kind: 'crossing',   title: 'Graph B: PE_g & KE vs. Height' },
+        { id: 'g_mid',   kind: 'midRead',    title: 'Read PE_g & KE at Mid-Flight' }
+      ];
+      if (tier === 'cp' || tier === 'honors') {
+        list.push({ id: 'g_k', kind: 'calcK', title: 'Find Mesh Stiffness k' });
+      }
+      if (tier === 'honors') {
+        list.push({ id: 'g_v0', kind: 'calcV0', title: 'Honors: Launch Speed v_0' });
+      }
+      return list;
+    }
+    if (partId === 'predict') {
+      return [
+        { id: 'p_mass', kind: 'predMass',   title: 'Weigh Mystery Mass Combo' },
+        { id: 'p_calc', kind: 'predHeight', title: 'Predict Peak Height (Lock In!)' },
+        { id: 'p_test', kind: 'testLaunch', title: 'Launch Live & Compare' }
+      ];
+    }
+    return [];
+  }
+
+  function partProgress(st, partId, tier = 'cp') {
+    const p = st && st.parts && st.parts[partId];
+    if (!p) return 0;
+    if (p.done) return 1;
+    const total = pages(partId, tier).length;
+    if (!total) return 0;
+    return Math.min(1, Math.max(0, (p.far || 0) / total));
+  }
+
+  function earnedPoints(st, tier = 'cp') {
+    const guided = PARTS.reduce((sum, p) => sum + p.weight * partProgress(st, p.id, tier), 0);
+    const quizPts = ((st && st.quiz && st.quiz.best) || 0) / 100 * 4;
+    return guided + quizPts;
+  }
+
+  const Lesson = { PARTS, pages, partProgress, earnedPoints };
+  root.Lesson = Lesson;
+  if (typeof module !== 'undefined' && module.exports) module.exports = Lesson;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// === Unit_3/jumpeez_lab/js/certificate.js ===
+// Jumpeez Pop-Up Energy Challenge — completion certificate, downloaded as a real PDF.
+// jsPDF is vendored in assets/vendor (zero CDN risk) and only loads on click.
+(function () {
+  const LIB = '../../assets/vendor/jspdf.umd.min.js';
+  const INK = '#0f172a', MUTED = '#475569', NAVY = '#0f4c81', GOLD = '#b7892b';
+  const TEAL = '#0f766e', CYAN = '#0284c7', PURPLE = '#7c3aed';
+
+  function loadLibrary() {
+    if (window.jspdf) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = LIB;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Could not load the PDF library'));
+      document.head.append(s);
+    });
+  }
+
+  function code(id, best) {
+    const text = `${id}|${best}|JL-U3`;
+    let h = 5381;
+    for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+    return `MUD-JL-${id}-${best}-${h.toString(16).toUpperCase().padStart(8, '0')}`;
+  }
+
+  async function nameImage(name, maxW) {
+    const family = 'Outfit, system-ui, sans-serif';
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load('700 96px Outfit', name); } catch (e) { /* fallback */ }
+    }
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    let px = 96;
+    ctx.font = `700 ${px}px ${family}`;
+    const want = maxW * 2.4, w = ctx.measureText(name).width;
+    if (w > want) px = Math.floor(px * want / w);
+    ctx.font = `700 ${px}px ${family}`;
+    canvas.width = Math.ceil(ctx.measureText(name).width) + 8;
+    canvas.height = Math.ceil(px * 1.35);
+    ctx.font = `700 ${px}px ${family}`;
+    ctx.fillStyle = INK;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(name, 4, canvas.height / 2);
+    return { url: canvas.toDataURL('image/png'), w: canvas.width / 2.4, h: canvas.height / 2.4 };
+  }
+
+  function emblem(doc, ox, oy, w) {
+    const base = oy - 12;
+    doc.setDrawColor(INK); doc.setLineWidth(1.5);
+    doc.line(ox, base, ox + w, base);
+    doc.line(ox, base, ox, base - 58);
+    doc.setDrawColor(PURPLE); doc.setLineWidth(2.2);
+    doc.line(ox, base, ox + w * 0.88, base - 52);
+    doc.setDrawColor(CYAN); doc.setLineWidth(2.2);
+    doc.line(ox, base - 52, ox + w * 0.88, base);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(TEAL);
+    doc.text('PEs -> KE -> PEg', ox + w / 2, oy + 2, { align: 'center' });
+  }
+
+  function statBox(doc, x, y, w, h, label, value) {
+    doc.setDrawColor('#cbd5e1');
+    doc.setLineWidth(1);
+    doc.roundedRect(x, y, w, h, 5, 5, 'S');
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(MUTED);
+    doc.text(label, x + w / 2, y + 16, { align: 'center' });
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(INK);
+    doc.text(value, x + w / 2, y + 36, { align: 'center' });
+  }
+
+  async function build(info) {
+    await loadLibrary();
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter', compress: true });
+    const W = 792, H = 612, cx = W / 2;
+
+    doc.setFillColor('#ffffff'); doc.rect(0, 0, W, H, 'F');
+    doc.setDrawColor(NAVY); doc.setLineWidth(3); doc.rect(24, 24, W - 48, H - 48);
+    doc.setDrawColor(GOLD); doc.setLineWidth(1.2); doc.rect(32, 32, W - 64, H - 64);
+
+    emblem(doc, 60, 126, 76);
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(NAVY);
+    doc.text('ORANGE HIGH SCHOOL  ·  PHYSICS OF THE UNIVERSE', cx, 78, { align: 'center' });
+    doc.setFontSize(28); doc.setTextColor(INK);
+    doc.text('Certificate of Completion', cx, 114, { align: 'center' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(13); doc.setTextColor(MUTED);
+    doc.text('Unit 3: Energy  ·  Jumpeez Pop-Up Energy Challenge', cx, 138, { align: 'center' });
+
+    const img = await nameImage(info.name || 'Student', 520);
+    doc.addImage(img.url, 'PNG', cx - img.w / 2, 168, img.w, img.h);
+    doc.setDrawColor(GOLD); doc.setLineWidth(1.5);
+    doc.line(cx - 210, 232, cx + 210, 232);
+
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(12.5); doc.setTextColor(INK);
+    const desc = info.honors
+      ? 'Completed all hands-on Jumpeez energy measurements, inverse & crossing graphs, launch speed v0, prediction showdown, and Mastery Check.'
+      : 'Completed all hands-on Jumpeez energy measurements, Peak Height vs. Mass & PEg/KE graphs, prediction showdown, and Mastery Check.';
+    doc.text(doc.splitTextToSize(desc, 560), cx, 260, { align: 'center' });
+
+    const dateStr = new Date(info.earned || Date.now()).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    statBox(doc, 110, 320, 175, 52, 'Mastery Check Best', `${info.best}%`);
+    statBox(doc, 308, 320, 175, 52, 'Class', info.period || 'Physics');
+    statBox(doc, 506, 320, 175, 52, 'Completed', dateStr);
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(NAVY);
+    doc.text('Mr. Mudry', 180, 492, { align: 'center' });
+    doc.setDrawColor('#94a3b8'); doc.setLineWidth(1);
+    doc.line(105, 500, 255, 500);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(MUTED);
+    doc.text('Physics Instructor', 180, 516, { align: 'center' });
+
+    doc.setFont('courier', 'bold'); doc.setFontSize(9.5); doc.setTextColor(MUTED);
+    doc.text(`Verification: ${info.code}`, W - 54, 540, { align: 'right' });
+
+    if (info.sample) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(46); doc.setTextColor('#e2e8f0');
+      doc.text('SAMPLE PREVIEW', cx, 430, { align: 'center' });
+    }
+    return doc;
+  }
+
+  async function download(info) {
+    const doc = await build(info);
+    const safe = String(info.name || 'student').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+    doc.save(`Jumpeez_Energy_Lab_${safe}.pdf`);
+  }
+
+  window.Certificate = { code, download };
+})();
+
+// === Unit_3/jumpeez_lab/js/integrity.js ===
+// Rubber Band Stretch Lab — integrity checks for the teacher Class Progress monitor.
+(function () {
+  const FAST_SECONDS = 45;
+
+  function check(doc) {
+    try {
+      return checkRecord(doc);
+    } catch (e) {
+      return ['This record could not be checked. It may have been edited.'];
+    }
+  }
+
+  function checkRecord(doc) {
+    const flags = [];
+    const st = doc.studioState;
+    const score = doc.score || 0;
+    if (!st || typeof st !== 'object' || !st.parts || !st.quiz) {
+      if (score > 0) flags.push('Score on record, but no saved work.');
+      return flags;
+    }
+    const tier = ['conceptual', 'cp', 'honors'].includes(doc.track) ? doc.track : 'cp';
+    const supported = window.Lesson.earnedPoints(st, tier);
+    if (score > supported + 0.15) flags.push(`Score of ${score} is higher than saved work supports (about ${supported.toFixed(1)}).`);
+
+    const attempts = st.quiz.attempts || [];
+    const best = st.quiz.best || 0;
+    if (doc.quiz_best !== undefined && doc.quiz_best !== best) flags.push('Mastery Check score on record does not match saved work.');
+    if (best > 0) {
+      if (!attempts.length || Math.max(...attempts.map(a => a.pct)) !== best) flags.push('Best Mastery Check score does not match any attempt.');
+      const last = st.quiz.last;
+      if (!last || !Array.isArray(last.items) || !Array.isArray(last.answers)) flags.push('Mastery Check score, but no saved questions.');
+      else {
+        const graded = window.HL.gradeQuiz(last.items, last.answers);
+        const att = attempts[attempts.length - 1];
+        if (att && graded.percent !== att.pct) flags.push(`Latest Mastery Check says ${att.pct}%, but saved answers grade to ${graded.percent}%.`);
+        if (att && att.secs !== null && att.secs !== undefined && att.secs < FAST_SECONDS && att.pct >= 75) {
+          flags.push(`Scored ${att.pct}% on Mastery Check in ${att.secs} seconds.`);
+        }
+      }
+    }
+
+    const t1 = st.table1 || [], t2 = st.table2 || [];
+    const graphDone = st.parts.graph && st.parts.graph.done;
+    if (graphDone && (t1.length < 5 || t2.length < 3)) {
+      flags.push(`Graph finished with ${t1.length}/5 (1-band) and ${t2.length}/3 (2-band) trials.`);
+    }
+    // Flag suspiciously flat/identical force readings across all 5 trials
+    if (t1.length >= 5) {
+      const uniq = new Set(t1.map(r => Number(r.F).toFixed(2)));
+      if (uniq.size <= 2) flags.push('All 1-band force readings are almost identical.');
+    }
+    return flags;
+  }
+
+  window.Integrity = { check };
+})();
+
+// === Unit_3/jumpeez_lab/js/app-core.js ===
+// Jumpeez Pop-Up Energy Lab — shared state, credit, step navigation, wait timers, and task-card helpers.
+(function () {
+  if (typeof document !== 'undefined') document.addEventListener('contextmenu', e => e.preventDefault());
+  const $ = id => document.getElementById(id);
+  const JL = window.JL, Lesson = window.Lesson;
+  const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+  const A = window.JLApp = { $, esc, kinds: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
+  A.ui = { fb: null, draft: '', work: null, hints: 0 };
+
+  A.newState = () => {
+    const parts = {};
+    Lesson.PARTS.filter(p => p.id !== 'quiz').forEach(p => { parts[p.id] = { i: 0, far: 0, done: false }; });
+    return {
+      v: 1,
+      tier: null,
+      current: 'setup',
+      setup: { safety: [false, false, false], L0_cm: null, Lc_cm: null, x_cm: null, x_m: null, m0_g: null, m0_kg: null },
+      prediction: null,
+      parts,
+      pg: {},
+      trials: [],
+      graph: { plotted: 0, eAvg: null, k: null, v0: null, crossOk: false },
+      test: { m_g: null, m_kg: null, h_pred_m: null, h_actual_m: null, pctErr: null, reason: null },
+      quiz: { best: 0, attempts: [], cur: null, last: null, lockUntil: 0 },
+      mistakes: {},
+      tries: {},
+      time: {},
+      calcUnavailable: false,
+      bestPoints: 0,
+      savedAt: 0
+    };
+  };
+  A.validState = s => !!(s && s.v === 1 && s.parts && s.parts.setup && s.quiz && s.pg && typeof s.current === 'string');
+
+  A.scoreState = (st, forTier) => {
+    const tier = forTier || A.tier || st.tier || 'cp';
+    const earned = Math.round(Lesson.earnedPoints(st, tier) * 10) / 10;
+    st.bestPoints = Math.max(st.bestPoints || 0, earned);
+    const req = Lesson.PARTS.filter(p => p.weight > 0);
+    const done = req.filter(p => st.parts[p.id] && st.parts[p.id].done).map(p => p.id);
+    if ((st.quiz.attempts || []).length) done.push('quiz');
+    const last = st.quiz.attempts[st.quiz.attempts.length - 1];
+    const tries = Object.values(st.tries || {});
+    return {
+      points: st.bestPoints,
+      percentage: Math.round(st.bestPoints * 10),
+      progress: Object.fromEntries(req.map(p => [p.id, Math.round(Lesson.partProgress(st, p.id, tier) * 100)])),
+      done,
+      required: req.length + 1,
+      quizBest: st.quiz.best || 0,
+      quizHistory: st.quiz.attempts.map(a => a.pct),
+      skills: last ? last.skills : {},
+      mistakes: st.mistakes,
+      calcUnavailable: !!st.calcUnavailable,
+      cert: st.cert || null,
+      questions: tries.length,
+      firstTry: tries.length ? Math.round((100 * tries.filter(t => t.first).length) / tries.length) : null,
+      minutes: Math.round(Object.values(st.time || {}).reduce((s, v) => s + v, 0) / 60)
+    };
+  };
+
+  A.save = immediate => {
+    A.scoreState(A.state);
+    if (A.cloud) A.cloud.queueSave(immediate);
+    if (A.updateScoreChip) A.updateScoreChip();
+  };
+
+  A.recordMistake = id => { if (id && id !== 'blank') A.state.mistakes[id] = (A.state.mistakes[id] || 0) + 1; };
+  A.recordTry = (key, ok) => { const t = A.state.tries[key] || (A.state.tries[key] = { n: 0, first: !!ok }); t.n++; };
+
+  // ---------- Wait timers ----------
+  A.fast = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
+  A.wait = secs => Date.now() + secs * (A.fast ? 50 : 1000);
+  A.left = until => { const ms = (until || 0) - Date.now(); return ms > 0 && ms < 120000 ? Math.ceil(ms / 1000) : 0; };
+  A.btn = (id, label, cls = 'btn-primary', until = 0, attrs = '') => {
+    const left = A.left(until);
+    return `<button type="button" class="${cls}" id="${id}" ${attrs} ${left ? `disabled data-until="${until}" data-label="${esc(label)}"` : ''}>${label}${left ? ` (${left})` : ''}</button>`;
+  };
+  if (typeof setInterval !== 'undefined' && typeof document !== 'undefined') {
+    setInterval(() => document.querySelectorAll('[data-until]').forEach(b => {
+      const left = A.left(Number(b.dataset.until));
+      if (left) { b.textContent = `${b.dataset.label} (${left})`; return; }
+      b.disabled = false; b.textContent = b.dataset.label; b.removeAttribute('data-until');
+    }), 250);
+
+    let lastTick = Date.now(), lastInput = Date.now();
+    ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastInput = Date.now(); }, true));
+    setInterval(() => {
+      const now = Date.now(), gap = Math.min(30, (now - lastTick) / 1000);
+      lastTick = now;
+      if (!A.state || document.hidden || now - lastInput > 120000) return;
+      const key = A.state.current === 'quiz' ? 'quiz' : (A.page() ? A.page().id : null);
+      if (key) A.state.time[key] = Math.round(((A.state.time[key] || 0) + gap) * 10) / 10;
+    }, 5000);
+  }
+
+  // ---------- Navigation ----------
+  A.part = () => A.state.parts[A.state.current];
+  A.pages = () => Lesson.pages(A.state.current, A.tier);
+  A.page = () => (A.state.current === 'quiz' || !A.part() || A.part().i >= A.pages().length ? null : A.pages()[A.part().i]);
+  A.d = id => { const k = id || A.page().id; return A.state.pg[k] || (A.state.pg[k] = {}); };
+  A.kind = () => { const pg = A.page(); return pg ? A.kinds[pg.kind] : null; };
+  A.partName = id => Lesson.PARTS.find(p => p.id === id).name;
+
+  const unlockedAll = () => A.profile && (A.profile.teacher || A.profile.preview);
+  A.isUnlocked = id => {
+    if (unlockedAll()) return true;
+    const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
+    return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
+  };
+
+  A.fillSampleData = (opts = {}) => {
+    if (!unlockedAll()) return;
+    const st = A.state, tier = A.tier;
+    const s = JL.sampleData();
+    if (!st.setup.x_m || opts.force) st.setup = { ...s.setup };
+    if (!st.prediction) st.prediction = 'lower';
+    if (!st.trials || st.trials.length < 4 || opts.force) st.trials = s.trials.map(r => ({ ...r }));
+    st.parts.setup.done = true; st.parts.setup.far = Lesson.pages('setup', tier).length;
+    if (opts.markMeasureDone) {
+      st.parts.measure.done = true; st.parts.measure.far = Lesson.pages('measure', tier).length;
+    }
+    if (opts.plotAll) {
+      A.d('g_pe').ok = true;
+      A.d('g_axes').ok = true;
+      for (let n = 1; n <= 4; n++) A.d(`g_p${n}`).ok = true;
+      st.graph.plotted = 4;
+      st.graph.eAvg = JL.avgEnergy(st.trials);
+      st.graph.k = JL.springK(st.graph.eAvg, st.setup.x_m);
+      st.graph.v0 = JL.launchSpeed(st.trials[0].h_m);
+    }
+  };
+
+  A.fresh = () => {
+    A.ui = { fb: null, draft: '', work: null, hints: A.tier === 'conceptual' ? 1 : 0 };
+    A.rec = {};
+    if (A.clearCalc) A.clearCalc();
+  };
+  A.enter = () => {
+    A.fresh();
+    const pg = A.page(), k = A.kind();
+    if (pg && k && k.enter) k.enter(pg, A.d());
+    if (A.quizEnter) A.quizEnter();
+  };
+  A.goTo = i => { const p = A.part(); p.far = Math.max(p.far || 0, i); p.i = i; A.enter(); A.save(); A.render(); };
+  A.advance = () => {
+    const p = A.part(), n = A.pages().length;
+    if (p.i + 1 < n) return A.goTo(p.i + 1);
+    p.far = n; p.i = n; p.done = true;
+    A.fresh(); A.save(true); A.render();
+  };
+  const previousPart = () => { const list = Lesson.PARTS, idx = list.findIndex(x => x.id === A.state.current); return idx > 0 ? list[idx - 1].id : null; };
+  A.canBack = () => !(A.ui.fb && A.ui.fb.bad) && (!!previousPart() || (A.part() && A.part().i > 0));
+  A.goBack = () => {
+    if (A.state.current === 'quiz') return A.quizBack();
+    const p = A.part();
+    if (p.i === 0) return A.openPart(previousPart());
+    p.i = Math.min(p.i, A.pages().length) - 1;
+    A.enter(); A.save(); A.render();
+  };
+  A.openPart = id => {
+    if (!id || !A.isUnlocked(id)) return;
+    A.state.current = id;
+    if ((id === 'graph' || id === 'predict') && unlockedAll() && (!A.state.trials || A.state.trials.length < 4)) {
+      A.fillSampleData({ markMeasureDone: true, plotAll: id === 'predict' });
+    }
+    A.enter(); A.save(); A.render();
+  };
+
+  // ---------- Task card helpers ----------
+  const READ = '<button type="button" class="btn-read" id="btnRead" title="Read this page out loud">🔊 Read to me</button>';
+  A.top = label => {
+    const canJump = unlockedAll() && A.state.current !== 'quiz' && A.pages().length > 1;
+    const stepSelect = canJump ? `<select id="stepJump" class="step-jump" aria-label="Teacher: jump to step">${A.pages().map((pg, idx) => `<option value="${idx}" ${idx === A.part().i ? 'selected' : ''}>Step ${idx + 1}: ${esc(pg.title.replace(/_/g, ''))}</option>`).join('')}</select>` : '';
+    return `<div class="task-top"><span class="task-count">${label}</span><div class="task-top-tools">${stepSelect}${READ}</div></div>`;
+  };
+  A.header = () => A.top(`${A.partName(A.state.current)} · Step ${A.part().i + 1} of ${A.pages().length}`);
+  A.backBtn = () => (A.canBack() ? '<button type="button" class="btn-secondary" id="btnBack">◀ Back</button>' : '');
+  A.nextBtn = (label = 'Next ▶') => `<button type="button" class="btn-primary" id="btnNext">${label}</button>`;
+  A.actions = (...buttons) => `<div class="task-actions">${A.backBtn()}${buttons.join('')}</div>`;
+  A.title = t => `<h2 class="task-title" id="readable">${t}</h2>`;
+  A.note = (cls, html) => `<div class="feedback ${cls}" role="status">${html}</div>`;
+  A.okNote = msg => A.note('fb-ok', `<strong>✓ Correct!</strong> ${msg || ''}`);
+  A.fbHTML = () => {
+    const fb = A.ui.fb;
+    if (!fb) return '';
+    if (fb.retry) return A.note('fb-retry', fb.msg);
+    return A.note(fb.ok ? 'fb-ok' : 'fb-bad', `<strong>${fb.ok ? '✓ Correct!' : '✗ Not yet.'}</strong> ${fb.msg || ''}`);
+  };
+  A.hintsHTML = hints => {
+    if (!hints || !hints.length) return '';
+    const open = A.ui.hints, shown = hints.slice(0, open).map(h => `<div class="hint">💡 ${h}</div>`).join('');
+    const more = open < hints.length ? `<button type="button" class="btn-hint" id="btnHint">${open ? 'Another hint' : 'Show a hint'}</button>` : '';
+    return `<div class="hints">${shown}${more}</div>`;
+  };
+  A.answerBox = (q, disabled, value) => {
+    const useCalc = q.calc && window.Desmos;
+    if (q.calc && !window.Desmos) A.state.calcUnavailable = true;
+    return `<label class="ans-row"><span class="ans-sym">${q.sym}${q.noEq ? '' : ' ='}</span>
+      <input id="answer" type="text" inputmode="decimal" autocomplete="off" value="${esc(value)}"
+        ${useCalc ? 'readonly tabindex="-1" class="calc-readonly" placeholder="calculator"' : ''} ${disabled ? 'disabled' : ''}
+        aria-label="${q.sym.replace(/_/g, ' ')}${useCalc ? ', filled in from the calculator' : ''}">
+      <span class="ans-unit">${q.unit}</span></label>`;
+  };
+  A.qHTML = (q, s, o = {}) => {
+    const done = !!s.ok, bad = !done && !!s.bad;
+    const button = done ? (o.next || A.nextBtn()) : bad ? A.btn('btnNew', 'Try again ▶', 'btn-primary', s.until) : A.btn('btnCheck', 'Check', 'btn-primary', s.until);
+    return `${o.tag ? `<p class="launch-tag">${o.tag}</p>` : ''}${A.title(o.title || q.ask)}
+      ${q.visual || (q.formula ? `<p class="formula-box"><span class="formula">${q.formula}</span></p>` : '')}
+      ${A.answerBox(q, done || bad, done ? JL.fmt(s.val) : A.ui.draft)}
+      ${done ? A.okNote(s.msg) : bad ? A.note('fb-bad', `<strong>✗ Not yet.</strong> ${s.bad}`) : A.fbHTML()}
+      ${A.actions(button + (o.extra || ''))}${done || bad ? '' : A.hintsHTML(q.hints)}`;
+  };
+  A.checkQ = (q, s, key, o = {}) => {
+    if (s.ok || A.left(s.until)) return;
+    const r = JL.grade(q, A.ui.draft);
+    if (r.mistake === 'blank') { A.ui.fb = { retry: true, msg: r.msg }; return A.renderTask(); }
+    A.recordTry(key, r.ok);
+    if (r.ok) {
+      s.ok = true; s.val = JL.parseNum(A.ui.draft); s.msg = o.okMsg ? o.okMsg(s.val) : r.msg;
+      if (A.ui.work) s.work = A.ui.work;
+      A.ui.fb = null;
+      if (o.onOk) o.onOk(s.val);
+      A.ui.draft = ''; A.ui.work = null;
+      if (A.clearCalc) A.clearCalc();
+    } else {
+      A.recordMistake(r.mistake);
+      s.miss = (s.miss || 0) + 1;
+      if (r.retry) { s.until = A.wait(Math.min(16, 3 + 3 * s.miss)); A.ui.fb = { retry: true, msg: r.msg }; }
+      else { s.until = A.wait(6); s.bad = r.msg; A.ui.fb = { bad: true, msg: r.msg }; }
+      A.ui.draft = ''; A.ui.work = null;
+      if (A.clearCalc) A.clearCalc();
+    }
+    A.save(); A.render();
+  };
+
+  A.readAloud = () => {
+    const el = $('readable');
+    if (!window.speechSynthesis || !el) return;
+    speechSynthesis.cancel();
+    const clean = el.innerText.replace(/\s*\n+\s*=\s*\n+\s*/g, ' equals ')
+      .replace(/m\/s²/g, 'meters per second squared').replace(/N\/m/g, 'newtons per meter')
+      .replace(/²/g, ' squared').replace(/\bJ\b/g, 'joules').replace(/\bN\b/g, 'newtons')
+      .replace(/−/g, ' minus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/→/g, ' gives ');
+    speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
+  };
+})();
+
+// === Unit_3/jumpeez_lab/js/app-shell.js ===
+// Jumpeez Pop-Up Energy Lab — draws the part strip, stage, semantic data table, and task card.
+(function () {
+  const A = window.JLApp, { $, esc } = A, JL = window.JL, Lesson = window.Lesson, Scene = window.Scene;
+
+  A.renderStrip = () => {
+    const st = A.state;
+    $('partStrip').innerHTML = Lesson.PARTS.map(p => {
+      const open = A.isUnlocked(p.id), on = st.current === p.id;
+      const pct = p.id === 'quiz' ? (st.quiz.best || 0) : Math.round(Lesson.partProgress(st, p.id, A.tier) * 100);
+      const finished = p.id === 'quiz' ? st.quiz.attempts.length > 0 : st.parts[p.id].done;
+      return `<button type="button" class="part-tab ${on ? 'part-on' : ''} ${finished ? 'part-done' : ''}" data-part="${p.id}" ${open ? '' : 'disabled'} ${on ? 'aria-current="step"' : ''}>
+        <span class="part-name">${open ? p.icon : '🔒'} ${p.name}${finished && p.id !== 'quiz' ? ' ✓' : ''}</span>
+        <span class="part-bar"><span style="width:${pct}%"></span></span></button>`;
+    }).join('');
+    document.querySelectorAll('#partStrip [data-part]').forEach(b => b.addEventListener('click', () => A.openPart(b.dataset.part)));
+  };
+
+  A.updateScoreChip = () => {
+    const el = $('scoreChip');
+    if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
+    if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
+  };
+
+  A.tableHTML = () => {
+    const st = A.state, tr = st.trials || [], pg = A.page();
+    const now = pg && (pg.kind === 'trial' || pg.kind === 'plot') ? pg.n - 1 : -1;
+    const cls = i => (i === now ? ' class="cell-now"' : '');
+    const cols = [0, 1, 2, 3];
+    const head = `<thead><tr><th scope="col">Mass Trial</th>${cols.map(i => `<th scope="col"${cls(i)}>${JL.HW.TRIALS[i].short}</th>`).join('')}</tr></thead>`;
+    const graphing = st.current === 'graph' && !!(st.pg.g_axes && st.pg.g_axes.ok);
+    const showPE = st.current === 'graph' && !!(st.pg.g_pe && st.pg.g_pe.ok);
+    const rows = [
+      ['mass, m (kg)', i => (tr[i] ? tr[i].m_kg : undefined), 'hl-x-text', 'x'],
+      ['peak height, h (m)', i => (tr[i] ? tr[i].h_m : undefined), 'hl-F-text', 'y'],
+      ...(showPE ? [['peak PE_g (J)', i => (tr[i] ? tr[i].pe_J : undefined), 'hl-F2-text', '']] : [])
+    ];
+    const body = `<tbody>${rows.map(([label, get, color, axis]) => `<tr class="${graphing ? (axis ? 'row-plot' : 'row-dim') : ''}"><th scope="row" class="${color}">${graphing && axis ? `<span class="axis-chip">${axis}</span>` : ''}${label}</th>${cols.map(i => {
+      const v = get(i);
+      return `<td${cls(i)}>${v === undefined || v === null ? '' : esc(typeof v === 'number' ? JL.fmt(v, 3) : v)}</td>`;
+    }).join('')}</tr>`).join('')}</tbody>`;
+    const baseStrip = st.setup && st.setup.x_m
+      ? `<div class="table-strip"><strong>Baseline:</strong> x = ${JL.fmt(st.setup.x_m, 3)} m (${JL.fmt(st.setup.x_cm, 1)} cm) · Bare m_0 = ${JL.fmt(st.setup.m0_kg, 4)} kg${st.graph.eAvg ? ` · Avg E_total = ${JL.fmt(st.graph.eAvg, 3)} J` : ''}</div>`
+      : '';
+    return `<table class="data-table" aria-label="Your Jumpeez lab data table">${head}${body}</table>${baseStrip}`;
+  };
+
+  A.renderTable = () => {
+    const el = $('dataTable'), show = ['measure', 'graph', 'predict'].includes(A.state.current);
+    el.hidden = !show;
+    el.innerHTML = show ? window.subHTML(A.tableHTML()) : '';
+  };
+
+  function doneHTML() {
+    const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
+    return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
+      <h2 class="task-title">${list[idx].name} finished!</h2>
+      <p>Your work for this part is saved.</p>
+      <div class="task-actions">${A.backBtn()}
+        <button type="button" class="btn-secondary" id="btnReview">Go through it again</button>
+        ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
+      </div></div>`;
+  }
+
+  const restScene = () => (A.state.current === 'graph' ? Scene.heightMassGraph({ trials: A.state.trials, plotted: A.state.graph.plotted, showCurve: true, eAvg: A.state.graph.eAvg }) : Scene.benchScene({ mode: 'jump', h_m: (A.state.trials[0] && A.state.trials[0].h_m) || 1.2 }));
+
+  A.renderTask = () => {
+    if (A.state.current === 'quiz') { A.quizTask(); A.syncCalc(); return; }
+    const pg = A.page(), k = A.kind();
+    $('taskCard').innerHTML = window.subHTML(pg ? A.header() + k.task(pg, A.d()) : doneHTML());
+    bindTask();
+    if (pg && k.bindTask) k.bindTask(pg, A.d());
+    A.syncCalc();
+  };
+
+  A.renderStage = () => {
+    const pg = A.page(), k = A.kind();
+    if (A.state.current === 'quiz') { $('stage').innerHTML = A.quizScene(); $('stageCtl').innerHTML = A.quizCtl ? A.quizCtl() : ''; if (A.quizBindStage) A.quizBindStage(); return; }
+    $('stage').innerHTML = pg ? k.scene(pg, A.d()) : restScene();
+    $('stageCtl').innerHTML = pg && k.ctl ? k.ctl(pg, A.d()) : '';
+    if (pg && k.bindStage) k.bindStage(pg, A.d());
+  };
+
+  A.render = () => {
+    A.renderStrip();
+    A.renderStage();
+    A.renderTable();
+    A.renderTask();
+    A.updateScoreChip();
+  };
+
+  A.scenePoint = e => {
+    const svg = $('stage').querySelector('svg');
+    if (!svg || !svg.createSVGPoint) return null;
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const m = svg.getScreenCTM();
+    return m ? pt.matrixTransform(m.inverse()) : null;
+  };
+  A.onStageClick = fn => { const svg = $('stage').querySelector('svg'); if (svg) svg.addEventListener('click', e => { const p = A.scenePoint(e); if (p) fn(p, e); }); };
+  A.on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+
+  function bindTask() {
+    A.on('btnNext', () => A.advance());
+    A.on('btnBack', () => A.goBack());
+    A.on('btnHint', () => { A.ui.hints++; A.renderTask(); });
+    A.on('btnRead', A.readAloud);
+    A.on('btnReview', () => { A.part().i = 0; A.enter(); A.save(); A.render(); });
+    const jump = $('stepJump');
+    if (jump) {
+      jump.addEventListener('change', e => {
+        const idx = Number(e.target.value);
+        if (A.state.current === 'graph' && (!A.state.trials || A.state.trials.length < 4)) {
+          A.fillSampleData({ markMeasureDone: true, plotAll: idx >= 6 });
+        }
+        A.goTo(idx);
+      });
+    }
+    document.querySelectorAll('#taskCard [data-part]').forEach(b => b.addEventListener('click', () => A.openPart(b.dataset.part)));
+    const input = $('answer');
+    if (input && !input.readOnly) {
+      input.addEventListener('input', () => { A.ui.draft = input.value; if (A.quizDraft) A.quizDraft(); });
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('btnCheck') || $('btnQuizNext'); if (b && !b.disabled) b.click(); } });
+      if (!input.disabled) input.focus({ preventScroll: true });
+    }
+  }
+  A.bindCommon = bindTask;
+
+  A.rec = {};
+  A.recInput = (key, label, unit, sub = '') => `<div class="rec-field"><div class="rec-field-head"><label for="rec_${key}">${label}</label>${sub ? `<span class="rec-field-sub">${sub}</span>` : ''}</div><div class="rec-field-inp"><input id="rec_${key}" type="text" inputmode="decimal" autocomplete="off" data-rec="${key}" value="${esc(A.rec[key] || '')}"><span>${unit}</span></div></div>`;
+  A.bindRec = submit => document.querySelectorAll('#taskCard [data-rec]').forEach(el => {
+    el.addEventListener('input', () => { A.rec[el.dataset.rec] = el.value; });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' && submit) submit(); });
+  });
+})();
+
+// === Unit_3/jumpeez_lab/js/app-setup.js ===
+// Jumpeez Pop-Up Energy Lab — Part 1: Setup (safety check, baseline compression x & mass m_0, ungraded prediction).
+(function () {
+  const A = window.JLApp, JL = window.JL, Scene = window.Scene;
+
+  const CHECKS = [
+    'Place the Jumpee on a flat desk right beside a vertical meter stick (0 cm on the desk).',
+    'Keep faces and eyes clear from directly above the Jumpee before releasing.',
+    'Zero/tare the digital scale before weighing your Jumpee and added masses.'
+  ];
+
+  A.kinds.safety = {
+    scene: () => Scene.benchScene({ mode: 'jump', label: 'Lab Bench Setup: Flat Desk + Vertical Meter Stick' }),
+    task: () => {
+      const saf = A.state.setup.safety || [false, false, false];
+      const all = saf.every(Boolean);
+      const list = CHECKS.map((txt, i) => `<label class="check-row"><input type="checkbox" data-saf="${i}" ${saf[i] ? 'checked' : ''}><span>${txt}</span></label>`).join('');
+      return `${A.title('Check off your lab bench setup')}
+        <div class="task-body"><p>Confirm these three steps with your partner before launching:</p><div class="check-list">${list}</div></div>
+        ${A.actions(all ? A.nextBtn() : '<button type="button" class="btn-primary" disabled>Check all 3 boxes first</button>')}`;
+    },
+    bindTask: () => {
+      document.querySelectorAll('#taskCard [data-saf]').forEach(cb => cb.addEventListener('change', () => {
+        A.state.setup.safety[Number(cb.dataset.saf)] = cb.checked;
+        A.save(); A.renderTask();
+      }));
+    }
+  };
+
+  A.kinds.baseline = {
+    enter: () => {
+      const s = A.state.setup;
+      A.rec = {
+        L0_cm: s.L0_cm !== null ? JL.fmt(s.L0_cm) : '',
+        Lc_cm: s.Lc_cm !== null ? JL.fmt(s.Lc_cm) : '',
+        x_cm:  s.x_cm  !== null ? JL.fmt(s.x_cm)  : '',
+        x_m:   s.x_m   !== null ? JL.fmt(s.x_m)   : '',
+        m0_g:  s.m0_g  !== null ? JL.fmt(s.m0_g)  : '',
+        m0_kg: s.m0_kg !== null ? JL.fmt(s.m0_kg) : ''
+      };
+    },
+    scene: () => Scene.benchScene({ mode: 'compress', L0: A.state.setup.L0_cm || 9.0, Lc: A.state.setup.Lc_cm || 4.0 }),
+    task: (pg, d) => {
+      const done = !!d.ok;
+      const fields = `<div class="rec-grid">
+        ${A.recInput('L0_cm', 'Resting height, L_0', 'cm', 'Standing tall on desk')}
+        ${A.recInput('Lc_cm', 'Compressed height, L_c', 'cm', 'Pressed flat to launch')}
+        ${A.recInput('x_cm',  'Compression, x = L_0 − L_c', 'cm', 'Subtract L_0 − L_c')}
+        ${A.recInput('x_m',   'Compression, x (meters)', 'm', 'Divide cm by 100')}
+        ${A.recInput('m0_g',  'Bare Jumpee mass, m_0', 'g', 'Read digital scale')}
+        ${A.recInput('m0_kg', 'Bare Jumpee mass, m_0 (kg)', 'kg', 'Divide grams by 1,000')}
+      </div>`;
+      return `${A.title('Measure your bare Jumpee')}
+        <p class="task-sub">Use your ruler and digital scale, then convert to SI units (m and kg).</p>
+        ${fields}
+        ${done ? A.okNote(`Baseline locked in: x = ${JL.fmt(A.state.setup.x_m, 3)} m, m_0 = ${JL.fmt(A.state.setup.m0_kg, 4)} kg.`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn() : '<button type="button" class="btn-primary" id="btnCheckBase">Check measurements</button>')}
+        ${done ? '' : A.hintsHTML(['To convert cm → m, divide by 100 (example: 5 cm = 0.05 m).', 'To convert g → kg, divide by 1,000 (example: 10 g = 0.010 kg).'])}`;
+    },
+    bindTask: (pg, d) => {
+      const submit = () => {
+        const res = JL.auditBaseline(A.rec);
+        A.recordTry('s_base', res.ok);
+        if (!res.ok) {
+          A.recordMistake(res.mistake);
+          A.ui.fb = { retry: true, msg: res.msg };
+          return A.renderTask();
+        }
+        Object.assign(A.state.setup, res.data);
+        d.ok = true;
+        A.ui.fb = null;
+        A.save(); A.render();
+      };
+      A.bindRec(submit);
+      A.on('btnCheckBase', submit);
+    }
+  };
+
+  A.kinds.pred0 = {
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 2, label: 'Predict: What happens when you add mass?' }),
+    task: (pg, d) => {
+      const picked = A.state.prediction;
+      const opts = [
+        { id: 'higher', label: 'Higher — heavier objects have more energy' },
+        { id: 'same',   label: 'The same height — same spring, same jump' },
+        { id: 'lower',  label: 'Lower — the same stored energy must lift more mass' }
+      ];
+      return `${A.title('Predict before you test (ungraded)')}
+        <p class="task-sub">When you tape extra mass onto your Jumpee and compress it the same amount, what will happen to its peak jump height?</p>
+        <div class="opts">${opts.map(o => `<button type="button" class="opt ${picked === o.id ? 'opt-picked' : ''}" data-p0="${o.id}">${o.label}</button>`).join('')}</div>
+        ${picked ? A.note('fb-ok', '<strong>Prediction locked in!</strong> Now let’s collect real data across 4 mass trials to test it.') : ''}
+        ${A.actions(picked ? A.nextBtn('Start Measuring ▶') : '<button type="button" class="btn-primary" disabled>Pick a prediction first</button>')}`;
+    },
+    bindTask: (pg, d) => {
+      document.querySelectorAll('#taskCard [data-p0]').forEach(b => b.addEventListener('click', () => {
+        A.state.prediction = b.dataset.p0;
+        d.ok = true;
+        A.save(); A.renderTask();
+      }));
+    }
+  };
+})();
+
+// === Unit_3/jumpeez_lab/js/app-measure.js ===
+// Jumpeez Pop-Up Energy Lab — Part 2: Measure 4 mass configurations (3 pops averaged per trial).
+(function () {
+  const A = window.JLApp, JL = window.JL, Scene = window.Scene;
+
+  A.kinds.trial = {
+    enter: pg => {
+      const idx = pg.n - 1;
+      const row = A.state.trials[idx];
+      const baseM = idx === 0 && A.state.setup.m0_g ? A.state.setup.m0_g : null;
+      const baseKg = idx === 0 && A.state.setup.m0_kg ? A.state.setup.m0_kg : null;
+      A.rec = {
+        m_g:      row ? JL.fmt(row.m_g) : (baseM !== null ? JL.fmt(baseM) : ''),
+        m_kg:     row ? JL.fmt(row.m_kg, 4) : (baseKg !== null ? JL.fmt(baseKg, 4) : ''),
+        h1_cm:    row ? JL.fmt(row.pops[0]) : '',
+        h2_cm:    row ? JL.fmt(row.pops[1]) : '',
+        h3_cm:    row ? JL.fmt(row.pops[2]) : '',
+        h_avg_cm: row ? JL.fmt(row.h_avg_cm, 1) : '',
+        h_m:      row ? JL.fmt(row.h_m, 3) : ''
+      };
+    },
+    scene: pg => {
+      const idx = pg.n - 1;
+      const row = A.state.trials[idx];
+      const info = JL.HW.TRIALS[idx];
+      return Scene.benchScene({
+        mode: 'jump',
+        masses: idx,
+        h_m: row ? row.h_m : 0,
+        label: `Trial ${pg.n}: ${info.label}`
+      });
+    },
+    task: (pg, d) => {
+      const idx = pg.n - 1;
+      const info = JL.HW.TRIALS[idx];
+      const row = A.state.trials[idx];
+      const done = !!d.ok && !!row;
+      const fields = `<div class="rec-grid">
+        ${A.recInput('m_g',      'Total mass on scale', 'g', idx === 0 ? 'Bare Jumpee' : `Jumpee + ${idx} mass${idx > 1 ? 'es' : ''}`)}
+        ${A.recInput('m_kg',     'Total mass (kg)', 'kg', 'Divide grams by 1,000')}
+        ${A.recInput('h1_cm',    'Pop 1 height', 'cm', 'Read peak on meter stick')}
+        ${A.recInput('h2_cm',    'Pop 2 height', 'cm', 'Read peak on meter stick')}
+        ${A.recInput('h3_cm',    'Pop 3 height', 'cm', 'Read peak on meter stick')}
+        ${A.recInput('h_avg_cm', 'Average height', 'cm', '(Pop 1 + Pop 2 + Pop 3) ÷ 3')}
+        ${A.recInput('h_m',      'Average height (m)', 'm', 'Divide cm by 100')}
+      </div>`;
+      return `${A.title(`Trial ${pg.n} of 4: ${info.label}`)}
+        <p class="task-sub">Weigh the Jumpee, pop it 3 times beside the meter stick, average the 3 peaks, and convert to meters.</p>
+        ${fields}
+        ${done ? A.okNote(`Saved Trial ${pg.n}: m = ${JL.fmt(row.m_kg, 4)} kg, h = ${JL.fmt(row.h_m, 3)} m.`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn() : '<button type="button" class="btn-primary" id="btnCheckTrial">Check & Save Trial</button>')}
+        ${done ? '' : A.hintsHTML(['Average = (Pop 1 + Pop 2 + Pop 3) ÷ 3.', 'Convert grams to kg (÷ 1,000) and cm to meters (÷ 100).'])}`;
+    },
+    bindTask: (pg, d) => {
+      const idx = pg.n - 1;
+      const submit = () => {
+        const prev = A.state.trials.slice(0, idx);
+        const res = JL.auditTrial(A.rec, prev);
+        A.recordTry(`m${pg.n}`, res.ok);
+        if (!res.ok) {
+          A.recordMistake(res.mistake);
+          A.ui.fb = { retry: true, msg: res.msg };
+          return A.renderTask();
+        }
+        A.state.trials[idx] = res.row;
+        d.ok = true;
+        A.ui.fb = null;
+        A.save(); A.render();
+      };
+      A.bindRec(submit);
+      A.on('btnCheckTrial', submit);
+    }
+  };
+})();
+
+// === Unit_3/jumpeez_lab/js/app-graph.js ===
+// Jumpeez Pop-Up Energy Lab — Part 3: PE_g calculation, Graph A (h vs m), Graph B (PE_g & KE vs h), stiffness k, Honors v_0.
+(function () {
+  const A = window.JLApp, JL = window.JL, Scene = window.Scene;
+
+  function bare() { return (A.state.trials && A.state.trials[0]) || { m_kg: 0.01, h_m: 1.2, pe_J: 0.12 }; }
+  function eAvg() { return A.state.graph.eAvg || JL.avgEnergy(A.state.trials) || 0.12; }
+
+  // Step 1: Calculate Peak PE_g for Trial 1 using Desmos
+  function qPE() {
+    const t = bare();
+    const want = JL.peG(t.m_kg, t.h_m);
+    return {
+      ask: `Use the calculator to find your bare Jumpee's peak Gravitational Potential Energy (PE_g) from Trial 1 (m = ${JL.fmt(t.m_kg, 4)} kg, h = ${JL.fmt(t.h_m, 3)} m).`,
+      formula: 'PE_g = m × g × h   (g = 10 m/s²)',
+      sym: 'PE_g', unit: 'J', want, abs: 0.004, rel: 0.04, calc: true, needs: { op: true },
+      hints: [
+        `Type ${JL.fmt(t.m_kg, 4)} × 10 × ${JL.fmt(t.h_m, 3)} in the calculator, then click "Use calculator answer".`,
+        'At the peak, all launch Kinetic Energy (KE) has converted into PE_g!'
+      ],
+      okMsg: `Your bare Jumpee reached PE_g = ${JL.fmt(want, 3)} J — which equals its launch KE and stored PEs!`
+    };
+  }
+  A.kinds.calcPE = {
+    calc: () => (A.d().ok ? null : qPE()),
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 0, h_m: bare().h_m, label: 'Peak Energy: PEg = m · g · h' }),
+    task: (pg, d) => A.qHTML(qPE(), d),
+    bindTask: (pg, d) => {
+      A.on('btnCheck', () => A.checkQ(qPE(), d, 'g_pe', {
+        onOk: () => { A.state.graph.eAvg = JL.avgEnergy(A.state.trials); }
+      }));
+      A.on('btnNew', () => { d.bad = null; A.ui.fb = null; A.render(); });
+    }
+  };
+
+  // Step 2: Choose Graph A axes (Mass m on x-axis, Peak Height h on y-axis)
+  A.kinds.axes = {
+    scene: () => Scene.heightMassGraph({ trials: A.state.trials, plotted: 0 }),
+    task: (pg, d) => {
+      const done = !!d.ok;
+      const opts = [
+        { id: 'mh', label: 'Horizontal (x): Total Mass m (kg)   |   Vertical (y): Peak Height h (m)' },
+        { id: 'hm', label: 'Horizontal (x): Peak Height h (m)   |   Vertical (y): Total Mass m (kg)' },
+        { id: 'tp', label: 'Horizontal (x): Trial Number   |   Vertical (y): Pop 1 Height (cm)' }
+      ];
+      return `${A.title('Set up Graph A: Which variable goes on each axis?')}
+        <p class="task-sub">You changed the <strong>Total Mass (m)</strong> on purpose (independent variable) and measured the resulting <strong>Peak Height (h)</strong> (dependent variable).</p>
+        <div class="opts">${opts.map(o => `<button type="button" class="opt ${d.pick === o.id ? 'opt-picked' : ''}" data-ax="${o.id}" ${done ? 'disabled' : ''}>${o.label}</button>`).join('')}</div>
+        ${done ? A.okNote('Independent variable (Mass m) goes on the x-axis; dependent variable (Peak Height h) goes on the y-axis!') : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn() : '')}`;
+    },
+    bindTask: (pg, d) => {
+      document.querySelectorAll('#taskCard [data-ax]').forEach(b => b.addEventListener('click', () => {
+        d.pick = b.dataset.ax;
+        const ok = b.dataset.ax === 'mh';
+        A.recordTry('g_axes', ok);
+        if (ok) { d.ok = true; A.ui.fb = null; A.save(); A.render(); }
+        else { A.recordMistake('axes_swap'); A.ui.fb = { retry: true, msg: 'Remember: the variable YOU changed (Total Mass m) goes on the horizontal x-axis.' }; A.renderTask(); }
+      }));
+    }
+  };
+
+  // Steps 3-6: Click-to-plot each of the 4 measured (m, h) trials on Graph A
+  A.kinds.plot = {
+    scene: (pg, d) => {
+      const n = pg.n;
+      const t = A.state.trials[n - 1] || bare();
+      return Scene.heightMassGraph({
+        trials: A.state.trials,
+        plotted: d.ok ? Math.max(A.state.graph.plotted || 0, n) : n - 1,
+        showCurve: d.ok && n === 4,
+        eAvg: eAvg(),
+        clickPrompt: d.ok ? '' : `Click on the graph to plot (${JL.fmt(t.m_kg, 4)} kg, ${JL.fmt(t.h_m, 2)} m)`
+      });
+    },
+    task: (pg, d) => {
+      const n = pg.n, t = A.state.trials[n - 1] || bare();
+      const done = !!d.ok;
+      return `${A.title(`Plot Trial ${n} (${JL.HW.TRIALS[n - 1].short}) on Graph A`)}
+        <p class="task-sub">Find <strong>m = ${JL.fmt(t.m_kg, 4)} kg</strong> on the horizontal axis and <strong>h = ${JL.fmt(t.h_m, 3)} m</strong> on the vertical axis, then click the graph to place your point.</p>
+        ${done ? A.okNote(`Plotted (${JL.fmt(t.m_kg, 4)} kg, ${JL.fmt(t.h_m, 3)} m)!`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn() : '')}`;
+    },
+    bindStage: (pg, d) => {
+      if (d.ok) return;
+      A.onStageClick(pt => {
+        const svg = document.querySelector('#stage svg');
+        const maxM = Number(svg.dataset.maxm), maxH = Number(svg.dataset.maxh);
+        const got = Scene.mapClickToHM(pt, maxM, maxH);
+        const t = A.state.trials[pg.n - 1] || bare();
+        const ok = Math.abs(got.m - t.m_kg) <= maxM * 0.08 && Math.abs(got.h - t.h_m) <= maxH * 0.08;
+        A.recordTry(`g_p${pg.n}`, ok);
+        if (ok) {
+          d.ok = true;
+          A.state.graph.plotted = Math.max(A.state.graph.plotted || 0, pg.n);
+          A.ui.fb = null;
+          A.save(); A.render();
+        } else {
+          A.recordMistake('plot_miss');
+          A.ui.fb = { retry: true, msg: `You clicked near (${JL.fmt(Math.max(0, got.m), 3)} kg, ${JL.fmt(Math.max(0, got.h), 2)} m). Aim closer to (${JL.fmt(t.m_kg, 3)} kg, ${JL.fmt(t.h_m, 2)} m).` };
+          A.renderTask();
+        }
+      });
+    }
+  };
+
+  // Step 7: Interpret Graph A (Inverse relationship & constant energy)
+  A.kinds.pattern = {
+    scene: () => Scene.heightMassGraph({ trials: A.state.trials, plotted: 4, showCurve: true, eAvg: eAvg() }),
+    task: (pg, d) => {
+      const done = !!d.ok;
+      const opts = [
+        { id: 'inv',  label: 'Peak height drops as mass increases, while total energy (PE_g = m · g · h) stays nearly constant.' },
+        { id: 'lin',  label: 'Peak height increases linearly as you add more mass.' },
+        { id: 'flat', label: 'Peak height stays flat no matter how much mass you add.' }
+      ];
+      return `${A.title('Interpret Graph A: What does your curve show?')}
+        <p class="task-sub">Compare your 4 plotted points and your <strong>PE_g (J)</strong> row in the data table below.</p>
+        <div class="opts">${opts.map(o => `<button type="button" class="opt ${d.pick === o.id ? 'opt-picked' : ''}" data-pat="${o.id}" ${done ? 'disabled' : ''}>${o.label}</button>`).join('')}</div>
+        ${done ? A.okNote(`Exactly! Your Jumpee stores nearly the same elastic energy (avg ${JL.fmt(eAvg(), 3)} J) every launch, so doubling mass cuts height in half!`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn() : '')}`;
+    },
+    bindTask: (pg, d) => {
+      document.querySelectorAll('#taskCard [data-pat]').forEach(b => b.addEventListener('click', () => {
+        d.pick = b.dataset.pat;
+        const ok = b.dataset.pat === 'inv';
+        A.recordTry('g_pat', ok);
+        if (ok) { d.ok = true; A.ui.fb = null; A.save(); A.render(); }
+        else { A.recordMistake('pattern_miss'); A.ui.fb = { retry: true, msg: 'Look at your plotted curve from left to right: as mass m gets bigger, does h go up, stay flat, or curve down?' }; A.renderTask(); }
+      }));
+    }
+  };
+
+  // Step 8: Graph B — Click the crossing point where PE_g = KE
+  A.kinds.crossing = {
+    scene: (pg, d) => Scene.energyCrossingGraph({
+      E: bare().pe_J,
+      hMax: bare().h_m,
+      showCross: !!d.ok,
+      clickPrompt: d.ok ? '' : 'Click the exact point where PEg and KE are EQUAL!'
+    }),
+    task: (pg, d) => {
+      const done = !!d.ok, b = bare();
+      return `${A.title('Graph B: PE_g & KE vs. Height (Your Bare Jumpee)')}
+        <p class="task-sub">As your Jumpee rises from h = 0 m to h = ${JL.fmt(b.h_m, 2)} m, <strong>KE</strong> (blue) turns into <strong>PE_g</strong> (purple) while total energy stays ${JL.fmt(b.pe_J, 3)} J.<br><strong>Click the crossing point on the graph where PE_g = KE.</strong></p>
+        ${done ? A.okNote(`At halfway up (h = ${JL.fmt(b.h_m / 2, 2)} m), PE_g and KE are equal (${JL.fmt(b.pe_J / 2, 3)} J each)!`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn() : '')}`;
+    },
+    bindStage: (pg, d) => {
+      if (d.ok) return;
+      A.onStageClick(pt => {
+        const b = bare();
+        const got = Scene.mapClickToEK(pt, b.h_m, b.pe_J);
+        const ok = Math.abs(got.h - b.h_m / 2) <= b.h_m * 0.12 && Math.abs(got.e - b.pe_J / 2) <= b.pe_J * 0.12;
+        A.recordTry('g_cross', ok);
+        if (ok) { d.ok = true; A.state.graph.crossOk = true; A.ui.fb = null; A.save(); A.render(); }
+        else { A.recordMistake('cross_miss'); A.ui.fb = { retry: true, msg: 'Click right where the rising purple PE_g line crosses the falling blue KE line (halfway up!).' }; A.renderTask(); }
+      });
+    }
+  };
+
+  // Step 9: Read/Calculate KE at quarter-height (h = 0.25 * h_max)
+  function qMid() {
+    const b = bare();
+    const qH = Number((b.h_m * 0.25).toFixed(2));
+    const peAt = b.m_kg * JL.G * qH;
+    const keAt = Math.max(0, b.pe_J - peAt);
+    return {
+      ask: `Look at the orange dashed line at h = ${JL.fmt(qH, 2)} m on Graph B. What is your Jumpee's Kinetic Energy (KE) at that height?`,
+      formula: A.tier === 'conceptual' ? 'Read the blue KE line at the orange dashed line' : 'KE = E_total − PE_g   (at h = ' + JL.fmt(qH, 2) + ' m)',
+      sym: 'KE', unit: 'J', want: keAt, abs: 0.008, rel: 0.08,
+      calc: A.tier !== 'conceptual',
+      needs: { op: true },
+      hints: [
+        `Total energy is ${JL.fmt(b.pe_J, 3)} J. At ¼ of the max height, PE_g is ¼ of E_total (${JL.fmt(peAt, 3)} J).`,
+        `Subtract: KE = ${JL.fmt(b.pe_J, 3)} − ${JL.fmt(peAt, 3)} = ${JL.fmt(keAt, 3)} J.`
+      ],
+      okMsg: `At h = ${JL.fmt(qH, 2)} m, 75% of the energy is still KE (${JL.fmt(keAt, 3)} J) and 25% is PE_g (${JL.fmt(peAt, 3)} J)!`
+    };
+  }
+  A.kinds.midRead = {
+    calc: () => (A.d().ok || A.tier === 'conceptual' ? null : qMid()),
+    scene: () => Scene.energyCrossingGraph({ E: bare().pe_J, hMax: bare().h_m, showCross: false, queryH: Number((bare().h_m * 0.25).toFixed(2)) }),
+    task: (pg, d) => A.qHTML(qMid(), d),
+    bindTask: (pg, d) => {
+      A.on('btnCheck', () => A.checkQ(qMid(), d, 'g_mid'));
+      A.on('btnNew', () => { d.bad = null; A.ui.fb = null; A.render(); });
+    }
+  };
+
+  // Step 10 (CP & Honors): Effective spring constant k = 2 · PE_s ÷ x²
+  function qK() {
+    const E = eAvg(), x = A.state.setup.x_m || 0.05;
+    const want = JL.springK(E, x);
+    return {
+      ask: `Because PE_s (stored in the compressed mesh) = E_total (${JL.fmt(E, 3)} J) and compression x = ${JL.fmt(x, 3)} m, find your Jumpee's effective spring constant k.`,
+      formula: 'k = (2 × PE_s) ÷ x²',
+      sym: 'k', unit: 'N/m', want, abs: 2, rel: 0.06, calc: true, needs: { op: true },
+      hints: [
+        `Use your average energy PE_s = ${JL.fmt(E, 3)} J and compression x = ${JL.fmt(x, 3)} m.`,
+        `In Desmos, type (2 * ${JL.fmt(E, 3)}) / (${JL.fmt(x, 3)})^2.`
+      ],
+      okMsg: `Your Jumpee's mesh acts like a spring with stiffness k ≈ ${JL.fmt(want, 1)} N/m!`
+    };
+  }
+  A.kinds.calcK = {
+    calc: () => (A.d().ok ? null : qK()),
+    scene: () => Scene.benchScene({ mode: 'compress', L0: A.state.setup.L0_cm || 9, Lc: A.state.setup.Lc_cm || 4 }),
+    task: (pg, d) => A.qHTML(qK(), d),
+    bindTask: (pg, d) => {
+      A.on('btnCheck', () => A.checkQ(qK(), d, 'g_k', { onOk: v => { A.state.graph.k = v; } }));
+      A.on('btnNew', () => { d.bad = null; A.ui.fb = null; A.render(); });
+    }
+  };
+
+  // Step 11 (Honors only): Launch speed v_0 = √(2 · g · h)
+  function qV0() {
+    const b = bare();
+    const want = JL.launchSpeed(b.h_m);
+    return {
+      ask: `Honors: Using KE = PE_g (½ m v_0² = m g h), calculate your bare Jumpee's launch speed v_0 from its peak height h = ${JL.fmt(b.h_m, 3)} m.`,
+      formula: 'v_0 = √(2 × g × h)   (g = 10 m/s²)',
+      sym: 'v_0', unit: 'm/s', want, abs: 0.08, rel: 0.05, calc: true, needs: { op: true, sqrt: true },
+      hints: [
+        'Mass cancels out of ½ m v_0² = m g h, leaving v_0 = √(2 × g × h).',
+        `In Desmos, type √(2 × 10 × ${JL.fmt(b.h_m, 3)}).`
+      ],
+      okMsg: `Your bare Jumpee leaves the desk at v_0 ≈ ${JL.fmt(want, 2)} m/s!`
+    };
+  }
+  A.kinds.calcV0 = {
+    calc: () => (A.d().ok ? null : qV0()),
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 0, h_m: bare().h_m, label: 'Honors: Launch Speed v₀ = √(2gh)' }),
+    task: (pg, d) => A.qHTML(qV0(), d),
+    bindTask: (pg, d) => {
+      A.on('btnCheck', () => A.checkQ(qV0(), d, 'g_v0', { onOk: v => { A.state.graph.v0 = v; } }));
+      A.on('btnNew', () => { d.bad = null; A.ui.fb = null; A.render(); });
+    }
+  };
+})();
+
+// === Unit_3/jumpeez_lab/js/app-predict.js ===
+// Jumpeez Pop-Up Energy Lab — Part 4: Predict & Test Showdown (mystery mass prediction locked in BEFORE launching).
+(function () {
+  const A = window.JLApp, JL = window.JL, Scene = window.Scene;
+  const eAvg = () => A.state.graph.eAvg || JL.avgEnergy(A.state.trials) || 0.12;
+
+  // Step 1: Weigh the mystery added-mass combo (without launching yet!)
+  A.kinds.predMass = {
+    enter: () => {
+      const t = A.state.test || {};
+      A.rec = {
+        m_g:  t.m_g  !== null && t.m_g  !== undefined ? JL.fmt(t.m_g) : '',
+        m_kg: t.m_kg !== null && t.m_kg !== undefined ? JL.fmt(t.m_kg, 4) : ''
+      };
+    },
+    scene: () => Scene.heightMassGraph({ trials: A.state.trials, plotted: 4, showCurve: true, eAvg: eAvg() }),
+    task: (pg, d) => {
+      const done = !!d.ok && !!A.state.test.m_kg;
+      return `${A.title('Showdown Setup: Weigh your mystery mass combo')}
+        <p class="task-sub">Tape a <strong>new mass combo</strong> onto your Jumpee (different from Trials 1–4). <strong>Do NOT launch it yet!</strong> Weigh it on the scale and convert to kilograms.</p>
+        <div class="rec-grid">
+          ${A.recInput('m_g',  'Mystery total mass', 'g', 'Read digital scale')}
+          ${A.recInput('m_kg', 'Mystery total mass (kg)', 'kg', 'Divide grams by 1,000')}
+        </div>
+        ${done ? A.okNote(`Mystery mass recorded: m_test = ${JL.fmt(A.state.test.m_kg, 4)} kg. Now predict how high it will jump before launching!`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn() : '<button type="button" class="btn-primary" id="btnCheckPM">Save Mystery Mass</button>')}
+        ${done ? '' : A.hintsHTML(['Divide grams by 1,000 to convert to kg (example: 30 g = 0.030 kg).'])}`;
+    },
+    bindTask: (pg, d) => {
+      const submit = () => {
+        const mg = JL.parseNum(A.rec.m_g), mkg = JL.parseNum(A.rec.m_kg);
+        if (mg === null || mkg === null) { A.ui.fb = { retry: true, msg: 'Enter both grams and kilograms first.' }; return A.renderTask(); }
+        if (mg < JL.HW.MASS_MIN_G || mg > JL.HW.MASS_MAX_G) { A.ui.fb = { retry: true, msg: `Mass (${JL.fmt(mg)} g) is outside expected lab range.` }; return A.renderTask(); }
+        if (JL.close(mkg, mg, 0.05, 0.1) && mg >= 1) { A.recordMistake('g_not_kg'); A.ui.fb = { retry: true, msg: 'Divide grams by 1,000 for kilograms!' }; return A.renderTask(); }
+        if (!JL.close(mkg, mg / 1000, 0.03, 0.0005)) { A.recordMistake('g_to_kg'); A.ui.fb = { retry: true, msg: `Check your g → kg conversion: ${JL.fmt(mg)} ÷ 1,000.` }; return A.renderTask(); }
+        A.state.test.m_g = Number(mg.toFixed(2));
+        A.state.test.m_kg = Number(mkg.toFixed(4));
+        d.ok = true; A.ui.fb = null; A.save(); A.render();
+      };
+      A.bindRec(submit);
+      A.on('btnCheckPM', submit);
+    }
+  };
+
+  // Step 2: Calculate & lock in predicted peak height BEFORE launching
+  function qPred() {
+    const E = eAvg();
+    const m = A.state.test.m_kg || 0.03;
+    const want = JL.predictHeight(E, m);
+    return {
+      ask: `Predict your mystery Jumpee's peak height BEFORE launching! Use your average energy (E_total = ${JL.fmt(E, 3)} J) and m_test = ${JL.fmt(m, 4)} kg.`,
+      formula: A.tier === 'conceptual'
+        ? `Read h from Graph A at m = ${JL.fmt(m, 4)} kg, or use h = E_total ÷ (m × 10)`
+        : 'h_predicted = E_total ÷ (m_test × g)   (g = 10 m/s²)',
+      sym: 'h_pred', unit: 'm', want, abs: 0.025, rel: 0.06,
+      calc: A.tier !== 'conceptual', needs: { op: true },
+      hints: [
+        `First multiply m_test × g = ${JL.fmt(m, 4)} × 10 = ${JL.fmt(m * 10, 4)} N.`,
+        `Then divide: ${JL.fmt(E, 3)} ÷ (${JL.fmt(m, 4)} × 10) = ${JL.fmt(want, 2)} m.`
+      ],
+      okMsg: `Prediction locked in: h_pred = ${JL.fmt(want, 2)} m! Share your prediction in class discussion before you launch.`
+    };
+  }
+  A.kinds.predHeight = {
+    calc: () => (A.d().ok || A.tier === 'conceptual' ? null : qPred()),
+    scene: () => {
+      const m = A.state.test.m_kg || 0.03;
+      return Scene.heightMassGraph({
+        trials: A.state.trials, plotted: 4, showCurve: true, eAvg: eAvg(),
+        testPt: A.d().ok ? { m, h_pred: A.state.test.h_pred_m } : null
+      });
+    },
+    task: (pg, d) => A.qHTML(qPred(), d, { next: A.nextBtn('Launch Live & Test ▶') }),
+    bindTask: (pg, d) => {
+      A.on('btnCheck', () => A.checkQ(qPred(), d, 'p_calc', {
+        onOk: v => { A.state.test.h_pred_m = Number(v.toFixed(3)); }
+      }));
+      A.on('btnNew', () => { d.bad = null; A.ui.fb = null; A.render(); });
+    }
+  };
+
+  // Step 3: Launch live 3 times, record h_actual, see Predicted vs Actual & % diff
+  A.kinds.testLaunch = {
+    enter: () => {
+      const t = A.state.test || {};
+      A.rec = {
+        h_cm: t.h_actual_m ? JL.fmt(t.h_actual_m * 100, 1) : '',
+        h_m:  t.h_actual_m ? JL.fmt(t.h_actual_m, 3) : ''
+      };
+    },
+    scene: () => Scene.benchScene({
+      mode: 'jump', masses: 3,
+      h_pred: A.state.test.h_pred_m || 0.4,
+      h_m: A.state.test.h_actual_m || 0,
+      label: 'Live Test: Predicted vs. Actual Peak Height'
+    }),
+    task: (pg, d) => {
+      const t = A.state.test;
+      const done = !!d.ok && !!t.h_actual_m;
+      const errTxt = done ? `Predicted: <strong>${JL.fmt(t.h_pred_m, 2)} m</strong> · Actual: <strong>${JL.fmt(t.h_actual_m, 2)} m</strong> · Difference: <strong>${JL.fmt(t.pctErr, 1)}%</strong>` : '';
+      return `${A.title('Launch live and compare with your prediction!')}
+        <p class="task-sub">Pop your mystery Jumpee 3 times beside the meter stick, average the height, and enter your actual result below.</p>
+        <div class="rec-grid">
+          ${A.recInput('h_cm', 'Actual average height', 'cm', 'Average of 3 pops')}
+          ${A.recInput('h_m',  'Actual average height (m)', 'm', 'Divide cm by 100')}
+        </div>
+        ${done ? A.okNote(`${errTxt}<br>Notice how close energy conservation got! Small differences come from air drag, sound, and mesh friction.`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn('Finish Predict & Test ▶') : '<button type="button" class="btn-primary" id="btnCheckTest">Record Live Result</button>')}
+        ${done ? '' : A.hintsHTML(['Divide your average height in cm by 100 to convert to meters.'])}`;
+    },
+    bindTask: (pg, d) => {
+      const submit = () => {
+        const hcm = JL.parseNum(A.rec.h_cm), hm = JL.parseNum(A.rec.h_m);
+        if (hcm === null || hm === null) { A.ui.fb = { retry: true, msg: 'Enter both cm and meters first.' }; return A.renderTask(); }
+        if (hcm < JL.HW.HEIGHT_MIN_CM || hcm > JL.HW.HEIGHT_MAX_CM) { A.ui.fb = { retry: true, msg: `Height (${JL.fmt(hcm)} cm) looks outside meter-stick range.` }; return A.renderTask(); }
+        if (JL.close(hm, hcm, 0.05, 0.1) && hcm >= 4) { A.recordMistake('cm_not_m'); A.ui.fb = { retry: true, msg: 'Divide cm by 100 to get meters!' }; return A.renderTask(); }
+        if (!JL.close(hm, hcm / 100, 0.03, 0.01)) { A.recordMistake('cm_to_m'); A.ui.fb = { retry: true, msg: `Check cm → m: ${JL.fmt(hcm)} ÷ 100.` }; return A.renderTask(); }
+        A.state.test.h_actual_m = Number(hm.toFixed(3));
+        A.state.test.pctErr = Number(JL.pctDiff(A.state.test.h_pred_m || hm, hm).toFixed(1));
+        d.ok = true; A.ui.fb = null; A.save(); A.render();
+      };
+      A.bindRec(submit);
+      A.on('btnCheckTest', submit);
+    }
+  };
+})();
+
+// === Unit_3/jumpeez_lab/js/app-quiz.js ===
+// Jumpeez Pop-Up Energy Lab — Part 5: Mastery Check (5 fresh situations, no right/wrong until finish) & Certificate.
+(function () {
+  const A = window.JLApp, { $ } = A, JL = window.JL, Scene = window.Scene, Lesson = window.Lesson;
+  const Q = () => A.state.quiz;
+  const cur = () => Q().cur;
+  const item = () => cur().items[cur().i];
+  const ans = () => cur().answers[cur().i] || {};
+  const isNum = it => it.type === 'calc' || it.type === 'graph';
+
+  A.certStatus = () => {
+    const missing = Lesson.PARTS.filter(p => p.weight > 0 && !A.state.parts[p.id].done);
+    const best = Q().best || 0;
+    return { ready: !missing.length && Q().attempts.length > 0 && best >= A.CERT_PERCENT, missing, best };
+  };
+  A.updateCert = () => {
+    const p = A.profile;
+    if ((p.guest && !p.preview) || !A.certStatus().ready) return;
+    const id = p.preview ? 'SAMPLE' : (A.cloud && A.cloud.studentId) || 'TEACHER';
+    const code = window.Certificate.code(id, Q().best);
+    if (A.state.cert && A.state.cert.code === code) return;
+    A.state.cert = { code, at: (A.state.cert && A.state.cert.at) || Date.now() };
+  };
+  const certHTML = () => {
+    const c = A.certStatus();
+    if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
+    if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
+    const need = c.missing.length ? `finish ${c.missing.map(p => p.name).join(', ')} and ` : '';
+    return `<div class="cert-box cert-wait">🎓 <strong>Earn your certificate:</strong> ${need}score ${A.CERT_PERCENT}% or higher on the Mastery Check. Your best so far is <span class="nowrap">${c.best}%</span>.</div>`;
+  };
+  A.downloadCertificate = async btn => {
+    A.updateCert();
+    if (!A.state.cert) return;
+    const label = btn.textContent, p = A.profile;
+    btn.disabled = true; btn.textContent = 'Making your certificate…';
+    try {
+      await window.Certificate.download({
+        name: p.preview ? 'Sample Student' : p.name, sample: !!p.preview, best: Q().best, honors: A.tier === 'honors',
+        period: p.teacher ? 'Teacher' : (p.period !== null && p.period !== undefined) ? `Period ${p.period}` : '',
+        earned: A.state.cert.at, code: A.state.cert.code
+      });
+      btn.textContent = label;
+    } catch (e) { console.error('Certificate failed:', e); btn.textContent = 'It did not download. Try again'; }
+    btn.disabled = false;
+    A.save(true);
+  };
+
+  A.quizScene = () => {
+    if (!cur()) return Scene.energyCrossingGraph({ E: (A.state.trials[0] && A.state.trials[0].pe_J) || 0.12, hMax: (A.state.trials[0] && A.state.trials[0].h_m) || 1.2, showCross: true });
+    const it = item();
+    if (it.type === 'graph') return Scene.energyCrossingGraph({ E: it.E, hMax: it.hMax, showCross: false, queryH: it.queryH, title: `Mastery Check · Total Energy = ${it.E} J` });
+    return Scene.quizProblem(it);
+  };
+  A.quizCtl = () => '';
+  A.quizBindStage = () => {};
+
+  A.quizEnter = () => {
+    if (A.state.current === 'quiz' && cur() && isNum(item())) {
+      A.ui.draft = ans().value || '';
+      A.ui.work = ans().work || null;
+    }
+  };
+  function load() { A.enter(); A.save(); A.render(); }
+  function start() {
+    if (A.left(Q().lockUntil)) return;
+    const items = JL.buildQuiz(A.tier);
+    Q().cur = { items, answers: items.map(() => null), i: 0, startedAt: Date.now() };
+    load();
+  }
+  A.quizDraft = () => {
+    if (cur() && isNum(item())) {
+      cur().answers[cur().i] = { value: A.ui.draft, work: A.ui.work || null };
+      A.save();
+    }
+  };
+  A.quizCalc = () => (A.state.current === 'quiz' && cur() && isNum(item()) ? (q => (q.calc ? q : null))(JL.quizQuestion(item())) : null);
+  A.quizBack = () => { if (cur() && cur().i > 0) { cur().i--; return load(); } A.openPart('predict'); };
+
+  function next() {
+    const it = item(), a = ans();
+    const empty = it.type === 'choice' ? !a.choice : JL.parseNum(a.value) === null;
+    if (empty) { $('quizMsg').textContent = it.type === 'choice' ? 'Pick an answer first.' : 'Enter an answer first.'; return; }
+    if (cur().i + 1 < cur().items.length) { cur().i++; return load(); }
+    finish();
+  }
+  function finish() {
+    const c = cur(), g = JL.gradeQuiz(c.items, c.answers);
+    g.mistakes.forEach(A.recordMistake);
+    g.results.forEach((r, i) => A.recordTry(`quiz${Q().attempts.length + 1}_${i + 1}`, r.ok));
+    Q().attempts.push({ pct: g.percent, score: g.score, total: g.total, at: Date.now(), secs: c.startedAt ? Math.round((Date.now() - c.startedAt) / 1000) : null, skills: g.skills });
+    Q().best = Math.max(Q().best || 0, g.percent);
+    Q().last = { items: c.items, answers: c.answers };
+    Q().cur = null;
+    Q().lockUntil = g.score < g.total ? A.wait(8 * (g.total - g.score)) : 0;
+    A.updateCert();
+    A.fresh(); A.save(true); A.render();
+  }
+
+  function questionHTML() {
+    const c = cur(), it = item(), last = c.i + 1 === c.items.length;
+    const top = A.top(`Mastery Check · Question ${c.i + 1} of ${c.items.length}`);
+    const actions = `<p id="quizMsg" class="quiz-msg" role="alert"></p>${A.actions(`<button type="button" class="btn-primary" id="btnQuizNext">${last ? 'Finish' : 'Next ▶'}</button>`)}`;
+    const q = JL.quizQuestion(it);
+    if (it.type === 'choice') {
+      const picked = ans().choice;
+      const opts = q.options.map(o => `<button type="button" class="opt ${picked === o.id ? 'opt-picked' : ''}" data-qopt="${o.id}">${o.label}</button>`).join('');
+      return top + A.title(q.ask) + `<div class="opts">${opts}</div>` + actions;
+    }
+    const box = q.formula ? `<p class="formula-box"><span class="formula">${q.formula}</span>${q.note ? `<span class="formula-sub">${q.note}</span>` : ''}</p>` : '';
+    return top + A.title(q.ask) + box + A.answerBox(q, false, A.ui.draft) + A.fbHTML() + actions;
+  }
+
+  function resultsHTML() {
+    const q = Q(), last = q.attempts[q.attempts.length - 1], s = A.scoreState(A.state);
+    const g = q.last ? JL.gradeQuiz(q.last.items, q.last.answers) : null;
+    const right = g ? g.results.filter(r => r.ok).map(r => JL.QUIZ_SKILLS[r.skill]) : [];
+    const misses = g ? g.results.filter(r => !r.ok).map(r => `<li><strong>${JL.QUIZ_SKILLS[r.skill]}.</strong> ${r.msg}</li>`).join('') : '';
+    return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
+      <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
+      <p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>
+      ${certHTML()}
+      <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
+      ${misses ? `<p><strong>Read these before you try again:</strong></p><ul class="misses">${misses}</ul>` : ''}</div>
+      ${A.actions(A.btn('btnStartQuiz', 'Retake with new situations ▶', A.certStatus().ready ? 'btn-secondary' : 'btn-primary', q.lockUntil))}`;
+  }
+
+  const introHTML = () => `${A.top('Mastery Check')}<h2 class="task-title">Mastery Check</h2>
+    <div class="task-body" id="readable">
+      <p><strong>5 new situations.</strong> You will read a PE_g &amp; KE graph, calculate mid-flight energy, predict mass scaling, recall PE_s = ½ · k · x², and explain real-world energy losses.</p>
+      <p>You will not see right or wrong until the end. You can go back and change an answer before you finish.</p>
+      <p>You can retake it with new situations. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
+    </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
+
+  A.quizTask = () => {
+    $('taskCard').innerHTML = window.subHTML(cur() ? questionHTML() : Q().attempts.length ? resultsHTML() : introHTML());
+    A.bindCommon();
+    A.on('btnStartQuiz', start);
+    A.on('btnQuizNext', next);
+    document.querySelectorAll('#taskCard [data-qopt]').forEach(b => b.addEventListener('click', () => {
+      cur().answers[cur().i] = { choice: b.dataset.qopt };
+      A.save(); A.renderTask();
+    }));
+    document.querySelectorAll('#taskCard [data-cert]').forEach(b => b.addEventListener('click', () => A.downloadCertificate(b)));
+  };
+})();
+
+// === Unit_3/jumpeez_lab/js/app.js ===
+// Jumpeez Pop-Up Energy Lab — Desmos calculator, theme/projector toggles, and app startup.
+(function () {
+  const A = window.JLApp, { $ } = A, JL = window.JL;
+  let desmos = null;
+
+  function toggleCalc(open) {
+    $('calcPanel').hidden = !open;
+    document.body.classList.toggle('calc-open', open);
+    if (!open || !window.Desmos) return;
+    if (!desmos) {
+      try {
+        desmos = window.Desmos.ScientificCalculator($('calcHost'), {
+          degreeMode: true,
+          invertedColors: document.documentElement.classList.contains('theme-dark')
+        });
+      } catch (e) { $('calcHost').innerHTML = '<p class="calc-missing">The calculator did not load.</p>'; }
+    }
+    requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
+  }
+  window.addEventListener('resize', () => { if (desmos && desmos.resize) desmos.resize(); });
+  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
+  A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
+
+  function calcQuestion() {
+    if (A.state.current === 'quiz') return A.quizCalc();
+    const pg = A.page(), k = A.kind();
+    return pg && k && k.calc ? k.calc(pg, A.d()) : null;
+  }
+  A.syncCalc = () => toggleCalc(!!(calcQuestion() && window.Desmos));
+
+  function grabAnswer() {
+    const q = calcQuestion();
+    if (!q || !desmos) return;
+    const work = window.Engine.readCalculator(desmos.getState());
+    if (work.empty) return sayCalc('Type your calculation into the calculator first.');
+    if (work.unreadable) return sayCalc('The calculator line is not finished. Check it, or press "clear all" and type it again.');
+    const problem = JL.workProblem(work, q.needs || {});
+    if (problem) return sayCalc(problem);
+    sayCalc('');
+    A.ui.draft = String(Number(work.value.toFixed(3)));
+    A.ui.work = work.latex;
+    if (A.ui.fb && A.ui.fb.retry) A.ui.fb = null;
+    if (A.quizDraft) A.quizDraft();
+    A.renderTask();
+  }
+
+  function bindCalcDrag() {
+    const panel = $('calcPanel'), head = $('calcHead');
+    let grab = null;
+    head.addEventListener('pointerdown', e => {
+      const r = panel.getBoundingClientRect();
+      grab = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      head.setPointerCapture(e.pointerId);
+    });
+    head.addEventListener('pointermove', e => {
+      if (!grab) return;
+      const r = panel.getBoundingClientRect();
+      panel.style.left = `${Math.max(0, Math.min(innerWidth - r.width, e.clientX - grab.dx))}px`;
+      panel.style.top = `${Math.max(0, Math.min(innerHeight - r.height, e.clientY - grab.dy))}px`;
+      panel.style.right = 'auto';
+      panel.style.bottom = 'auto';
+    });
+    head.addEventListener('pointerup', () => { grab = null; });
+  }
+
+  function applyThemeFromStorage() {
+    const root = document.documentElement, meta = document.querySelector('meta[name="color-scheme"]');
+    let theme = null, proj = false;
+    try { theme = localStorage.getItem('jl_theme'); proj = localStorage.getItem('jl_projector') === 'on'; } catch (e) { /* ignore */ }
+    root.classList.toggle('projector', proj);
+    root.classList.toggle('theme-dark', !proj && theme === 'dark');
+    if (meta) meta.content = proj ? 'light' : (theme === 'dark' ? 'dark' : theme === 'light' ? 'light' : 'light dark');
+    if (desmos && desmos.updateSettings) desmos.updateSettings({ invertedColors: root.classList.contains('theme-dark') });
+  }
+
+  function bindTools() {
+    const root = document.documentElement, meta = document.querySelector('meta[name="color-scheme"]');
+    const store = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
+    const show = () => {
+      if (window.flFit) window.flFit();
+      $('btn-theme-toggle').textContent = root.classList.contains('theme-dark') ? '☀️ Light' : '🌙 Dark';
+      $('btn-projector-mode').classList.toggle('btn-on', root.classList.contains('projector'));
+    };
+    $('btn-theme-toggle').addEventListener('click', () => {
+      root.classList.remove('projector');
+      const isDark = root.classList.toggle('theme-dark');
+      store('jl_projector', 'off');
+      store('jl_theme', isDark ? 'dark' : 'light');
+      if (meta) meta.content = isDark ? 'dark' : 'light';
+      if (desmos && desmos.updateSettings) desmos.updateSettings({ invertedColors: isDark });
+      show();
+    });
+    $('btn-projector-mode').addEventListener('click', () => {
+      const on = !root.classList.contains('projector');
+      root.classList.toggle('projector', on);
+      if (on) { root.classList.remove('theme-dark'); if (meta) meta.content = 'light'; }
+      else applyThemeFromStorage();
+      store('jl_projector', on ? 'on' : 'off');
+      if (desmos && desmos.updateSettings) desmos.updateSettings({ invertedColors: root.classList.contains('theme-dark') });
+      show();
+    });
+    window.addEventListener('storage', e => {
+      if (e.key === 'jl_theme' || e.key === 'jl_projector') { applyThemeFromStorage(); show(); }
+    });
+    show();
+  }
+
+  function start(s, c, prof) {
+    A.state = s; A.cloud = c; A.profile = prof; A.tier = prof.tier;
+    if (s.tier !== A.tier) {
+      const keep = s.bestPoints || 0;
+      Object.keys(s).forEach(k => delete s[k]);
+      Object.assign(s, A.newState(), { tier: A.tier, bestPoints: keep });
+    }
+    if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'setup';
+    $('btnUseCalc').addEventListener('click', grabAnswer);
+    $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
+    bindCalcDrag();
+    bindTools();
+    if (prof.teacher || prof.preview) {
+      $('viewWrap').hidden = false;
+      $('viewSelect').value = prof.previewView || 'teacher';
+      $('viewSelect').addEventListener('change', e => { location.search = e.target.value === 'teacher' ? '' : `?preview&view=${e.target.value}`; });
+      const btnSample = $('btnSampleData');
+      if (btnSample) {
+        btnSample.hidden = false;
+        btnSample.addEventListener('click', () => {
+          A.fillSampleData({ force: true, markMeasureDone: true, plotAll: true });
+          A.state.current = 'graph';
+          A.state.parts.graph.i = 6;
+          A.state.parts.graph.far = Math.max(A.state.parts.graph.far || 0, 6);
+          A.enter(); A.save(); A.render();
+        });
+      }
+    }
+    if (prof.teacher) $('btnMonitor').hidden = false;
+    A.enter();
+    A.render();
+  }
+
+  window.JumpeezLab = { start, newState: A.newState, validState: A.validState, scoreState: A.scoreState, debug: () => ({ app: A, desmos }) };
+})();
+
+// === Unit_3/jumpeez_lab/js/auth.js ===
+// Jumpeez Pop-Up Energy Lab — Google Sign-In gate, roster lookup, and Firestore progress + score sync.
+// Path: student_results/unit3_day14_jumpeez_lab/students/{studentId}
+const ASSIGNMENT_ID = 'unit3_day14_jumpeez_lab';
+const MAX_POINTS = 10;
+const TEACHER_EMAILS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
+const GUEST_KEY = 'jl_state_guest';
+
+const tierForPeriod = p => (p === 0 ? 'honors' : [1, 2, 3].includes(p) ? 'conceptual' : 'cp');
+
+class StudioAuth {
+  constructor(onReady) {
+    this.onReady = onReady;
+    this.started = false;
+    this.user = null;
+    this.studentId = null;
+    this.saveTimer = null;
+    this.saving = false;
+    this.pending = false;
+    this.state = null;
+    this.guest = false;
+    this.preview = false;
+    this.stalled = false;
+    this.profile = null;
+
+    this.gate = document.getElementById('loginGate');
+    this.gateError = document.getElementById('gateError');
+    this.gateBtn = document.getElementById('btnGateSignIn');
+    this.gateStatus = document.getElementById('gateStatus');
+    this.indicator = document.getElementById('saveIndicator');
+
+    this.gateBtn.addEventListener('click', () => this.signIn());
+    document.getElementById('btnGateGuest').addEventListener('click', () => this.startGuest());
+    document.getElementById('btnSignOut').addEventListener('click', () => this.signOut());
+    document.getElementById('btnChipSignIn').addEventListener('click', () => this.signIn());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && this.saveTimer) this.flush();
+    });
+    window.addEventListener('pagehide', () => { if (this.saveTimer) this.flush(); });
+    window.addEventListener('beforeunload', e => {
+      if (this.saveTimer || this.saving) {
+        this.flush();
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('preview')) {
+      this.startPreview(params.get('view') || 'cp');
+      return;
+    }
+
+    if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) {
+      this.showError('Could not load Google Sign-In. Check your internet connection and refresh, or continue as a guest.');
+      this.gateBtn.disabled = true;
+      return;
+    }
+    this.db = firebase.firestore();
+    firebase.auth().getRedirectResult().catch(err => this.showError(`Sign-in error: ${err.message || err.code}`));
+    firebase.auth().onAuthStateChanged(user => this.handleUser(user));
+  }
+
+  showError(msg) { this.gateError.textContent = msg; this.gateError.hidden = !msg; }
+  setGateBusy(text) { this.gateStatus.textContent = text || ''; this.gateBtn.hidden = !!text; }
+
+  signIn() {
+    if (!this.db) return;
+    this.showError('');
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ hd: 'orangeusd.org', prompt: 'select_account' });
+    this.gateBtn.disabled = true;
+    firebase.auth().signInWithPopup(provider)
+      .catch(err => {
+        if (err.code === 'auth/popup-blocked') firebase.auth().signInWithRedirect(provider);
+        else if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+          this.showError(`Google Sign-In error: ${err.message || err.code}`);
+        }
+      })
+      .finally(() => { this.gateBtn.disabled = false; });
+  }
+
+  async signOut() {
+    if (!window.confirm('Sign out? Your progress is saved to your school account.')) return;
+    await this.flush();
+    await firebase.auth().signOut();
+    window.location.reload();
+  }
+
+  docRef() {
+    return this.db.collection('student_results').doc(ASSIGNMENT_ID).collection('students').doc(this.studentId);
+  }
+  localKey() { return this.guest ? GUEST_KEY : `jl_state_${this.studentId}`; }
+
+  static readLocal(key) {
+    try {
+      const s = JSON.parse(localStorage.getItem(key));
+      return JumpeezLab.validState(s) ? s : null;
+    } catch (e) { return null; }
+  }
+
+  showChip(name, track) {
+    document.getElementById('userName').textContent = name;
+    document.getElementById('userTrack').textContent = track || '';
+    document.getElementById('userChip').hidden = false;
+  }
+
+  startPreview(view) {
+    const tier = ['conceptual', 'cp', 'honors'].includes(view) ? view : 'cp';
+    this.preview = true; this.guest = true;
+    this.state = JumpeezLab.newState();
+    this.profile = { guest: true, preview: true, previewView: tier, tier, period: null, name: 'Preview' };
+    this.started = true; this.gate.hidden = true;
+    this.showChip('👁 Preview', '');
+    document.getElementById('btnSignOut').hidden = true;
+    this.onReady({ state: this.state, cloud: this, profile: this.profile });
+    this.setIndicator('guest', 'Nothing is saved');
+  }
+
+  startGuest() {
+    if (this.started) return;
+    this.guest = true;
+    this.state = StudioAuth.readLocal(GUEST_KEY) || JumpeezLab.newState();
+    this.profile = { guest: true, tier: 'cp', period: null, name: 'Guest' };
+    this.started = true; this.gate.hidden = true;
+    this.showChip('Guest', 'Not graded');
+    document.getElementById('btnSignOut').hidden = true;
+    document.getElementById('btnChipSignIn').hidden = false;
+    this.onReady({ state: this.state, cloud: this, profile: this.profile });
+    this.setIndicator('guest', 'Local only');
+  }
+
+  async handleUser(user) {
+    if (!user) return;
+    const email = (user.email || '').toLowerCase();
+    const isTeacher = TEACHER_EMAILS.includes(email);
+    if (!isTeacher && !email.endsWith('@orangeusd.org')) {
+      this.showError(`Please sign in with your @orangeusd.org school account (signed in as ${email}).`);
+      await firebase.auth().signOut();
+      return;
+    }
+    this.setGateBusy('Loading your saved progress…');
+    this.user = user;
+    this.guest = false;
+    this.studentId = email.split('@')[0];
+
+    let period = null;
+    let displayName = user.displayName || this.studentId;
+    if (!isTeacher) {
+      try {
+        const snap = await this.db.collection('roster').doc(this.studentId).get();
+        if (snap.exists) {
+          const r = snap.data() || {};
+          if (r.class_period !== undefined && r.class_period !== null) period = Number(r.class_period);
+          if (r.first_name || r.last_name) displayName = `${r.first_name || ''} ${r.last_name || ''}`.trim();
+        }
+      } catch (e) { /* fallback to default CP */ }
+    }
+    const tier = isTeacher ? 'cp' : tierForPeriod(period);
+    this.profile = {
+      guest: false,
+      teacher: isTeacher,
+      tier,
+      period: isTeacher ? 'T' : (period !== null ? period : null),
+      name: displayName,
+      email
+    };
+
+    let cloudState = null;
+    try {
+      const doc = await this.docRef().get();
+      if (doc.exists && doc.data() && JumpeezLab.validState(doc.data().state)) {
+        cloudState = doc.data().state;
+      }
+    } catch (e) { /* offline or first visit */ }
+
+    const localState = StudioAuth.readLocal(this.localKey());
+    if (cloudState && localState) {
+      this.state = (cloudState.savedAt || 0) >= (localState.savedAt || 0) ? cloudState : localState;
+    } else {
+      this.state = cloudState || localState || JumpeezLab.newState();
+    }
+
+    this.started = true;
+    this.gate.hidden = true;
+    const trackLabel = isTeacher ? 'Teacher' : (tier === 'honors' ? 'Period 0 · Honors' : (period !== null ? `Period ${period}` : ''));
+    this.showChip(displayName, trackLabel);
+    document.getElementById('btnSignOut').hidden = false;
+    document.getElementById('btnChipSignIn').hidden = true;
+    this.onReady({ state: this.state, cloud: this, profile: this.profile });
+    this.setIndicator('ok', 'Saved');
+  }
+
+  setIndicator(cls, text) {
+    if (!this.indicator) return;
+    this.indicator.className = `save-indicator save-${cls}`;
+    this.indicator.textContent = text;
+  }
+
+  queueSave(immediate = false) {
+    if (this.preview || !this.state) return;
+    this.state.savedAt = Date.now();
+    try { localStorage.setItem(this.localKey(), JSON.stringify(this.state)); } catch (e) { /* ignore */ }
+    if (this.guest) { this.setIndicator('guest', 'Local only'); return; }
+    this.setIndicator('busy', '⏳ Saving…');
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    if (immediate) return this.flush();
+    this.saveTimer = setTimeout(() => this.flush(), 900);
+  }
+
+  sanitize(obj) {
+    return JSON.parse(JSON.stringify(obj, (k, v) => (v === undefined ? null : v)));
+  }
+
+  async flush() {
+    if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveTimer = null; }
+    if (this.guest || this.preview || !this.user || !this.state) return;
+    if (this.saving) { this.pending = true; return; }
+    this.saving = true;
+    try {
+      const score = JumpeezLab.scoreState(this.state);
+      const payload = this.sanitize({
+        studentId: this.studentId,
+        studentName: this.profile.name || this.studentId,
+        email: this.profile.email || '',
+        period: this.profile.period !== undefined && this.profile.period !== null ? this.profile.period : null,
+        class_period: this.profile.period !== undefined && this.profile.period !== null ? this.profile.period : null,
+        tier: this.profile.tier || 'cp',
+        score: score.points,
+        points: score.points,
+        maxPoints: MAX_POINTS,
+        percentage: score.percentage,
+        quizBest: score.quizBest,
+        done: score.done,
+        progress: score.progress,
+        firstTry: score.firstTry,
+        minutes: score.minutes,
+        mistakes: score.mistakes,
+        cert: score.cert,
+        state: this.state,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      await this.docRef().set(payload, { merge: true });
+      this.setIndicator('ok', '✓ Saved');
+    } catch (e) {
+      console.error('Firestore save error:', e);
+      this.setIndicator('err', '⚠ Save error');
+    } finally {
+      this.saving = false;
+      if (this.pending) { this.pending = false; this.flush(); }
+    }
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  new StudioAuth(({ state, cloud, profile }) => {
+    window.JumpeezLab.start(state, cloud, profile);
+  });
+});
+
+</script>
+</body>
+</html>
