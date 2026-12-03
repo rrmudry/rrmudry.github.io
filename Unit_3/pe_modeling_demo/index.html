@@ -200,7 +200,32 @@
   .tbl tr.row-done { background: color-mix(in srgb, var(--good) 14%, var(--bg-card)); }
   .tbl tr.row-click { cursor: pointer; }
 
-  /* Step-by-Step Solver Cards */
+  /* Step-by-Step G.U.E.S.S. Solver Cards */
+  .guess-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+  .guess-pill {
+    text-align: center;
+    padding: 0.25rem 0.3rem;
+    border-radius: 0.45rem;
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-subcard);
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text-dim);
+  }
+  .guess-pill.on {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg-card));
+    color: var(--accent);
+  }
+  .guess-pill.done-final {
+    border-color: var(--good);
+    background: var(--good-bg);
+    color: var(--good);
+  }
   .step-list { display: grid; gap: 0.55rem; }
   .solve-step {
     background: var(--bg-subcard);
@@ -209,14 +234,32 @@
     border-radius: 0.55rem;
     padding: 0.55rem 0.85rem;
     display: grid;
-    gap: 0.2rem;
+    grid-template-columns: 2.3rem 1fr;
+    gap: 0.15rem 0.7rem;
+    align-items: start;
   }
   .solve-step.final-step {
     border-left-color: var(--good);
     background: var(--good-bg);
   }
+  .guess-letter {
+    grid-row: 1 / 4;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 900;
+    margin-top: 0.1rem;
+  }
+  html.theme-dark .guess-letter { color: #0f172a; }
+  .solve-step.final-step .guess-letter { background: var(--good); }
   .solve-label { font-size: 0.82rem; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.03em; }
-  .solve-math { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 800; }
+  .solve-math { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 800; line-height: 1.45; }
   .solve-tip { font-size: 0.88rem; color: var(--text-muted); }
 
   .input-grid {
@@ -505,6 +548,14 @@
     }));
   }
 
+  function renderGuessStrip(step) {
+    const letters = [['G', 'Givens'], ['U', 'Unknown'], ['E', 'Equation'], ['S', 'Substitute'], ['S', 'Solve']];
+    return `<div class="guess-strip" aria-label="G.U.E.S.S. Method progress">${letters.map(([ltr, word], idx) => {
+      const cls = idx + 1 <= step ? (idx === 4 ? 'done-final' : 'on') : '';
+      return `<div class="guess-pill ${cls}"><strong>${ltr}</strong> · ${word}</div>`;
+    }).join('')}</div>`;
+  }
+
   function renderSolveHTab() {
     const { m, pe } = hVals;
     const denom = m * 10;
@@ -512,11 +563,32 @@
     const isPopup = hPreset === 'popup';
 
     const steps = [
-      { label: 'Step 1 — List Givens & Target', math: `m = ${fmt(m)} kg,  g = 10 m/s²,  ${isPopup ? 'PE_s = PE_g' : 'PE_g'} = ${fmt(pe)} J  →  h = ? m`, tip: isPopup ? 'At peak height, all stored elastic energy PE_s turns into PE_g!' : 'Use g = 10 m/s² on Earth.' },
-      { label: 'Step 2 — Write Rearranged Formula', math: 'h = PE_g ÷ (m × g)', tip: 'Parentheses around (m × g) are critical on the calculator!' },
-      { label: 'Step 3 — Substitute Numbers', math: `h = ${fmt(pe)} J ÷ (${fmt(m)} kg × 10 m/s²)`, tip: 'Plug each number into its exact spot with units.' },
-      { label: 'Step 4 — Multiply Denominator First', math: `h = ${fmt(pe)} J ÷ ${fmt(denom)} N`, tip: `Weight force F_g = ${fmt(m)} × 10 = ${fmt(denom)} N.` },
-      { label: 'Step 5 — Final Height', math: `h = ${fmt(ansH)} m`, tip: `Check backwards: ${fmt(m)} × 10 × ${fmt(ansH)} = ${fmt(pe)} J ✓`, final: true }
+      {
+        letter: 'G', label: 'Givens (Known values + units)',
+        math: `m = ${fmt(m)} kg<br>g = 10 m/s²<br>${isPopup ? 'PE_s = PE_g' : 'PE_g'} = ${fmt(pe)} J`,
+        tip: isPopup ? 'At peak height, all stored elastic energy PE_s becomes PE_g!' : 'Write every number with its symbol and unit.'
+      },
+      {
+        letter: 'U', label: 'Unknown (What are we solving for?)',
+        math: 'h = ? m',
+        tip: 'Height is measured in meters (m).'
+      },
+      {
+        letter: 'E', label: 'Equation (Base → Rearranged)',
+        math: 'PE_g = m × g × h  →  h = PE_g ÷ (m × g)',
+        tip: 'Parentheses around (m × g) are critical on the calculator!'
+      },
+      {
+        letter: 'S', label: 'Substitute (Plug numbers + units in)',
+        math: `h = ${fmt(pe)} J ÷ (${fmt(m)} kg × 10 m/s²)`,
+        tip: 'Do NOT simplify yet — show every number in its exact spot.'
+      },
+      {
+        letter: 'S', label: 'Solve (Compute & Box Final Answer)',
+        math: `h = ${fmt(pe)} J ÷ ${fmt(denom)} N = ${fmt(ansH)} m`,
+        tip: `Check backwards: ${fmt(m)} × 10 × ${fmt(ansH)} = ${fmt(pe)} J ✓`,
+        final: true
+      }
     ];
 
     const svg = `<svg class="stage-svg" viewBox="0 0 420 320" role="img" aria-label="Visual diagram for solving height h">
@@ -557,15 +629,17 @@
       </section>
       <section class="card">
         <div class="pill-row" style="justify-content:space-between;">
-          <h2>Live Board Walkthrough</h2>
+          <h2>G.U.E.S.S. Method Walkthrough</h2>
           <div class="pill-row">
-            <button type="button" class="btn-primary" id="btnHNext" ${hStep >= 5 ? 'disabled' : ''}>Next Step ▶ (${hStep}/5)</button>
+            <button type="button" class="btn-primary" id="btnHNext" ${hStep >= 5 ? 'disabled' : ''}>Next Letter ▶ (${hStep}/5)</button>
             <button type="button" class="btn-sec" id="btnHAll">Reveal All</button>
             <button type="button" class="btn-sec" id="btnHReset">↻ Reset</button>
           </div>
         </div>
+        ${renderGuessStrip(hStep)}
         <div class="step-list">
           ${steps.slice(0, hStep).map(s => `<div class="solve-step ${s.final ? 'final-step' : ''}">
+            <div class="guess-letter" aria-hidden="true">${s.letter}</div>
             <div class="solve-label">${s.label}</div>
             <div class="solve-math">${s.math.replace(/PE_g/g, 'PE<sub>g</sub>').replace(/PE_s/g, 'PE<sub>s</sub>')}</div>
             <div class="solve-tip">${s.tip.replace(/PE_g/g, 'PE<sub>g</sub>').replace(/PE_s/g, 'PE<sub>s</sub>').replace(/F_g/g, 'F<sub>g</sub>')}</div>
@@ -595,13 +669,34 @@
     const ansK = x2 > 0 ? (2 * pe) / x2 : 0;
 
     const steps = [
-      isJumpee
-        ? { label: 'Step 1 — Find Peak PE_g (= Stored PE_s)', math: `PE_g = ${fmt(kVals.m)} kg × 10 m/s² × ${fmt(kVals.h)} m = ${fmt(pe)} J`, tip: 'All stored spring energy PE_s became peak gravitational energy PE_g!' }
-        : { label: 'Step 1 — List Givens & Target', math: `PE_s = ${fmt(pe)} J,  x = ${fmt(kVals.xCm)} cm  →  k = ? N/m`, tip: 'Notice stretch x is in centimeters — convert to meters first!' },
-      { label: 'Step 2 — Convert cm → m (÷ 100)', math: `x = ${fmt(kVals.xCm)} cm ÷ 100 = ${fmt(xM)} m`, tip: '100 cm = 1 m. Never plug cm into PE_s = 0.5 × k × x²!' },
-      { label: 'Step 3 — Square x First (x² = x × x)', math: `x² = (${fmt(xM)} m)² = ${fmt(x2)} m²`, tip: `Multiply ${fmt(xM)} × ${fmt(xM)} (NOT × 2).` },
-      { label: 'Step 4 — Plug Into k = (2 × PE_s) ÷ x²', math: `k = (2 × ${fmt(pe)} J) ÷ ${fmt(x2)} m² = ${fmt(2 * pe)} ÷ ${fmt(x2)}`, tip: 'Multiply PE_s by 2 first because the formula has 0.5 (½).' },
-      { label: 'Step 5 — Final Stiffness k', math: `k = ${fmt(ansK)} N/m`, tip: `Check backwards: 0.5 × ${fmt(ansK)} × (${fmt(xM)})² = ${fmt(pe)} J ✓`, final: true }
+      {
+        letter: 'G', label: 'Givens (Convert cm → m right here!)',
+        math: isJumpee
+          ? `m = ${fmt(kVals.m)} kg,  g = 10 m/s²,  h = ${fmt(kVals.h)} m<br>PE_s = PE_g = ${fmt(kVals.m)} × 10 × ${fmt(kVals.h)} = ${fmt(pe)} J<br>x = ${fmt(kVals.xCm)} cm ÷ 100 = ${fmt(xM)} m`
+          : `PE_s = ${fmt(pe)} J<br>x = ${fmt(kVals.xCm)} cm ÷ 100 = ${fmt(xM)} m`,
+        tip: 'Always convert cm to meters (÷ 100) during Givens before plugging into any formula!'
+      },
+      {
+        letter: 'U', label: 'Unknown (What are we solving for?)',
+        math: 'k = ? N/m',
+        tip: 'Spring stiffness k has units of Newtons per meter (N/m).'
+      },
+      {
+        letter: 'E', label: 'Equation (Base → Rearranged)',
+        math: 'PE_s = 0.5 × k × x²  →  k = (2 × PE_s) ÷ x²',
+        tip: 'Multiply PE_s by 2 because the base formula has 0.5 (½), then divide by x².'
+      },
+      {
+        letter: 'S', label: 'Substitute (Plug numbers + units in)',
+        math: `k = (2 × ${fmt(pe)} J) ÷ (${fmt(xM)} m)²`,
+        tip: `Use x in meters (${fmt(xM)} m) and keep the exponent ²!`
+      },
+      {
+        letter: 'S', label: 'Solve (Square x, then Divide)',
+        math: `k = ${fmt(2 * pe)} J ÷ ${fmt(x2)} m² = ${fmt(ansK)} N/m`,
+        tip: `Check backwards: 0.5 × ${fmt(ansK)} × (${fmt(xM)})² = ${fmt(pe)} J ✓`,
+        final: true
+      }
     ];
 
     const svg = `<svg class="stage-svg" viewBox="0 0 420 260" role="img" aria-label="Spring stretch diagram for solving stiffness k">
@@ -640,15 +735,17 @@
       </section>
       <section class="card">
         <div class="pill-row" style="justify-content:space-between;">
-          <h2>Live Board Walkthrough</h2>
+          <h2>G.U.E.S.S. Method Walkthrough</h2>
           <div class="pill-row">
-            <button type="button" class="btn-primary" id="btnKNext" ${kStep >= 5 ? 'disabled' : ''}>Next Step ▶ (${kStep}/5)</button>
+            <button type="button" class="btn-primary" id="btnKNext" ${kStep >= 5 ? 'disabled' : ''}>Next Letter ▶ (${kStep}/5)</button>
             <button type="button" class="btn-sec" id="btnKAll">Reveal All</button>
             <button type="button" class="btn-sec" id="btnKReset">↻ Reset</button>
           </div>
         </div>
+        ${renderGuessStrip(kStep)}
         <div class="step-list">
           ${steps.slice(0, kStep).map(s => `<div class="solve-step ${s.final ? 'final-step' : ''}">
+            <div class="guess-letter" aria-hidden="true">${s.letter}</div>
             <div class="solve-label">${s.label.replace(/PE_g/g, 'PE<sub>g</sub>').replace(/PE_s/g, 'PE<sub>s</sub>')}</div>
             <div class="solve-math">${s.math.replace(/PE_g/g, 'PE<sub>g</sub>').replace(/PE_s/g, 'PE<sub>s</sub>')}</div>
             <div class="solve-tip">${s.tip.replace(/PE_g/g, 'PE<sub>g</sub>').replace(/PE_s/g, 'PE<sub>s</sub>')}</div>
