@@ -385,6 +385,18 @@
             setupStreams();
         }
 
+        function parsePeriodNumber(raw) {
+            if (raw === null || raw === undefined || raw === '') return null;
+            const digits = String(raw).replace(/\D/g, '');
+            if (!digits) return null;
+            const parsed = parseInt(digits, 10);
+            return isNaN(parsed) ? null : parsed;
+        }
+
+        function formatPeriod(raw) {
+            return (raw !== null && raw !== undefined && raw !== '') ? raw : '?';
+        }
+
         async function setupStreams() {
             // Cleanup existing listeners
             if (unsubscribeStudents) unsubscribeStudents();
@@ -422,8 +434,8 @@
                     })
                     .filter(s => {
                         if (period === 'ALL') return true;
-                        const studentP = parseInt(String(s.class_period || '').replace(/\D/g, ''), 10);
-                        return studentP === parseInt(period, 10);
+                        const studentP = parsePeriodNumber(s.class_period);
+                        return studentP !== null && studentP === parseInt(period, 10);
                     });
             } catch (e) {
                 console.error("Failed to fetch roster:", e);
@@ -475,23 +487,24 @@
                     
                     if (existingIndex > -1) {
                         // Update existing roster student with live data
+                        const rosterPeriod = mergedData[existingIndex].class_period;
                         mergedData[existingIndex] = {
                             ...mergedData[existingIndex],
                             ...liveStudent,
                             id: mergedData[existingIndex].id,
                             student_name: mergedData[existingIndex].student_name, // Prefer roster name
-                            class_period: mergedData[existingIndex].class_period || resolvedPeriod,
+                            class_period: (rosterPeriod !== undefined && rosterPeriod !== null && rosterPeriod !== '') ? rosterPeriod : resolvedPeriod,
                             score: liveStudent.score !== undefined ? liveStudent.score : mergedData[existingIndex].score,
                             details: liveStudent.details || mergedData[existingIndex].details
                         };
                     } else {
                         // Add live student NOT in roster, matching period filter
-                        let studentPeriod = parseInt(String(resolvedPeriod || '').replace(/\D/g, ''), 10);
-                        if (period === 'ALL' || studentPeriod === parseInt(period, 10)) {
+                        let studentPeriod = parsePeriodNumber(resolvedPeriod);
+                        if (period === 'ALL' || (studentPeriod !== null && studentPeriod === parseInt(period, 10))) {
                             mergedData.push({
                                 ...liveStudent,
                                 student_name: liveStudent.student_name || 'Unknown Student',
-                                class_period: resolvedPeriod || '?',
+                                class_period: formatPeriod(resolvedPeriod),
                                 score: liveStudent.score || 0,
                                 details: liveStudent.details || { status: 'OFFLINE', violations: [] }
                             });
@@ -521,8 +534,8 @@
 
         function isStudentLocked(s) {
             const isGlobalLocked = assignmentSettings.is_global_locked;
-            const studentPeriod = parseInt(String(s.class_period || '').replace(/\D/g, ''));
-            const isPeriodLocked = assignmentSettings.locked_periods && assignmentSettings.locked_periods.includes(studentPeriod);
+            const studentPeriod = parsePeriodNumber(s.class_period);
+            const isPeriodLocked = Boolean(assignmentSettings.locked_periods && studentPeriod !== null && assignmentSettings.locked_periods.includes(studentPeriod));
             const isIndividualLocked = s.details?.is_locked || s.status === "LOCKED_BY_PROCTOR";
             const isUnlockedOverride = s.details?.is_unlocked_override || false;
             
@@ -590,8 +603,8 @@
                 const isCritical = (violations.length > 0 || (details.status && details.status.includes('ALERT'))) && !isFinished;
                 
                 const isLocked = isStudentLocked(s);
-                const studentPeriod = parseInt(String(s.class_period || '').replace(/\D/g, ''));
-                const lockSource = assignmentSettings.is_global_locked ? 'GLOBAL' : (assignmentSettings.locked_periods.includes(studentPeriod) ? `P${studentPeriod}` : 'INDIVIDUAL');
+                const studentPeriod = parsePeriodNumber(s.class_period);
+                const lockSource = assignmentSettings.is_global_locked ? 'GLOBAL' : (studentPeriod !== null && assignmentSettings.locked_periods.includes(studentPeriod) ? `P${studentPeriod}` : 'INDIVIDUAL');
 
                 // Extract score display safely without exposing internal lock status strings
                 const scoreDisplay = getStudentScoreDisplay(s);
@@ -636,7 +649,7 @@
                                 <div>
                                     <h3 class="font-bold text-[11px] uppercase tracking-tight leading-none">${s.student_name}</h3>
                                     <div class="flex items-center gap-2 mt-1">
-                                        <p class="text-[8px] font-bold text-slate-500 mono uppercase">P${s.class_period || '?'}</p>
+                                        <p class="text-[8px] font-bold text-slate-500 mono uppercase">P${formatPeriod(s.class_period)}</p>
                                         <span class="text-[8px] font-black mono ${isFinished ? 'text-emerald-400' : 'text-indigo-400'}">${scoreDisplay}</span>
                                     </div>
                                 </div>
@@ -895,7 +908,7 @@
 
             document.getElementById('modal-avatar').textContent = s.student_name.charAt(0);
             document.getElementById('modal-name').textContent = s.student_name;
-            document.getElementById('modal-meta').textContent = `ID: ${s.student_id} // PERIOD ${s.class_period || '?'}`;
+            document.getElementById('modal-meta').textContent = `ID: ${s.student_id} // PERIOD ${formatPeriod(s.class_period)}`;
             const scoreDisplay = getStudentScoreDisplay(s);
             document.getElementById('modal-score').textContent = `${scoreDisplay}`;
             
