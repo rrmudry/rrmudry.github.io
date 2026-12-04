@@ -221,6 +221,11 @@
                 class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg w-full transition flex justify-center items-center gap-2">
                 Begin Setup
             </button>
+
+            <button id="btn-skip-camera"
+                class="mt-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-6 rounded-lg w-full transition flex justify-center items-center gap-2 text-sm border border-slate-300">
+                Continue Without Camera
+            </button>
             
             <button id="btn-test-sync"
                 class="mt-4 text-[10px] uppercase tracking-widest text-slate-400 hover:text-indigo-500 transition-colors font-bold flex items-center justify-center gap-1 mx-auto">
@@ -737,36 +742,48 @@
             calibrationScreen.classList.add('hidden');
             testScreen.classList.remove('hidden');
             
-            // 7. Start camera and proctoring (essential for integrity)
+            // 7. Start camera and proctoring (best-effort; never block test if camera/models fail)
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                video.srcObject = stream;
-                webcamContainer.style.opacity = '0';
-                webcamContainer.style.pointerEvents = 'none';
-                
-                // Explicitly set WebGL backend for GPU acceleration
-                await tf.setBackend('webgl');
-                await tf.ready();
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    video.srcObject = stream;
+                    webcamContainer.style.opacity = '0';
+                    webcamContainer.style.pointerEvents = 'none';
 
-                // Load AI models for proctoring
-                if (!model) {
-                    model = await cocoSsd.load({ base: 'mobilenet_v2' });
+                    try {
+                        await tf.setBackend('webgl');
+                    } catch (webglErr) {
+                        console.warn("[PROCTOR] WebGL unavailable on resume, falling back to CPU:", webglErr);
+                        await tf.setBackend('cpu');
+                    }
+                    await tf.ready();
+
+                    if (!model) {
+                        try {
+                            model = await cocoSsd.load({ base: 'mobilenet_v2' });
+                        } catch (e) {
+                            console.warn("[PROCTOR] COCO-SSD unavailable on resume:", e);
+                        }
+                    }
+                    if (!faceModel) {
+                        try {
+                            faceModel = await blazeface.load();
+                        } catch (e) {
+                            console.warn("[PROCTOR] BlazeFace unavailable on resume:", e);
+                        }
+                    }
+
+                    const warmups = [];
+                    if (model) warmups.push(model.detect(video).catch(() => {}));
+                    if (faceModel) warmups.push(faceModel.estimateFaces(video).catch(() => {}));
+                    if (warmups.length > 0) {
+                        await Promise.all(warmups);
+                        detectLoop();
+                    }
                 }
-                if (!faceModel) {
-                    faceModel = await blazeface.load();
-                }
-                
-                // Warm up inference to prevent lag on resume
-                await Promise.all([
-                    model.detect(video),
-                    faceModel.estimateFaces(video)
-                ]);
-                
-                // Start detection loop
-                detectLoop();
             } catch (camErr) {
-                console.error("[PROCTOR] Camera resume failed:", camErr);
-                showToast("Camera access required. Please allow camera and refresh.", "error");
+                console.warn("[PROCTOR] Camera resume unavailable; continuing with browser monitoring:", camErr);
+                showToast("Continuing with browser monitoring (camera unavailable).", "info");
             }
             
             // 8. Resume timer from saved remaining time
@@ -1078,74 +1095,149 @@
         });
 
         // --- SETUP PHASE ---
+        const btnSkipCamera = document.getElementById('btn-skip-camera');
+
+        function launchTestDirectly(statusLabel, syncEvent) {
+            setupScreen.classList.add('hidden');
+            calibrationScreen.classList.add('hidden');
+            testScreen.classList.remove('hidden');
+            webcamContainer.style.opacity = '0';
+            webcamContainer.style.pointerEvents = 'none';
+
+            isTesting = true;
+            setStatus(statusLabel || 'Browser Monitoring Active', 'bg-red-500');
+
+            if (TIME_LIMIT_MINS && TIME_LIMIT_MINS > 0) {
+                startTimer(TIME_LIMIT_MINS * 60);
+            } else {
+                startTimer(null);
+            }
+
+            attachProctorListeners();
+            showToast("Test started. Browser monitoring is active.", "info");
+            syncResults(syncEvent || "TEST_ACTIVE_NO_CAMERA", 0);
+        }
+
+        function showLaunchWithoutCalibration(reasonToast) {
+            btnSetup.classList.add('hidden');
+            btnStartCalibration.classList.add('hidden');
+            if (btnSkipCamera) {
+                btnSkipCamera.classList.remove('hidden', 'bg-slate-100', 'hover:bg-slate-200', 'text-slate-700', 'border', 'border-slate-300', 'text-sm', 'py-2.5');
+                btnSkipCamera.classList.add('bg-green-600', 'hover:bg-green-700', 'text-white', 'py-3');
+                btnSkipCamera.textContent = 'Launch Examination';
+            }
+            setStatus('Browser Monitoring Ready', 'bg-green-500');
+            if (reasonToast) showToast(reasonToast, "info");
+        }
+
+        if (btnSkipCamera) {
+            btnSkipCamera.addEventListener('click', () => {
+                const label = (model || faceModel) ? 'Proctoring Active' : 'Browser Monitoring Active';
+                const evt = (model || faceModel) ? 'TEST_ACTIVE' : 'TEST_ACTIVE_NO_CAMERA';
+                launchTestDirectly(label, evt);
+            });
+        }
+
         btnSetup.addEventListener('click', async () => {
             btnSetup.disabled = true;
             btnSetup.innerHTML = '<i data-lucide="loader" class="animate-spin"></i> Requesting Camera...';
             safeCreateIcons();
             syncResults("HARDWARE_SETUP", 0);
 
+            // 1. Get Webcam Access (best-effort; never block test)
+            let cameraReady = false;
             try {
-                // 1. Get Webcam Access
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error("Webcam API unavailable in this browser context.");
+                }
                 const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
                 video.srcObject = stream;
 
-                // Wait for video to be ready
                 await new Promise((resolve) => {
+                    const fallbackTimer = setTimeout(resolve, 5000);
                     video.onloadedmetadata = () => {
-                        // Set canvas resolution to perfectly match the raw video feed
+                        clearTimeout(fallbackTimer);
                         canvas.width = video.videoWidth;
                         canvas.height = video.videoHeight;
                         resolve();
                     };
                 });
 
+                cameraReady = true;
                 document.getElementById('icon-cam').classList.replace('text-gray-400', 'text-green-500');
                 document.getElementById('step-cam').classList.add('font-bold');
+            } catch (camErr) {
+                console.warn("[PROCTOR] Webcam unavailable, continuing with browser monitoring:", camErr);
+                document.getElementById('icon-cam').classList.replace('text-gray-400', 'text-amber-500');
+                document.getElementById('step-cam').textContent = '1. Webcam skipped (using browser monitoring)';
+                document.getElementById('icon-ai').classList.replace('text-gray-400', 'text-amber-500');
+                document.getElementById('step-ai').textContent = '2. Browser monitoring ready';
+                syncResults("NO_CAMERA_FALLBACK", 0);
+                showLaunchWithoutCalibration("Camera unavailable — ready to continue with browser monitoring.");
+                return;
+            }
 
-                // 2. Load AI Models
+            // 2. Load AI Models (best-effort; blocked models like Kaggle will not block the test)
+            try {
                 btnSetup.innerHTML = '<i data-lucide="loader" class="animate-spin"></i> Initializing GPU...';
                 safeCreateIcons();
 
-                // Explicitly set WebGL backend for GPU acceleration
-                await tf.setBackend('webgl');
+                try {
+                    await tf.setBackend('webgl');
+                } catch (webglErr) {
+                    console.warn("[PROCTOR] WebGL unavailable, falling back to CPU:", webglErr);
+                    await tf.setBackend('cpu');
+                }
                 await tf.ready();
 
                 btnSetup.innerHTML = '<i data-lucide="loader" class="animate-spin"></i> Preparing System (Part 1/2)...';
                 safeCreateIcons();
-                model = await cocoSsd.load({ base: 'mobilenet_v2' });
+                try {
+                    model = await cocoSsd.load({ base: 'mobilenet_v2' });
+                } catch (e) {
+                    console.warn("[PROCTOR] COCO-SSD failed to load:", e);
+                    model = null;
+                }
 
                 btnSetup.innerHTML = '<i data-lucide="loader" class="animate-spin"></i> Preparing System (Part 2/2)...';
                 safeCreateIcons();
-                faceModel = await blazeface.load();
+                try {
+                    faceModel = await blazeface.load();
+                } catch (e) {
+                    console.warn("[PROCTOR] BlazeFace failed to load (often blocked by web filter):", e);
+                    faceModel = null;
+                }
 
-                btnSetup.innerHTML = '<i data-lucide="loader" class="animate-spin"></i> Warming up engines...';
-                safeCreateIcons();
-                
-                // Warm-up inference to prevent lag during the actual test
-                await Promise.all([
-                    model.detect(video),
-                    faceModel.estimateFaces(video)
-                ]);
+                const warmups = [];
+                if (model) warmups.push(model.detect(video).catch(() => {}));
+                if (faceModel) warmups.push(faceModel.estimateFaces(video).catch(() => {}));
+                if (warmups.length > 0) {
+                    btnSetup.innerHTML = '<i data-lucide="loader" class="animate-spin"></i> Warming up engines...';
+                    safeCreateIcons();
+                    await Promise.all(warmups);
+                    detectLoop();
+                }
 
                 document.getElementById('icon-ai').classList.replace('text-gray-400', 'text-green-500');
                 document.getElementById('step-ai').classList.add('font-bold');
 
-                // Ready to start
-                btnSetup.classList.add('hidden');
-                btnStartCalibration.classList.remove('hidden');
-
-                setStatus('System Ready', 'bg-green-500');
-                syncResults("READY_TO_CALIBRATE", 0);
-                
-                // START MONITORING IMMEDIATELY
-                detectLoop();
-
+                if (faceModel) {
+                    btnSetup.classList.add('hidden');
+                    if (btnSkipCamera) btnSkipCamera.classList.add('hidden');
+                    btnStartCalibration.classList.remove('hidden');
+                    setStatus('System Ready', 'bg-green-500');
+                    syncResults("READY_TO_CALIBRATE", 0);
+                } else {
+                    document.getElementById('step-ai').textContent = '2. Browser monitoring ready';
+                    syncResults("PARTIAL_PROCTOR_READY", 0);
+                    showLaunchWithoutCalibration("System ready — click Launch Examination to begin.");
+                }
             } catch (error) {
-                console.error("Setup error:", error);
-                logViolation("System", "Failed to access webcam or load model.");
-                showToast("Error: Please allow camera access and ensure you have internet connection.", "error");
-                btnSetup.disabled = false;
-                btnSetup.innerHTML = 'Try Setup Again';
+                console.warn("[PROCTOR] AI setup fallback:", error);
+                document.getElementById('icon-ai').classList.replace('text-gray-400', 'text-amber-500');
+                document.getElementById('step-ai').textContent = '2. Browser monitoring ready';
+                syncResults("NO_CAMERA_FALLBACK", 0);
+                showLaunchWithoutCalibration("Continuing with browser monitoring — click Launch Examination to begin.");
             }
         });
 
@@ -1280,12 +1372,12 @@
         async function detectLoop() {
             if (isSessionTerminated) return;
 
-            // Run as long as the model is loaded and video is active
-            if (model && faceModel && video.readyState === 4) {
+            // Run as long as at least one model is loaded and video is active
+            if ((model || faceModel) && video.readyState === 4) {
                 try {
                     const [predictions, faces] = await Promise.all([
-                        model.detect(video, 10, 0.2), 
-                        faceModel.estimateFaces(video, false)
+                        model ? model.detect(video, 10, 0.2) : Promise.resolve([]), 
+                        faceModel ? faceModel.estimateFaces(video, false) : Promise.resolve([])
                     ]);
 
                     // Clear previous drawings
@@ -1364,7 +1456,7 @@
                         lookDownCounter = 0;
                     }
 
-                    if (faces.length === 0) {
+                    if (faceModel && faces.length === 0) {
                         faceMissingCount++;
                         // If face is gone for ~5 seconds (approx 3-4 detection loops)
                         if (faceMissingCount >= 3) {
