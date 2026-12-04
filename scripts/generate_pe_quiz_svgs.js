@@ -369,9 +369,9 @@ files['peg_ref_elevator_neg.svg'] = wrapSvg(`
     <circle cx="${ax.px(0.40)}" cy="${ax.py(20)}" r="5.8" fill="${PURPLE}" stroke="#fff" stroke-width="2"/>
     <rect x="${ax.px(0.20) - 42}" y="${ax.py(10) - 30}" width="84" height="21" rx="4" fill="#fff" stroke="${PURPLE}" stroke-width="1.6"/>
     <text x="${ax.px(0.20)}" y="${ax.py(10) - 15}" text-anchor="middle" font-size="12" font-weight="800" fill="${PURPLE}">(0.20, 10)</text>
-    <rect x="${ax.px(0.40) - 88}" y="${ax.py(20) - 30}" width="84" height="21" rx="4" fill="#fff" stroke="${PURPLE}" stroke-width="1.6"/>
-    <text x="${ax.px(0.40) - 46}" y="${ax.py(20) - 15}" text-anchor="middle" font-size="12" font-weight="800" fill="${PURPLE}">(0.40, 20)</text>
-    <text x="${ax.px(0.35)}" y="${ax.py(24)}" text-anchor="middle" font-size="14" font-weight="800" fill="${PURPLE}">Spring B</text>
+    <rect x="${ax.px(0.40) - 88}" y="${ax.py(20) + 12}" width="84" height="21" rx="4" fill="#fff" stroke="${PURPLE}" stroke-width="1.6"/>
+    <text x="${ax.px(0.40) - 46}" y="${ax.py(20) + 27}" text-anchor="middle" font-size="12" font-weight="800" fill="${PURPLE}">(0.40, 20)</text>
+    <text x="${ax.px(0.35)}" y="${ax.py(25)}" text-anchor="middle" font-size="14" font-weight="800" fill="${PURPLE}">Spring B</text>
   `, 'Force vs Stretch graph comparing Spring A through (0.20 m, 40 N) and Spring B through (0.40 m, 20 N)');
 }
 
