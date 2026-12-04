@@ -6135,8 +6135,10 @@ const lessonsData = [
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "Quick unit warmup: Which expression does NOT equal Joules (J)? (A) N · m  (B) kg · m² / s²  (C) N / m · m²  (D) N / s",
-      "explanation": "(D) N / s does not equal Joules. Meanwhile N · m = J, and (N/m) · m² simplifies to N · m = J (used in ½ · k · x²).",
+      "promptQuestion": "Quiz Warmup: Look at the four Energy vs. Distance graphs. (1) Which graph shows Gravitational Potential Energy (PE_g = m · g · h), and which shows Elastic Potential Energy (PE_s = ½ · k · x²)? (2) If you double height vs. double spring stretch, how does each energy change?",
+      "phenomenonImageUrl": "https://rrmudry.github.io/assets/images/proctor_pe_quiz/graph_peg_vs_pes_shapes.svg",
+      "phenomenonDesc": "Four Energy vs. Distance graph shapes: Graph A (straight upward line), Graph B (upward-curving parabola), Graph C (flat horizontal line), Graph D (downward line).",
+      "explanation": "Graph A (straight line) is PE_g = m · g · h — doubling height gives 2× the energy. Graph B (upward curve) is PE_s = ½ · k · x² because stretch x is squared — doubling stretch gives 4× the energy!",
       "defaultDuration": 3
     },
     "links": {},
