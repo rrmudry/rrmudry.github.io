@@ -81,6 +81,15 @@
             </div>
         </div>
 
+        <!-- Tier Filter Bar -->
+        <div class="flex flex-wrap items-center gap-3" id="tier-filter-bar">
+            <span class="label-text mr-2">Class Level Filter:</span>
+            <button type="button" onclick="setTierFilter('all')" data-tier-filter="all" class="tier-filter-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border-2 border-indigo-500 bg-indigo-600 text-white transition-all">All</button>
+            <button type="button" onclick="setTierFilter('conceptual')" data-tier-filter="conceptual" class="tier-filter-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border-2 border-white/10 bg-slate-900 text-slate-300 hover:border-indigo-500/50 transition-all">Conceptual (P1–3)</button>
+            <button type="button" onclick="setTierFilter('cp')" data-tier-filter="cp" class="tier-filter-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border-2 border-white/10 bg-slate-900 text-slate-300 hover:border-indigo-500/50 transition-all">CP (P4–6)</button>
+            <button type="button" onclick="setTierFilter('honors')" data-tier-filter="honors" class="tier-filter-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border-2 border-white/10 bg-slate-900 text-slate-300 hover:border-indigo-500/50 transition-all">Honors (P0)</button>
+        </div>
+
         <!-- Question List -->
         <div id="question-list" class="grid grid-cols-1 gap-4">
             <!-- Questions will be injected here -->
@@ -136,6 +145,45 @@
                     <div class="flex items-center gap-3 px-2 py-4 bg-white/5 rounded-2xl border border-white/5">
                         <input type="checkbox" id="input-has-calculator" checked class="w-6 h-6 rounded-lg bg-slate-900 border-2 border-white/10 checked:bg-indigo-600 checked:border-indigo-600 transition-all cursor-pointer">
                         <label for="input-has-calculator" class="label-text cursor-pointer">Enable Embedded Desmos Calculator</label>
+                    </div>
+
+                    <!-- Class Level Tiers -->
+                    <div class="bg-white/5 rounded-2xl border border-white/5 p-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <label class="label-text">Class Level Tiers</label>
+                            <span class="text-[11px] text-slate-400">Leave all unchecked to show to every class</span>
+                        </div>
+                        <div class="flex flex-wrap gap-6">
+                            <label class="flex items-center gap-2 cursor-pointer text-sm font-bold text-slate-200">
+                                <input type="checkbox" value="conceptual" class="tier-checkbox w-5 h-5 rounded bg-slate-900 border-2 border-white/10 checked:bg-indigo-600">
+                                Conceptual (P1–3)
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer text-sm font-bold text-slate-200">
+                                <input type="checkbox" value="cp" class="tier-checkbox w-5 h-5 rounded bg-slate-900 border-2 border-white/10 checked:bg-indigo-600">
+                                CP (P4–6)
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer text-sm font-bold text-slate-200">
+                                <input type="checkbox" value="honors" class="tier-checkbox w-5 h-5 rounded bg-slate-900 border-2 border-white/10 checked:bg-indigo-600">
+                                Honors (P0)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Reference Image / Graph -->
+                    <div class="bg-white/5 rounded-2xl border border-white/5 p-4 space-y-4">
+                        <label class="label-text block">Reference Image / Graph (Optional)</label>
+                        <input type="text" id="input-image-url" placeholder="e.g. assets/images/proctor_pe_quiz/graph_peg_vs_h_3kg.svg"
+                            class="w-full bg-slate-950 border-2 border-white/10 rounded-xl px-4 py-3 text-sm font-mono outline-none focus:border-indigo-500 transition-all">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="text" id="input-image-alt" placeholder="Alt text (accessibility description)"
+                                class="w-full bg-slate-950 border-2 border-white/10 rounded-xl px-4 py-3 text-sm font-medium outline-none focus:border-indigo-500 transition-all">
+                            <input type="text" id="input-image-caption" placeholder="Caption shown below image (optional)"
+                                class="w-full bg-slate-950 border-2 border-white/10 rounded-xl px-4 py-3 text-sm font-medium outline-none focus:border-indigo-500 transition-all">
+                        </div>
+                        <div id="image-preview-wrap" class="hidden bg-white rounded-xl p-3 flex flex-col items-center">
+                            <img id="image-preview-img" src="" alt="Preview" class="max-h-40 w-auto object-contain">
+                            <p id="image-preview-caption" class="text-xs font-semibold text-slate-600 mt-1"></p>
+                        </div>
                     </div>
 
                     <!-- Static Options -->
@@ -200,7 +248,52 @@
 
         const REQUIRED_EMAIL = "rmudry@orangeusd.org";
         let currentQuestions = [];
+        let activeTierFilter = 'all';
         let unsubscribe = null;
+
+        function escapeAttr(str) {
+            return String(str === undefined || str === null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function resolveImageUrl(url) {
+            if (!url) return '';
+            const trimmed = String(url).trim();
+            if (/^(https?:|data:|\/|\.\.)/i.test(trimmed)) return trimmed;
+            return '../' + trimmed.replace(/^\.\//, '');
+        }
+
+        function setTierFilter(tier) {
+            activeTierFilter = tier;
+            document.querySelectorAll('.tier-filter-btn').forEach(btn => {
+                const active = btn.dataset.tierFilter === tier;
+                btn.className = active
+                    ? 'tier-filter-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border-2 border-indigo-500 bg-indigo-600 text-white transition-all'
+                    : 'tier-filter-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border-2 border-white/10 bg-slate-900 text-slate-300 hover:border-indigo-500/50 transition-all';
+            });
+            renderList(currentQuestions);
+        }
+
+        function updateImagePreview() {
+            const url = (document.getElementById('input-image-url')?.value || '').trim();
+            const caption = (document.getElementById('input-image-caption')?.value || '').trim();
+            const wrap = document.getElementById('image-preview-wrap');
+            const img = document.getElementById('image-preview-img');
+            const capEl = document.getElementById('image-preview-caption');
+            if (!wrap || !img) return;
+            if (!url) {
+                wrap.classList.add('hidden');
+                img.removeAttribute('src');
+                return;
+            }
+            img.src = resolveImageUrl(url);
+            capEl.textContent = caption;
+            wrap.classList.remove('hidden');
+        }
 
         // Prevent race condition on login button
         const loginBtn = document.getElementById('btn-login');
@@ -296,31 +389,44 @@
 
         function renderList(questions) {
             const list = document.getElementById('question-list');
+            const filtered = activeTierFilter === 'all'
+                ? questions
+                : questions.filter(q => !Array.isArray(q.tiers) || q.tiers.length === 0 || q.tiers.includes(activeTierFilter));
             
             // Update Stats
-            document.getElementById('stat-total').textContent = questions.length;
-            document.getElementById('stat-static').textContent = questions.filter(q => q.type === 'static').length;
-            document.getElementById('stat-calculated').textContent = questions.filter(q => q.type === 'calculated').length;
+            document.getElementById('stat-total').textContent = filtered.length;
+            document.getElementById('stat-static').textContent = filtered.filter(q => q.type === 'static').length;
+            document.getElementById('stat-calculated').textContent = filtered.filter(q => q.type === 'calculated').length;
 
-            if (questions.length === 0) {
-                list.innerHTML = `<div class="glass p-12 rounded-[2.5rem] text-center text-slate-500 font-bold uppercase tracking-widest text-sm italic">No questions found for this assignment.</div>`;
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="glass p-12 rounded-[2.5rem] text-center text-slate-500 font-bold uppercase tracking-widest text-sm italic">No questions found for this selection.</div>`;
                 return;
             }
 
-            list.innerHTML = questions.map(q => `
+            const tierLabelMap = { conceptual: 'Conceptual (P1–3)', cp: 'CP (P4–6)', honors: 'Honors (P0)' };
+            list.innerHTML = filtered.map(q => `
                 <div class="glass p-8 rounded-[2rem] border-2 border-white/5 hover:border-indigo-500/50 transition-all group">
                     <div class="flex justify-between items-start gap-8">
                         <div class="flex-grow">
-                            <div class="flex items-center gap-4 mb-4">
+                            <div class="flex flex-wrap items-center gap-3 mb-4">
                                 <span class="mono text-xs font-black text-indigo-400 bg-indigo-500/10 px-3 py-1.5 rounded-lg">#${q.id}</span>
                                 <span class="text-xs font-black uppercase tracking-widest ${q.type === 'calculated' ? 'text-amber-400' : 'text-emerald-400'}">${q.type}</span>
+                                ${(Array.isArray(q.tiers) && q.tiers.length > 0 ? q.tiers : ['all']).map(t => `
+                                    <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-md border border-cyan-500/30 bg-cyan-500/10 text-cyan-300">${tierLabelMap[t] || 'All Classes'}</span>
+                                `).join('')}
                                 ${q.has_calculator ? `
                                     <span class="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-indigo-400 bg-indigo-500/10 px-2 py-1 rounded-md border border-indigo-500/20">
                                         <i data-lucide="calculator" class="w-3 h-3"></i> Calculator
                                     </span>
                                 ` : ''}
                             </div>
-                            <p class="text-xl font-bold text-white mb-6 leading-relaxed">${q.text}</p>
+                            <p class="text-xl font-bold text-white mb-4 leading-relaxed">${q.text}</p>
+                            ${q.image_url ? `
+                                <div class="mb-5 bg-white rounded-xl p-3 inline-flex flex-col items-center max-w-md border border-white/10">
+                                    <img src="${escapeAttr(resolveImageUrl(q.image_url))}" alt="${escapeAttr(q.image_alt || 'Reference image')}" class="max-h-36 w-auto object-contain">
+                                    ${q.image_caption ? `<p class="text-xs font-semibold text-slate-600 mt-1">${q.image_caption}</p>` : ''}
+                                </div>
+                            ` : ''}
                             ${q.type === 'static' ? `
                                 <div class="flex flex-wrap gap-3">
                                     ${q.options.map(opt => {
@@ -366,13 +472,27 @@
             const div = document.createElement('div');
             div.className = "flex gap-3 items-center";
             div.innerHTML = `
-                <input type="text" value="${val}" class="flex-grow bg-slate-950 border-2 border-white/5 rounded-2xl px-6 py-4 text-base font-bold outline-none focus:border-indigo-500 transition-all option-input">
+                <input type="text" value="${escapeAttr(val)}" class="flex-grow bg-slate-950 border-2 border-white/5 rounded-2xl px-6 py-4 text-base font-bold outline-none focus:border-indigo-500 transition-all option-input">
                 <input type="checkbox" ${isCorrect ? 'checked' : ''} class="w-8 h-8 rounded-xl bg-slate-900 border-2 border-white/10 checked:bg-indigo-600 checked:border-indigo-600 transition-all cursor-pointer option-correct">
                 <button type="button" onclick="this.parentElement.remove()" class="text-rose-500/50 hover:text-rose-500 p-2"><i data-lucide="trash-2" class="w-6 h-6"></i></button>
             `;
             container.appendChild(div);
             lucide.createIcons();
         }
+
+        function setModalTiersAndImage(q = null) {
+            const tiers = Array.isArray(q?.tiers) ? q.tiers : [];
+            document.querySelectorAll('.tier-checkbox').forEach(cb => {
+                cb.checked = tiers.includes(cb.value);
+            });
+            document.getElementById('input-image-url').value = q?.image_url || '';
+            document.getElementById('input-image-alt').value = q?.image_alt || '';
+            document.getElementById('input-image-caption').value = q?.image_caption || '';
+            updateImagePreview();
+        }
+
+        document.getElementById('input-image-url').addEventListener('input', updateImagePreview);
+        document.getElementById('input-image-caption').addEventListener('input', updateImagePreview);
 
         window.editQuestion = (id) => {
             const q = currentQuestions.find(qst => String(qst.id) === String(id));
@@ -388,6 +508,7 @@
             document.getElementById('input-type').value = q.type;
             document.getElementById('input-text').value = q.text;
             document.getElementById('input-has-calculator').checked = !!q.has_calculator;
+            setModalTiersAndImage(q);
             
             // Reset Sections
             document.getElementById('section-static').classList.toggle('hidden', q.type !== 'static');
@@ -430,6 +551,7 @@
             document.getElementById('input-type').value = q.type;
             document.getElementById('input-text').value = q.text;
             document.getElementById('input-has-calculator').checked = !!q.has_calculator;
+            setModalTiersAndImage(q);
             
             // Populate Sections
             document.getElementById('section-static').classList.toggle('hidden', q.type !== 'static');
@@ -467,6 +589,9 @@
             document.getElementById('input-has-calculator').checked = true;
             document.getElementById('input-id').value = nextId;
             document.getElementById('input-assignment').value = document.getElementById('assignment-select').value;
+            setModalTiersAndImage(null);
+            document.getElementById('section-static').classList.remove('hidden');
+            document.getElementById('section-calculated').classList.add('hidden');
             document.getElementById('options-container').innerHTML = '';
             ['Option A', 'Option B', 'Option C'].forEach(opt => addOption(opt));
             document.getElementById('btn-delete').classList.add('hidden');
@@ -483,6 +608,10 @@
 
             const id = document.getElementById('edit-id').value;
             const type = document.getElementById('input-type').value;
+            const checkedTiers = Array.from(document.querySelectorAll('.tier-checkbox:checked')).map(cb => cb.value);
+            const imageUrl = document.getElementById('input-image-url').value.trim();
+            const imageAlt = document.getElementById('input-image-alt').value.trim();
+            const imageCaption = document.getElementById('input-image-caption').value.trim();
             
             const data = {
                 id: parseInt(document.getElementById('input-id').value),
@@ -490,6 +619,10 @@
                 text: document.getElementById('input-text').value,
                 assignment_name: assignmentId,
                 has_calculator: document.getElementById('input-has-calculator').checked,
+                tiers: checkedTiers.length > 0 ? checkedTiers : null,
+                image_url: imageUrl || null,
+                image_alt: imageAlt || null,
+                image_caption: imageCaption || null,
                 updated_at: firebase.firestore.FieldValue.serverTimestamp()
             };
 

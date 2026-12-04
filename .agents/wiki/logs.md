@@ -3,6 +3,16 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-03 — Differentiated Unit 3 Potential Energy Quiz & Reference Graphs in THE_PROCTOR
+**Patterns Followed**: `proctor-assessment-question-bank.md`, `student-app-standards.md`, `classroom-projection-and-high-contrast-theming.md`.
+**Patterns Updated**: `proctor-assessment-question-bank.md`.
+**Files Added/Updated**: `admin/THE_PROCTOR/THE_PROCTOR_TEMPLATE.html`, `admin/THE_PROCTOR/THE_PROCTOR_BETA.html`, `student_dashboard.html`, `admin/question_editor.html`, `scripts/generate_pe_quiz_svgs.js`, `assets/images/proctor_pe_quiz/*.svg` (19 SVGs), `admin/scripts/populate_pe_quiz.js`.
+**Notes**:
+- Upgraded `THE_PROCTOR` (`THE_PROCTOR_TEMPLATE.html` & `THE_PROCTOR_BETA.html`) to support automatic class-level differentiation (`tiers` + `max_questions_by_tier` resolved from `roster/{id}.class_period`: `0 → honors`, `1–3 → conceptual`, `4–6 → cp`), reference `<figure>` images (`image_url`, `image_alt`, `image_caption`), discrete `vars[].values` lists, floating-point-safe `min/max/step`, and custom `config.distractors` expressions in `processDynamicQuestions()`.
+- Fixed Period `0` falsy lock checks in `THE_PROCTOR_TEMPLATE.html`, `THE_PROCTOR_BETA.html`, and `student_dashboard.html` (`studentPeriod !== null`), and serialized `fetchAssessmentConfig()` before `fetchQuestions()` to eliminate the config race condition.
+- Added tier filtering, tier checkboxes, and image URL/alt/caption preview fields to `admin/question_editor.html` and a 1-click tier preview bar (`Conceptual`, `CP`, `Honors`) to `THE_PROCTOR_BETA.html`.
+- Generated 19 high-contrast SVG reference diagrams & graphs (`assets/images/proctor_pe_quiz/`) and seeded `unit3_potential_energy_quiz` with 41 questions (`12` Conceptual with 12/12 images, `14` CP with 13/14 images, `15` Honors with 14/15 images; `g = 10 m/s²`, zero LaTeX).
+
 ## 2026-12-02 — Rec-IGNITION Collectible Zine Thermal Stickers
 **Files Updated**: `admin/Rec-ignition/rec-ignition.html`.
 **Notes**:

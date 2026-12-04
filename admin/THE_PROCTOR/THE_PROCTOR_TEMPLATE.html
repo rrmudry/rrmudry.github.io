@@ -357,7 +357,48 @@
         const urlParams = new URLSearchParams(window.location.search);
         let ASSIGNMENT_NAME = (urlParams.get('a') || urlParams.get('id') || urlParams.get('assignment') || "AI Integrity Test").trim();
         let MAX_QUESTIONS = 999; 
+        let MAX_QUESTIONS_BY_TIER = null;
+        let currentTier = 'cp';
         let TIME_LIMIT_MINS = null;
+
+        function escapeAttr(str) {
+            return String(str === undefined || str === null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function resolveImageUrl(url) {
+            if (!url) return '';
+            const trimmed = String(url).trim();
+            if (/^(https?:|data:|\/|\.\.)/i.test(trimmed)) return trimmed;
+            return '../../' + trimmed.replace(/^\.\//, '');
+        }
+
+        function parsePeriodNumber(raw) {
+            if (raw === null || raw === undefined || raw === '') return null;
+            const digits = String(raw).replace(/\D/g, '');
+            if (!digits) return null;
+            const parsed = parseInt(digits, 10);
+            return isNaN(parsed) ? null : parsed;
+        }
+
+        const TEACHER_EMAILS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
+        function resolveStudentTier() {
+            const email = (currentUser && currentUser.email ? currentUser.email : '').toLowerCase();
+            const isTeacher = TEACHER_EMAILS.includes(email);
+            const tierOverride = (urlParams.get('tier') || '').trim().toLowerCase();
+            if (isTeacher && ['conceptual', 'cp', 'honors'].includes(tierOverride)) {
+                return tierOverride;
+            }
+            const p = parsePeriodNumber(student.period);
+            if (p === 0) return 'honors';
+            if (p === 1 || p === 2 || p === 3) return 'conceptual';
+            if (p === 4 || p === 5 || p === 6) return 'cp';
+            return 'cp';
+        }
 
         // Application State
         let currentUser = null;
@@ -528,11 +569,9 @@
                             ? profile.period 
                             : (urlParams.get('p') || urlParams.get('period') || null));
                     
-                    // AWAIT ALL CONFIG BEFORE UI SHOWS
-                    await Promise.all([
-                        fetchAssessmentConfig(), // Get rules (timer/question count)
-                        fetchQuestions()         // Get questions
-                    ]);
+                    // AWAIT CONFIG BEFORE QUESTIONS SO MAX_QUESTIONS_BY_TIER IS READY
+                    await fetchAssessmentConfig();
+                    await fetchQuestions();
                     
                     // Check for existing session progress to resume
                     const isResetOrSetup = ["SCORE_RESET", "SCORE_RESET_ACKNOWLEDGED", "LOGIN_ESTABLISHED", "CONSENT_GIVEN", "HARDWARE_SETUP", "READY_TO_CALIBRATE", "CALIBRATION_IN_PROGRESS"].includes(completionData?.status);
@@ -573,10 +612,8 @@
                     // Try to get period from URL if available
                     student.period = urlParams.get('p') || urlParams.get('period') || null;
                     
-                    await Promise.all([
-                        fetchAssessmentConfig(),
-                        fetchQuestions()
-                    ]);
+                    await fetchAssessmentConfig();
+                    await fetchQuestions();
                     
                     finalizeLogin();
                 }
@@ -782,8 +819,8 @@
             if (!student.id) return;
             
             const isGlobalLocked = assignmentSettings.is_global_locked;
-            const studentPeriod = student.period ? parseInt(String(student.period).replace(/\D/g, '')) : null;
-            const periodLocked = assignmentSettings.locked_periods && studentPeriod && assignmentSettings.locked_periods.includes(studentPeriod);
+            const studentPeriod = parsePeriodNumber(student.period);
+            const periodLocked = assignmentSettings.locked_periods && studentPeriod !== null && assignmentSettings.locked_periods.includes(studentPeriod);
             const isIndividualLocked = student.details?.is_locked || student.status === "LOCKED_BY_PROCTOR";
             const isUnlockedOverride = student.details?.is_unlocked_override;
 
@@ -920,6 +957,7 @@
                     assignment_name: assignmentName,
                     class_period: student.period !== undefined && student.period !== null ? student.period : null,
                     period: student.period !== undefined && student.period !== null ? student.period : null,
+                    tier: currentTier || 'cp',
                     status: statusLabel,
                     score: currentScore,
                     total_points: totalQuestions,
@@ -940,13 +978,25 @@
                 
                 const hasActiveTimeRemaining = TIME_LIMIT_MINS && timerRemaining !== null && timerRemaining > 0 && timerRemaining < TIME_LIMIT_MINS * 60;
                 if (!isCompleted && !isReset && (isTesting || hasActiveTimeRemaining)) {
+                    const sanitizedQuestions = questionsData.map(q => ({
+                        id: q.id !== undefined && q.id !== null ? q.id : null,
+                        type: q.type || 'static',
+                        text: q.text || '',
+                        options: Array.isArray(q.options) ? q.options : [],
+                        correct_answer: q.correct_answer !== undefined && q.correct_answer !== null ? q.correct_answer : '',
+                        has_calculator: !!q.has_calculator,
+                        image_url: q.image_url || null,
+                        image_alt: q.image_alt || null,
+                        image_caption: q.image_caption || null,
+                        tiers: Array.isArray(q.tiers) ? q.tiers : null
+                    }));
                     payload.session_progress = {
                         current_question: currentQuestionIndex,
                         answers: sessionAnswers,
                         locked_questions: lockedQuestions,
                         timer_remaining: timerRemaining !== undefined ? timerRemaining : null,
                         baseline_pitch: baselinePitchRatio,
-                        questions: questionsData,
+                        questions: sanitizedQuestions,
                         updated_at: new Date().toISOString()
                     };
                 } else {
@@ -1461,6 +1511,7 @@
 
                 if (data) {
                     MAX_QUESTIONS = parseInt(data.max_questions) || 999;
+                    MAX_QUESTIONS_BY_TIER = (data.max_questions_by_tier && typeof data.max_questions_by_tier === 'object') ? data.max_questions_by_tier : null;
                     if (data.time_limit_mins !== undefined && data.time_limit_mins !== null && data.time_limit_mins !== '') {
                         const parsed = parseFloat(data.time_limit_mins);
                         TIME_LIMIT_MINS = (!isNaN(parsed) && parsed > 0) ? parsed : null;
@@ -1469,6 +1520,7 @@
                     }
                     console.log(`[CONFIG] Base Rules Loaded: ${MAX_QUESTIONS} Qs, Time Limit: ${TIME_LIMIT_MINS ? TIME_LIMIT_MINS + ' Mins' : 'Untimed'}`);
                 } else {
+                    MAX_QUESTIONS_BY_TIER = null;
                     TIME_LIMIT_MINS = null;
                 }
                 
@@ -1533,15 +1585,26 @@
                 } catch(e) {}
                 document.getElementById('assessment-title').textContent = displayTitle;
 
+                // Resolve class-level tier from student's roster period (never displayed to students)
+                currentTier = resolveStudentTier();
+                let filtered = data.filter(q => !Array.isArray(q.tiers) || q.tiers.length === 0 || q.tiers.includes(currentTier));
+                if (filtered.length === 0) {
+                    console.warn(`[PROCTOR] Tier filter "${currentTier}" returned 0 questions; falling back to full bank.`);
+                    filtered = data;
+                }
+
                 // Randomize without replacement (Fisher-Yates Shuffle)
-                questionsData = [...data];
+                questionsData = [...filtered];
                 for (let i = questionsData.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     [questionsData[i], questionsData[j]] = [questionsData[j], questionsData[i]];
                 }
 
-                // Limit question count
-                questionsData = questionsData.slice(0, MAX_QUESTIONS);
+                // Limit question count (tier-specific cap if configured, else MAX_QUESTIONS)
+                const tierCap = (MAX_QUESTIONS_BY_TIER && MAX_QUESTIONS_BY_TIER[currentTier])
+                    ? parseInt(MAX_QUESTIONS_BY_TIER[currentTier], 10)
+                    : MAX_QUESTIONS;
+                questionsData = questionsData.slice(0, tierCap);
 
                 // PROCESS DYNAMIC QUESTIONS
                 processDynamicQuestions();
@@ -1590,12 +1653,16 @@
 
                     const vars = {};
                     for (const [name, cfg] of Object.entries(config.vars)) {
-                        const min = Number(cfg.min);
-                        const max = Number(cfg.max);
-                        const step = Number(cfg.step || 1);
-                        const range = (max - min) / step;
-                        const rand = Math.floor(Math.random() * (range + 1));
-                        vars[name] = min + (rand * step);
+                        if (Array.isArray(cfg.values) && cfg.values.length > 0) {
+                            vars[name] = cfg.values[Math.floor(Math.random() * cfg.values.length)];
+                        } else {
+                            const min = Number(cfg.min);
+                            const max = Number(cfg.max);
+                            const step = Number(cfg.step || 1);
+                            const range = Math.round((max - min) / step);
+                            const rand = Math.floor(Math.random() * (range + 1));
+                            vars[name] = Number((min + (rand * step)).toFixed(4));
+                        }
                     }
 
                     // Replace placeholders
@@ -1612,8 +1679,24 @@
                     const unit = config.unit || "";
                     const correctAnswer = `${answer}${unit ? ' ' + unit : ''}`;
 
-                    // Generate distractors
+                    // Generate distractors (custom expressions first, then multiplicative fallback)
                     const options = [correctAnswer];
+                    if (Array.isArray(config.distractors)) {
+                        for (const expr of config.distractors) {
+                            if (options.length >= 4) break;
+                            try {
+                                const distFn = new Function(...Object.keys(vars), `return ${expr}`);
+                                const rawDist = distFn(...Object.values(vars));
+                                const distNum = Number(rawDist.toFixed(2));
+                                if (isFinite(distNum) && distNum > 0) {
+                                    const distStr = `${distNum}${unit ? ' ' + unit : ''}`;
+                                    if (!options.includes(distStr)) options.push(distStr);
+                                }
+                            } catch (distErr) {
+                                console.warn("Custom distractor error:", expr, distErr);
+                            }
+                        }
+                    }
                     const modifiers = [0.5, 2, 1.5, 0.8, 1.2];
                     while (options.length < 4 && modifiers.length > 0) {
                         const mod = modifiers.shift();
@@ -1649,10 +1732,16 @@
                 <div id="q-page-${idx}" class="question-page ${idx === 0 ? '' : 'hidden'} animate-in fade-in slide-in-from-right-4 duration-300">
                     <div class="question-block">
                         <p class="font-semibold text-lg mb-4">${idx + 1}. ${q.text}</p>
+                        ${q.image_url ? `
+                            <figure class="my-4 bg-white border-2 border-slate-200 rounded-2xl p-3 flex flex-col items-center">
+                                <img src="${escapeAttr(resolveImageUrl(q.image_url))}" alt="${escapeAttr(q.image_alt || 'Reference diagram')}" class="max-h-[265px] w-auto max-w-full object-contain rounded-lg select-none" draggable="false">
+                                ${q.image_caption ? `<figcaption class="text-xs font-semibold text-slate-500 mt-2 text-center">${q.image_caption}</figcaption>` : ''}
+                            </figure>
+                        ` : ''}
                         <div class="space-y-3 ml-4">
                             ${q.options.map(opt => `
                                 <label class="flex items-center gap-3 cursor-pointer p-3 hover:bg-slate-50 rounded-xl transition-all border border-transparent hover:border-slate-100">
-                                    <input type="radio" name="q${idx}" value="${opt}" onchange="updateLiveScore()" class="w-5 h-5 text-indigo-600 focus:ring-indigo-500">
+                                    <input type="radio" name="q${idx}" value="${escapeAttr(opt)}" onchange="updateLiveScore()" class="w-5 h-5 text-indigo-600 focus:ring-indigo-500">
                                     <span class="text-slate-700 font-medium">${opt}</span>
                                 </label>
                             `).join('')}

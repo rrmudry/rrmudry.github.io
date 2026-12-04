@@ -10,8 +10,14 @@ Assessments are stored in `assessments/{assessment_id}`, and questions are store
 ### 1. Assessment Document (`assessments/{id}`)
 ```javascript
 {
-  assignment_name: "Newton's 2nd Law Quiz", // Human-readable title
-  max_questions: 20,                         // Number of questions sampled per student
+  assignment_name: "Potential Energy & Hooke's Law Quiz", // Human-readable title
+  max_questions: 14,                         // Default cap per student
+  max_questions_by_tier: {                   // Optional per-class-level caps
+    conceptual: 12,
+    cp: 14,
+    honors: 15
+  },
+  differentiated: true,
   time_limit_mins: null,                     // null for untimed, integer for timed
   isProctorAssessment: true,
   sourceType: "the_proctor",
@@ -22,18 +28,22 @@ Assessments are stored in `assessments/{assessment_id}`, and questions are store
 ### 2. Static Multiple Choice Question (`questions/{id}`)
 ```javascript
 {
-  id: 301,                                   // Unique integer sort ID
-  assignment_name: "newtons_second_law_quiz",// Matches assessment document ID
+  id: 501,                                   // Unique integer sort ID
+  assignment_name: "unit3_potential_energy_quiz", // Matches assessment document ID
+  tiers: ["conceptual"],                     // Optional: ["conceptual"|"cp"|"honors"]; omit/null = all classes
   type: "static",
-  text: "According to Newton's Second Law of Motion, what is...",
+  text: "Look at the diagram...",
+  image_url: "assets/images/proctor_pe_quiz/peg_hoist_crate_conceptual.svg", // Optional repo-root or https URL
+  image_alt: "4 kg crate lifted 3 m...",
+  image_caption: "Use g = 10 m/s²",
   options: [
-    "F_net = m · a",
-    "F_net = m / a",
-    "F_net = a / m",
-    "F_net = m + a"
+    "120 J",
+    "12 J",
+    "40 J",
+    "70 J"
   ],
-  correct_answer: "F_net = m · a",
-  correct_answers: ["F_net = m · a"],
+  correct_answer: "120 J",
+  correct_answers: ["120 J"],
   has_calculator: true,                      // Embedded Desmos calculator enabled
   config: null,
   updated_at: serverTimestamp()
@@ -44,25 +54,35 @@ Assessments are stored in `assessments/{assessment_id}`, and questions are store
 Calculated questions dynamically randomize variable values for every student attempt:
 ```javascript
 {
-  id: 341,
-  assignment_name: "newtons_second_law_quiz",
+  id: 505,
+  assignment_name: "unit3_potential_energy_quiz",
+  tiers: ["conceptual"],
   type: "calculated",
-  text: "A sports car has a mass of {{m}} kg. If it accelerates forward at a rate of {{a}} m/s², what net force is acting on the car?",
+  text: "A <strong>{{m}} kg</strong> crate is lifted <strong>{{h}} m</strong>...",
+  image_url: "assets/images/proctor_pe_quiz/ref_peg_formula_scene.svg",
   options: [],                               // Generated dynamically at test runtime
   correct_answer: "",
   correct_answers: [],
   has_calculator: true,                      // Embedded Desmos calculator enabled
   config: {
     vars: {
-      m: { min: 800, max: 1500, step: 50 },
-      a: { min: 2, max: 6, step: 1 }
+      m: { min: 2, max: 8, step: 1 },
+      h: { values: [2, 3, 4, 5, 6] }         // Optional discrete values[] list supported
     },
-    calc: "m * a",                           // Evaluated as: new Function(...keys, `return ${calc}`)
-    unit: "N"                                // Appended to options: "6000 N"
+    calc: "m * 10 * h",                      // Evaluated as: new Function(...keys, `return ${calc}`)
+    unit: "J",                               // Appended to options: "120 J"
+    distractors: ["m * h", "m * 10 + h"]     // Optional targeted math-misconception expressions
   },
   updated_at: serverTimestamp()
 }
 ```
+
+### 4. Automatic Class-Level Differentiation & SVG Assets
+- **Roster Period Mapping**: `THE_PROCTOR_TEMPLATE.html` resolves `roster/{id}.class_period` automatically via `resolveStudentTier()` (`0 → honors`, `1–3 → conceptual`, `4–6 → cp`), filters `questions` by `tiers`, and slices to `max_questions_by_tier[tier]`. Never expose tier badges to students. Teachers can preview via `?tier=conceptual|cp|honors` (teacher email in Template, or one-click selector in `THE_PROCTOR_BETA.html`).
+- **Period 0 Falsy Trap**: `parseInt("0")` and `0` are falsy in JavaScript. Always parse period numbers with `parsePeriodNumber(raw)` and test `studentPeriod !== null`, never `if (studentPeriod)`, in `checkAccessControl()` and `student_dashboard.html`.
+- **Sequential Config Fetch**: Always `await fetchAssessmentConfig()` BEFORE `await fetchQuestions()` so `MAX_QUESTIONS` and `MAX_QUESTIONS_BY_TIER` are populated before slicing.
+- **Standalone SVG Assets (`assets/images/...`)**: When generating standalone `.svg` files loaded via `<img src>`, NEVER use unescaped `&`, HTML-only `&nbsp;` (use `&#160;`), or double quotes inside `style="..."` attributes (e.g. `"Segoe UI"`), as strict XML parsing will fail silently (`naturalWidth === 0`). Include explicit `width` and `height` alongside `viewBox`.
+- **Path Resolution**: Store repo-root paths (`assets/images/...`) in Firestore; `THE_PROCTOR/*.html` resolves them with `../../`, and `admin/question_editor.html` resolves them with `../`.
 
 ## Critical Runtime Pitfalls & Protections
 
