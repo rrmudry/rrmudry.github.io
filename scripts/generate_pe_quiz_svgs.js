@@ -514,47 +514,39 @@ files['peg_ref_elevator_neg.svg'] = wrapSvg(`
   `, 'Linearized PEs vs x² graph passing through (0, 0) and (0.20 m², 60 J)');
 }
 
-// 15. bars_pogo_midflight.svg
+// 15. bars_pe_dual_compare.svg (Pure PE_s and PE_g only — NO KE)
 {
-  function barPanel(px, title, bars) {
-    const base = 248, maxH = 144; // 12 J = 144 px -> 12 px per J
+  function peBarPanel(px, title, pes, peg) {
+    const base = 248; // 12 J = 132 px -> 11 px per J
     const cols = [
-      { key: subLabel('PE', 's'), val: bars.pes, color: PURPLE },
-      { key: subLabel('PE', 'g'), val: bars.peg, color: CYAN },
-      { key: 'KE', val: bars.ke, color: AMBER }
+      { key: subLabel('PE', 's'), val: pes, color: PURPLE },
+      { key: subLabel('PE', 'g'), val: peg, color: CYAN }
     ];
     const barsHtml = cols.map((c, idx) => {
-      const bx = px + 18 + idx * 44;
-      const bw = 30;
-      if (c.val === '?') {
-        return `
-          <rect x="${bx}" y="${base - 84}" width="${bw}" height="84" rx="4" fill="#fef3c7" stroke="${AMBER}" stroke-width="2.2" stroke-dasharray="5 3"/>
-          <text x="${bx + bw / 2}" y="${base - 38}" text-anchor="middle" font-size="18" font-weight="800" fill="${AMBER}">?</text>
-          <text x="${bx + bw / 2}" y="${base + 18}" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}">${c.key}</text>
-        `;
-      }
-      const bh = c.val * 12;
+      const bx = px + 18 + idx * 48;
+      const bw = 34;
+      const bh = c.val * 11;
       return `
         ${bh > 0 ? `<rect x="${bx}" y="${base - bh}" width="${bw}" height="${bh}" rx="3" fill="${c.color}"/>` : ''}
         <text x="${bx + bw / 2}" y="${base - bh - 6}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${INK}">${c.val} J</text>
-        <text x="${bx + bw / 2}" y="${base + 18}" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}">${c.key}</text>
+        <text x="${bx + bw / 2}" y="${base + 18}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${INK}">${c.key}</text>
       `;
     }).join('');
     return `
-      <rect x="${px}" y="44" width="156" height="236" rx="10" fill="#f8fafc" stroke="${GRID}" stroke-width="1.6"/>
-      <text x="${px + 78}" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="${INK}">${title}</text>
-      <line x1="${px + 10}" y1="${base - 144}" x2="${px + 146}" y2="${base - 144}" stroke="${RED}" stroke-width="1.6" stroke-dasharray="5 3"/>
-      <text x="${px + 144}" y="${base - 150}" text-anchor="end" font-size="10.5" font-weight="800" fill="${RED}">Total = 12 J</text>
-      <line x1="${px + 12}" y1="${base}" x2="${px + 144}" y2="${base}" stroke="${INK}" stroke-width="2.2"/>
+      <rect x="${px}" y="46" width="118" height="234" rx="10" fill="#f8fafc" stroke="${GRID}" stroke-width="1.6"/>
+      <text x="${px + 59}" y="70" text-anchor="middle" font-size="14" font-weight="800" fill="${INK}">${title}</text>
+      <line x1="${px + 10}" y1="${base - 132}" x2="${px + 108}" y2="${base - 132}" stroke="${GRID}" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <line x1="${px + 12}" y1="${base}" x2="${px + 106}" y2="${base}" stroke="${INK}" stroke-width="2.2"/>
       ${barsHtml}
     `;
   }
-  files['bars_pogo_midflight.svg'] = wrapSvg(`
-    <text x="280" y="25" text-anchor="middle" font-size="16" font-weight="800" fill="${INK}">Pogo Stick Launch — Energy Bar Charts (g = 10 m/s²)</text>
-    ${barPanel(24,  '1. Pressed Down',   { pes: 12, peg: 0, ke: 0 })}
-    ${barPanel(202, '2. Halfway Up',     { pes: 0,  peg: 5, ke: '?' })}
-    ${barPanel(380, '3. At Peak Height', { pes: 0,  peg: 12, ke: 0 })}
-  `, '3-snapshot pogo stick energy bar charts with Total = 12 J and Halfway Up PEg = 5 J, KE = ?');
+  files['bars_pe_dual_compare.svg'] = wrapSvg(`
+    <text x="280" y="25" text-anchor="middle" font-size="16" font-weight="800" fill="${INK}">Potential Energy Bar Charts (${subLabel('PE', 's')} &amp; ${subLabel('PE', 'g')})</text>
+    ${peBarPanel(24,  'Chart A', 0,  12)}
+    ${peBarPanel(156, 'Chart B', 12, 0)}
+    ${peBarPanel(288, 'Chart C', 12, 12)}
+    ${peBarPanel(420, 'Chart D', 0,  0)}
+  `, 'Four Potential Energy bar charts comparing PEs and PEg for Charts A, B, C, and D');
 }
 
 // 16. bars_popup_transfer.svg
