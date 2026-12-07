@@ -212,12 +212,12 @@ Students transition from forces and kinematics into an energy-accounting framewo
 - **Essential Question:** EQ3
 - **Bell-Ringer:** Two vehicles approach an intersection: a `2,000 kg` SUV at `10 m/s` and a `1,000 kg` sedan at `20 m/s`. Which carries more kinetic energy, and why?
 - **Lesson Focus:** Introduce translational kinetic energy (`KE = ½ · m · v²`), compare linear mass scaling (`2× m → 2× KE`) with quadratic speed scaling (`2× v → 4× KE`), and preview Unit 4 safety implications without leaving Unit 3 energy bounds.
-- **Activity & Completion Requirement:** *Speed vs. Mass Energy Sort & Scaling Challenge* — students rank 8 moving objects from lowest to highest KE and complete a proportional table challenge predicting `KE` multipliers (`≥ 10/12` accuracy required).
+- **Activity & Completion Requirement:** *Kinetic Energy Crash Lab* — students crash-test cars, vans and pickups loaded with 500 kg crates, read the truck scale, radar sign and impact energy meter, and build a Mass Test and a Speed Test (table → graph). They find `2× m → 2× KE` and `2× v → 4× KE` in their own data, reach `KE = ½ · m · v²`, predict and test an untested crash, and finish with the Mastery Check (10 pts).
 - **Differentiation:**
   - *P1–3:* Guided ratio tables (`2× mass = 2× KE`; `2× speed = 4× KE`; `3× speed = 9× KE`) plus integer speed computations (`2, 4, 6, 10 m/s`).
   - *P4–6:* Forward calculations of `KE = ½ · m · v²` across sports balls, bikes, and highway cars.
   - *P0:* Inverse speed calculations (`v = √(2 · KE / m)`) and algebraic comparison ratios (`KE_B / KE_A`).
-- **Links:** None yet
+- **Links:** [Kinetic Energy Crash Lab](ke_crash_lab/index.html)
 
 #### Day 12 — Tue, Dec 8, 2026
 - **Title:** Photogate Speed & Kinetic Energy Measurement Lab

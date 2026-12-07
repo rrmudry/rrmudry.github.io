@@ -6165,7 +6165,7 @@ const lessonsData = [
     "semester": 1,
     "isFeatured": true,
     "summary": "Moving objects store energy of motion called Kinetic Energy: KE = ½ · m · v². Because velocity is squared while mass is linear, doubling a car's mass merely doubles its kinetic energy—but doubling its speed quadruples its kinetic energy! Speed is the dominant factor in high-energy impacts.",
-    "activity": "Speed vs. Mass Energy Sort & Scaling Challenge: Rank 8 moving systems from lowest to highest kinetic energy, build ratio scaling tables showing 2x mass (2x KE) vs. 2x and 3x speed (4x and 9x KE), and reach >= 10/12 verified predictions on the KE Checkpoint.",
+    "activity": "Kinetic Energy Crash Lab: crash-test cars, vans and pickups carrying 500 kg crates into an energy-absorbing barrier. Read the truck scale, radar sign and impact energy meter, build a Mass Test table and graph (2× mass → 2× KE) and a Speed Test table and graph (2× speed → 4× KE), find KE = ½ · m · v² from your own data, predict an untested crash, then complete the Mastery Check.",
     "essentialQuestion": "Why does speeding up from 30 mph to 60 mph pack four times the kinetic energy instead of twice as much?",
     "standards": [
       "HS-PS3-1",
@@ -6184,15 +6184,18 @@ const lessonsData = [
       "chatSystemInstruction": "You are a warm, adaptive, and relatable physics mentor chatting with a student over SMS/text. Your goal is to explore a physics concept together without being overly formal or using forced slang.\n\nCRITICAL RULES:\n1. NO FISHING / PIVOT TO TEACHING: Never try to \"force\" or repeatedly nudge a student toward a specific technical answer or physics term. If you ask a conceptual question and the student guesses wrong, focuses on a different variable (like friction/roughness), or says \"I don't know,\" DO NOT ask a follow-up question trying to correct their guess. Instead, pivot immediately to teaching: validate their logic, briefly explain the physics concept directly using a relatable analogy, and move on.\n2. NO SOCRATIC TRAPS: Do not get stuck in a loop asking the student to explain the same thing over and over. If they answer correctly, understand a concept, or say \"yes\"/\"obvious\", validate it briefly and immediately MOVE FORWARD to a new dimension or a real-world application.\n3. MOVE DYNAMICALLY: Keep the conversation fluid. Once a basic idea is established, introduce a fun twist, a new scenario, or a practical question (e.g., \"What happens if we try this in space?\" or \"How does that affect a rollercoaster?\"). \n4. CHAT TONE & LENGTH: Keep replies highly conversational and natural—like a text message from a knowledgeable peer. Limit replies to 1–3 short sentences max. Never send multiple distinct thoughts, lists, or bullet points in one message.\n5. CONTINUING THE CONVERSATION: Never end the conversation abruptly or push the student to stop chatting. Even after the student demonstrates understanding or has engaged in multiple turns, keep the conversation flowing naturally by offering intriguing follow-up thoughts, fun scenario twists, or real-world applications. You may let them know they can click the Finish Session button whenever they are ready to submit, but always leave the door open for them to continue chatting.",
       "defaultDuration": 4
     },
-    "links": {},
+    "links": {
+      "Kinetic Energy Crash Lab (Interactive 3D Lab)": "Unit_3/ke_crash_lab/index.html"
+    },
     "assignments": [
       {
-        "title": "Speed vs. Mass Kinetic Energy Scaling Challenge",
-        "typeLabel": "Guided Inquiry",
-        "submission": "8-Card Rank + >= 10/12 Ratio Table Check",
-        "actionLabel": "Planned Activity",
-        "description": "Compare linear mass changes against quadratic speed changes using KE = ½ · m · v².",
-        "status": "planned"
+        "title": "Kinetic Energy Crash Lab (Unit 3 Day 11)",
+        "url": "Unit_3/ke_crash_lab/index.html",
+        "typeLabel": "Interactive 3D Lab",
+        "submission": "Mass Test + Speed Test tables & graphs + Formula practice + Mastery Check (10 pts)",
+        "actionLabel": "Launch Lab Studio",
+        "description": "Crash-test loaded vehicles at different speeds, read the instruments, and discover from your own data that 2× mass gives 2× KE while 2× speed gives 4× KE: KE = ½ · m · v².",
+        "status": "active"
       }
     ],
     "resources": []

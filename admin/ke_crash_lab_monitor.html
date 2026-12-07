@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Kinetic Energy Crash Lab Class Progress</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/unit3-favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Built from ke_crash_lab_monitor.src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  </script>
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --line: #cbd5e1; --line-soft: #e2e8f0;
+      --text: #0f172a; --muted: #475569; --bar: #0284c7; --good: #15803d; --warn: #b45309; --bad: #be123c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #070d19; --card: #0f172a; --line: #334155; --line-soft: #1e293b; --text: #f8fafc; --muted: #cbd5e1; --bar: #38bdf8; --good: #34d399; --warn: #fbbf24; --bad: #fb7185; }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Outfit, system-ui, sans-serif; line-height: 1.4; }
+    header { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: var(--card); border-bottom: 1px solid var(--line); }
+    h1 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    h2 { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 800; }
+    .sub { margin: 0; color: var(--muted); font-size: 0.85rem; }
+    main { padding: 1rem; max-width: 92rem; margin: 0 auto; display: grid; gap: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 0.8rem; padding: 0.9rem; min-width: 0; }
+    select, button { font: inherit; font-weight: 700; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.3rem 0.6rem; }
+    button { cursor: pointer; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; }
+    .tile strong { display: block; font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+    .tile span { font-size: 0.85rem; color: var(--muted); }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1rem; }
+    .bar-row { display: grid; grid-template-columns: 11rem 1fr 3.5rem; gap: 0.5rem; align-items: center; margin: 0.3rem 0; font-size: 0.9rem; }
+    .bar { height: 0.8rem; background: var(--line-soft); border-radius: 999px; overflow: hidden; }
+    .bar span { display: block; height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+    .val { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .mistake { padding: 0.35rem 0; border-bottom: 1px solid var(--line-soft); font-size: 0.9rem; }
+    .mistake:last-child { border: 0; }
+    .mistake b { margin-right: 0.35rem; font-variant-numeric: tabular-nums; }
+    .mistake small { display: block; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+    th { text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); padding: 0.35rem 0.5rem; border-bottom: 2px solid var(--line); white-space: nowrap; }
+    td { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+    td.name { font-weight: 700; }
+    td.num { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pill { display: inline-block; min-width: 1.5rem; text-align: center; margin-right: 0.15rem; border: 1px solid var(--line); border-radius: 0.3rem; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 0 0.25rem; }
+    .pill.on { border-color: var(--good); color: var(--good); }
+    .weak { color: var(--warn); font-size: 0.82rem; white-space: normal; min-width: 10rem; }
+    .none { color: var(--muted); }
+    td.low { color: var(--warn); }
+    .flag { color: var(--warn); font-size: 0.75rem; }
+    .filters { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .only-flagged { font-weight: 700; font-size: 0.9rem; }
+    .note { margin: 0 0 0.5rem; font-size: 0.85rem; color: var(--muted); }
+    .check { white-space: normal; min-width: 14rem; font-size: 0.82rem; color: var(--bad); font-weight: 600; }
+    .check div { margin: 0.1rem 0; }
+    tr.flagged td.name { color: var(--bad); }
+    .gate { text-align: center; padding: 3rem 1rem; }
+    .demo { background: var(--warn); color: #fff; font-weight: 700; text-align: center; padding: 0.25rem; }
+    .err { color: var(--bad); font-weight: 700; }
+    sub { font-size: 0.72em; }
+  </style>
+</head>
+<body>
+  <div id="demoBanner" class="demo" hidden>Sample data, not real students</div>
+  <header>
+    <div>
+      <h1>💥 Kinetic Energy Crash Lab Class Progress</h1>
+      <p class="sub">Unit 3 · Day 11 · Updates live as students work</p>
+    </div>
+    <div class="filters" id="filters" hidden>
+      <label class="only-flagged"><input type="checkbox" id="onlyFlagged"> Only records to check</label>
+      <label>Class <select id="course"><option value="all">All classes</option><option value="honors">Honors</option><option value="cp">CP</option><option value="conceptual">Conceptual</option></select></label>
+      <label>Period <select id="period"><option value="all">All periods</option></select></label>
+      <a href="sprint_progress_3d.html?assignment=unit3_day11_ke_crash_lab" style="font:inherit;font-weight:700;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:0.5rem;padding:0.3rem 0.6rem;text-decoration:none;">🏟️ 3D 100m Dash</a>
+      <button id="btnSignOut" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <section id="gate" class="gate">
+    <p id="gateMsg">Checking sign-in…</p>
+    <button id="btnSignIn" type="button" hidden>Sign in with Google</button>
+    <p id="gateErr" class="err"></p>
+  </section>
+
+  <main id="main" hidden>
+    <section class="tiles" id="tiles"></section>
+    <div class="two">
+      <section class="card">
+        <h2>Skills on each student's latest Mastery Check</h2>
+        <div id="skills"></div>
+      </section>
+      <section class="card">
+        <h2>Most common mistakes (reteach these first)</h2>
+        <div id="mistakes"></div>
+      </section>
+    </div>
+    <section class="card">
+      <h2>Students</h2>
+      <p class="note">⚠ means a record is worth a look. It is not proof of cheating, and a careful cheater may not be flagged. A short in-person check settles it.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>Per.</th><th>Class</th><th>Grade /10</th><th title="Questions answered correctly on the first try">First try</th><th title="Crashes recorded in the Mass and Speed tables">Crashes</th><th>Min.</th><th>Parts</th><th>Check record</th><th>Mastery best</th><th>Attempts</th><th>Needs work</th><th>Last active</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+// === Unit_2/vector_decomposition_studio/js/engine.js ===
+// Vector Decomposition Studio — Physics, scenario generators, answer checking, diagnostics, quiz builder
+// Angle θ is measured up from the ground unless a scenario says fromVertical.
+// Every wrong answer is compared against known mistakes so the student hears WHY, not just "wrong".
+// Questions are plain JSON so an unfinished Mastery Check can be saved and resumed with the same numbers.
+
+(function () {
+  const rad = d => d * Math.PI / 180;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  const Phys = {
+    vx: (v0, th) => v0 * Math.cos(rad(th)),
+    vy: (v0, th) => v0 * Math.sin(rad(th)),
+    speed: (x, y) => Math.hypot(x, y),
+    angle: (x, y) => Math.atan2(y, x) * 180 / Math.PI
+  };
+
+  function fmt(v, d) {
+    const s = Number(v).toFixed(d);
+    return /^-0\.?0*$/.test(s) ? s.slice(1) : s;
+  }
+  // Answers students compute: 1 decimal, 2 when small
+  const fmtAns = v => fmt(v, Math.abs(v) < 10 ? 2 : 1);
+
+  const near = (v, target, rel = 0.02, abs = 0.1) => Math.abs(v - target) <= Math.max(Math.abs(target) * rel, abs);
+
+  function parseNum(raw) {
+    const v = parseFloat(String(raw).replace(',', '.').replace(/[−–]/g, '-').replace(/[^0-9.\-eE]/g, ''));
+    return isFinite(v) ? v : null;
+  }
+
+  // ---------- Scenario contexts: the words never contain the numbers (those live on the picture) ----------
+  const THINGS = [
+    { icon: '⚽', name: 'soccer ball', verb: 'is kicked' },
+    { icon: '🏀', name: 'basketball', verb: 'is shot' },
+    { icon: '🏈', name: 'football', verb: 'is punted' },
+    { icon: '⛳', name: 'golf ball', verb: 'is hit' },
+    { icon: '🎾', name: 'tennis ball', verb: 'is lobbed' },
+    { icon: '🐸', name: 'frog', verb: 'jumps' },
+    { icon: '💣', name: 'cannonball', verb: 'is fired' },
+    { icon: '🚀', name: 'toy rocket', verb: 'is launched' }
+  ];
+
+  // No angles close to 45° in calculations: sin and cos must give clearly different answers.
+  const EASY_ANGLES = [30, 60];
+  const ALL_ANGLES = [15, 20, 25, 30, 35, 37, 40, 50, 53, 55, 60, 65, 70, 75];
+  const FIVE_ANGLES = [20, 25, 30, 35, 40, 50, 55, 60, 65, 70];
+  const EASY_SPEEDS = [10, 20, 30, 40];
+  const ALL_SPEEDS = [12, 14, 15, 16, 18, 20, 22, 24, 25, 26, 28, 30, 32, 35, 36, 40, 45, 50];
+
+  function launch(level = 2, not) {
+    let sc;
+    do {
+      sc = {
+        v0: pick(level <= 1 ? EASY_SPEEDS : ALL_SPEEDS),
+        th: pick(level <= 1 ? EASY_ANGLES : level === 'five' ? FIVE_ANGLES : ALL_ANGLES),
+        thing: Math.floor(Math.random() * THINGS.length)
+      };
+    } while (not && not.v0 === sc.v0 && not.th === sc.th);
+    sc.x = Phys.vx(sc.v0, sc.th);
+    sc.y = Phys.vy(sc.v0, sc.th);
+    return sc;
+  }
+
+  // Whole-number arrows that land exactly on grid corners, for reading squares with no trig
+  const TRIPLES = [[8, 6], [6, 8], [12, 5], [5, 12], [12, 9], [9, 12], [15, 8], [8, 15], [4, 3], [3, 4], [16, 12], [12, 16]];
+  function gridArrow(scales = [1], not) {
+    let sc;
+    do {
+      const [gx, gy] = pick(TRIPLES);
+      const scale = pick(scales);
+      sc = { gx, gy, scale, x: gx * scale, y: gy * scale, v0: Math.hypot(gx, gy) * scale, thing: Math.floor(Math.random() * THINGS.length) };
+    } while (not && not.gx === sc.gx && not.gy === sc.gy && not.scale === sc.scale);
+    sc.th = Phys.angle(sc.x, sc.y);
+    return sc;
+  }
+
+  // ---------- Worked solutions ----------
+  const fn = asked => asked === 'x' ? 'cos' : 'sin';
+  const sym = asked => asked === 'x' ? 'v_0x' : 'v_0y';
+  const work = (asked, sc) =>
+    `${sym(asked)} = v_0 × ${fn(asked)}(θ) = ${sc.v0} m/s × ${fn(asked)}(${sc.th}°) = ${fmtAns(asked === 'x' ? sc.x : sc.y)} m/s`;
+
+  // ---------- Diagnostics: [id, test(v, sc), message(sc)] — first match wins. Ids feed the teacher monitor. ----------
+  function calcMistakes(asked) {
+    const f = asked === 'x' ? Math.cos : Math.sin;
+    const part = asked === 'x' ? 'sideways' : 'upward';
+    const other = asked === 'x' ? 'upward' : 'sideways';
+    const value = sc => f(rad(sc.th));
+    return [
+      ['swap', (v, s) => near(v, asked === 'x' ? s.y : s.x),
+        () => `You found the ${other} part. The ${part} part is the side that ${asked === 'x' ? 'touches' : 'is across from'} θ, so it uses ${fn(asked)}.`],
+      ['radians', (v, s) => near(v, s.v0 * f(s.th)) || near(v, f(s.th)),
+        () => `Your calculator is in radian mode. Switch it to degrees (DEG) and try again.`],
+      ['no_speed', (v, s) => near(v, value(s), 0.03, 0.01),
+        s => `${fn(asked)}(${s.th}°) only tells how much of the speed, as a decimal. Multiply it by v_0 to get m/s.`],
+      ['divided', (v, s) => near(v, s.v0 / value(s)),
+        () => `You divided. A part can never be bigger than the whole speed. Multiply v_0 by the decimal.`],
+      ['tan', (v, s) => near(v, s.v0 * Math.tan(rad(s.th))),
+        () => `That is tangent. Use sin or cos, because v_0 is the long side (the hypotenuse) of the triangle.`],
+      ['no_trig', (v, s) => near(v, s.v0 * s.th),
+        () => `You multiplied by the angle itself. Multiply by ${fn(asked)} of the angle.`],
+      ['added', (v, s) => near(v, s.v0 + value(s)),
+        () => `You added. Multiply the speed by the decimal: v_0 × ${fn(asked)}(θ).`],
+      ['whole_speed', (v, s) => near(v, s.v0),
+        () => `That is the whole launch speed v_0. Only part of it goes ${asked === 'x' ? 'sideways' : 'up'}.`],
+      ['angle_read', (v, s) => near(v, s.th),
+        () => `That is the angle. The answer is a speed in m/s. Use v_0 × ${fn(asked)}(θ).`],
+      ['decimal', (v, s) => { const t = asked === 'x' ? s.x : s.y; return near(v, t * 10) || near(v, t / 10); },
+        () => `Your digits are right but the decimal point moved. Check your typing.`]
+    ];
+  }
+
+  // Check a calculated component. Returns { ok, msg, mistake }.
+  function checkCalc(asked, raw, sc) {
+    const v = parseNum(raw);
+    if (v === null) return { ok: null, msg: 'Type a number first.' };
+    const target = asked === 'x' ? sc.x : sc.y;
+    if (near(v, target)) return { ok: true, msg: `<span class="formula">${work(asked, sc)}</span>` };
+    const hit = calcMistakes(asked).find(([, test]) => test(v, sc));
+    const why = hit ? hit[2](sc) : 'Not quite. Check each step: which function, then multiply by v_0.';
+    return {
+      ok: false,
+      mistake: hit ? hit[0] : 'other',
+      msg: `${why}<br><span class="worked">The right way: <span class="formula">${work(asked, sc)}</span></span>`
+    };
+  }
+
+  // ---------- Mastery Check questions ----------
+  // Each is plain JSON: { kind, skill, sc, asked?, order? }. QUESTION[kind] knows how to show and grade it.
+  const SKILLS = {
+    read: { label: 'Read parts off a grid' },
+    concept: { label: 'Angle and the parts' },
+    choose: { label: 'Choose sin or cos' },
+    calc_x: { label: 'Calculate v_0x' },
+    calc_y: { label: 'Calculate v_0y' },
+    sense: { label: 'Does the answer make sense?' },
+    honors: { label: 'Honors challenges' }
+  };
+
+  function shuffled(n) {
+    const a = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const QUESTION = {
+    // Read one part off a grid (the scale changes, so students must read the key)
+    read: {
+      make: () => ({ kind: 'read', skill: 'read', asked: pick(['x', 'y']), sc: gridArrow([1, 2, 5]) }),
+      type: 'num',
+      text: q => `Use the grid. Read the scale first. How fast is the ${q.asked === 'x' ? 'sideways' : 'upward'} part, ${sym(q.asked)}?`,
+      scene: q => ({ mode: 'grid', sc: q.sc, showArrow: true, showX: q.asked === 'x', showY: q.asked === 'y', keyLabel: true }),
+      unit: 'm/s',
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const t = q.asked === 'x' ? q.sc.x : q.sc.y;
+        if (v === null) return { ok: false, msg: `No answer. ${sym(q.asked)} = ${t} m/s.`, mistake: 'blank' };
+        if (near(v, t, 0, 0.01)) return { ok: true, msg: `${sym(q.asked)} = ${t} m/s.` };
+        const squares = q.asked === 'x' ? q.sc.gx : q.sc.gy;
+        if (near(v, squares, 0, 0.01) && q.sc.scale !== 1) {
+          return { ok: false, mistake: 'scale', msg: `You counted ${squares} squares, but each square is worth ${q.sc.scale} m/s here. ${squares} × ${q.sc.scale} = ${t} m/s.` };
+        }
+        if (near(v, q.asked === 'x' ? q.sc.y : q.sc.x, 0, 0.01)) {
+          return { ok: false, mistake: 'swap', msg: `You read the other part. ${q.asked === 'x' ? 'Sideways is along the ground' : 'Upward is the height of the tip'}. ${sym(q.asked)} = ${t} m/s.` };
+        }
+        return { ok: false, mistake: 'read', msg: `Count squares, then multiply by the scale. ${sym(q.asked)} = ${t} m/s.` };
+      }
+    },
+
+    // Which part is bigger at this angle?
+    concept: {
+      make: () => {
+        const th = pick([15, 20, 30, 45, 60, 70, 75]);
+        return { kind: 'concept', skill: 'concept', sc: { v0: pick([20, 30, 40]), th, thing: Math.floor(Math.random() * THINGS.length) }, order: shuffled(3) };
+      },
+      type: 'mc',
+      text: () => 'Look at the launch angle. Which part of the launch velocity is bigger?',
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: false, showY: false, labelV0: false }),
+      options: () => [{ t: 'The sideways part, v_0x', id: 'x' }, { t: 'The upward part, v_0y', id: 'y' }, { t: 'They are equal', id: 'eq' }],
+      grade: (q, id) => {
+        const right = q.sc.th === 45 ? 'eq' : q.sc.th < 45 ? 'x' : 'y';
+        const why = q.sc.th === 45 ? 'At 45° the speed splits evenly.' : q.sc.th < 45 ? 'A low angle aims mostly sideways, so v_0x is bigger.' : 'A steep angle aims mostly up, so v_0y is bigger.';
+        return { ok: id === right, msg: why, mistake: id === right ? null : 'angle_concept' };
+      }
+    },
+
+    // Pick the correct setup from symbols
+    choose: {
+      make: () => ({ kind: 'choose', skill: 'choose', asked: pick(['x', 'y']), sc: launch(2), order: shuffled(4) }),
+      type: 'mc',
+      text: q => `Which setup finds the part marked with "?" in the picture?`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: q.asked === 'x', showY: q.asked === 'y', mark: q.asked }),
+      options: () => [
+        { t: 'v_0 × cos(θ)', id: 'x', formula: true }, { t: 'v_0 × sin(θ)', id: 'y', formula: true },
+        { t: 'v_0 ÷ cos(θ)', id: 'dc', formula: true }, { t: 'v_0 × tan(θ)', id: 't', formula: true }
+      ],
+      grade: (q, id) => {
+        const ok = id === q.asked;
+        return {
+          ok,
+          mistake: ok ? null : (id === 'x' || id === 'y') ? 'swap' : id === 't' ? 'tan' : 'divided',
+          msg: q.asked === 'x' ? 'The sideways side touches θ (adjacent), so it uses cos.' : 'The upward side is across from θ (opposite), so it uses sin.'
+        };
+      }
+    },
+
+    calc_x: {
+      make: () => ({ kind: 'calc_x', skill: 'calc_x', asked: 'x', sc: launch(2) }),
+      type: 'num',
+      text: q => `A ${THINGS[q.sc.thing].name} ${THINGS[q.sc.thing].verb}. Use the picture to find the sideways part, v_0x.`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: true, showY: false, mark: 'x' }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, q.sc.th] }),
+      grade: (q, raw) => gradeCalc('x', raw, q.sc)
+    },
+
+    calc_y: {
+      make: () => ({ kind: 'calc_y', skill: 'calc_y', asked: 'y', sc: launch(2) }),
+      type: 'num',
+      text: q => `A ${THINGS[q.sc.thing].name} ${THINGS[q.sc.thing].verb}. Use the picture to find the upward part, v_0y.`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: false, showY: true, mark: 'y' }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, q.sc.th] }),
+      grade: (q, raw) => gradeCalc('y', raw, q.sc)
+    },
+
+    // A claimed answer: possible or not, and why?
+    sense: {
+      make: () => {
+        const sc = launch(2);
+        const bad = Math.random() < 0.5;
+        const asked = pick(['x', 'y']);
+        // Bad claims are bigger than the launch speed, a mistake students can catch without a calculator
+        const claim = bad ? Math.round(sc.v0 * pick([1.2, 1.4, 1.5])) : Math.round(asked === 'x' ? sc.x : sc.y);
+        return { kind: 'sense', skill: 'sense', asked, sc, claim, bad, order: shuffled(3) };
+      },
+      type: 'mc',
+      text: q => `A student says the ${q.asked === 'x' ? 'sideways' : 'upward'} part of this launch is ${q.claim} m/s. Without calculating, could that be right?`,
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: q.asked === 'x', showY: q.asked === 'y', mark: q.asked }),
+      options: () => [
+        { t: 'No. A part cannot be bigger than the launch speed.', id: 'no' },
+        { t: 'Yes. It could be right, because it is smaller than the launch speed.', id: 'yes' },
+        { t: 'Yes. Parts are always bigger than the launch speed.', id: 'bigger' }
+      ],
+      grade: (q, id) => {
+        const right = q.bad ? 'no' : 'yes';
+        return {
+          ok: id === right,
+          mistake: id === right ? null : 'part_bigger',
+          msg: q.bad ? `v_0 is the long side of the triangle, so each part must be smaller than ${q.sc.v0} m/s.` : `${q.claim} m/s is smaller than ${q.sc.v0} m/s, so it passes the check.`
+        };
+      }
+    },
+
+    // ---------- Honors (Period 0 only) ----------
+    h_vertical: {
+      make: () => ({ kind: 'h_vertical', skill: 'honors', asked: pick(['x', 'y']), sc: Object.assign(launch(2), {}) }),
+      type: 'num',
+      text: q => `Careful: this angle is measured from the vertical, not the ground. Find ${sym(q.asked)}.`,
+      hints: () => ['Look at which side touches the marked angle. Here it is the upward side.', 'The side that touches the angle uses cos. The side across from it uses sin.'],
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: q.asked === 'x', showY: q.asked === 'y', mark: q.asked, fromVertical: true }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, 90 - q.sc.th] }),
+      // sc.th is the angle from the GROUND; the picture shows 90° − th from the vertical.
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const t = q.asked === 'x' ? q.sc.x : q.sc.y;
+        const shown = 90 - q.sc.th;
+        const right = `${sym(q.asked)} = ${q.sc.v0} m/s × ${q.asked === 'x' ? 'sin' : 'cos'}(${shown}°) = ${fmtAns(t)} m/s`;
+        if (v !== null && near(v, t)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const flipped = v !== null && near(v, q.asked === 'x' ? q.sc.y : q.sc.x);
+        return {
+          ok: false,
+          mistake: flipped ? 'vertical_angle' : 'other',
+          msg: `${flipped ? `You used the ground rule. Here the UPWARD side touches the angle, so cos goes with v_0y and sin goes with v_0x.<br>` : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>`
+        };
+      }
+    },
+
+    h_down: {
+      make: () => ({ kind: 'h_down', skill: 'honors', asked: 'y', sc: launch(2) }),
+      type: 'num',
+      text: () => 'This launch aims BELOW the horizontal. Up is positive and down is negative. Calculate how fast the vertical part is. Then choose its direction.',
+      signed: true,
+      hints: () => ['Use v_0 × sin(θ) in the calculator. You do not need a minus sign there.', 'Look at the arrow. Which way does the vertical part point? Choose Up or Down.'],
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: false, showY: true, mark: 'y', downward: true }),
+      unit: 'm/s',
+      needs: q => ({ trig: true, nums: [q.sc.v0, q.sc.th] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const t = -q.sc.y;
+        const right = `v_0y = −(${q.sc.v0} m/s × sin(${q.sc.th}°)) = ${fmtAns(t).replace('-', '−')} m/s`;
+        if (v !== null && near(v, t)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const noSign = v !== null && near(v, q.sc.y);
+        return { ok: false, mistake: noSign ? 'sign' : 'other', msg: `${noSign ? 'Right size, wrong sign. Downward is negative.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    },
+
+    h_speed: {
+      make: () => ({ kind: 'h_speed', skill: 'honors', sc: gridArrow([1, 2]) }),
+      type: 'num',
+      text: () => 'Work backward. Read both parts off the grid, then find the launch speed v_0.',
+      hints: () => ['The parts are at a right angle, so use the Pythagorean theorem.', 'On the calculator: press the √ button. Inside it, type the first part, press a², press +, type the second part, press a².'],
+      scene: q => ({ mode: 'grid', sc: q.sc, showArrow: true, showX: true, showY: true, keyLabel: true }),
+      unit: 'm/s',
+      needs: q => ({ fn: 'sqrt', nums: [q.sc.x, q.sc.y] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const right = `v_0 = √(v_0x² + v_0y²) = √(${q.sc.x}² + ${q.sc.y}²) = ${fmtAns(q.sc.v0)} m/s`;
+        if (v !== null && near(v, q.sc.v0)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const added = v !== null && near(v, q.sc.x + q.sc.y);
+        return { ok: false, mistake: added ? 'added_parts' : 'other', msg: `${added ? 'You added the parts. They are at a right angle, so use the Pythagorean theorem.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    },
+
+    h_angle: {
+      make: () => ({ kind: 'h_angle', skill: 'honors', sc: gridArrow([1, 2]) }),
+      type: 'num',
+      text: () => 'Work backward. Read both parts off the grid, then find the launch angle θ above the ground.',
+      hints: () => ['Use θ = tan⁻¹(v_0y ÷ v_0x).', 'The tan⁻¹ button is on the calculator\'s func tab. Press func, then tan⁻¹.', 'Press main to get the numbers back. Type the upward part, press ÷, then type the sideways part.'],
+      scene: q => ({ mode: 'grid', sc: q.sc, showArrow: true, showX: true, showY: true, keyLabel: true }),
+      unit: '°',
+      needs: q => ({ fn: 'atan', nums: [q.sc.x, q.sc.y] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const right = `θ = tan⁻¹(v_0y ÷ v_0x) = tan⁻¹(${q.sc.y} ÷ ${q.sc.x}) = ${fmt(q.sc.th, 1)}°`;
+        if (v !== null && Math.abs(v - q.sc.th) <= 1) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const flipped = v !== null && Math.abs(v - (90 - q.sc.th)) <= 1;
+        return { ok: false, mistake: flipped ? 'vertical_angle' : 'other', msg: `${flipped ? 'That angle is from the vertical. Divide up by sideways.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    },
+
+    h_back: {
+      make: () => ({ kind: 'h_back', skill: 'honors', sc: launch(2) }),
+      type: 'num',
+      text: () => 'The picture gives v_0x and θ. Work backward to find the launch speed v_0.',
+      hints: () => ['Normally v_0x = v_0 × cos(θ). Here you know v_0x, so divide instead.', 'On the calculator: type v_0x, press ÷, then press cos and type the angle.'],
+      scene: q => ({ mode: 'scene', sc: q.sc, showX: true, showY: false, labelV0: false, giveX: true }),
+      unit: 'm/s',
+      needs: q => ({ fn: 'cos', nums: [Number(fmt(q.sc.x, 1)), q.sc.th] }),
+      grade: (q, raw) => {
+        const v = parseNum(raw);
+        const shownX = Number(fmt(q.sc.x, 1));
+        const t = shownX / Math.cos(rad(q.sc.th));
+        const right = `v_0 = v_0x ÷ cos(θ) = ${fmt(shownX, 1)} ÷ cos(${q.sc.th}°) = ${fmtAns(t)} m/s`;
+        if (v !== null && near(v, t)) return { ok: true, msg: `<span class="formula">${right}</span>` };
+        const times = v !== null && near(v, shownX * Math.cos(rad(q.sc.th)));
+        return { ok: false, mistake: times ? 'multiplied' : 'other', msg: `${times ? 'You multiplied, so your answer came out smaller than v_0x. The whole speed must be bigger. Divide.<br>' : ''}<span class="worked">The right way: <span class="formula">${right}</span></span>` };
+      }
+    }
+  };
+
+  function gradeCalc(asked, raw, sc) {
+    const r = checkCalc(asked, raw, sc);
+    if (r.ok === null) return { ok: false, mistake: 'blank', msg: `No answer. <span class="formula">${work(asked, sc)}</span>` };
+    return r;
+  }
+
+  // Mastery Check: one blueprint so every retake tests the same skills with new numbers.
+  function buildQuiz(honors) {
+    const list = ['read', 'concept', 'choose', 'calc_x', 'calc_x', 'calc_y', 'calc_y', 'sense'];
+    if (honors) list.push(pick(['h_speed', 'h_angle']), pick(['h_vertical', 'h_down', 'h_back']));
+    return list.map(kind => QUESTION[kind].make());
+  }
+
+  function gradeQuiz(questions, answers) {
+    const results = questions.map((q, i) => {
+      const r = QUESTION[q.kind].grade(q, answers[i]);
+      return { skill: q.skill, ok: !!r.ok, msg: r.msg, mistake: r.mistake || null };
+    });
+    const correct = results.filter(r => r.ok).length;
+    const skills = {};
+    results.forEach(r => {
+      skills[r.skill] = skills[r.skill] || { right: 0, total: 0 };
+      skills[r.skill].total++;
+      if (r.ok) skills[r.skill].right++;
+    });
+    return { results, correct, total: questions.length, pct: Math.round(100 * correct / questions.length), skills };
+  }
+
+  // ---------- Reading the Desmos scientific calculator ----------
+  // Its API reports what was typed (LaTeX) but not the result, so this evaluates the LaTeX itself.
+  // It also records which numbers and functions were used, so "17.3" alone can't pass as work.
+  function parseCalc(latex, degrees, prev) {
+    let src = String(latex)
+      .replace(/\\left|\\right/g, '').replace(/\\cdot|\\times/g, '*').replace(/\\div/g, '/')
+      .replace(/\\operatorname\{([a-z]+)\}/g, '\\$1').replace(/\\ /g, '').replace(/\s+/g, '')
+      .replace(/−/g, '-').replace(/\^\{?\\circ\}?|°/g, '°');
+    let i = 0;
+    const nums = [], fns = [];
+    const peek = t => src.startsWith(t, i);
+    const take = t => (peek(t) ? (i += t.length, true) : false);
+    const fail = () => { throw new Error('unreadable'); };
+    const need = t => { if (!take(t)) fail(); };
+    const group = () => { need('{'); const v = expr(); need('}'); return v; };
+
+    const FN = { sin: Math.sin, cos: Math.cos, tan: Math.tan };
+    const INV = { sin: Math.asin, cos: Math.acos, tan: Math.atan };
+    const toRad = x => (degrees ? rad(x) : x);
+    const fromRad = x => (degrees ? x * 180 / Math.PI : x);
+
+    function funcCall() {
+      for (const name of ['arcsin', 'arccos', 'arctan', 'sin', 'cos', 'tan']) {
+        if (!take('\\' + name)) continue;
+        const base = name.replace('arc', '');
+        let inverse = name.startsWith('arc');
+        if (take('^{-1}')) inverse = true;
+        const arg = unary();
+        fns.push((inverse ? 'a' : '') + base);
+        return inverse ? fromRad(INV[base](arg)) : FN[base](toRad(arg));
+      }
+      return null;
+    }
+
+    function atom() {
+      if (take('(')) { const v = expr(); need(')'); return v; }
+      if (take('\\frac')) { const a = group(); const b = group(); return a / b; }
+      if (take('\\sqrt')) {
+        let n = 2;
+        if (take('[')) { n = expr(); need(']'); }
+        fns.push('sqrt');
+        return Math.pow(group(), 1 / n);
+      }
+      if (take('\\pi')) return Math.PI;
+      if (take('ans') || take('\\ans')) {
+        if (!prev) fail();
+        nums.push(...prev.nums); fns.push(...prev.fns);
+        return prev.value;
+      }
+      const m = src.slice(i).match(/^(\d+\.?\d*|\.\d+)/);
+      if (m) { i += m[0].length; const v = parseFloat(m[0]); nums.push(v); return v; }
+      const f = funcCall();
+      if (f !== null) return f;
+      return fail();
+    }
+
+    function postfix() {
+      let v = atom();
+      for (;;) {
+        if (take('°')) { if (!degrees) v = rad(v); }
+        else if (take('\\%')) v /= 100;
+        else if (take('^')) {
+          if (peek('{')) v = Math.pow(v, group());
+          else { const m = src.slice(i).match(/^\d/); if (!m) fail(); i++; v = Math.pow(v, Number(m[0])); }
+        } else return v;
+      }
+    }
+    function unary() { return take('-') ? -unary() : postfix(); }
+    function term() {
+      let v = unary();
+      for (;;) {
+        if (take('*')) v *= unary();
+        else if (take('/')) v /= unary();
+        else if (i < src.length && /[\d(\\.a]/.test(src[i])) v *= unary();   // 20\cos(30)
+        else return v;
+      }
+    }
+    function expr() {
+      let v = term();
+      for (;;) {
+        if (take('+')) v += term();
+        else if (take('-')) v -= term();
+        else return v;
+      }
+    }
+
+    try {
+      const value = expr();
+      if (i !== src.length || !isFinite(value)) return null;
+      return { value, nums, fns, latex };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // state = desmos.getState(). Uses the student's latest line, as the calculator itself would show it.
+  function readCalculator(state) {
+    const list = (state && state.expressions && state.expressions.list) || [];
+    const degrees = !state || !state.settings || state.settings.degreeMode !== false;
+    let prev = null, last = null, unreadable = false;
+    list.forEach(item => {
+      if (!item || !item.latex) return;
+      const parsed = parseCalc(item.latex, degrees, prev);
+      unreadable = !parsed;
+      last = item.latex;
+      if (parsed) prev = parsed;
+    });
+    if (last === null) return { empty: true };
+    if (unreadable) return { unreadable: true };
+    return prev;
+  }
+
+  // needs = { nums: [...], fn: 'sin' | 'cos' | 'sqrt' | 'atan', trig: true }. Returns a message, or null when it is real work.
+  // These stop a looked-up answer without costing a streak, so a real mistake still gets its diagnosis at Check.
+  function checkWork(work, needs = {}) {
+    if (!work.fns.length && work.nums.length <= 1) {
+      return 'Type the whole calculation into the calculator, not just the answer.';
+    }
+    if (needs.fn && !work.fns.includes(needs.fn)) {
+      const names = { sin: 'the sin button', cos: 'the cos button', sqrt: 'the square root button', atan: 'the tan⁻¹ button' };
+      return `Your calculation needs to use ${names[needs.fn]}.`;
+    }
+    if (needs.trig && !work.fns.some(f => ['sin', 'cos', 'tan'].includes(f))) {
+      return 'Your calculation needs to use the sin or cos button.';
+    }
+    const missing = (needs.nums || []).filter(n => !work.nums.some(w => Math.abs(w - Math.abs(n)) < 1e-6));
+    if (missing.length) return `Your calculation needs to use the numbers from the problem. Look for ${missing.join(' and ')}.`;
+    return null;
+  }
+
+  window.Engine = { parseCalc, readCalculator, checkWork, Phys, THINGS, SKILLS, QUESTION, fmt, fmtAns, near, parseNum, pick, shuffled, rad, launch, gridArrow, work, fn, sym, checkCalc, buildQuiz, gradeQuiz };
+})();
+
+// === Unit_3/ke_crash_lab/js/physics.js ===
+// Kinetic Energy Crash Lab — physics, the instruments, data checks, graph checks and showing work.
+// The big idea: a moving object carries kinetic energy KE = ½ × m × v² (joules). In a crash test the energy-absorbing
+// barrier soaks up all of it, so the barrier's impact energy meter reads the vehicle's KE.
+// Twice the mass → twice the KE (a straight line). Twice the speed → 4 times the KE (a curve), because speed is squared.
+//   conceptual (P1–3): reads the pattern from the table: "twice the speed, 4 times the energy." No division.
+//   cp (P4–6):         slope of KE against m, then finds KE = ½ × m × v² from their own rows and predicts a new speed.
+//   honors (P0):       straightens KE against v² and gets the mass from the slope (slope = ½ × m).
+// Every wrong answer is compared against known mistakes, so the student hears WHY. Mistake ids feed the teacher monitor.
+
+(function () {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+  };
+  const round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
+  // Whole numbers stay whole (with commas from 10,000 up), then 1 decimal, 2 when small
+  function fmt(v) {
+    if (typeof v !== 'number' || !isFinite(v)) return String(v);
+    const neg = v < 0, a = Math.abs(v);
+    let s;
+    if (Math.abs(a - Math.round(a)) < 1e-9) s = a >= 10000 ? Math.round(a).toLocaleString('en-US') : String(Math.round(a));
+    else s = a < 10 ? String(round(a, 2)) : a >= 10000 ? round(a, 0).toLocaleString('en-US') : String(round(a, 1));
+    return neg ? `−${s}` : s;
+  }
+  const near = (v, target, rel = 0.02, abs = 0.05) => Math.abs(v - target) <= Math.max(Math.abs(target) * rel, abs);
+  // Accepts 128000, 128,000 and 128 000 as the same number; a lone comma is a decimal point (2,5)
+  function parseNum(raw) {
+    let s = String(raw === null || raw === undefined ? '' : raw).trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
+    if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+    else s = s.replace(',', '.');
+    const v = parseFloat(s.replace(/[^0-9.\-eE]/g, ''));
+    return isFinite(v) ? v : null;
+  }
+
+  // ---------- The vehicles and their loads ----------
+  const G = 10;   // m/s², used only when the Mastery Check brings back PE_g = m × g × h
+  const VEH = {
+    car: { id: 'car', name: 'Compact car', short: 'car', icon: '🚗', m: 1000 },
+    van: { id: 'van', name: 'Delivery van', short: 'van', icon: '🚐', m: 2000 },
+    truck: { id: 'truck', name: 'Pickup truck', short: 'pickup', icon: '🛻', m: 3000 }
+  };
+  const VEH_IDS = ['car', 'van', 'truck'];
+  const CRATE = 500;          // kg, each crate is stenciled "500 kg"
+  const MAX_CRATES = 2;
+  const massOf = (veh, crates) => VEH[veh].m + CRATE * (crates || 0);
+  const ke = (m, v) => 0.5 * m * v * v;
+  const meterJ = (m, v) => Math.round(ke(m, v));   // the impact energy meter shows whole joules
+  const loadName = (veh, crates) => `${VEH[veh].icon} ${VEH[veh].name}${crates ? ` + ${crates} crate${crates > 1 ? 's' : ''}` : ''}`;
+
+  // ---------- Each student's test day ----------
+  // The Mass Test runs at one locked speed, and the Speed Test uses one loaded vehicle, so neighbors' tables differ.
+  const MASS_SPEEDS = [6, 8, 10, 12];
+  const SPEED_LOADS = [{ veh: 'car', crates: 0 }, { veh: 'car', crates: 1 }, { veh: 'van', crates: 0 }, { veh: 'van', crates: 1 }];
+  // The First Crash: the bell-ringer's heavy SUV against a light, fast sedan, as a van and a car
+  const DUEL = [
+    { id: 'van', veh: 'van', crates: 0, icon: '🚐', name: 'Delivery van', m: 2000, v: 10 },
+    { id: 'car', veh: 'car', crates: 0, icon: '🚗', name: 'Compact car', m: 1000, v: 20 }
+  ];
+  const newRig = () => Object.assign({ v0: pick(MASS_SPEEDS) }, pick(SPEED_LOADS));
+  const rigMass = rig => massOf(rig.veh, rig.crates);
+
+  // ---------- Instruments ----------
+  // Truck scale: a round dial in kg. Numbered every 1000 kg, a longer mark every 500 kg, small marks every 100 kg.
+  const SCALE = { max: 5000, label: 1000, mid: 500, minor: 100, tol: 60 };
+  const SLIDER = { min: 2, max: 24, step: 1 };
+  const TRIALS = { mass: { conceptual: 5, cp: 5, honors: 5 }, speed: { conceptual: 5, cp: 5, honors: 6 } };
+
+  // Readings against the simulation. Never says the value or which way to go.
+  function checkMass(raw, m, o = {}) {
+    const x = parseNum(raw);
+    if (x === null) return { ok: false, mistake: 'blank', msg: 'Read the truck scale dial and type the mass.' };
+    if (Math.abs(x - m) <= SCALE.tol) return { ok: true };
+    if (o.KE && near(x, o.KE, 0.01, 2)) return { ok: false, mistake: 'mass_gave_ke', msg: 'That is the energy meter, in joules (J). The mass is on the round truck scale dial, in kilograms (kg).' };
+    if (o.v !== undefined && Math.abs(x - o.v) < 0.51) return { ok: false, mistake: 'mass_gave_v', msg: 'That is the speed from the radar sign. The mass is on the round truck scale dial.' };
+    if (near(x, m / 1000, 0.01, 0.01)) return { ok: false, mistake: 'mass_thousands', msg: 'The numbers on the dial mean thousands: the 1 is 1000 kg. Type the whole mass in kg.' };
+    if (o.empty && Math.abs(x - o.empty) <= SCALE.tol && o.empty !== m) return { ok: false, mistake: 'mass_no_crates', msg: 'That is the vehicle alone. The scale weighs everything on it, crates too. Read the needle.' };
+    if (Math.abs(x - m) <= 600) return { ok: false, mistake: 'mass_close', msg: 'Close. Find the last numbered mark the needle passed, then count the small marks after it. Each small mark is 100 kg.' };
+    return { ok: false, mistake: 'mass_far', msg: 'That does not match the dial. Find the two numbers the needle is between. Each small mark between them is 100 kg.' };
+  }
+  function checkSpeed(raw, v) {
+    const x = parseNum(raw);
+    if (x === null) return { ok: false, mistake: 'blank', msg: 'Read the radar speed sign and type the speed.' };
+    if (Math.abs(x - v) <= 0.051) return { ok: true };
+    return { ok: false, mistake: 'speed_misread', msg: 'That is not what the radar sign showed. Read the speed on the radar sign, in m/s.' };
+  }
+  function checkKE(raw, J, o = {}) {
+    const x = parseNum(raw);
+    if (x === null) return { ok: false, mistake: 'blank', msg: 'Read the impact energy meter and type the energy.' };
+    if (Math.abs(x - J) <= Math.max(1, J * 0.002)) return { ok: true };
+    if (o.m && Math.abs(x - o.m) <= SCALE.tol) return { ok: false, mistake: 'ke_gave_mass', msg: 'That is the mass in kg. The energy is on the impact energy meter, in joules (J).' };
+    if (o.v !== undefined && Math.abs(x - o.v) < 0.51) return { ok: false, mistake: 'ke_gave_v', msg: 'That is the speed. The energy is on the impact energy meter, in joules (J).' };
+    if (near(x * 1000, J, 0.01) || near(x, J / 1000, 0.01)) return { ok: false, mistake: 'ke_thousands', msg: 'The meter reads in joules. Type every digit it shows, not thousands.' };
+    if (near(x * 10, J, 0.005) || near(x / 10, J, 0.005)) return { ok: false, mistake: 'ke_zeros', msg: 'Count the digits again. You have one zero too many or too few.' };
+    return { ok: false, mistake: 'ke_far', msg: 'That does not match the impact energy meter. Copy the number it shows after the crash.' };
+  }
+
+  // ---------- The trials for each class ----------
+  const word = n => (n === 2 ? 'twice' : `${n} times`);
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  // Mass Test: which mass each trial asks for. Periods 1–3 build 1×, 2×, 3× and 4× of Trial 1 so the pattern sits in the table.
+  function massRule(tier, n, table = []) {
+    const used = table.slice(0, n - 1).map(r => r.m);
+    const fresh = m => !used.includes(m);
+    if (tier === 'conceptual') {
+      if (n === 1) return { text: 'Trial 1: the compact car with no crates.', ok: m => m === 1000, why: 'Trial 1 uses the compact car with no crates.' };
+      if (n === 2) return { text: 'Make the mass twice as big as Trial 1.', ok: m => m === 2000, why: 'Trial 1 was 1000 kg. Twice as big is 2 × 1000 kg. Change the vehicle or add crates.' };
+      if (n === 3) return { text: 'Make the mass 3 times as big as Trial 1.', ok: m => m === 3000, why: 'Trial 1 was 1000 kg. 3 times as big is 3 × 1000 kg.' };
+      if (n === 4) return { text: 'Make the mass twice as big as Trial 2.', ok: m => m === 4000, why: 'Trial 2 was 2000 kg. Twice as big is 2 × 2000 kg.' };
+      return { text: 'Pick a mass you have not tried yet.', ok: fresh, why: 'That mass is already in your table. Change the vehicle or the crates.' };
+    }
+    if (n === 1) return { text: 'Start light: 1500 kg or less.', ok: m => m <= 1500, why: 'Start with a light load: 1500 kg or less.' };
+    if (n === 2) return { text: 'Now go heavy: 3500 kg or more.', ok: m => m >= 3500, why: 'This trial needs a heavy load: 3500 kg or more. Add crates.' };
+    return { text: 'Pick a mass you have not tried yet.', ok: fresh, why: 'That mass is already in your table. Change the vehicle or the crates.' };
+  }
+  // Speed Test: Periods 1–3 use 4, 8, 12, 16, 20 m/s. CP and Honors choose, but Trial 2 doubles Trial 1, so a doubling sits in every table.
+  function speedRule(tier, n, table = []) {
+    const used = table.slice(0, n - 1).map(r => r.v);
+    if (tier === 'conceptual') {
+      if (n === 1) return { text: 'Trial 1: set the speed to 4 m/s.', ok: v => v === 4, why: 'Trial 1 uses 4 m/s.' };
+      if (n === 2) return { text: 'Go twice as fast as Trial 1.', ok: v => v === 8, why: 'Trial 1 was 4 m/s. Twice as fast is 2 × 4 m/s.' };
+      if (n === 3) return { text: 'Go 3 times as fast as Trial 1.', ok: v => v === 12, why: 'Trial 1 was 4 m/s. 3 times as fast is 3 × 4 m/s.' };
+      if (n === 4) return { text: 'Go twice as fast as Trial 2.', ok: v => v === 16, why: 'Trial 2 was 8 m/s. Twice as fast is 2 × 8 m/s.' };
+      return { text: 'Trial 5: set the speed to 20 m/s.', ok: v => v === 20, why: 'Trial 5 uses 20 m/s.' };
+    }
+    if (n === 1) return { text: 'Start slow: 6 m/s or less.', ok: v => v <= 6, why: 'Start with a slow trial: 6 m/s or less.' };
+    if (n === 2) { const t = table[0] ? table[0].v : 4; return { text: 'Now go twice as fast as Trial 1.', ok: v => v === 2 * t, why: `Trial 1 was ${fmt(t)} m/s. Twice as fast is 2 × ${fmt(t)} m/s.` }; }
+    if (n === 3) return { text: 'Go fast: 18 m/s or more.', ok: v => v >= 18, why: 'This trial needs a fast speed: 18 m/s or more.' };
+    return { text: 'Pick a speed you have not tried, at least 2 m/s from the others.', ok: v => used.every(u => Math.abs(u - v) >= 2), why: 'That is too close to a speed already in your table. Move at least 2 m/s away from the others.' };
+  }
+  // The untested speed each class predicts and then crashes: 3 times Trial 2 for Periods 1–3, a new speed for the others
+  function testSpeed(tier, table) {
+    if (tier === 'conceptual') return 24;
+    const used = table.map(r => r.v);
+    return [23, 21, 22, 19, 17, 15, 13].find(v => used.every(u => Math.abs(u - v) >= 1)) || 23;
+  }
+
+  // ---------- Graphs ----------
+  const BOX = { x0: 110, x1: 724, y0: 436, y1: 36 };
+  const AX = {
+    m: { key: 'm', sym: 'm', label: 'mass, m (kg)', max: 5000, step: 1000, minor: 250 },
+    v: { key: 'v', sym: 'v', label: 'speed, v (m/s)', max: 25, step: 5, minor: 1 },
+    v2: { key: 'v2', sym: 'v²', label: 'speed squared, v² (m²/s²)', max: 600, step: 100, minor: 25 }
+  };
+  // Tall enough for the biggest energy, in clean counting steps
+  const KE_TOPS = [20000, 40000, 50000, 80000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 600000, 800000, 1000000];
+  function keAxis(top) {
+    const max = KE_TOPS.find(t => t >= top * 1.02) || 1000000;
+    // the smallest clean step that gives at most 8 numbered lines
+    const step = [2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000].find(s => Math.abs(max / s - Math.round(max / s)) < 1e-9 && max / s <= 8) || max / 5;
+    return { key: 'KE', sym: 'KE', label: 'kinetic energy, KE (J)', max, step, minor: step / 5 };
+  }
+  function graphSpec(kind, rig) {
+    if (kind === 'mass') return { x: AX.m, y: keAxis(ke(4000, rig.v0)), box: BOX };
+    const y = keAxis(ke(rigMass(rig), 24));
+    return { x: kind === 'speed2' ? AX.v2 : AX.v, y, box: BOX };
+  }
+  const toPx = (spec, x, y) => ({ x: spec.box.x0 + (x / spec.x.max) * (spec.box.x1 - spec.box.x0), y: spec.box.y0 - (y / spec.y.max) * (spec.box.y0 - spec.box.y1) });
+  const fromPx = (spec, px, py) => ({ x: ((px - spec.box.x0) / (spec.box.x1 - spec.box.x0)) * spec.x.max, y: ((spec.box.y0 - py) / (spec.box.y0 - spec.box.y1)) * spec.y.max });
+  // A table row's place on the graph, from the student's own recorded numbers
+  const rowXY = (kind, row) => ({ x: kind === 'mass' ? row.m : kind === 'speed2' ? row.v2 : row.v, y: row.KE });
+  const PLOT_TOL = 16;   // scene pixels
+  function checkPlot(spec, click, target) {
+    const t = toPx(spec, target.x, target.y), dx = Math.abs(click.x - t.x), dy = Math.abs(click.y - t.y);
+    const xs = `${spec.x.sym} = ${fmt(target.x)}`, ys = `KE = ${fmt(target.y)} J`;
+    if (Math.hypot(dx, dy) <= PLOT_TOL) return { ok: true };
+    if (dx <= PLOT_TOL) return { ok: false, mistake: 'plot_y', msg: `You are above the right spot on the bottom axis. Now check the height: go up to ${ys}.` };
+    if (dy <= PLOT_TOL) return { ok: false, mistake: 'plot_x', msg: `The height is right. Now slide sideways to ${xs} on the bottom axis.` };
+    return { ok: false, mistake: 'plot_off', msg: `Start on the bottom axis at ${xs}. Go straight up until you are level with ${ys}.` };
+  }
+  const farApart = (spec, p, q) => Math.abs(p.x - q.x) >= spec.x.max * 0.2;
+  // The best line through 0 (KE = s × x) or the best curve KE = k × v², through the student's own points
+  function fitThrough0(points) {
+    let num = 0, den = 0;
+    points.forEach(p => { num += p.x * p.y; den += p.x * p.x; });
+    return den ? num / den : 0;
+  }
+  function fitSquare(points) {
+    let num = 0, den = 0;
+    points.forEach(p => { num += p.y * p.x * p.x; den += p.x ** 4; });
+    return den ? num / den : 0;
+  }
+
+  // ---------- Showing and checking work ----------
+  function workProblem(work, needs = {}) {
+    if (!work.fns.length && work.nums.length <= 1) return 'Type the whole calculation into the calculator, not just the answer.';
+    if (needs.fn && !work.fns.includes(needs.fn)) return `Your calculation needs to use the ${needs.label || needs.fn} button.`;
+    const has = n => work.nums.some(w => Math.abs(w - Math.abs(n)) <= Math.max(Math.abs(n) * 0.015, 0.0051));
+    const routes = needs.routes || [];
+    if (routes.length && !routes.some(r => r.every(has))) {
+      return `Your calculation needs to use ${needs.from || 'the numbers from this problem'}. Look for ${routes[0].map(fmt).join(' and ')}.`;
+    }
+    return null;
+  }
+  // One step per line with the equals signs lined up, never chained
+  function stack(calc) {
+    const [sym, ...steps] = calc.split(' = ');
+    if (!steps.length) return `<span class="formula">${calc}</span>`;
+    return `<span class="calc-stack">${steps.map(s => `<span class="calc-sym">${sym}</span><span>=</span><span>${s}</span>`).join('')}</span>`;
+  }
+  function grade(q, raw) {
+    const v = parseNum(raw);
+    const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
+    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
+    if (near(v, q.target, q.rel === undefined ? 0.02 : q.rel, q.abs === undefined ? 0.05 : q.abs)) return { ok: true, msg: q.right ? stack(q.right) : '' };
+    const hit = q.mistake ? q.mistake(v) : null;
+    if (q.own || (hit && hit[2])) return { ok: false, retry: true, mistake: hit ? hit[0] : 'other', msg: hit ? hit[1] : 'Not quite. Check the numbers you used.' };
+    return { ok: false, mistake: hit ? hit[0] : 'other', msg: (hit ? hit[1] : 'Not quite.') + worked };
+  }
+
+  // ---------- Simulated data for the teacher's preview, from honest readings of the instruments ----------
+  const SAMPLE_MASS = { conceptual: [['car', 0], ['van', 0], ['truck', 0], ['truck', 2], ['car', 1]], cp: [['car', 1], ['truck', 1], ['van', 0], ['van', 2], ['car', 0]] };
+  function sampleMass(tier, rig) {
+    return (SAMPLE_MASS[tier] || SAMPLE_MASS.cp).map(([veh, crates]) => { const m = massOf(veh, crates); return { veh, crates, m, v: rig.v0, KE: meterJ(m, rig.v0) }; });
+  }
+  const SAMPLE_SPEED = { conceptual: [4, 8, 12, 16, 20], cp: [5, 10, 20, 14, 7], honors: [4, 8, 20, 12, 16, 24] };
+  function sampleSpeed(tier, rig) {
+    const m = rigMass(rig);
+    return SAMPLE_SPEED[tier].map(v => { const row = { m, v, KE: meterJ(m, v) }; if (tier === 'honors') row.v2 = v * v; return row; });
+  }
+
+  window.FLcore = {
+    pick, shuffle, round, fmt, near, parseNum, G, VEH, VEH_IDS, CRATE, MAX_CRATES, massOf, ke, meterJ, loadName,
+    MASS_SPEEDS, SPEED_LOADS, DUEL, newRig, rigMass, SCALE, SLIDER, TRIALS, checkMass, checkSpeed, checkKE, word, cap,
+    massRule, speedRule, testSpeed, BOX, AX, KE_TOPS, keAxis, graphSpec, toPx, fromPx, rowXY, PLOT_TOL, checkPlot, farApart,
+    fitThrough0, fitSquare, workProblem, stack, grade, sampleMass, sampleSpeed
+  };
+})();
+
+// === Unit_3/ke_crash_lab/js/questions.js ===
+// Kinetic Energy Crash Lab — every number question, built from the student's own table or from a new problem.
+// Each question: { id, sym, unit, calc (needs Desmos), own (student's own data: a miss keeps the numbers), ask, formula,
+//                  hints, target, rel, abs, needs → { routes, fn }, mistake(v) → [id, msg], right, skill }.
+
+(function () {
+  const C = window.FLcore;
+  const { fmt, near, round, pick, VEH, CRATE, massOf, ke, G } = C;
+  const word = C.word;
+
+  // ---------- Questions about the student's own data ----------
+  const Q = {
+    // How many times as big, read from two rows of the table. No division needed: what do you multiply by?
+    factor(a, b, mult, what) {
+      const want = b.KE / a.KE, sq = what === 'speed';
+      return {
+        id: `factor_${what}${mult}`, sym: 'KE is', noEq: true, unit: 'times as big', own: true, target: want, rel: 0, abs: 0.2, skill: 'pattern',
+        ask: `Trial ${b.n} had ${word(mult)} the ${what} of Trial ${a.n}. Its kinetic energy is how many times as big?`,
+        formula: `Trial ${a.n} KE × ? = Trial ${b.n} KE`,
+        hints: [`Use the KE row of your table. Try it: ${fmt(a.KE)} × 2, then ${fmt(a.KE)} × 3, then ${fmt(a.KE)} × 4. Which lands on ${fmt(b.KE)}?`],
+        mistake: v => {
+          if (sq && near(v, mult, 0, 0.05)) return ['no_square', `Check your table. ${fmt(a.KE)} J × ${mult} is only ${fmt(a.KE * mult)} J. Trial ${b.n} has more than that.`];
+          if (near(v, b.KE - a.KE, 0.01, 1)) return ['subtracted', 'That is how many joules MORE. "How many times as big" asks what you multiply by.'];
+          if (!sq && near(v, mult * mult, 0, 0.05) && mult > 1) return ['mass_squared', `Check your table. ${fmt(a.KE)} J × ${mult * mult} would be ${fmt(a.KE * mult * mult)} J. Mass is not squared.`];
+          return ['factor_other', `Not yet. What do you multiply ${fmt(a.KE)} J by to get ${fmt(b.KE)} J?`];
+        }
+      };
+    },
+    // Slope from two of the student's own points
+    slope(p, q, kind) {
+      const s = (q.y - p.y) / (q.x - p.x), xs = kind === 'mass' ? 'm' : 'v²', unit = kind === 'mass' ? 'J/kg' : 'kg';
+      return {
+        id: `slope_${kind}`, sym: 'slope', unit, calc: true, own: true, target: s, rel: 0.02, abs: 0.05, skill: 'graph',
+        ask: 'Find the slope of your line from the two points you picked.',
+        formula: `slope = (KE_2 − KE_1) ÷ (${xs}₂ − ${xs}₁)`,
+        hints: ['Rise over run: how far up, divided by how far across.', `In the calculator: (${fmt(q.y)} − ${fmt(p.y)}) ÷ (${fmt(q.x)} − ${fmt(p.x)})`],
+        needs: { routes: [[p.y, q.y, p.x, q.x]], from: 'both of your points' },
+        mistake: v => {
+          if (near(v, 1 / s, 0.03)) return ['slope_flip', 'That is run ÷ rise. Slope is rise ÷ run: the KE numbers go on top.'];
+          if (near(v, q.y - p.y, 0.02)) return ['slope_rise', 'That is only the rise. Divide it by the run.'];
+          return ['slope_other', `Subtract the two KE values. Subtract the two ${xs} values in the same order. Then divide.`];
+        }
+      };
+    },
+    // Honors, Mass Test: the slope of KE against m is ½ × v²
+    halfV2(v0) {
+      return {
+        id: 'halfv2', sym: '½ × v²', unit: 'm²/s²', calc: true, own: true, target: 0.5 * v0 * v0, rel: 0.005, skill: 'graph',
+        ask: `Your locked speed was ${fmt(v0)} m/s. Calculate ½ × v² and compare it with your slope.`,
+        formula: '½ × v² = 0.5 × v × v',
+        hints: [`In the calculator: 0.5 × ${fmt(v0)}²`],
+        needs: { routes: [[0.5, v0], [v0, 2]], from: 'your locked speed' },
+        mistake: v => (near(v, v0 * v0) ? ['no_half', 'That is v². Now take half of it.'] : near(v, v0 / 2) ? ['half_not_sq', 'Square the speed first: v × v. Then take half.'] : ['halfv2_other', 'Square your speed, then multiply by 0.5.'])
+      };
+    },
+    // CP: KE = ½ × m × v² checked against one of their own meter readings
+    formulaRow(row) {
+      const K = ke(row.m, row.v);
+      return {
+        id: 'formula_row', sym: 'KE', unit: 'J', calc: true, own: true, target: K, rel: 0.003, skill: 'calc',
+        ask: `Use Trial ${row.n} from your table: m = ${fmt(row.m)} kg and v = ${fmt(row.v)} m/s. Calculate ½ × m × v².`,
+        formula: 'KE = ½ × m × v²',
+        hints: ['Square the speed first. ½ means multiply by 0.5.', `In the calculator: 0.5 × ${fmt(row.m)} × ${fmt(row.v)}²`],
+        needs: { routes: [[0.5, row.m, row.v], [row.m, row.v, 2]], from: 'the mass and speed from your table' },
+        mistake: kinetic(row.m, row.v)
+      };
+    },
+    // Periods 1–3: 24 m/s is 3 times Trial 2's 8 m/s
+    predictC(t2) {
+      const want = 9 * t2.KE;
+      return {
+        id: 'predict', sym: 'KE', unit: 'J', calc: true, own: true, target: want, rel: 0.005, skill: 'predict',
+        ask: `Next test: 24 m/s. That is 3 times as fast as Trial 2. Predict its kinetic energy.`,
+        formula: 'Trial 2 KE × ? = new KE',
+        hints: ['3 times as fast gave how many times the energy? Look back at Trials 1 and 3.', `In the calculator: ${fmt(t2.KE)} × 9`],
+        needs: { routes: [[t2.KE, 9], [t2.KE, 3]], from: 'Trial 2 from your table' },
+        mistake: v => (near(v, 3 * t2.KE, 0.005) ? ['no_square', '3 times as fast does not give 3 times the energy. Look at your Trials 1 and 3: how many times as big was the KE?'] : ['predict_other', `Start from Trial 2: ${fmt(t2.KE)} J. 3 times as fast multiplies the KE by 3 × 3.`])
+      };
+    },
+    // CP and Honors: a speed nobody tested, from the formula (Honors may use slope × v²)
+    predictF(m, v, slope) {
+      const want = ke(m, v), routes = [[0.5, m, v], [m, v, 2]];
+      if (slope) routes.push([round(slope, 1), v], [round(slope, 0), v]);
+      return {
+        id: 'predict', sym: 'KE', unit: 'J', calc: true, own: true, target: want, rel: 0.012, skill: 'predict',
+        ask: `Next test: ${fmt(v)} m/s, a speed you never tried. Predict the kinetic energy.`,
+        formula: slope ? 'KE = ½ × m × v²   or   KE = slope × v²' : 'KE = ½ × m × v²',
+        hints: ['The mass is on the scale in the picture.', `In the calculator: 0.5 × ${fmt(m)} × ${fmt(v)}²`],
+        needs: { routes, from: 'the mass and the new speed' },
+        mistake: kinetic(m, v)
+      };
+    },
+    // Honors: slope = ½ × m, so the mass is twice the slope
+    massFromSlope(slope) {
+      return {
+        id: 'mass_slope', sym: 'm', unit: 'kg', calc: true, own: true, target: 2 * slope, rel: 0.02, skill: 'graph',
+        ask: 'KE = (½ × m) × v², so your slope is ½ × m. Find the mass from your slope.',
+        formula: 'm = 2 × slope',
+        hints: ['Half of the mass is the slope, so the whole mass is twice the slope.', `In the calculator: 2 × ${fmt(round(slope, 1))}`],
+        needs: { routes: [[2, round(slope, 1)], [2, round(slope, 0)], [round(slope, 1), 0.5], [round(slope, 0), 0.5]], from: 'your slope' },
+        mistake: v => (near(v, slope / 2, 0.03) ? ['mass_half', 'The slope is HALF the mass. Double it, do not halve it.'] : ['mass_slope_other', 'Multiply your slope by 2.'])
+      };
+    },
+    // Honors: v² for one trial
+    vsq(row) {
+      return {
+        id: 'vsq', sym: 'v²', unit: 'm²/s²', calc: true, own: true, target: row.v * row.v, rel: 0.001, abs: 0.06, skill: 'calc',
+        ask: 'Now square the speed for this trial.',
+        formula: 'v² = v × v',
+        hints: [`In the calculator: ${fmt(row.v)}²`],
+        needs: { routes: [[row.v]], from: 'this trial’s speed' },
+        mistake: x => (near(x, 2 * row.v) ? ['doubled', 'That is 2 × v. Squared means v × v.'] : ['vsq_other', 'Multiply the speed by itself.'])
+      };
+    }
+  };
+
+  // Common slips on KE = ½ × m × v²
+  function kinetic(m, v) {
+    return x => {
+      if (near(x, m * v * v, 0.005)) return ['no_half', 'That is m × v². Kinetic energy is HALF of that: multiply by 0.5.'];
+      if (near(x, 0.5 * m * v, 0.005)) return ['no_square', 'The speed has to be squared: v × v.'];
+      if (near(x, (0.5 * m * v) ** 2, 0.005)) return ['squared_all', 'Only the speed is squared. Square v first, then multiply by 0.5 and by m.'];
+      if (near(x, m * v, 0.005)) return ['mv_only', 'Square the speed and take half: ½ × m × v².'];
+      if (near(x, (m * v * v) / 4, 0.005)) return ['half_twice', 'Take half only once: 0.5 × m × v².'];
+      return ['ke_other', 'Square the speed, multiply by the mass, then take half.'];
+    };
+  }
+
+  // ---------- New problems: plain JSON so they resume with the same numbers ----------
+  const LOADS = [['car', 0], ['car', 1], ['car', 2], ['van', 0], ['van', 1], ['van', 2], ['truck', 0], ['truck', 1], ['truck', 2]];
+  const load = () => { const [veh, crates] = pick(LOADS); return { veh, crates, m: massOf(veh, crates) }; };
+  const P = {
+    // Periods 1–3: v² in one box, then ½ × m × v² in the next
+    keSplit: () => Object.assign(load(), { kind: 'keSplit', v: pick([4, 5, 6, 8, 10, 12, 15, 20]) }),
+    ke: () => Object.assign(load(), { kind: 'ke', v: pick([5, 6, 8, 9, 11, 12, 14, 15, 18, 22]) }),
+    speedFactor: () => { const L = load(), v = pick([4, 5, 6]), mult = pick([2, 3]); return Object.assign(L, { kind: 'speedFactor', v, mult, K1: ke(L.m, v) }); },
+    massFactor: () => { const v = pick([6, 8, 10]), mult = pick([2, 3]); return { kind: 'massFactor', veh: 'car', crates: 0, m: 1000, mult, v, K1: ke(1000, v) }; },
+    revM: () => Object.assign(load(), { kind: 'revM', v: pick([6, 8, 10, 12, 15, 20]) }),
+    revV: () => Object.assign(load(), { kind: 'revV', v: pick([6, 8, 10, 12, 14, 16, 18, 20]) })
+  };
+  const veh = sc => `${VEH[sc.veh].icon} ${VEH[sc.veh].name}${sc.crates ? ` + ${sc.crates} crate${sc.crates > 1 ? 's' : ''}` : ''}`;
+
+  // A problem's question. step picks the box for split problems (0, then 1).
+  function problemQ(sc, step = 0) {
+    const { m, v } = sc, K = ke(m, v);
+    if (sc.kind === 'keSplit' && step === 0) {
+      return {
+        id: 'p_vsq', sym: 'v²', unit: 'm²/s²', calc: true, target: v * v, rel: 0.001, skill: 'calc',
+        ask: 'First box: square the speed on the picture.', formula: 'v² = v × v',
+        hints: [`In the calculator: ${fmt(v)} × ${fmt(v)}`], needs: { routes: [[v]], from: 'the speed' },
+        mistake: x => (near(x, 2 * v) ? ['doubled', 'That is 2 × v. Squared means v × v.'] : null), right: `v² = ${fmt(v)} m/s × ${fmt(v)} m/s = ${fmt(v * v)} m²/s²`
+      };
+    }
+    if (sc.kind === 'keSplit' || sc.kind === 'ke') {
+      const split = sc.kind === 'keSplit';
+      return {
+        id: 'p_ke', sym: 'KE', unit: 'J', calc: true, target: K, rel: 0.003, skill: 'calc',
+        ask: split ? `Second box: KE = ½ × m × v². Use your v² = ${fmt(v * v)} m²/s².` : 'How much kinetic energy does it carry? The mass and speed are on the picture.',
+        formula: 'KE = ½ × m × v²',
+        hints: split ? [`In the calculator: 0.5 × ${fmt(m)} × ${fmt(v * v)}`] : ['Square the speed first. ½ means multiply by 0.5.', `In the calculator: 0.5 × ${fmt(m)} × ${fmt(v)}²`],
+        needs: { routes: [[0.5, m, v], [m, v, 2], [0.5, m, v * v], [m, v * v, 2]], from: 'the mass and the speed' },
+        mistake: kinetic(m, v),
+        right: `KE = ½ × m × v² = 0.5 × ${fmt(m)} kg × (${fmt(v)} m/s)² = ${fmt(K)} J`
+      };
+    }
+    if (sc.kind === 'speedFactor') {
+      const f = sc.mult * sc.mult, K2 = sc.K1 * f;
+      return {
+        id: 'p_speedf', sym: 'new KE', unit: 'J', calc: true, target: K2, rel: 0.003, skill: 'pattern',
+        ask: `Same vehicle, now ${word(sc.mult)} as fast. How much kinetic energy now?`,
+        formula: `new KE = old KE × ${sc.mult} × ${sc.mult}`,
+        hints: [`${word(sc.mult)} the speed gives ${sc.mult} × ${sc.mult} = ${f} times the energy.`, `In the calculator: ${fmt(sc.K1)} × ${f}`],
+        needs: { routes: [[sc.K1, f], [sc.K1, sc.mult]], from: 'the old KE' },
+        mistake: x => (near(x, sc.K1 * sc.mult, 0.003) ? ['no_square', `Speed counts twice. ${cap(word(sc.mult))} as fast multiplies the energy by ${sc.mult} × ${sc.mult} = ${f}.`] : null),
+        right: `new KE = ${fmt(sc.K1)} J × ${f} = ${fmt(K2)} J`
+      };
+    }
+    if (sc.kind === 'massFactor') {
+      const K2 = sc.K1 * sc.mult;
+      return {
+        id: 'p_massf', sym: 'new KE', unit: 'J', calc: true, target: K2, rel: 0.003, skill: 'pattern',
+        ask: `Same speed, but crates make it ${word(sc.mult)} as heavy. How much kinetic energy now?`,
+        formula: `new KE = old KE × ${sc.mult}`,
+        hints: [`${cap(word(sc.mult))} the mass gives ${word(sc.mult)} the energy.`, `In the calculator: ${fmt(sc.K1)} × ${sc.mult}`],
+        needs: { routes: [[sc.K1, sc.mult]], from: 'the old KE' },
+        mistake: x => (near(x, sc.K1 * sc.mult * sc.mult, 0.003) ? ['mass_squared', 'Mass is not squared. Twice the mass gives twice the energy.'] : null),
+        right: `new KE = ${fmt(sc.K1)} J × ${sc.mult} = ${fmt(K2)} J`
+      };
+    }
+    if (sc.kind === 'revM') {
+      return {
+        id: 'p_revm', sym: 'm', unit: 'kg', calc: true, target: m, rel: 0.005, skill: 'calc',
+        ask: 'The scale is broken. Find the mass from the energy meter and the radar.',
+        formula: 'm = 2 × KE ÷ v²',
+        hints: ['KE = ½ × m × v², so undo it: double KE, then divide by v².', `In the calculator: 2 × ${fmt(K)} ÷ ${fmt(v)}²`],
+        needs: { routes: [[2, K, v], [K, 0.5, v]], from: 'the KE and the speed' },
+        mistake: x => (near(x, K / (v * v), 0.005) ? ['revm_no2', 'That is half the mass. KE has a ½ in it, so double the KE first.'] : near(x, (2 * K) / v, 0.005) ? ['revm_no_sq', 'Divide by v², not by v.'] : null),
+        right: `m = 2 × ${fmt(K)} J ÷ (${fmt(v)} m/s)² = ${fmt(m)} kg`
+      };
+    }
+    // revV
+    return {
+      id: 'p_revv', sym: 'v', unit: 'm/s', calc: true, target: v, rel: 0.005, skill: 'calc',
+      ask: 'The radar is broken. Find the speed from the energy meter and the scale.',
+      formula: 'v = √(2 × KE ÷ m)',
+      hints: ['Undo KE = ½ × m × v²: double KE, divide by m, then take the square root.', `In the calculator: √(2 × ${fmt(K)} ÷ ${fmt(m)})`],
+      needs: { fn: 'sqrt', label: 'square root (√)', routes: [[2, K, m]], from: 'the KE and the mass' },
+      mistake: x => (near(x, v * v, 0.005) ? ['revv_no_root', 'That is v². Take the square root.'] : near(x, v / Math.SQRT2, 0.005) ? ['revv_no2', 'Double the KE before dividing by the mass.'] : null),
+      right: `v = √(2 × ${fmt(K)} J ÷ ${fmt(m)} kg) = ${fmt(v)} m/s`
+    };
+  }
+  const cap = C.cap;
+  // What the picture shows for a problem: the numbers live there, not in the question words
+  function problemPlates(sc, step = 0) {
+    const K = ke(sc.m, sc.v);
+    if (sc.kind === 'speedFactor') return [{ label: 'vehicle', value: veh(sc) }, { label: 'before', value: `${fmt(sc.v)} m/s · KE = ${fmt(sc.K1)} J` }, { label: 'now', value: `${fmt(sc.v * sc.mult)} m/s · KE = ?` }];
+    if (sc.kind === 'massFactor') return [{ label: 'before', value: `${fmt(sc.m)} kg · KE = ${fmt(sc.K1)} J` }, { label: 'now', value: `${fmt(sc.m * sc.mult)} kg · same ${fmt(sc.v)} m/s` }, { label: 'KE now', value: '?' }];
+    if (sc.kind === 'revM') return [{ label: 'vehicle', value: `${veh(sc)} · scale broken` }, { label: 'radar', value: `${fmt(sc.v)} m/s` }, { label: 'energy meter', value: `${fmt(K)} J` }];
+    if (sc.kind === 'revV') return [{ label: 'vehicle', value: veh(sc) }, { label: 'scale', value: `${fmt(sc.m)} kg` }, { label: 'energy meter', value: `${fmt(K)} J` }];
+    const plates = [{ label: 'vehicle', value: veh(sc) }, { label: 'scale', value: `${fmt(sc.m)} kg` }, { label: 'radar', value: `${fmt(sc.v)} m/s` }];
+    if (sc.kind === 'keSplit' && step === 1) plates.push({ label: 'your v²', value: `${fmt(sc.v * sc.v)} m²/s²` });
+    return plates;
+  }
+
+  window.FLq = { Q, P, problemQ, problemPlates, kinetic, LOADS, G };
+})();
+
+// === Unit_3/ke_crash_lab/js/concepts.js ===
+// Kinetic Energy Crash Lab — the Mastery Check: five new situations, graded only at the end.
+// It mixes the two patterns (mass and speed), the formula on objects that are not vehicles, a two-vehicle comparison,
+// and one idea from an earlier day (Day 6: PE_g = m × g × h).
+
+(function () {
+  const C = window.FLcore, QS = window.FLq;
+  const { pick, fmt, near, ke, G, VEH, massOf } = C;
+  const word = C.word;
+
+  const QUIZ_SKILLS = { pattern: 'Mass and speed patterns', calc: 'Using KE = ½ × m × v²', compare: 'Comparing two vehicles', recall: 'PE_g = m × g × h (Day 6)' };
+  const OBJECTS = [
+    { name: 'bowling ball', icon: '🎳', m: 6, vs: [4, 5, 6, 8] },
+    { name: 'cyclist and bike', icon: '🚴', m: 80, vs: [5, 6, 8, 10] },
+    { name: 'galloping horse', icon: '🐎', m: 500, vs: [8, 10, 12, 14] },
+    { name: 'shopping cart', icon: '🛒', m: 40, vs: [2, 3, 4, 5] },
+    { name: 'city bus', icon: '🚌', m: 12000, vs: [5, 8, 10, 12] }
+  ];
+
+  // Plain JSON items, so a reload brings back the same quiz
+  function buildQuiz(tier) {
+    const veh = pick(['car', 'van', 'truck']), crates = pick([0, 1]), m = massOf(veh, crates);
+    const v1 = pick([5, 6, 8, 10]), v2 = pick([4, 5, 6]);
+    const obj = pick(OBJECTS), ov = pick(obj.vs);
+    const pair = pick([{ heavy: 2, fast: 2 }, { heavy: 3, fast: 3 }, { heavy: 2, fast: 3 }, { heavy: 4, fast: 2 }]);
+    const items = [
+      { skill: 'pattern', kind: 'massMult', veh, crates, m, v: v1, mult: pick([2, 3]) },
+      { skill: 'pattern', kind: 'speedMult', veh, crates, m, v: v2, mult: pick([2, 3]) },
+      tier === 'honors'
+        ? { skill: 'calc', kind: 'revV', name: obj.name, icon: obj.icon, m: obj.m, v: ov }
+        : { skill: 'calc', kind: 'ke', name: obj.name, icon: obj.icon, m: obj.m, v: ov },
+      { skill: 'compare', kind: 'compare', m: pick([1000, 1500]), v: pick([5, 6, 8]), heavy: pair.heavy, fast: pair.fast },
+      { skill: 'recall', kind: 'recall', m: pick([800, 1000, 1200, 1500]), h: pick([5, 8, 12, 15, 20]) }
+    ];
+    return items;
+  }
+
+  function quizQuestion(it) {
+    if (it.kind === 'massMult') {
+      const K1 = ke(it.m, it.v), K2 = K1 * it.mult;
+      return { sym: 'KE', unit: 'J', calc: true, target: K2, rel: 0.005, skill: it.skill,
+        ask: 'Same speed, more crates. Find the missing kinetic energy in the table.',
+        needs: { routes: [[K1, it.mult], [it.m * it.mult, it.v]], from: 'the table' },
+        mistake: v => (near(v, K1 * it.mult * it.mult, 0.005) ? ['mass_squared', `Mass is not squared. ${C.cap(word(it.mult))} the mass gives ${word(it.mult)} the energy: ${fmt(K2)} J.`]
+          : near(v, K1, 0.005) ? ['mass_same', `More mass at the same speed carries more energy. ${C.cap(word(it.mult))} the mass gives ${fmt(K2)} J.`]
+          : ['mass_other', `${C.cap(word(it.mult))} the mass at the same speed gives ${word(it.mult)} the energy: ${fmt(K1)} J × ${it.mult} = ${fmt(K2)} J.`]) };
+    }
+    if (it.kind === 'speedMult') {
+      const K1 = ke(it.m, it.v), f = it.mult * it.mult, K2 = K1 * f;
+      return { sym: 'KE', unit: 'J', calc: true, target: K2, rel: 0.005, skill: it.skill,
+        ask: 'Same vehicle, faster. Find the missing kinetic energy in the table.',
+        needs: { routes: [[K1, f], [K1, it.mult], [it.m, it.v * it.mult]], from: 'the table' },
+        mistake: v => (near(v, K1 * it.mult, 0.005) ? ['no_square', `Speed counts twice. ${C.cap(word(it.mult))} as fast gives ${it.mult} × ${it.mult} = ${f} times the energy: ${fmt(K2)} J.`]
+          : ['speed_other', `${C.cap(word(it.mult))} as fast gives ${f} times the energy: ${fmt(K1)} J × ${f} = ${fmt(K2)} J.`]) };
+    }
+    if (it.kind === 'ke') {
+      const K = ke(it.m, it.v);
+      return { sym: 'KE', unit: 'J', calc: true, target: K, rel: 0.005, skill: it.skill,
+        ask: `How much kinetic energy does the ${it.name} carry?`, formula: 'KE = ½ × m × v²',
+        needs: { routes: [[0.5, it.m, it.v], [it.m, it.v, 2]], from: 'the mass and the speed' },
+        mistake: v => { const k = QS.kinetic(it.m, it.v)(v); return [k[0], `${k[1]} KE = 0.5 × ${fmt(it.m)} kg × (${fmt(it.v)} m/s)² = ${fmt(K)} J.`]; } };
+    }
+    if (it.kind === 'revV') {
+      const K = ke(it.m, it.v);
+      return { sym: 'v', unit: 'm/s', calc: true, target: it.v, rel: 0.01, skill: it.skill,
+        ask: `How fast is the ${it.name} moving?`, formula: 'v = √(2 × KE ÷ m)',
+        needs: { fn: 'sqrt', label: 'square root (√)', routes: [[2, K, it.m]], from: 'the KE and the mass' },
+        mistake: v => (near(v, it.v * it.v, 0.01) ? ['revv_no_root', `That is v². Take the square root: v = ${fmt(it.v)} m/s.`] : ['revv_other', `v = √(2 × ${fmt(K)} J ÷ ${fmt(it.m)} kg) = ${fmt(it.v)} m/s.`]) };
+    }
+    if (it.kind === 'compare') {
+      const want = (it.fast * it.fast) / it.heavy;
+      return { sym: 'the car has', noEq: true, unit: 'times the KE of the truck', calc: true, target: want, rel: 0.01, abs: 0.02, skill: it.skill,
+        ask: 'How many times as much kinetic energy does the fast car carry as the slow truck?',
+        needs: {},
+        mistake: v => (near(v, it.fast / it.heavy, 0.01) || near(v, it.heavy / it.fast, 0.01) ? ['compare_linear', `Speed is squared. The car's speed counts ${it.fast} × ${it.fast} = ${it.fast * it.fast}, the truck's mass counts ${it.heavy}: ${fmt(it.fast * it.fast)} ÷ ${it.heavy} = ${fmt(want)} times.`]
+          : near(v, 1 / want, 0.01) ? ['compare_flip', `That compares the truck to the car. The car carries ${fmt(want)} times as much.`]
+          : ['compare_other', `Work out both: KE = ½ × m × v² for each, then see how many times the car's fits. The answer is ${fmt(want)} times.`]) };
+    }
+    // recall: Day 6
+    const PE = it.m * G * it.h;
+    return { sym: 'PE_g', unit: 'J', calc: true, target: PE, rel: 0.005, skill: it.skill,
+      ask: 'Before the crash test, the car is parked on top of a hill. How much gravitational potential energy does it have?', formula: 'PE_g = m × g × h',
+      needs: { routes: [[it.m, 10, it.h]], from: 'the mass, g and the height' },
+      mistake: v => (near(v, it.m * it.h, 0.005) ? ['pe_no_g', `Multiply by g = 10 m/s² too: PE_g = ${fmt(PE)} J.`] : near(v, 0.5 * it.m * it.h * it.h, 0.005) ? ['pe_like_ke', `PE_g has no ½ and nothing squared: m × g × h = ${fmt(PE)} J.`] : ['pe_other', `PE_g = ${fmt(it.m)} kg × 10 m/s² × ${fmt(it.h)} m = ${fmt(PE)} J.`]) };
+  }
+
+  // The table shown as the picture for each item. Numbers live here, not in the question words.
+  function quizTable(it) {
+    const v = n => `${n} m/s`, kg = n => `${fmt(n)} kg`;
+    const name = `${VEH[it.veh] ? VEH[it.veh].icon : ''} ${VEH[it.veh] ? VEH[it.veh].name : ''}`;
+    if (it.kind === 'massMult') return { title: `${name}: same speed, more crates`, head: ['mass, m', 'speed, v', 'kinetic energy, KE'], rows: [[kg(it.m), v(it.v), `${fmt(ke(it.m, it.v))} J`], [kg(it.m * it.mult), v(it.v), '?']] };
+    if (it.kind === 'speedMult') return { title: `${name}: same load, faster`, head: ['mass, m', 'speed, v', 'kinetic energy, KE'], rows: [[kg(it.m), v(it.v), `${fmt(ke(it.m, it.v))} J`], [kg(it.m), v(it.v * it.mult), '?']] };
+    if (it.kind === 'ke') return { title: `${it.icon} A ${it.name}`, head: ['what', 'value'], rows: [['mass, m', kg(it.m)], ['speed, v', v(it.v)], ['KE', '?']] };
+    if (it.kind === 'revV') return { title: `${it.icon} A ${it.name}`, head: ['what', 'value'], rows: [['mass, m', kg(it.m)], ['kinetic energy, KE', `${fmt(ke(it.m, it.v))} J`], ['speed, v', '?']] };
+    if (it.kind === 'compare') return { title: 'Two vehicles head for the barrier', head: ['vehicle', 'mass, m', 'speed, v'], rows: [['🛻 slow truck', kg(it.m * it.heavy), v(it.v)], ['🚗 fast car', kg(it.m), v(it.v * it.fast)]] };
+    return { title: '⛰️ The car parked on a hill', head: ['what', 'value'], rows: [['mass, m', kg(it.m)], ['height, h', `${it.h} m`], ['g', '10 m/s²']] };
+  }
+
+  function gradeQuizItem(item, a) {
+    a = a || {};
+    return C.grade(quizQuestion(item), a.value === undefined ? '' : a.value);
+  }
+  function gradeQuiz(items, answers) {
+    const results = items.map((it, i) => Object.assign({ skill: it.skill }, gradeQuizItem(it, answers[i])));
+    const score = results.filter(r => r.ok).length;
+    const skills = {};
+    // { skill: { right, total } }, the shape the teacher monitor adds up
+    results.forEach(r => { const k = skills[r.skill] || (skills[r.skill] = { right: 0, total: 0 }); k.total++; if (r.ok) k.right++; });
+    return { results, score, total: items.length, percent: Math.round((score / items.length) * 100), skills, mistakes: results.filter(r => !r.ok && r.mistake).map(r => r.mistake) };
+  }
+
+  window.FL = Object.assign({}, C, QS, { QUIZ_SKILLS, OBJECTS, buildQuiz, quizQuestion, quizTable, gradeQuizItem, gradeQuiz });
+})();
+
+// === Unit_3/ke_crash_lab/js/lesson.js ===
+// Kinetic Energy Crash Lab — the order of the lesson for each class.
+// Every page ends with something to do: crash a vehicle, read the scale or the energy meter, plot a point, or calculate.
+// One short instruction per page. Page kinds are drawn and checked by the app-*.js files.
+
+(function () {
+  const FL = window.FL;
+  const PARTS = [
+    { id: 'look', name: 'First Crash', icon: '💥', weight: 1 },
+    { id: 'mass', name: 'Mass Test', icon: '📦', weight: 2 },
+    { id: 'speed', name: 'Speed Test', icon: '🏁', weight: 3 },
+    { id: 'much', name: 'The Formula', icon: '🧮', weight: 2 },
+    { id: 'quiz', name: 'Mastery Check', icon: '🏆', weight: 0 }
+  ];
+  const PART_POINTS = 6, QUIZ_POINTS = 4;
+  const TOTAL_WEIGHT = PARTS.reduce((s, p) => s + p.weight, 0);
+
+  // The bell-ringer, tested for real: a heavy van against a light, fast car
+  const LOOK = [
+    { id: 'l_predict', kind: 'pick', ungraded: true, title: 'Predict: which carries more energy?' },
+    { id: 'l_test', kind: 'duel', title: 'Test your prediction' }
+  ];
+
+  const trials = (test, tier) => Array.from({ length: FL.TRIALS[test][tier] }, (_, i) => ({ id: `${test[0]}t${i + 1}`, kind: 'trial', test, n: i + 1, title: `Trial ${i + 1}` }));
+  const plots = (test, tier) => Array.from({ length: FL.TRIALS[test][tier] }, (_, i) => ({ id: `${test[0]}p${i + 1}`, kind: 'plot', test, n: i + 1, title: `Plot Trial ${i + 1}` }));
+
+  const MASS_AFTER = {
+    conceptual: [
+      { id: 'm_f2', kind: 'ask', test: 'mass', q: 'f12', title: 'Twice the mass' },
+      { id: 'm_f3', kind: 'ask', test: 'mass', q: 'f13', title: '3 times the mass' }
+    ],
+    cp: [
+      { id: 'm_f2', kind: 'ask', test: 'mass', q: 'f12', title: 'Twice the mass?' },
+      { id: 'm_slope', kind: 'slope', test: 'mass', title: 'Find the slope' }
+    ],
+    honors: [
+      { id: 'm_f2', kind: 'ask', test: 'mass', q: 'f12', title: 'Twice the mass?' },
+      { id: 'm_slope', kind: 'slope', test: 'mass', title: 'Find the slope' },
+      { id: 'm_half', kind: 'ask', test: 'mass', q: 'half', title: 'What is the slope?' }
+    ]
+  };
+  const SPEED_AFTER = {
+    conceptual: [
+      { id: 's_f2', kind: 'ask', test: 'speed', q: 'f12', title: 'Twice as fast' },
+      { id: 's_f3', kind: 'ask', test: 'speed', q: 'f13', title: '3 times as fast' },
+      { id: 's_f24', kind: 'ask', test: 'speed', q: 'f24', title: 'Twice as fast again' },
+      { id: 's_predict', kind: 'ask', test: 'speed', q: 'predictC', title: 'Make your prediction' },
+      { id: 's_test', kind: 'test', title: 'Test your prediction' }
+    ],
+    cp: [
+      { id: 's_f2', kind: 'ask', test: 'speed', q: 'f12', title: 'Twice as fast?' },
+      { id: 's_rule', kind: 'rule', title: 'The rule for kinetic energy' },
+      { id: 's_formula', kind: 'ask', test: 'speed', q: 'formula', title: 'Check the rule with your data' },
+      { id: 's_predict', kind: 'ask', test: 'speed', q: 'predict', title: 'A speed you did not test' },
+      { id: 's_test', kind: 'test', title: 'Test your prediction' }
+    ],
+    honors: [
+      { id: 's_f2', kind: 'ask', test: 'speed', q: 'f12', title: 'Twice as fast?' },
+      { id: 's_straight', kind: 'straight', title: 'Straighten the curve' },
+      { id: 's_slope', kind: 'slope', test: 'speed2', title: 'Find the slope' },
+      { id: 's_mass', kind: 'ask', test: 'speed2', q: 'massSlope', title: 'What is the slope?' },
+      { id: 's_predict', kind: 'ask', test: 'speed', q: 'predict', title: 'A speed you did not test' },
+      { id: 's_test', kind: 'test', title: 'Test your prediction' }
+    ]
+  };
+  const AXES = test => ({ id: `${test[0]}_axes`, kind: 'axes', test, title: 'Which goes on which axis?' });
+
+  const prob = (id, gen) => ({ id, kind: 'problem', gen, title: 'How much energy?' });
+  // More calculation practice. Periods 1–3 get no division and the formula split into two boxes.
+  const MUCH = {
+    conceptual: [{ id: 'f_rule', kind: 'rule', title: 'The rule for kinetic energy' }, prob('p1', 'keSplit'), prob('p2', 'speedFactor'), prob('p3', 'massFactor'), prob('p4', 'keSplit'), prob('p5', 'speedFactor')],
+    cp: [prob('p1', 'ke'), prob('p2', 'ke'), prob('p3', 'speedFactor'), prob('p4', 'revM'), prob('p5', 'ke')],
+    honors: [prob('p1', 'ke'), prob('p2', 'revM'), prob('p3', 'revV'), prob('p4', 'speedFactor'), prob('p5', 'revV')]
+  };
+
+  function pages(partId, tier) {
+    if (partId === 'look') return LOOK;
+    if (partId === 'mass') return trials('mass', tier).concat([AXES('mass')], plots('mass', tier), MASS_AFTER[tier]);
+    if (partId === 'speed') return trials('speed', tier).concat(plots('speed', tier), SPEED_AFTER[tier]);
+    if (partId === 'much') return MUCH[tier];
+    return [];
+  }
+
+  const partProgress = (st, id, tier) => {
+    const p = st.parts[id];
+    if (!p) return 0;
+    if (p.done) return 1;
+    const n = pages(id, tier).length;
+    return n ? Math.min(1, (p.far || 0) / n) : 0;
+  };
+  function earnedPoints(st, tier) {
+    const guided = PARTS.reduce((s, p) => s + (p.weight / TOTAL_WEIGHT) * PART_POINTS * partProgress(st, p.id, tier), 0);
+    return guided + QUIZ_POINTS * ((st.quiz && st.quiz.best) || 0) / 100;
+  }
+
+  window.Lesson = { PARTS, PART_POINTS, QUIZ_POINTS, pages, partProgress, earnedPoints };
+})();
+
+// === Unit_3/ke_crash_lab/js/integrity.js ===
+// Kinetic Energy Crash Lab — looks for records that don't add up, for the teacher's Class Progress page.
+// A flag means "worth a look," not proof: everything here comes from the browser.
+
+(function () {
+  const FAST_SECONDS = 60;   // a passing Mastery Check faster than this is unusual
+
+  function check(doc) {
+    try {
+      return checkRecord(doc);
+    } catch (e) {
+      return ['This record could not be checked. It may have been edited.'];
+    }
+  }
+
+  function checkRecord(doc) {
+    const flags = [];
+    const st = doc.studioState;
+    const score = doc.score || 0;
+    if (!st || typeof st !== 'object' || !st.parts || !st.quiz) {
+      if (score > 0) flags.push('Score on record, but no saved work.');
+      return flags;
+    }
+    const tier = ['conceptual', 'cp', 'honors'].includes(doc.track) ? doc.track : 'cp';
+    const supported = window.Lesson.earnedPoints(st, tier);
+    if (score > supported + 0.15) flags.push(`Score of ${score} is higher than the saved work supports (about ${supported.toFixed(1)}).`);
+
+    const attempts = st.quiz.attempts || [];
+    const best = st.quiz.best || 0;
+    if (doc.quiz_best !== undefined && doc.quiz_best !== best) flags.push('Mastery Check score on record does not match the saved work.');
+    if (best > 0) {
+      if (!attempts.length || Math.max(...attempts.map(a => a.pct)) !== best) flags.push('Best Mastery Check score does not match any attempt.');
+      const last = st.quiz.last;
+      if (!last || !Array.isArray(last.items) || !Array.isArray(last.answers)) flags.push('Mastery Check score, but no saved questions.');
+      else checkLast(last, attempts[attempts.length - 1], flags, tier);
+    }
+    // The mass and speed parts cannot be finished without full data tables.
+    [['mass', 'massT', 'Mass Test'], ['speed', 'speedT', 'Speed Test']].forEach(([id, key, name]) => {
+      const need = window.FL.TRIALS[id][tier], have = (st[key] || []).length;
+      if (st.parts[id] && st.parts[id].done && have < need) flags.push(`${name} finished with ${have} of ${need} crashes recorded.`);
+    });
+    return flags;
+  }
+
+  function checkLast(last, attempt, flags, tier) {
+    const graded = window.FL.gradeQuiz(last.items, last.answers);
+    if (attempt && graded.percent !== attempt.pct) flags.push(`Latest Mastery Check says ${attempt.pct}%, but its saved answers grade to ${graded.percent}%.`);
+    if (attempt && attempt.secs !== null && attempt.secs !== undefined && attempt.secs < FAST_SECONDS && attempt.pct >= 75) {
+      flags.push(`Scored ${attempt.pct}% on the Mastery Check in ${attempt.secs} seconds.`);
+    }
+  }
+
+  window.Integrity = { check };
+})();
+
+</script>
+<script>
+    // firestore-audit: teacher-only
+    // Access: Google OAuth through Firebase Auth. This page's check only decides what to draw. The real lock is
+    // firestore.rules: listing student_results/*/students and roster is allowed only for the isAdmin() emails,
+    // so nobody else gets class data even if they edit this page. Keep this list matching isAdmin().
+    const ASSIGNMENT_ID = 'unit3_day11_ke_crash_lab';
+    const TEACHER_IDS = ['rmudry', 'ryan.mudry', 'ryanmudry'];
+    const TEACHER_EMAILS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
+    const PART_PILLS = [['look', 'Crash'], ['mass', 'Mass'], ['speed', 'Speed'], ['much', 'Formula'], ['quiz', 'MC']];
+    const COURSE = { honors: 'Honors', cp: 'CP', conceptual: 'Conceptual' };
+    const courseForPeriod = p => (String(p) === '0' ? 'honors' : ['1', '2', '3'].includes(String(p)) ? 'conceptual' : 'cp');
+    const SKILLS = window.FL.QUIZ_SKILLS;
+    const MISTAKES = {
+      mass_thousands: ['Typed 2 for 2000 kg on the truck scale', 'The dial numbers mean thousands of kg.'],
+      mass_no_crates: ['Weighed the vehicle without its crates', 'The scale weighs everything on it.'],
+      mass_close: ['Read the scale a mark or two off', 'Last numbered mark, then count the 100 kg marks.'],
+      mass_far: ['Scale reading far from the needle', 'Find the two numbers the needle is between first.'],
+      mass_gave_ke: ['Typed the energy where the mass goes', 'Mass is on the round dial, in kg.'],
+      mass_gave_v: ['Typed the speed where the mass goes', 'Mass is on the round dial, in kg.'],
+      speed_misread: ['Misread the radar speed sign', 'Read the yellow digits, in m/s.'],
+      ke_thousands: ['Typed the energy in thousands', 'Copy every digit on the meter, in J.'],
+      ke_zeros: ['Dropped or added a zero on the energy', 'Count the digits on the meter again.'],
+      ke_gave_mass: ['Typed the mass where the energy goes', 'Energy is on the green meter, in J.'],
+      ke_gave_v: ['Typed the speed where the energy goes', 'Energy is on the green meter, in J.'],
+      ke_far: ['Energy reading did not match the meter', 'Copy the number the meter holds after the crash.'],
+      axes_swapped: ['Put KE on the bottom axis', 'What we change (mass) goes along the bottom.'],
+      plot_x: ['Plotted at the right height, wrong place sideways', 'Find the bottom-axis value first, then go up.'],
+      plot_y: ['Plotted above the right spot, wrong height', 'Go up until level with the KE on the side axis.'],
+      plot_off: ['Plotted far from the point', 'Model one point: along the bottom, then straight up.'],
+      no_square: ['Thinks twice the speed gives twice the energy', 'Point to their own table: 2× speed gave 4× KE.'],
+      mass_squared: ['Squared the mass', 'Their mass graph is a straight line: 2× mass, 2× KE.'],
+      mass_same: ['Thinks more mass does not change KE', 'Their mass table shows KE growing.'],
+      mass_other: ['Missed the mass pattern', 'Compare two rows of their mass table.'],
+      speed_other: ['Missed the speed pattern', 'Compare two rows of their speed table.'],
+      subtracted: ['Subtracted to compare', '"Times as big" asks what you multiply by.'],
+      factor_other: ['Could not find the pattern', 'Try × 2, × 3, × 4 on the first KE.'],
+      rule_mass: ['Thinks the mass is squared in KE = ½ × m × v²', 'Only the speed is squared.'],
+      rule_half: ['Picked the ½ as the part that changes KE', 'The ½ is the same for every vehicle.'],
+      rule_other: ['Mixed up which part of KE = ½ × m × v² does what', 'Mass counts once; speed is squared.'],
+      no_half: ['Left out the ½', 'KE = ½ × m × v²: multiply by 0.5.'],
+      mv_only: ['Used m × v (no square, no ½)', 'Square the speed, then take half.'],
+      half_twice: ['Took half twice', 'Only one ½ in the formula.'],
+      squared_all: ['Squared m × v together', 'Only the speed is squared.'],
+      doubled: ['Doubled the speed instead of squaring it', 'v² means v × v.'],
+      ke_other: ['KE calculation off', 'Square v, × m, × 0.5.'],
+      vsq_other: ['Could not square the speed', 'v² means v × v.'],
+      slope_flip: ['Slope upside down (run ÷ rise)', 'KE values go on top.'],
+      slope_rise: ['Gave only the rise for the slope', 'Divide the rise by the run.'],
+      slope_other: ['Slope calculation off', 'Subtract KE, subtract x in the same order, then divide.'],
+      mass_half: ['Honors: took half the slope for the mass', 'slope = ½ × m, so m = 2 × slope.'],
+      mass_slope_other: ['Honors: could not get mass from the slope', 'slope = ½ × m.'],
+      half_not_sq: ['Halved the speed before squaring', 'Square first, then take half.'],
+      halfv2_other: ['Could not find ½ × v²', 'Square the speed, then × 0.5.'],
+      predict_other: ['Prediction was off', 'Use the pattern or formula from their own data.'],
+      prediction_missed: ['Prediction did not match the crash', 'Go back over the prediction with their table.'],
+      revm_no2: ['Forgot to double KE when finding mass', 'm = 2 × KE ÷ v².'],
+      revm_no_sq: ['Divided by v, not v², when finding mass', 'm = 2 × KE ÷ v².'],
+      revv_no_root: ['Stopped at v² when finding speed', 'Take the square root.'],
+      revv_no2: ['Forgot to double KE when finding speed', 'v = √(2 × KE ÷ m).'],
+      revv_other: ['Could not find speed from KE', 'v = √(2 × KE ÷ m).'],
+      compare_linear: ['Compared the vehicles without squaring speed', 'Speed counts twice; mass counts once.'],
+      compare_flip: ['Compared the truck to the car (upside down)', 'How many times the car\u2019s KE fits the truck\u2019s.'],
+      compare_other: ['Could not compare the two vehicles', 'Find KE for each, then compare.'],
+      pe_no_g: ['Day 6 review: left g out of PE_g', 'PE_g = m × g × h, g = 10 m/s².'],
+      pe_like_ke: ['Day 6 review: used ½ and a square for PE_g', 'PE_g = m × g × h.'],
+      pe_other: ['Day 6 review: PE_g calculation off', 'PE_g = m × g × h.']
+    };
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+    let roster = new Map(), docs = [], unsubscribe = null;
+
+    function render() {
+      const period = $('period').value, course = $('course').value;
+      const merged = new Map();
+      roster.forEach((r, id) => merged.set(id, { id, name: r.name, period: r.period, started: false }));
+      docs.forEach(d => {
+        const r = roster.get(d.id);
+        merged.set(d.id, Object.assign({}, d, {
+          started: true,
+          name: (r && r.name) || d.student_name || d.id,
+          period: d.class_period !== null && d.class_period !== undefined ? String(d.class_period) : (r ? r.period : '?')
+        }));
+      });
+      const all = [...merged.values()].filter(s => !TEACHER_IDS.includes(s.id));
+      all.forEach(s => { s.course = s.track || courseForPeriod(s.period); });
+      const periods = [...new Set(all.map(s => s.period))].filter(p => p !== '' && p !== undefined).sort((a, b) => Number(a) - Number(b));
+      $('period').innerHTML = '<option value="all">All periods</option>' + periods.map(p => `<option value="${esc(p)}">Period ${esc(p)}</option>`).join('');
+      $('period').value = periods.includes(period) ? period : 'all';
+      // Sample rows without saved work stay unflagged so the demo shows only the example problem record
+      const isDemo = !$('demoBanner').hidden;
+      all.forEach(s => { s.flags = s.started && (!isDemo || s.studioState) ? Integrity.check(s) : []; });
+      const inView = all.filter(s => ($('period').value === 'all' || s.period === $('period').value) && (course === 'all' || s.course === course));
+      const list = inView
+        .filter(s => !$('onlyFlagged').checked || s.flags.length)
+        .sort((a, b) => Number(a.period) - Number(b.period) || String(a.name).localeCompare(String(b.name)));
+
+      const started = inView.filter(s => s.started);
+      const tookQuiz = started.filter(s => (s.quiz_history || []).length);
+      const avgOf = a => (a.length ? (a.reduce((t, x) => t + x, 0) / a.length) : null);
+      const avgGrade = avgOf(started.map(s => s.score || 0));
+      const avgFirst = avgOf(started.filter(s => typeof s.first_try === 'number').map(s => s.first_try));
+      const avgBest = avgOf(tookQuiz.map(s => s.quiz_best || 0));
+      $('tiles').innerHTML = [
+        [`${started.length}/${inView.length}`, 'students started'],
+        [avgGrade === null ? '—' : avgGrade.toFixed(1), 'average grade so far (of 10)'],
+        [avgFirst === null ? '—' : `${Math.round(avgFirst)}%`, 'right on the first try'],
+        [String(tookQuiz.length), 'took the Mastery Check'],
+        [avgBest === null ? '—' : `${Math.round(avgBest)}%`, 'average best Mastery score'],
+        [String(inView.filter(s => s.flags.length).length), 'records to check']
+      ].map(([n, l]) => `<div class="card tile"><strong>${n}</strong><span>${l}</span></div>`).join('');
+
+      const totals = {};
+      tookQuiz.forEach(s => Object.entries(s.quiz_skills || {}).forEach(([k, v]) => {
+        totals[k] = totals[k] || { right: 0, total: 0 };
+        totals[k].right += v.right; totals[k].total += v.total;
+      }));
+      const skillKeys = Object.keys(SKILLS).filter(k => totals[k]);
+      $('skills').innerHTML = skillKeys.length ? skillKeys.map(k => {
+        const p = Math.round(100 * totals[k].right / totals[k].total);
+        return `<div class="bar-row" title="${totals[k].right} of ${totals[k].total} correct"><span>${SKILLS[k]}</span><span class="bar"><span style="width:${p}%"></span></span><span class="val">${p}%</span></div>`;
+      }).join('') : '<p class="none">No Mastery Checks yet.</p>';
+
+      const counts = {};
+      started.forEach(s => Object.entries(s.mistakes || {}).forEach(([k, v]) => { if (MISTAKES[k]) counts[k] = (counts[k] || 0) + v; }));
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      $('mistakes').innerHTML = top.length
+        ? top.map(([k, v]) => `<div class="mistake"><b>${v}×</b>${MISTAKES[k][0]}<small>${MISTAKES[k][1]}</small></div>`).join('')
+        : '<p class="none">No mistakes recorded yet.</p>';
+
+      $('rows').innerHTML = list.map(s => {
+        const hist = s.quiz_history || [];
+        const pills = PART_PILLS.map(([k, label]) => {
+          const pct = (s.parts_progress || {})[k];
+          const partial = pct > 0 && pct < 100;
+          return `<span class="pill ${(s.parts_done || []).includes(k) ? 'on' : ''}">${label}${partial ? ` ${pct}%` : ''}</span>`;
+        }).join('');
+        const weak = Object.entries(s.quiz_skills || {}).filter(([, v]) => v.right < v.total).map(([k]) => SKILLS[k]).filter(Boolean).join(', ');
+        const when = s.timestamp && s.timestamp.toDate ? s.timestamp.toDate().toLocaleString([], { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+        return `<tr class="${s.flags.length ? 'flagged' : ''}"><td class="name">${esc(s.name)}${s.certificate_code ? ` <span title="Certificate ${esc(s.certificate_code)}">🎓</span>` : ''}${s.calc_unavailable ? ' <span class="flag" title="Desmos did not load for this student, so they could type answers">⚠ typed</span>' : ''}</td><td>${esc(s.period)}</td><td>${COURSE[s.course] || ''}</td><td class="num">${s.started ? Number(s.score || 0).toFixed(1) : '<span class="none">—</span>'}</td>
+          <td class="num ${typeof s.first_try === 'number' && s.first_try < 60 ? 'low' : ''}" title="${s.questions || 0} questions answered">${typeof s.first_try === 'number' ? `${s.first_try}%` : ''}</td><td class="num">${s.started ? (s.trials || 0) : ''}</td><td class="num">${s.minutes || ''}</td>
+          <td>${s.started ? pills : '<span class="none">Not started</span>'}</td>
+          <td class="check">${s.flags.map(f => `<div>⚠ ${esc(f)}</div>`).join('')}</td>
+          <td class="num">${hist.length ? `${s.quiz_best}%` : '<span class="none">—</span>'}</td>
+          <td class="num">${hist.length ? hist.map(p => `${p}%`).join(' → ') : ''}</td>
+          <td class="weak">${weak}</td><td>${esc(when)}</td></tr>`;
+      }).join('');
+    }
+
+    function showGate(msg, err) {
+      if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+      roster = new Map(); docs = [];
+      $('main').hidden = true;
+      $('filters').hidden = true;
+      $('rows').innerHTML = '';
+      $('gate').hidden = false;
+      $('gateMsg').textContent = msg;
+      $('gateErr').textContent = err || '';
+      $('btnSignIn').hidden = false;
+    }
+
+    function start() {
+      $('gate').hidden = true;
+      $('main').hidden = false;
+      $('filters').hidden = false;
+      const db = firebase.firestore();
+      db.collection('roster').get().then(snap => {
+        snap.forEach(doc => {
+          const d = doc.data();
+          roster.set(doc.id, {
+            name: d.name || d.full_name || `${d.first_name || ''} ${d.last_name || ''}`.trim() || doc.id,
+            period: String(d.class_period ?? d.period ?? '')
+          });
+        });
+        render();
+      }).catch(e => console.warn('Roster not loaded:', e));
+      unsubscribe = db.collection('student_results').doc(ASSIGNMENT_ID).collection('students').onSnapshot(snap => {
+        docs = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        render();
+      }, e => { $('tiles').innerHTML = `<p class="err">Could not load results: ${esc(e.message)}</p>`; });
+    }
+
+    // Sample data for working on this page. Local dev only, so the deployed page shows nothing without sign-in.
+    function demo() {
+      $('demoBanner').hidden = false;
+      $('gate').hidden = true;
+      $('main').hidden = false;
+      $('filters').hidden = false;
+      roster = new Map([['s9', { name: 'Sample Student I', period: '1' }]]);
+      const sk = (p, c, k, r) => ({ pattern: { right: p, total: 2 }, calc: { right: c, total: 1 }, compare: { right: k, total: 1 }, recall: { right: r, total: 1 } });
+      const all = ['look', 'mass', 'speed', 'much', 'quiz'];
+      const parts = done => Object.fromEntries(['look', 'mass', 'speed', 'much'].map(p => [p, { i: 0, far: 20, done }]));
+      docs = [
+        { id: 's1', student_name: 'Sample Student A', class_period: 1, track: 'conceptual', score: 8.4, first_try: 58, questions: 44, trials: 10, minutes: 47, parts_done: all, quiz_best: 60, quiz_history: [40, 60], quiz_skills: sk(1, 1, 0, 1), mistakes: { no_square: 3, ke_thousands: 2, mass_thousands: 3 } },
+        { id: 's2', student_name: 'Sample Student B', class_period: 2, track: 'conceptual', score: 1.9, first_try: 71, questions: 9, trials: 3, minutes: 14, parts_done: ['look'], parts_progress: { look: 100, mass: 40 }, quiz_history: [], mistakes: { mass_no_crates: 2, plot_y: 1 } },
+        { id: 's3', student_name: 'Sample Student C', class_period: 4, track: 'cp', score: 10, first_try: 86, questions: 40, trials: 10, minutes: 42, parts_done: all, quiz_best: 100, quiz_history: [80, 100], quiz_skills: sk(2, 1, 1, 1), mistakes: { mass_close: 2, no_half: 1 }, certificate_code: 'SAMPLE' },
+        { id: 's5', student_name: 'Sample Student E', class_period: 5, track: 'cp', score: 10, first_try: 100, questions: 6, trials: 1, minutes: 3, parts_done: all, quiz_best: 100, quiz_history: [100], quiz_skills: sk(2, 1, 1, 1),
+          studioState: { v: 1, parts: parts(true), pg: {}, massT: [{ m: 1000, v: 8, KE: 32000 }], speedT: [], graph: {}, quiz: { best: 100, attempts: [{ pct: 100, score: 5, total: 5, at: 1 }], last: null } } },
+        { id: 's4', student_name: 'Sample Student D', class_period: 0, track: 'honors', score: 9.2, first_try: 79, questions: 47, trials: 11, minutes: 53, parts_done: all, quiz_best: 80, quiz_history: [80], quiz_skills: sk(2, 1, 0, 1), mistakes: { revv_no_root: 1, compare_linear: 2, mass_half: 1 } }
+      ];
+      render();
+    }
+
+    $('period').addEventListener('change', render);
+    $('course').addEventListener('change', render);
+    $('onlyFlagged').addEventListener('change', render);
+    const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+    if (isLocal && new URLSearchParams(location.search).has('demo')) demo();
+    else {
+      $('btnSignIn').addEventListener('click', () => {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        firebase.auth().signInWithPopup(provider).catch(e => {
+          if (e.code === 'auth/popup-blocked') firebase.auth().signInWithRedirect(provider);
+          else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') $('gateErr').textContent = e.message;
+        });
+      });
+      $('btnSignOut').addEventListener('click', () => firebase.auth().signOut());
+      firebase.auth().getRedirectResult().catch(e => { $('gateErr').textContent = e.message; });
+      firebase.auth().onAuthStateChanged(user => {
+        const email = user && (user.email || '').toLowerCase();
+        if (user && TEACHER_EMAILS.includes(email)) start();
+        else if (user) {
+          firebase.auth().signOut();
+          showGate('Teacher sign-in required.', 'This page is for the teacher only.');
+        } else if (!$('gateErr').textContent) showGate('Teacher sign-in required.');
+      });
+    }
+  </script>
+</body>
+</html>
