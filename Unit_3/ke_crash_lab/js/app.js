@@ -31,10 +31,27 @@
   }
   A.syncCalc = () => toggleCalc(!!(calcQuestion() && window.Desmos));
 
+  // Every calculator line, so work split over several lines still counts (see FL.chainWork)
+  function readWork(state) {
+    const list = ((state && state.expressions && state.expressions.list) || []).filter(it => it && it.latex);
+    if (!list.length) return { empty: true };
+    const degrees = !state.settings || state.settings.degreeMode !== false;
+    const lines = [];
+    let prev = null;
+    for (const it of list) {
+      const parsed = window.Engine.parseCalc(it.latex, degrees, prev);
+      lines.push(parsed);
+      if (parsed) prev = parsed;
+    }
+    if (!lines[lines.length - 1]) return { unreadable: true };
+    const work = FL.chainWork(lines);
+    work.latex = list.map(it => it.latex).join(' ; ');
+    return work;
+  }
   function grabAnswer() {
     const q = calcQuestion();
     if (!q || !desmos) return;
-    const work = window.Engine.readCalculator(desmos.getState());
+    const work = readWork(desmos.getState());
     if (work.empty) return sayCalc('Type your calculation into the calculator first.');
     if (work.unreadable) return sayCalc('The calculator line is not finished. Check it, or press "clear all" and type it again.');
     const problem = FL.workProblem(work, q.needs || {});

@@ -121,7 +121,7 @@
       const pts = A.graphPts(kind, shown);
       if (d.ok && pts[pg.n - 1]) pts[pg.n - 1].cls = 'fl-pt-new';
       const target = FL.rowXY(kind, T(pg.test)[pg.n - 1]);
-      return A.graphScene({ kind, n: shown, points: pts, guide: pg.n === 1 && !d.ok ? target : null, miss: d.ok ? null : d.miss || null, clickable: !d.ok });
+      return A.graphScene({ kind, n: shown, points: pts, guide: pg.n <= (A.tier === 'conceptual' ? 2 : 1) && !d.ok ? target : null, miss: d.ok ? null : d.miss || null, clickable: !d.ok });
     },
     bindStage(pg, d) {
       if (d.ok) return;
@@ -140,7 +140,7 @@
         : 'Look at your points: they do <strong>not</strong> make a straight line. They <strong>curve upward</strong>, steeper and steeper. The best curve is drawn for you now.';
       if (d.ok) return s + A.okNote(pg.n === N(pg.test) ? last : 'That point is on your graph.') + A.actions(A.nextBtn());
       const xs = mass ? '<span class="kc-m-text">mass</span>' : '<span class="kc-v-text">speed</span>';
-      return s + `<p class="task-body">Use the marked column in your table. Find its ${xs} on the bottom axis and its <span class="kc-ke-text">KE</span> on the side axis. Click where they meet.${pg.n === 1 ? ' The dashed lines show the way for this first point.' : ''}</p>` + A.fbHTML() + A.actions();
+      return s + `<p class="task-body">Use the marked column in your table. Find its ${xs} on the bottom axis and its <span class="kc-ke-text">KE</span> on the side axis. Click where they meet.${pg.n <= (A.tier === 'conceptual' ? 2 : 1) ? ' The dashed lines show the way for this point.' : ''}</p>` + A.fbHTML() + A.actions();
     }
   };
 
@@ -170,6 +170,11 @@
     },
     speed2: { massSlope: () => FL.Q.massFromSlope(A.graphOf('speed2').slope) }
   };
+  // Periods 1–3: the first (open) hint points at the blocks on the picture
+  Object.keys(BUILD).forEach(t => Object.keys(BUILD[t]).filter(k => /^f\d/.test(k)).forEach(k => {
+    const make = BUILD[t][k];
+    BUILD[t][k] = () => { const q = make(); if (A.tier === 'conceptual') q.hints = ['Count the blocks in the tall bar on the picture. Each block is the short bar.'].concat(q.hints); return q; };
+  }));
   const OK = {
     f12: pg => (pg.test === 'mass' ? 'Twice the mass carried twice the kinetic energy.' : 'Twice as fast carried <strong>4 times</strong> the kinetic energy, not 2 times!'),
     f13: pg => (pg.test === 'mass' ? '3 times the mass carried 3 times the energy. KE grows in step with mass.' : '3 times as fast carried <strong>9 times</strong> the energy. 3 × 3 = 9.'),
@@ -196,6 +201,12 @@
       if (pg.q === 'half') opts.note = `slope = ${FL.fmt(FL.round(A.graphOf('mass').slope, 1))} J/kg`;
       if (pg.q === 'massSlope') { opts.note = `slope = ${FL.fmt(FL.round(A.graphOf('speed2').slope, 1))} kg`; opts.line = A.graphOf('speed2').pts.map(i => A.graphPts('speed2', N('speed'))[i]); opts.fit = false; }
       const q = /^f\d/.test(pg.q) ? BUILD[pg.test][pg.q]() : null;
+      // Periods 1–3 count blocks instead of dividing: the smaller trial's energy is one block
+      if (q && A.tier === 'conceptual' && q.pair) {
+        const lab = r => (pg.test === 'mass' ? `${FL.fmt(r.m)} kg` : `${FL.fmt(r.v)} m/s`);
+        const [ra, rb] = q.pair;
+        return Scene.blocks({ a: { n: ra.n, KE: ra.KE, label: lab(ra) }, b: { n: rb.n, KE: rb.KE, label: lab(rb) }, title: `How many Trial ${ra.n} blocks build Trial ${rb.n}?` });
+      }
       if (q) { opts.points = A.graphPts(kind, N(testOf(kind))); }
       return A.graphScene(opts);
     },

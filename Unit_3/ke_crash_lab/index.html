@@ -529,6 +529,10 @@ html.tiny body.calc-open .task-card { padding-bottom: 0.9rem; }
 .btn-part.on { border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--bg-card)); }
 /* The instrument panel runs to the edge of the picture on any screen shape */
 #stageSvg svg { overflow: visible; }
+/* Periods 1–3: energy blocks to count */
+.kc-block { fill: #4ade80; stroke: #15803d; stroke-width: 2.5; }
+.kc-block-alt { fill: #86efac; }
+.kc-block-part { fill: #bbf7d0; stroke-dasharray: 6 4; }
 </style>
 
   <!-- Firebase (compat SDK, same as the rest of the site) -->
@@ -1426,6 +1430,18 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     }
     return null;
   }
+  // Work split over several calculator lines: an earlier line counts when its answer is carried into a later line
+  // that counts (typed in, or with "ans"). The last line is the answer. A bare answer on its own line carries nothing.
+  function chainWork(lines) {
+    const ok = lines.filter(Boolean);
+    if (!ok.length) return null;
+    const last = ok[ok.length - 1], used = [last];
+    const same = (a, b) => Math.abs(a - b) <= Math.max(Math.abs(b) * 1e-6, 1e-9);
+    for (let i = ok.length - 2; i >= 0; i--) {
+      if (used.some(u => u.nums.some(n => same(n, Math.abs(ok[i].value))))) used.push(ok[i]);
+    }
+    return Object.assign({}, last, { nums: [].concat(...used.map(u => u.nums)), fns: [].concat(...used.map(u => u.fns)), lines: used.length });
+  }
   // One step per line with the equals signs lined up, never chained
   function stack(calc) {
     const [sym, ...steps] = calc.split(' = ');
@@ -1457,7 +1473,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     pick, shuffle, round, fmt, near, parseNum, G, VEH, VEH_IDS, CRATE, MAX_CRATES, massOf, ke, meterJ, loadName,
     MASS_SPEEDS, SPEED_LOADS, DUEL, newRig, rigMass, SCALE, SLIDER, TRIALS, checkMass, checkSpeed, checkKE, word, cap,
     massRule, speedRule, testSpeed, BOX, AX, KE_TOPS, keAxis, graphSpec, toPx, fromPx, rowXY, PLOT_TOL, checkPlot, farApart,
-    fitThrough0, fitSquare, workProblem, stack, grade, sampleMass, sampleSpeed
+    fitThrough0, fitSquare, workProblem, chainWork, stack, grade, sampleMass, sampleSpeed
   };
 })();
 
@@ -1477,7 +1493,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     factor(a, b, mult, what) {
       const want = b.KE / a.KE, sq = what === 'speed';
       return {
-        id: `factor_${what}${mult}`, sym: 'KE is', noEq: true, unit: 'times as big', own: true, target: want, rel: 0, abs: 0.2, skill: 'pattern',
+        id: `factor_${what}${mult}`, sym: 'KE is', noEq: true, unit: 'times as big', own: true, target: want, rel: 0, abs: 0.2, skill: 'pattern', pair: [a, b],
         ask: `Trial ${b.n} had ${word(mult)} the ${what} of Trial ${a.n}. Its kinetic energy is how many times as big?`,
         formula: `Trial ${a.n} KE × ? = Trial ${b.n} KE`,
         hints: [`Use the KE row of your table. Try it: ${fmt(a.KE)} × 2, then ${fmt(a.KE)} × 3, then ${fmt(a.KE)} × 4. Which lands on ${fmt(b.KE)}?`],
@@ -1718,8 +1734,10 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       { skill: 'pattern', kind: 'speedMult', veh, crates, m, v: v2, mult: pick([2, 3]) },
       tier === 'honors'
         ? { skill: 'calc', kind: 'revV', name: obj.name, icon: obj.icon, m: obj.m, v: ov }
-        : { skill: 'calc', kind: 'ke', name: obj.name, icon: obj.icon, m: obj.m, v: ov },
-      { skill: 'compare', kind: 'compare', m: pick([1000, 1500]), v: pick([5, 6, 8]), heavy: pair.heavy, fast: pair.fast },
+        : Object.assign({ skill: 'calc', kind: 'ke', name: obj.name, icon: obj.icon, m: obj.m, v: ov }, tier === 'conceptual' ? { v2: true } : {}),
+      tier === 'conceptual'
+        ? { skill: 'compare', kind: 'compare', m: pick([1000, 1500]), v: pick([5, 6, 8]), heavy: 1, fast: pick([2, 3]) }
+        : { skill: 'compare', kind: 'compare', m: pick([1000, 1500]), v: pick([5, 6, 8]), heavy: pair.heavy, fast: pair.fast },
       { skill: 'recall', kind: 'recall', m: pick([800, 1000, 1200, 1500]), h: pick([5, 8, 12, 15, 20]) }
     ];
     return items;
@@ -1746,8 +1764,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     if (it.kind === 'ke') {
       const K = ke(it.m, it.v);
       return { sym: 'KE', unit: 'J', calc: true, target: K, rel: 0.005, skill: it.skill,
-        ask: `How much kinetic energy does the ${it.name} carry?`, formula: 'KE = ½ × m × v²',
-        needs: { routes: [[0.5, it.m, it.v], [it.m, it.v, 2]], from: 'the mass and the speed' },
+        ask: it.v2 ? `How much kinetic energy does the ${it.name} carry? v² is worked out for you in the table.` : `How much kinetic energy does the ${it.name} carry?`, formula: 'KE = ½ × m × v²',
+        needs: { routes: [[0.5, it.m, it.v], [it.m, it.v, 2], [0.5, it.m, it.v * it.v], [it.m, it.v * it.v, 2]], from: 'the mass and the speed' },
         mistake: v => { const k = QS.kinetic(it.m, it.v)(v); return [k[0], `${k[1]} KE = 0.5 × ${fmt(it.m)} kg × (${fmt(it.v)} m/s)² = ${fmt(K)} J.`]; } };
     }
     if (it.kind === 'revV') {
@@ -1759,10 +1777,14 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     }
     if (it.kind === 'compare') {
       const want = (it.fast * it.fast) / it.heavy;
-      return { sym: 'the car has', noEq: true, unit: 'times the KE of the truck', calc: true, target: want, rel: 0.01, abs: 0.02, skill: it.skill,
-        ask: 'How many times as much kinetic energy does the fast car carry as the slow truck?',
+      return { sym: 'the fast car has', noEq: true, unit: it.heavy === 1 ? 'times the KE of the slow car' : 'times the KE of the truck', calc: true, target: want, rel: 0.01, abs: 0.02, skill: it.skill,
+        ask: it.heavy === 1 ? 'Same mass, different speeds. How many times as much kinetic energy does the fast car carry as the slow car?' : 'How many times as much kinetic energy does the fast car carry as the slow truck?',
         needs: {},
-        mistake: v => (near(v, it.fast / it.heavy, 0.01) || near(v, it.heavy / it.fast, 0.01) ? ['compare_linear', `Speed is squared. The car's speed counts ${it.fast} × ${it.fast} = ${it.fast * it.fast}, the truck's mass counts ${it.heavy}: ${fmt(it.fast * it.fast)} ÷ ${it.heavy} = ${fmt(want)} times.`]
+        mistake: it.heavy === 1
+          ? v => (near(v, it.fast, 0.01) ? ['compare_linear', `Speed is squared. ${C.cap(word(it.fast))} as fast gives ${it.fast} × ${it.fast} = ${want} times the energy.`]
+            : near(v, 1 / want, 0.01) ? ['compare_flip', `That compares the slow car to the fast one. The fast car carries ${fmt(want)} times as much.`]
+            : ['compare_other', `Same mass, so only the speed matters: ${it.fast} × ${it.fast} = ${want} times the energy.`])
+          : v => (near(v, it.fast / it.heavy, 0.01) || near(v, it.heavy / it.fast, 0.01) ? ['compare_linear', `Speed is squared. The car's speed counts ${it.fast} × ${it.fast} = ${it.fast * it.fast}, the truck's mass counts ${it.heavy}: ${fmt(it.fast * it.fast)} ÷ ${it.heavy} = ${fmt(want)} times.`]
           : near(v, 1 / want, 0.01) ? ['compare_flip', `That compares the truck to the car. The car carries ${fmt(want)} times as much.`]
           : ['compare_other', `Work out both: KE = ½ × m × v² for each, then see how many times the car's fits. The answer is ${fmt(want)} times.`]) };
     }
@@ -1780,8 +1802,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const name = `${VEH[it.veh] ? VEH[it.veh].icon : ''} ${VEH[it.veh] ? VEH[it.veh].name : ''}`;
     if (it.kind === 'massMult') return { title: `${name}: same speed, more crates`, head: ['mass, m', 'speed, v', 'kinetic energy, KE'], rows: [[kg(it.m), v(it.v), `${fmt(ke(it.m, it.v))} J`], [kg(it.m * it.mult), v(it.v), '?']] };
     if (it.kind === 'speedMult') return { title: `${name}: same load, faster`, head: ['mass, m', 'speed, v', 'kinetic energy, KE'], rows: [[kg(it.m), v(it.v), `${fmt(ke(it.m, it.v))} J`], [kg(it.m), v(it.v * it.mult), '?']] };
-    if (it.kind === 'ke') return { title: `${it.icon} A ${it.name}`, head: ['what', 'value'], rows: [['mass, m', kg(it.m)], ['speed, v', v(it.v)], ['KE', '?']] };
+    if (it.kind === 'ke') return { title: `${it.icon} A ${it.name}`, head: ['what', 'value'], rows: [['mass, m', kg(it.m)], ['speed, v', v(it.v)]].concat(it.v2 ? [['v² = v × v', `${it.v} × ${it.v} = ${it.v * it.v} m²/s²`]] : [], [['KE', '?']]) };
     if (it.kind === 'revV') return { title: `${it.icon} A ${it.name}`, head: ['what', 'value'], rows: [['mass, m', kg(it.m)], ['kinetic energy, KE', `${fmt(ke(it.m, it.v))} J`], ['speed, v', '?']] };
+    if (it.kind === 'compare' && it.heavy === 1) return { title: 'Two cars head for the barrier', head: ['vehicle', 'mass, m', 'speed, v'], rows: [['🚗 slow car', kg(it.m), v(it.v)], ['🚗 fast car', kg(it.m), v(it.v * it.fast)]] };
     if (it.kind === 'compare') return { title: 'Two vehicles head for the barrier', head: ['vehicle', 'mass, m', 'speed, v'], rows: [['🛻 slow truck', kg(it.m * it.heavy), v(it.v)], ['🚗 fast car', kg(it.m), v(it.v * it.fast)]] };
     return { title: '⛰️ The car parked on a hill', head: ['what', 'value'], rows: [['mass, m', kg(it.m)], ['height, h', `${it.h} m`], ['g', '10 m/s²']] };
   }
@@ -1990,7 +2013,27 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     return frame(s);
   }
 
-  window.Scene = { W, H, PANEL_X, DIAL, RADAR, METER, sweep, panel, cards, duel, graph, dataTable, plate, text, frame, clear, rich };
+  // ---------- Periods 1–3: how many times as big, seen as blocks (no division) ----------
+  // The smaller trial's energy is one block. The bigger trial's bar is built from copies of that block, to count.
+  function blocks(o) {
+    const base = 456, top = 110, a = o.a, b = o.b, unit = (base - top) / Math.max(b.KE, a.KE);
+    const ha = a.KE * unit, n = Math.floor(b.KE / a.KE + 1e-9), rest = b.KE - n * a.KE;
+    const AX = 150, BX = 450, BW = 170;
+    let s = text(W / 2, 40, o.title || 'How many of the small block make the big bar?', 'kc-title-big');
+    s += text(W / 2, 72, `1 block = Trial ${a.n}'s energy = ${fmt(a.KE)} J`, 'kc-ke-text kc-title');
+    s += `<line x1="70" y1="${base}" x2="${W - 70}" y2="${base}" class="fl-axis"/>`;
+    s += `<rect x="${AX}" y="${(base - ha).toFixed(1)}" width="${BW}" height="${ha.toFixed(1)}" rx="4" class="kc-block"/>`;
+    for (let i = 0; i < n; i++) {
+      const y = base - (i + 1) * ha;
+      s += `<rect x="${BX}" y="${y.toFixed(1)}" width="${BW}" height="${ha.toFixed(1)}" rx="4" class="kc-block ${i % 2 ? 'kc-block-alt' : ''}"/>`;
+    }
+    if (rest > a.KE * 0.01) s += `<rect x="${BX}" y="${(base - n * ha - rest * unit).toFixed(1)}" width="${BW}" height="${(rest * unit).toFixed(1)}" rx="4" class="kc-block kc-block-part"/>`;
+    s += text(AX + BW / 2, base + 26, `Trial ${a.n}: ${a.label}`, 'kc-dim') + text(AX + BW / 2, base - ha - 10, `${fmt(a.KE)} J`, 'kc-ke-text kc-value');
+    s += text(BX + BW / 2, base + 26, `Trial ${b.n}: ${b.label}`, 'kc-dim') + text(BX + BW / 2, top - 10, `${fmt(b.KE)} J`, 'kc-ke-text kc-value');
+    return frame(s);
+  }
+
+  window.Scene = { W, H, PANEL_X, DIAL, RADAR, METER, sweep, panel, cards, duel, graph, dataTable, blocks, plate, text, frame, clear, rich };
 })();
 
 // === Unit_3/ke_crash_lab/js/scene3d.js ===
@@ -3559,7 +3602,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     scene(pg, d) {
       const L = loadOf(pg, d);
       const more = pg.test === 'mass' ? [`🔒 speed ${FL.fmt(rig().v0)} m/s`] : [`🔒 ${FL.fmt(FL.rigMass(rig()))} kg`];
-      return A.panelScene({ veh: L.veh, crates: L.crates, more, coach: d.step === 'read' && pg.n === 1 });
+      return A.panelScene({ veh: L.veh, crates: L.crates, more, coach: d.step === 'read' && pg.n <= (A.tier === 'conceptual' ? 2 : 1) });   // Periods 1–3 keep the reading help one trial longer
     },
     ctl(pg, d) {
       const mass = pg.test === 'mass';
@@ -3826,7 +3869,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const pts = A.graphPts(kind, shown);
       if (d.ok && pts[pg.n - 1]) pts[pg.n - 1].cls = 'fl-pt-new';
       const target = FL.rowXY(kind, T(pg.test)[pg.n - 1]);
-      return A.graphScene({ kind, n: shown, points: pts, guide: pg.n === 1 && !d.ok ? target : null, miss: d.ok ? null : d.miss || null, clickable: !d.ok });
+      return A.graphScene({ kind, n: shown, points: pts, guide: pg.n <= (A.tier === 'conceptual' ? 2 : 1) && !d.ok ? target : null, miss: d.ok ? null : d.miss || null, clickable: !d.ok });
     },
     bindStage(pg, d) {
       if (d.ok) return;
@@ -3845,7 +3888,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         : 'Look at your points: they do <strong>not</strong> make a straight line. They <strong>curve upward</strong>, steeper and steeper. The best curve is drawn for you now.';
       if (d.ok) return s + A.okNote(pg.n === N(pg.test) ? last : 'That point is on your graph.') + A.actions(A.nextBtn());
       const xs = mass ? '<span class="kc-m-text">mass</span>' : '<span class="kc-v-text">speed</span>';
-      return s + `<p class="task-body">Use the marked column in your table. Find its ${xs} on the bottom axis and its <span class="kc-ke-text">KE</span> on the side axis. Click where they meet.${pg.n === 1 ? ' The dashed lines show the way for this first point.' : ''}</p>` + A.fbHTML() + A.actions();
+      return s + `<p class="task-body">Use the marked column in your table. Find its ${xs} on the bottom axis and its <span class="kc-ke-text">KE</span> on the side axis. Click where they meet.${pg.n <= (A.tier === 'conceptual' ? 2 : 1) ? ' The dashed lines show the way for this point.' : ''}</p>` + A.fbHTML() + A.actions();
     }
   };
 
@@ -3875,6 +3918,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     },
     speed2: { massSlope: () => FL.Q.massFromSlope(A.graphOf('speed2').slope) }
   };
+  // Periods 1–3: the first (open) hint points at the blocks on the picture
+  Object.keys(BUILD).forEach(t => Object.keys(BUILD[t]).filter(k => /^f\d/.test(k)).forEach(k => {
+    const make = BUILD[t][k];
+    BUILD[t][k] = () => { const q = make(); if (A.tier === 'conceptual') q.hints = ['Count the blocks in the tall bar on the picture. Each block is the short bar.'].concat(q.hints); return q; };
+  }));
   const OK = {
     f12: pg => (pg.test === 'mass' ? 'Twice the mass carried twice the kinetic energy.' : 'Twice as fast carried <strong>4 times</strong> the kinetic energy, not 2 times!'),
     f13: pg => (pg.test === 'mass' ? '3 times the mass carried 3 times the energy. KE grows in step with mass.' : '3 times as fast carried <strong>9 times</strong> the energy. 3 × 3 = 9.'),
@@ -3901,6 +3949,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       if (pg.q === 'half') opts.note = `slope = ${FL.fmt(FL.round(A.graphOf('mass').slope, 1))} J/kg`;
       if (pg.q === 'massSlope') { opts.note = `slope = ${FL.fmt(FL.round(A.graphOf('speed2').slope, 1))} kg`; opts.line = A.graphOf('speed2').pts.map(i => A.graphPts('speed2', N('speed'))[i]); opts.fit = false; }
       const q = /^f\d/.test(pg.q) ? BUILD[pg.test][pg.q]() : null;
+      // Periods 1–3 count blocks instead of dividing: the smaller trial's energy is one block
+      if (q && A.tier === 'conceptual' && q.pair) {
+        const lab = r => (pg.test === 'mass' ? `${FL.fmt(r.m)} kg` : `${FL.fmt(r.v)} m/s`);
+        const [ra, rb] = q.pair;
+        return Scene.blocks({ a: { n: ra.n, KE: ra.KE, label: lab(ra) }, b: { n: rb.n, KE: rb.KE, label: lab(rb) }, title: `How many Trial ${ra.n} blocks build Trial ${rb.n}?` });
+      }
       if (q) { opts.points = A.graphPts(kind, N(testOf(kind))); }
       return A.graphScene(opts);
     },
@@ -4274,10 +4328,27 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   }
   A.syncCalc = () => toggleCalc(!!(calcQuestion() && window.Desmos));
 
+  // Every calculator line, so work split over several lines still counts (see FL.chainWork)
+  function readWork(state) {
+    const list = ((state && state.expressions && state.expressions.list) || []).filter(it => it && it.latex);
+    if (!list.length) return { empty: true };
+    const degrees = !state.settings || state.settings.degreeMode !== false;
+    const lines = [];
+    let prev = null;
+    for (const it of list) {
+      const parsed = window.Engine.parseCalc(it.latex, degrees, prev);
+      lines.push(parsed);
+      if (parsed) prev = parsed;
+    }
+    if (!lines[lines.length - 1]) return { unreadable: true };
+    const work = FL.chainWork(lines);
+    work.latex = list.map(it => it.latex).join(' ; ');
+    return work;
+  }
   function grabAnswer() {
     const q = calcQuestion();
     if (!q || !desmos) return;
-    const work = window.Engine.readCalculator(desmos.getState());
+    const work = readWork(desmos.getState());
     if (work.empty) return sayCalc('Type your calculation into the calculator first.');
     if (work.unreadable) return sayCalc('The calculator line is not finished. Check it, or press "clear all" and type it again.');
     const problem = FL.workProblem(work, q.needs || {});

@@ -13,7 +13,7 @@
     factor(a, b, mult, what) {
       const want = b.KE / a.KE, sq = what === 'speed';
       return {
-        id: `factor_${what}${mult}`, sym: 'KE is', noEq: true, unit: 'times as big', own: true, target: want, rel: 0, abs: 0.2, skill: 'pattern',
+        id: `factor_${what}${mult}`, sym: 'KE is', noEq: true, unit: 'times as big', own: true, target: want, rel: 0, abs: 0.2, skill: 'pattern', pair: [a, b],
         ask: `Trial ${b.n} had ${word(mult)} the ${what} of Trial ${a.n}. Its kinetic energy is how many times as big?`,
         formula: `Trial ${a.n} KE × ? = Trial ${b.n} KE`,
         hints: [`Use the KE row of your table. Try it: ${fmt(a.KE)} × 2, then ${fmt(a.KE)} × 3, then ${fmt(a.KE)} × 4. Which lands on ${fmt(b.KE)}?`],

@@ -190,6 +190,33 @@ describe('questions', () => {
   });
 });
 
+describe('calculator work over several lines', () => {
+  const read = latexes => { let prev = null; return FL.chainWork(latexes.map(l => { const p = global.Engine.parseCalc(l, true, prev); if (p) prev = p; return p; })); };
+  const needs = FL.Q.slope({ x: 1000, y: 32000 }, { x: 4000, y: 128000 }, 'mass').needs;
+
+  test('rise and run on their own lines, then divided, counts as using both points', () => {
+    const w = read(['128000-32000', '4000-1000', '\\frac{96000}{3000}']);
+    expect(w.value).toBeCloseTo(32);
+    expect(FL.workProblem(w, needs)).toBeNull();
+  });
+
+  test('"ans" carries the earlier line too', () => {
+    const w = read(['4000-1000', '\\frac{128000-32000}{ans}']);
+    expect(w.value).toBeCloseTo(32);
+    expect(FL.workProblem(w, needs)).toBeNull();
+  });
+
+  test('a bare answer on the last line does not borrow earlier work', () => {
+    const w = read(['128000-32000', '4000-1000', '32']);
+    expect(FL.workProblem(w, needs)).toMatch(/whole calculation/);
+  });
+
+  test('an unrelated earlier line is not counted', () => {
+    const w = read(['128000+4000', '\\frac{96000}{3000}']);
+    expect(FL.workProblem(w, needs)).toMatch(/both of your points/);
+  });
+});
+
 describe('the Mastery Check', () => {
   test('right answers score 100%, blanks score 0%, for every class', () => {
     TIERS.forEach(tier => {
@@ -206,6 +233,27 @@ describe('the Mastery Check', () => {
         });
         expect(JSON.parse(JSON.stringify(items))).toEqual(items);
       }
+    });
+  });
+
+  test('Periods 1–3 never divide: the comparison is one mass at two speeds, and v² is worked in the table', () => {
+    for (let i = 0; i < 40; i++) {
+      const items = FL.buildQuiz('conceptual');
+      const cmp = items.find(it => it.kind === 'compare'), ke = items.find(it => it.kind === 'ke');
+      expect(cmp.heavy).toBe(1);
+      expect(FL.quizQuestion(cmp).target).toBe(cmp.fast * cmp.fast);
+      expect(FL.quizTable(ke).rows.some(r => /v² = v × v/.test(r[0]))).toBe(true);
+      expect(FL.quizQuestion(cmp).mistake(cmp.fast)[0]).toBe('compare_linear');
+    }
+    expect(FL.buildQuiz('cp').find(it => it.kind === 'ke').v2).toBeUndefined();
+  });
+
+  test('every Periods 1–3 "how many times" question from the guided tables is a whole number of blocks', () => {
+    const rig = RIGS[0], mass = FL.sampleMass('conceptual', rig), speed = FL.sampleSpeed('conceptual', rig);
+    [[mass[0], mass[1]], [mass[0], mass[2]], [speed[0], speed[1]], [speed[0], speed[2]], [speed[1], speed[3]]].forEach(([a, b]) => {
+      const q = FL.Q.factor(Object.assign({ n: 1 }, a), Object.assign({ n: 2 }, b), 2, 'speed');
+      expect(Number.isInteger(FL.round(q.target, 9))).toBe(true);
+      expect(q.pair.length).toBe(2);
     });
   });
 

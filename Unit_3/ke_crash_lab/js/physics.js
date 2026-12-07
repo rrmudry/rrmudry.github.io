@@ -196,6 +196,18 @@
     }
     return null;
   }
+  // Work split over several calculator lines: an earlier line counts when its answer is carried into a later line
+  // that counts (typed in, or with "ans"). The last line is the answer. A bare answer on its own line carries nothing.
+  function chainWork(lines) {
+    const ok = lines.filter(Boolean);
+    if (!ok.length) return null;
+    const last = ok[ok.length - 1], used = [last];
+    const same = (a, b) => Math.abs(a - b) <= Math.max(Math.abs(b) * 1e-6, 1e-9);
+    for (let i = ok.length - 2; i >= 0; i--) {
+      if (used.some(u => u.nums.some(n => same(n, Math.abs(ok[i].value))))) used.push(ok[i]);
+    }
+    return Object.assign({}, last, { nums: [].concat(...used.map(u => u.nums)), fns: [].concat(...used.map(u => u.fns)), lines: used.length });
+  }
   // One step per line with the equals signs lined up, never chained
   function stack(calc) {
     const [sym, ...steps] = calc.split(' = ');
@@ -227,6 +239,6 @@
     pick, shuffle, round, fmt, near, parseNum, G, VEH, VEH_IDS, CRATE, MAX_CRATES, massOf, ke, meterJ, loadName,
     MASS_SPEEDS, SPEED_LOADS, DUEL, newRig, rigMass, SCALE, SLIDER, TRIALS, checkMass, checkSpeed, checkKE, word, cap,
     massRule, speedRule, testSpeed, BOX, AX, KE_TOPS, keAxis, graphSpec, toPx, fromPx, rowXY, PLOT_TOL, checkPlot, farApart,
-    fitThrough0, fitSquare, workProblem, stack, grade, sampleMass, sampleSpeed
+    fitThrough0, fitSquare, workProblem, chainWork, stack, grade, sampleMass, sampleSpeed
   };
 })();

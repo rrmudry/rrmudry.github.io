@@ -26,7 +26,7 @@
     scene(pg, d) {
       const L = loadOf(pg, d);
       const more = pg.test === 'mass' ? [`🔒 speed ${FL.fmt(rig().v0)} m/s`] : [`🔒 ${FL.fmt(FL.rigMass(rig()))} kg`];
-      return A.panelScene({ veh: L.veh, crates: L.crates, more, coach: d.step === 'read' && pg.n === 1 });
+      return A.panelScene({ veh: L.veh, crates: L.crates, more, coach: d.step === 'read' && pg.n <= (A.tier === 'conceptual' ? 2 : 1) });   // Periods 1–3 keep the reading help one trial longer
     },
     ctl(pg, d) {
       const mass = pg.test === 'mass';

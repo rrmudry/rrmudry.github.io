@@ -185,5 +185,25 @@
     return frame(s);
   }
 
-  window.Scene = { W, H, PANEL_X, DIAL, RADAR, METER, sweep, panel, cards, duel, graph, dataTable, plate, text, frame, clear, rich };
+  // ---------- Periods 1–3: how many times as big, seen as blocks (no division) ----------
+  // The smaller trial's energy is one block. The bigger trial's bar is built from copies of that block, to count.
+  function blocks(o) {
+    const base = 456, top = 110, a = o.a, b = o.b, unit = (base - top) / Math.max(b.KE, a.KE);
+    const ha = a.KE * unit, n = Math.floor(b.KE / a.KE + 1e-9), rest = b.KE - n * a.KE;
+    const AX = 150, BX = 450, BW = 170;
+    let s = text(W / 2, 40, o.title || 'How many of the small block make the big bar?', 'kc-title-big');
+    s += text(W / 2, 72, `1 block = Trial ${a.n}'s energy = ${fmt(a.KE)} J`, 'kc-ke-text kc-title');
+    s += `<line x1="70" y1="${base}" x2="${W - 70}" y2="${base}" class="fl-axis"/>`;
+    s += `<rect x="${AX}" y="${(base - ha).toFixed(1)}" width="${BW}" height="${ha.toFixed(1)}" rx="4" class="kc-block"/>`;
+    for (let i = 0; i < n; i++) {
+      const y = base - (i + 1) * ha;
+      s += `<rect x="${BX}" y="${y.toFixed(1)}" width="${BW}" height="${ha.toFixed(1)}" rx="4" class="kc-block ${i % 2 ? 'kc-block-alt' : ''}"/>`;
+    }
+    if (rest > a.KE * 0.01) s += `<rect x="${BX}" y="${(base - n * ha - rest * unit).toFixed(1)}" width="${BW}" height="${(rest * unit).toFixed(1)}" rx="4" class="kc-block kc-block-part"/>`;
+    s += text(AX + BW / 2, base + 26, `Trial ${a.n}: ${a.label}`, 'kc-dim') + text(AX + BW / 2, base - ha - 10, `${fmt(a.KE)} J`, 'kc-ke-text kc-value');
+    s += text(BX + BW / 2, base + 26, `Trial ${b.n}: ${b.label}`, 'kc-dim') + text(BX + BW / 2, top - 10, `${fmt(b.KE)} J`, 'kc-ke-text kc-value');
+    return frame(s);
+  }
+
+  window.Scene = { W, H, PANEL_X, DIAL, RADAR, METER, sweep, panel, cards, duel, graph, dataTable, blocks, plate, text, frame, clear, rich };
 })();
