@@ -92,8 +92,8 @@
 
     doc.setFont('helvetica', 'normal'); doc.setFontSize(12.5); doc.setTextColor(INK);
     const desc = info.honors
-      ? 'Completed all hands-on Jumpeez energy measurements, inverse & crossing graphs, launch speed v0, prediction showdown, and Mastery Check.'
-      : 'Completed all hands-on Jumpeez energy measurements, Peak Height vs. Mass & PEg/KE graphs, prediction showdown, and Mastery Check.';
+      ? 'Completed all hands-on Jumpeez washer calibrations (0–4), Height vs. Mass trendline analysis, Mystery Object A·B·C mass showdown, and Mastery Check.'
+      : 'Completed all hands-on Jumpeez washer calibrations (0–4), Height vs. Mass trendline graph, Mystery Object A·B·C showdown, and Mastery Check.';
     doc.text(doc.splitTextToSize(desc, 560), cx, 260, { align: 'center' });
 
     const dateStr = new Date(info.earned || Date.now()).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });

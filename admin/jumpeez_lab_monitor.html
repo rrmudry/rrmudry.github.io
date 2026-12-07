@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex, nofollow">
-  <title>Jumpeez Energy Challenge — Class Progress</title>
+  <title>Jumpeez Energy Challenge — Class Progress &amp; Showdown Leaderboard</title>
   <link rel="icon" type="image/svg+xml" href="../assets/unit3-favicon.svg">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- firestore-audit: teacher-only -->
@@ -28,43 +28,70 @@
       color-scheme: light dark;
       --bg: #f1f5f9; --card: #ffffff; --line: #cbd5e1; --line-soft: #e2e8f0;
       --text: #0f172a; --muted: #475569; --bar: #0f766e; --good: #15803d; --warn: #b45309; --bad: #be123c;
+      --accent: #0284c7; --gold-bg: #fef3c7; --gold-bd: #d97706;
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #070d19; --card: #0f172a; --line: #334155; --line-soft: #1e293b; --text: #f8fafc; --muted: #cbd5e1; --bar: #14b8a6; --good: #34d399; --warn: #fbbf24; --bad: #fb7185; }
+      :root {
+        --bg: #070d19; --card: #0f172a; --line: #334155; --line-soft: #1e293b;
+        --text: #f8fafc; --muted: #cbd5e1; --bar: #14b8a6; --good: #34d399; --warn: #fbbf24; --bad: #fb7185;
+        --accent: #38bdf8; --gold-bg: #451a03; --gold-bd: #f59e0b;
+      }
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; background: var(--bg); color: var(--text); font-family: Outfit, system-ui, sans-serif; line-height: 1.4; }
     header { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: var(--card); border-bottom: 1px solid var(--line); }
     h1 { margin: 0; font-size: 1.25rem; font-weight: 800; }
-    h2 { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 800; }
+    h2 { margin: 0 0 0.6rem; font-size: 1.02rem; font-weight: 800; }
     .sub { margin: 0; color: var(--muted); font-size: 0.85rem; }
     main { padding: 1rem; max-width: 96rem; margin: 0 auto; display: grid; gap: 1rem; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 0.8rem; padding: 0.9rem; min-width: 0; }
-    select, button { font: inherit; font-weight: 700; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.35rem 0.65rem; cursor: pointer; }
+    select, button, input { font: inherit; font-weight: 700; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.35rem 0.65rem; }
+    button { cursor: pointer; }
+    button.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
     .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; }
     .tile strong { display: block; font-size: 1.8rem; font-variant-numeric: tabular-nums; }
     .tile span { font-size: 0.85rem; color: var(--muted); }
+    .key-bar { display: grid; gap: 0.7rem; background: var(--gold-bg); border: 2px solid var(--gold-bd); }
+    .key-head { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; justify-content: space-between; }
+    .popper-grid { display: grid; gap: 0.45rem; }
+    .popper-row { display: grid; grid-template-columns: minmax(10rem, 1.1fr) minmax(14rem, 1.8fr) 7.5rem auto; gap: 0.45rem; align-items: center; }
+    .popper-row input { width: 100%; background: var(--card); font-weight: 600; }
+    .popper-row input[type="number"] { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .popper-hdr { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    .btn-save { background: var(--bar); color: #ffffff; border-color: var(--bar); }
+    .btn-rm { color: var(--bad); border-color: var(--line); padding: 0.3rem 0.55rem; }
+    @media (max-width: 720px) { .popper-row { grid-template-columns: 1fr 1fr; } }
     .table-wrap { overflow: auto; max-block-size: 70vh; }
     table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.88rem; }
     thead { position: sticky; inset-block-start: 0; z-index: 2; background: var(--card); }
-    th { text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); padding: 0.4rem 0.55rem; border-bottom: 2px solid var(--line); white-space: nowrap; }
+    th { text-align: left; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); padding: 0.4rem 0.55rem; border-bottom: 2px solid var(--line); white-space: nowrap; }
     td { padding: 0.4rem 0.55rem; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
     td.num { font-weight: 700; font-variant-numeric: tabular-nums; }
-    .pill { display: inline-block; min-width: 1.6rem; text-align: center; margin-right: 0.15rem; border: 1px solid var(--line); border-radius: 0.3rem; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 0 0.25rem; }
+    .pill { display: inline-block; min-width: 1.5rem; text-align: center; margin-right: 0.12rem; border: 1px solid var(--line); border-radius: 0.3rem; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 0 0.22rem; }
     .pill.on { border-color: var(--good); color: var(--good); }
     .gate { text-align: center; padding: 3rem 1rem; }
     .err { color: var(--bad); font-weight: 700; }
+    .good { color: var(--good); font-weight: 800; }
     .mistake { display: inline-block; background: var(--line-soft); border-radius: 0.35rem; padding: 0.1rem 0.4rem; margin: 0.1rem 0.2rem 0.1rem 0; font-size: 0.78rem; font-weight: 700; }
+    .rank-1 td { background: rgba(250, 204, 21, 0.16); }
+    .rank-2 td { background: rgba(148, 163, 184, 0.14); }
+    .rank-3 td { background: rgba(217, 119, 6, 0.12); }
+    body.projector-reveal #tilesSection,
+    body.projector-reveal #keySection,
+    body.projector-reveal #mistakesSection,
+    body.projector-reveal #rosterSection { display: none !important; }
+    body.projector-reveal #leaderboardSection { font-size: 1.15rem; border: 2.5px solid var(--accent); }
+    body.projector-reveal #leaderboardSection table { font-size: 1.05rem; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>🚀 Jumpeez Pop-Up Energy Challenge — Live Class Progress</h1>
+      <h1>🚀 Jumpeez Pop-Up Energy Challenge — Live Progress &amp; Showdown</h1>
       <p class="sub">Assignment ID: <code>unit3_day14_jumpeez_lab</code> · Auto-refreshes live from Firestore</p>
     </div>
-    <div style="display:flex;gap:0.6rem;align-items:center;">
+    <div style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;">
       <select id="periodFilter" aria-label="Filter by period">
         <option value="all">All Periods</option>
         <option value="0">Period 0 (Honors)</option>
@@ -75,6 +102,7 @@
         <option value="5" selected>Period 5 (Observation)</option>
         <option value="6">Period 6</option>
       </select>
+      <button type="button" id="btnReveal" title="Hide grades/diagnostics and enlarge only the Mystery Showdown Leaderboard for classroom projection">🏆 Projector Reveal</button>
       <a href="../Unit_3/jumpeez_lab/index.html" target="_blank"><button type="button">Open Lab ↗</button></a>
       <button type="button" id="btnSignOut" hidden>Sign out</button>
     </div>
@@ -82,37 +110,85 @@
 
   <div id="gate" class="gate">
     <h2>Teacher Sign-In Required</h2>
-    <p class="sub">Sign in with your teacher Google account to view live student progress.</p>
+    <p class="sub">Sign in with your teacher Google account to view live student progress and the showdown leaderboard.</p>
     <p><button type="button" id="btnSignIn">Sign in with Google</button></p>
     <p id="gateErr" class="err" hidden></p>
   </div>
 
   <main id="dash" hidden>
-    <section class="tiles">
+    <section id="tilesSection" class="tiles">
       <div class="card tile"><strong id="tCount">0</strong><span>Students Started</span></div>
       <div class="card tile"><strong id="tAvg">0.0</strong><span>Average Score (/10)</span></div>
-      <div class="card tile"><strong id="tPred">0</strong><span>Predictions Locked</span></div>
+      <div class="card tile"><strong id="tMys">0</strong><span>Mystery A·B·C Done</span></div>
       <div class="card tile"><strong id="tDone">0</strong><span>Mastery Check Done</span></div>
     </section>
 
-    <section class="card">
+    <section id="keySection" class="card key-bar">
+      <div class="key-head">
+        <div>
+          <strong>🔒 Mystery Popper Manager — Names, Descriptions &amp; Hidden True Masses</strong>
+          <div class="sub">Students only see <strong>Name &amp; Description</strong> in their dropdown. True attached masses are stored in admin-only Firestore (<code>admin_secrets/jumpeez_mystery_keys</code>) and never sent to students.</div>
+        </div>
+        <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+          <button type="button" id="btnAddPopper">+ Add Mystery Popper</button>
+          <button type="button" id="btnSavePoppers" class="btn-save">💾 Save &amp; Publish to Students</button>
+        </div>
+      </div>
+      <div class="popper-grid">
+        <div class="popper-row popper-hdr">
+          <span>Popper Name (Student Dropdown)</span>
+          <span>Description (Shown to Students)</span>
+          <span>Hidden Mass (g)</span>
+          <span></span>
+        </div>
+        <div id="popperRows" class="popper-grid"></div>
+      </div>
+      <div id="popperStatus" class="sub" style="font-weight:700;"></div>
+    </section>
+
+    <section id="leaderboardSection" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.4rem;">
+        <h2>🏆 Top-Performing Teams Leaderboard — Mystery Object A·B·C Accuracy</h2>
+        <span id="lbStatus" class="sub">Enter your true Mystery A, B, and C masses above to rank teams by lowest average % error.</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Team / Student</th>
+              <th>Popper 1</th>
+              <th>Popper 2</th>
+              <th>Popper 3</th>
+              <th>Completed</th>
+              <th>Avg % Error</th>
+            </tr>
+          </thead>
+          <tbody id="lbRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="mistakesSection" class="card">
       <h2>Top Common Mistakes (Live Diagnostics)</h2>
       <div id="mistakeList" class="sub">No mistakes recorded yet.</div>
     </section>
 
-    <section class="card">
+    <section id="rosterSection" class="card">
       <h2>Student Roster &amp; Live Lab Data</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Student</th>
+              <th>Team / Student</th>
               <th>Per</th>
               <th>Score</th>
-              <th>Parts (S·M·G·P·Q)</th>
-              <th>Avg E<sub>total</sub> (J)</th>
-              <th>Pred h (m)</th>
-              <th>Actual h (m)</th>
+              <th>Parts (S·C·G·M·Q)</th>
+              <th>Avg E (J)</th>
+              <th>Popper 1</th>
+              <th>Popper 2</th>
+              <th>Popper 3</th>
+              <th>Avg % Err</th>
               <th>1st-Try %</th>
               <th>Quiz Best</th>
             </tr>
@@ -125,49 +201,223 @@
 
   <script>
     const ASSIGNMENT_ID = 'unit3_day14_jumpeez_lab';
+    const SECRET_DOC_PATH = 'jumpeez_mystery_keys';
     const TEACHERS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
     const $ = id => document.getElementById(id);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
     let allDocs = [];
+    let poppers = [
+      { id: 'pop_1', name: 'Mystery Popper #1', desc: 'Describe attached object (e.g. hex nut)', mass_g: '' },
+      { id: 'pop_2', name: 'Mystery Popper #2', desc: 'Describe attached object (e.g. brass bolt)', mass_g: '' },
+      { id: 'pop_3', name: 'Mystery Popper #3', desc: 'Describe attached object (e.g. rubber stopper)', mass_g: '' }
+    ];
+
+    function secretMassMap() {
+      const map = {};
+      poppers.forEach((p, idx) => {
+        const v = parseFloat(p.mass_g);
+        if (Number.isFinite(v) && v > 0) {
+          map[p.id] = v;
+          const legacyKey = ['A', 'B', 'C'][idx];
+          if (legacyKey && !map[legacyKey]) map[legacyKey] = v;
+        }
+      });
+      return map;
+    }
+
+    function renderPopperEditor() {
+      const wrap = $('popperRows');
+      if (!wrap) return;
+      wrap.innerHTML = poppers.map((p, i) => `
+        <div class="popper-row" data-pidx="${i}">
+          <input type="text" maxlength="40" data-field="name" placeholder="e.g. Popper #1" value="${esc(p.name)}">
+          <input type="text" maxlength="90" data-field="desc" placeholder="e.g. Green foam head with brass nut" value="${esc(p.desc)}">
+          <input type="number" step="0.1" min="0" data-field="mass_g" placeholder="e.g. 12.5" value="${esc(p.mass_g)}">
+          <button type="button" class="btn-rm" data-rm="${i}" title="Remove popper">✕</button>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('input[data-field]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const row = inp.closest('.popper-row');
+          const idx = Number(row.dataset.pidx);
+          poppers[idx][inp.dataset.field] = inp.value;
+          render();
+        });
+      });
+      wrap.querySelectorAll('button[data-rm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.rm);
+          if (poppers.length <= 1) return;
+          poppers.splice(idx, 1);
+          renderPopperEditor();
+          render();
+        });
+      });
+    }
+
+    async function savePoppersToFirestore() {
+      const db = firebase.firestore();
+      const status = $('popperStatus');
+      const cleaned = poppers
+        .map((p, i) => ({
+          id: p.id || `pop_${Date.now()}_${i}`,
+          name: String(p.name || '').trim() || `Mystery Popper #${i + 1}`,
+          desc: String(p.desc || '').trim(),
+          mass_g: p.mass_g === '' || p.mass_g == null ? '' : Number(p.mass_g)
+        }));
+      poppers = cleaned;
+      const publicCatalog = cleaned.map(({ id, name, desc }) => ({ id, name, desc }));
+      const hiddenMasses = {};
+      cleaned.forEach(p => {
+        if (Number.isFinite(p.mass_g) && p.mass_g > 0) hiddenMasses[p.id] = p.mass_g;
+      });
+      status.textContent = '⏳ Saving names to student dropdown and hidden masses to admin_secrets…';
+      try {
+        await Promise.all([
+          db.collection('student_results').doc(ASSIGNMENT_ID).set({ mysteryCatalog: publicCatalog }, { merge: true }),
+          db.collection('admin_secrets').doc(SECRET_DOC_PATH).set({
+            masses: hiddenMasses,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true })
+        ]);
+        status.innerHTML = `<span class="good">✓ Published ${publicCatalog.length} mystery popper(s) to student dropdown (${Object.keys(hiddenMasses).length} hidden mass key(s) saved privately).</span>`;
+        renderPopperEditor();
+        render();
+      } catch (e) {
+        status.innerHTML = `<span class="err">✗ Save error: ${esc(e.message)}</span>`;
+      }
+    }
+
+    function mysterySummary(d, keys) {
+      const mys = (d.state && d.state.mysteries) || {};
+      const out = {};
+      const errs = [];
+      let count = 0;
+      for (const k of ['A', 'B', 'C']) {
+        const item = mys[k];
+        const val = item && item.locked && item.m_obj_g != null ? Number(item.m_obj_g) : null;
+        const pid = (item && item.popperId) || k;
+        const pname = (item && item.popperName) || `Mystery ${k}`;
+        let err = null;
+        if (val !== null) {
+          count++;
+          const trueM = keys[pid] || keys[k] || null;
+          if (trueM) {
+            err = (Math.abs(val - trueM) / trueM) * 100;
+            errs.push(err);
+          }
+        }
+        out[k] = { val, err, pname };
+      }
+      const avgErr = errs.length ? errs.reduce((a, b) => a + b, 0) / errs.length : null;
+      return { out, count, avgErr, scoredCount: errs.length };
+    }
+
+    function fmtMys(entry) {
+      if (entry.val === null) return '—';
+      const errTag = entry.err !== null ? ` <span class="sub">(${entry.err.toFixed(1)}%)</span>` : '';
+      return `<div><strong>${entry.val.toFixed(1)} g</strong>${errTag}</div><div class="sub" style="font-size:0.74rem;">${esc(entry.pname)}</div>`;
+    }
 
     function render() {
       const pf = $('periodFilter').value;
+      const keys = secretMassMap();
+      const hasAnyKey = Object.keys(keys).length > 0;
       const list = allDocs.filter(d => pf === 'all' || String(d.class_period ?? d.period) === pf);
       list.sort((a, b) => (a.studentName || '').localeCompare(b.studentName || ''));
 
       $('tCount').textContent = list.length;
       const avg = list.length ? list.reduce((s, d) => s + Number(d.points || d.score || 0), 0) / list.length : 0;
       $('tAvg').textContent = avg.toFixed(1);
-      $('tPred').textContent = list.filter(d => d.state && d.state.test && d.state.test.h_pred_m).length;
+
+      const summaries = list.map(d => {
+        const team = (d.teamName || (d.state && d.state.setup && d.state.setup.team) || '').trim();
+        const rawMembers = Array.isArray(d.groupMembers) && d.groupMembers.length
+          ? d.groupMembers
+          : (d.state && d.state.setup && Array.isArray(d.state.setup.groupMembers) ? d.state.setup.groupMembers : []);
+        const memberNames = rawMembers.map(m => (m && m.name ? String(m.name).trim() : '')).filter(Boolean);
+        return { d, team, memberNames, mys: mysterySummary(d, keys) };
+      });
+      $('tMys').textContent = summaries.filter(x => x.mys.count === 3).length;
       $('tDone').textContent = list.filter(d => (d.quizBest || 0) > 0).length;
+
+      // Leaderboard: show teams with at least 1 locked mystery, sorted by most scored mysteries then lowest avg % error
+      const lbList = summaries
+        .filter(x => x.mys.count > 0)
+        .sort((a, b) => {
+          if (b.mys.scoredCount !== a.mys.scoredCount) return b.mys.scoredCount - a.mys.scoredCount;
+          if (a.mys.avgErr !== null && b.mys.avgErr !== null) return a.mys.avgErr - b.mys.avgErr;
+          if (b.mys.count !== a.mys.count) return b.mys.count - a.mys.count;
+          return (a.team || a.d.studentName || '').localeCompare(b.team || b.d.studentName || '');
+        });
+
+      const scoredPopperCount = poppers.filter(p => Number.isFinite(parseFloat(p.mass_g)) && parseFloat(p.mass_g) > 0).length;
+      $('lbStatus').textContent = hasAnyKey
+        ? `Scoring live against ${scoredPopperCount} hidden teacher mystery mass key(s) — ranked by lowest average % error.`
+        : 'Enter hidden true masses in the Mystery Popper Manager above to rank teams by lowest average % error.';
+
+      $('lbRows').innerHTML = lbList.map((x, idx) => {
+        const rank = idx + 1;
+        const medal = rank === 1 ? '🥇 #1' : rank === 2 ? '🥈 #2' : rank === 3 ? '🥉 #3' : `#${rank}`;
+        const rowCls = hasAnyKey && x.mys.avgErr !== null && rank <= 3 ? `rank-${rank}` : '';
+        const who = x.memberNames.length ? x.memberNames.join(', ') : (x.d.studentName || x.d.studentId);
+        const label = x.team ? `<strong>${esc(x.team)}</strong> <div class="sub">${esc(who)}</div>` : `<strong>${esc(who)}</strong>`;
+        return `<tr class="${rowCls}">
+          <td class="num">${medal}</td>
+          <td>${label}</td>
+          <td class="num">${fmtMys(x.mys.out.A)}</td>
+          <td class="num">${fmtMys(x.mys.out.B)}</td>
+          <td class="num">${fmtMys(x.mys.out.C)}</td>
+          <td class="num">${x.mys.count} / 3</td>
+          <td class="num ${x.mys.avgErr !== null && x.mys.avgErr <= 10 ? 'good' : ''}">${x.mys.avgErr !== null ? x.mys.avgErr.toFixed(1) + '%' : '—'}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" class="sub">No Mystery Object A·B·C submissions in this period yet.</td></tr>';
 
       const mCounts = {};
       list.forEach(d => Object.entries(d.mistakes || {}).forEach(([k, v]) => { mCounts[k] = (mCounts[k] || 0) + Number(v || 0); }));
       const topM = Object.entries(mCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
       $('mistakeList').innerHTML = topM.length ? topM.map(([k, v]) => `<span class="mistake">${esc(k)}: ${v}</span>`).join('') : 'No mistakes recorded yet.';
 
-      $('rows').innerHTML = list.map(d => {
+      $('rows').innerHTML = summaries.map(({ d, team, memberNames, mys }) => {
         const done = new Set(d.done || []);
-        const pills = [['setup', 'S'], ['measure', 'M'], ['graph', 'G'], ['predict', 'P'], ['quiz', 'Q']]
+        const pills = [['setup', 'S'], ['measure', 'C'], ['graph', 'G'], ['predict', 'M'], ['quiz', 'Q']]
           .map(([id, ch]) => `<span class="pill ${done.has(id) ? 'on' : ''}">${ch}</span>`).join('');
         const eAvg = d.state && d.state.graph && d.state.graph.eAvg ? Number(d.state.graph.eAvg).toFixed(3) : '—';
-        const pred = d.state && d.state.test && d.state.test.h_pred_m ? Number(d.state.test.h_pred_m).toFixed(2) : '—';
-        const act  = d.state && d.state.test && d.state.test.h_actual_m ? Number(d.state.test.h_actual_m).toFixed(2) : '—';
+        const leadName = d.studentName || d.studentId;
+        const mates = memberNames.filter(n => n.toLowerCase() !== String(leadName || '').toLowerCase());
+        const nameCell = team
+          ? `<strong>${esc(team)}</strong> <span class="sub">· ${esc(leadName)}${mates.length ? ' (+ ' + esc(mates.join(', ')) + ')' : ''}</span>`
+          : `<strong>${esc(leadName)}</strong>${mates.length ? `<div class="sub">Team: ${esc(mates.join(', '))}</div>` : ''}`;
         return `<tr>
-          <td><strong>${esc(d.studentName || d.studentId)}</strong></td>
+          <td>${nameCell}</td>
           <td class="num">${esc(d.class_period ?? d.period ?? '—')}</td>
           <td class="num">${Number(d.points || d.score || 0).toFixed(1)} / 10</td>
           <td>${pills}</td>
           <td class="num">${eAvg}</td>
-          <td class="num">${pred}</td>
-          <td class="num">${act}</td>
+          <td class="num">${fmtMys(mys.out.A)}</td>
+          <td class="num">${fmtMys(mys.out.B)}</td>
+          <td class="num">${fmtMys(mys.out.C)}</td>
+          <td class="num">${mys.avgErr !== null ? mys.avgErr.toFixed(1) + '%' : '—'}</td>
           <td class="num">${d.firstTry != null ? d.firstTry + '%' : '—'}</td>
           <td class="num">${d.quizBest != null ? d.quizBest + '%' : '—'}</td>
         </tr>`;
-      }).join('') || '<tr><td colspan="9" class="sub">No students in this period yet.</td></tr>';
+      }).join('') || '<tr><td colspan="11" class="sub">No students in this period yet.</td></tr>';
     }
 
+    renderPopperEditor();
+    $('btnAddPopper').addEventListener('click', () => {
+      const nextNum = poppers.length + 1;
+      poppers.push({ id: `pop_${Date.now()}`, name: `Mystery Popper #${nextNum}`, desc: '', mass_g: '' });
+      renderPopperEditor();
+    });
+    $('btnSavePoppers').addEventListener('click', savePoppersToFirestore);
     $('periodFilter').addEventListener('change', render);
+    $('btnReveal').addEventListener('click', () => {
+      const on = document.body.classList.toggle('projector-reveal');
+      $('btnReveal').classList.toggle('active', on);
+      $('btnReveal').textContent = on ? '📊 Show Full Dashboard' : '🏆 Projector Reveal';
+    });
+
     $('btnSignIn').addEventListener('click', () => {
       const p = new firebase.auth.GoogleAuthProvider();
       firebase.auth().signInWithPopup(p).catch(e => { $('gateErr').textContent = e.message; $('gateErr').hidden = false; });
@@ -182,11 +432,44 @@
         firebase.auth().signOut(); return;
       }
       $('gate').hidden = true; $('dash').hidden = false; $('btnSignOut').hidden = false;
-      firebase.firestore().collection('student_results').doc(ASSIGNMENT_ID).collection('students')
+      const db = firebase.firestore();
+      Promise.all([
+        db.collection('student_results').doc(ASSIGNMENT_ID).get(),
+        db.collection('admin_secrets').doc(SECRET_DOC_PATH).get()
+      ]).then(([cfgDoc, secDoc]) => {
+        const cat = (cfgDoc.exists && cfgDoc.data() && Array.isArray(cfgDoc.data().mysteryCatalog)) ? cfgDoc.data().mysteryCatalog : null;
+        const masses = (secDoc.exists && secDoc.data() && secDoc.data().masses) || {};
+        if (cat && cat.length) {
+          poppers = cat.map(c => ({
+            id: c.id,
+            name: c.name || '',
+            desc: c.desc || '',
+            mass_g: masses[c.id] !== undefined && masses[c.id] !== null ? masses[c.id] : ''
+          }));
+          renderPopperEditor();
+          render();
+        }
+      }).catch(e => console.warn('Popper catalog load note:', e && e.message));
+
+      db.collection('student_results').doc(ASSIGNMENT_ID).collection('students')
         .onSnapshot(snap => {
           allDocs = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
           render();
         });
+      db.collection('roster').get().then(snap => {
+        const dir = {};
+        snap.forEach(doc => {
+          const r = doc.data() || {};
+          const p = r.class_period !== undefined ? r.class_period : r.period;
+          if (p === undefined || p === null || p === 'T') return;
+          const full = r.name || r.full_name || r.student_name || [r.first_name || r.firstName, r.last_name || r.lastName].filter(Boolean).join(' ').trim();
+          if (!full) return;
+          const pk = String(p);
+          (dir[pk] = dir[pk] || []).push(full);
+        });
+        Object.keys(dir).forEach(k => dir[k].sort((a, b) => a.localeCompare(b)));
+        return db.collection('student_results').doc(ASSIGNMENT_ID).set({ rosterDirectory: dir }, { merge: true });
+      }).catch(e => console.warn('Roster directory sync note:', e && e.message));
     });
   </script>
 </body>

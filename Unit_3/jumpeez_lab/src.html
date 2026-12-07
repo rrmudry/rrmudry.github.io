@@ -53,11 +53,37 @@
     .svg-accent-purple { font-family: 'Outfit', system-ui, sans-serif; font-size: 13.5px; font-weight: 800; fill: #7c3aed; }
     .svg-accent-teal { font-family: 'Outfit', system-ui, sans-serif; font-size: 13.5px; font-weight: 800; fill: #0f766e; }
     .svg-accent-amber { font-family: 'Outfit', system-ui, sans-serif; font-size: 13.5px; font-weight: 800; fill: #b45309; }
-    .g-grid { stroke: #cbd5e1; stroke-width: 1.2; }
+    .g-grid { stroke: #cbd5e1; stroke-width: 1.25; }
     .theme-dark .g-grid { stroke: #334155; }
+    .g-grid-minor { stroke: #e2e8f0; stroke-width: 0.75; }
+    .theme-dark .g-grid-minor { stroke: #1e293b; }
+    .g-tick-major { stroke: #0f172a; stroke-width: 1.8; }
+    .theme-dark .g-tick-major { stroke: #e2e8f0; }
+    .g-tick-minor { stroke: #475569; stroke-width: 1.2; }
+    .theme-dark .g-tick-minor { stroke: #94a3b8; }
     .g-axis { stroke: #0f172a; stroke-width: 2.4; stroke-linecap: round; }
     .theme-dark .g-axis { stroke: #e2e8f0; }
     .graph-svg { cursor: crosshair; }
+    .team-checkin { display: flex; flex-direction: column; gap: 0.65rem; }
+    .team-members-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; }
+    .member-count { font-size: 0.8rem; font-weight: 700; color: var(--text-dim); background: var(--bg-subcard); border: 1px solid var(--border-color); border-radius: 999px; padding: 0.1rem 0.55rem; }
+    .member-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .member-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.32rem 0.65rem; border-radius: 999px; background: var(--bg-subcard); border: 1.5px solid var(--border-color); font-size: 0.88rem; font-weight: 700; color: var(--text-main); }
+    .member-lead { border-color: var(--accent); }
+    .member-badge { font-size: 0.72rem; font-weight: 800; padding: 0.08rem 0.4rem; border-radius: 999px; }
+    .member-badge.lead { background: var(--accent); color: #fff; }
+    .member-badge.verified { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+    .member-rm { background: none; border: none; color: var(--text-dim); cursor: pointer; font-weight: 900; padding: 0 0.15rem; font-size: 0.9rem; line-height: 1; }
+    .member-rm:hover { color: var(--bad, #dc2626); }
+    .add-teammate-row { display: grid; grid-template-columns: 1fr auto; gap: 0.55rem; align-items: end; }
+    .teammate-status { min-height: 1.15rem; font-size: 0.84rem; font-weight: 700; }
+    .teammate-status .status-ok { color: var(--good); }
+    .teammate-status .status-warn { color: #d97706; }
+    .teammate-status .status-bad { color: var(--bad, #dc2626); }
+    .popper-picker { display: grid; gap: 0.4rem; padding: 0.55rem 0.7rem; background: var(--bg-subcard); border: 1.5px solid var(--accent); border-radius: 0.6rem; margin-bottom: 0.35rem; }
+    .popper-picker select { font: inherit; font-weight: 700; padding: 0.35rem 0.55rem; border: 2px solid var(--accent); border-radius: 0.45rem; background: var(--bg-card); color: var(--text-main); }
+    .popper-desc { font-size: 0.88rem; color: var(--text-main); background: color-mix(in srgb, var(--accent) 10%, var(--bg-card)); border-left: 3px solid var(--accent); padding: 0.35rem 0.6rem; border-radius: 0.35rem; }
+    @media (max-width: 560px) { .add-teammate-row { grid-template-columns: 1fr; } }
   </style>
 
   <!-- Firebase (compat SDK, same as the rest of the site) -->
@@ -89,7 +115,7 @@
       <p class="gate-sub">Unit 3 · Energy · Day 14</p>
       <p class="gate-text">Sign in with your <strong>@orangeusd.org</strong> Google account. Your measurements, graphs, and predictions save automatically as you work through each step.</p>
       <div class="gate-grading">
-        <div><span aria-hidden="true">📚</span> Guided parts (6 pts): Setup, 4 Mass Trials, Both Graphs &amp; Prediction Showdown</div>
+        <div><span aria-hidden="true">📚</span> Guided parts (6 pts): Setup, 5 Washer Trials, Trendline Graph &amp; Mystery A·B·C Showdown</div>
         <div><span aria-hidden="true">🏆</span> Mastery Check (4 pts): your best score counts</div>
       </div>
       <button type="button" id="btnGateSignIn" class="btn-google">

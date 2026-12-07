@@ -11,16 +11,16 @@
     const parts = {};
     Lesson.PARTS.filter(p => p.id !== 'quiz').forEach(p => { parts[p.id] = { i: 0, far: 0, done: false }; });
     return {
-      v: 1,
+      v: 2,
       tier: null,
       current: 'setup',
-      setup: { safety: [false, false, false], L0_cm: null, Lc_cm: null, x_cm: null, x_m: null, m0_g: null, m0_kg: null },
+      setup: { safety: [false, false, false], team: '', groupMembers: [], m_jumpee_g: null, m_screw_g: null, m_washer_g: null, m_base_g: null },
       prediction: null,
       parts,
       pg: {},
       trials: [],
-      graph: { plotted: 0, eAvg: null, k: null, v0: null, crossOk: false },
-      test: { m_g: null, m_kg: null, h_pred_m: null, h_actual_m: null, pctErr: null, reason: null },
+      graph: { plotted: 0, eAvg: null },
+      mysteries: { A: null, B: null, C: null },
       quiz: { best: 0, attempts: [], cur: null, last: null, lockUntil: 0 },
       mistakes: {},
       tries: {},
@@ -30,7 +30,7 @@
       savedAt: 0
     };
   };
-  A.validState = s => !!(s && s.v === 1 && s.parts && s.parts.setup && s.quiz && s.pg && typeof s.current === 'string');
+  A.validState = s => !!(s && s.v === 2 && s.parts && s.parts.setup && s.quiz && s.pg && typeof s.current === 'string');
 
   A.scoreState = (st, forTier) => {
     const tier = forTier || A.tier || st.tier || 'cp';
@@ -113,9 +113,10 @@
     if (!unlockedAll()) return;
     const st = A.state, tier = A.tier;
     const s = JL.sampleData();
-    if (!st.setup.x_m || opts.force) st.setup = { ...s.setup };
+    if (!st.setup.m_base_g || opts.force) st.setup = { ...s.setup, groupMembers: (s.setup.groupMembers || []).map(m => ({ ...m })) };
+    A.d('s_team').ok = true;
     if (!st.prediction) st.prediction = 'lower';
-    if (!st.trials || st.trials.length < 4 || opts.force) st.trials = s.trials.map(r => ({ ...r }));
+    if (!st.trials || st.trials.length < 5 || opts.force) st.trials = s.trials.map(r => ({ ...r }));
     st.parts.setup.done = true; st.parts.setup.far = Lesson.pages('setup', tier).length;
     if (opts.markMeasureDone) {
       st.parts.measure.done = true; st.parts.measure.far = Lesson.pages('measure', tier).length;
@@ -123,11 +124,9 @@
     if (opts.plotAll) {
       A.d('g_pe').ok = true;
       A.d('g_axes').ok = true;
-      for (let n = 1; n <= 4; n++) A.d(`g_p${n}`).ok = true;
-      st.graph.plotted = 4;
+      for (let n = 1; n <= 5; n++) A.d(`g_p${n}`).ok = true;
+      st.graph.plotted = 5;
       st.graph.eAvg = JL.avgEnergy(st.trials);
-      st.graph.k = JL.springK(st.graph.eAvg, st.setup.x_m);
-      st.graph.v0 = JL.launchSpeed(st.trials[0].h_m);
     }
   };
 
@@ -161,7 +160,7 @@
   A.openPart = id => {
     if (!id || !A.isUnlocked(id)) return;
     A.state.current = id;
-    if ((id === 'graph' || id === 'predict') && unlockedAll() && (!A.state.trials || A.state.trials.length < 4)) {
+    if ((id === 'graph' || id === 'predict') && unlockedAll() && (!A.state.trials || A.state.trials.length < 5)) {
       A.fillSampleData({ markMeasureDone: true, plotAll: id === 'predict' });
     }
     A.enter(); A.save(); A.render();
@@ -198,8 +197,8 @@
     if (q.calc && !window.Desmos) A.state.calcUnavailable = true;
     return `<label class="ans-row"><span class="ans-sym">${q.sym}${q.noEq ? '' : ' ='}</span>
       <input id="answer" type="text" inputmode="decimal" autocomplete="off" value="${esc(value)}"
-        ${useCalc ? 'readonly tabindex="-1" class="calc-readonly" placeholder="calculator"' : ''} ${disabled ? 'disabled' : ''}
-        aria-label="${q.sym.replace(/_/g, ' ')}${useCalc ? ', filled in from the calculator' : ''}">
+        placeholder="${useCalc ? 'type or use calc' : ''}" ${disabled ? 'disabled' : ''}
+        aria-label="${q.sym.replace(/<[^>]+>/g, '').replace(/_/g, ' ')}">
       <span class="ans-unit">${q.unit}</span></label>`;
   };
   A.qHTML = (q, s, o = {}) => {

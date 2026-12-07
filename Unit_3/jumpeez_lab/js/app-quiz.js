@@ -45,9 +45,18 @@
   };
 
   A.quizScene = () => {
-    if (!cur()) return Scene.energyCrossingGraph({ E: (A.state.trials[0] && A.state.trials[0].pe_J) || 0.12, hMax: (A.state.trials[0] && A.state.trials[0].h_m) || 1.2, showCross: true });
+    if (!cur()) return Scene.heightMassGraph({ trials: A.state.trials, plotted: 5, showCurve: true, eAvg: A.state.graph.eAvg });
     const it = item();
-    if (it.type === 'graph') return Scene.energyCrossingGraph({ E: it.E, hMax: it.hMax, showCross: false, queryH: it.queryH, title: `Mastery Check · Total Energy = ${it.E} J` });
+    if (it.type === 'graph') {
+      return Scene.heightMassGraph({
+        trials: it.trials || A.state.trials,
+        plotted: 5,
+        showCurve: true,
+        eAvg: it.E,
+        title: `Mastery Check · Total Energy = ${JL.fmt(it.E, 2)} J`,
+        mysteryGuide: { label: 'Mystery', h_m: it.hQuery, color: '#d97706', showMass: false }
+      });
+    }
     return Scene.quizProblem(it);
   };
   A.quizCtl = () => '';
@@ -125,7 +134,7 @@
 
   const introHTML = () => `${A.top('Mastery Check')}<h2 class="task-title">Mastery Check</h2>
     <div class="task-body" id="readable">
-      <p><strong>5 new situations.</strong> You will read a PE_g &amp; KE graph, calculate mid-flight energy, predict mass scaling, recall PE_s = ½ · k · x², and explain real-world energy losses.</p>
+      <p><strong>5 new situations.</strong> You will read a Height vs. Mass trendline to find total mass, subtract Jumpee + screw base mass, predict washer mass scaling, calculate PE_g, and explain real-world energy losses.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before you finish.</p>
       <p>You can retake it with new situations. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;

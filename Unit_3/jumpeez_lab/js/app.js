@@ -127,8 +127,8 @@
         btnSample.addEventListener('click', () => {
           A.fillSampleData({ force: true, markMeasureDone: true, plotAll: true });
           A.state.current = 'graph';
-          A.state.parts.graph.i = 6;
-          A.state.parts.graph.far = Math.max(A.state.parts.graph.far || 0, 6);
+          A.state.parts.graph.i = 7;
+          A.state.parts.graph.far = Math.max(A.state.parts.graph.far || 0, 7);
           A.enter(); A.save(); A.render();
         });
       }

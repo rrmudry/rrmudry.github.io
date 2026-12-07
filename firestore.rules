@@ -73,7 +73,7 @@ service cloud.firestore {
     // 4. Live Student Results (Nested)
     // Assignment overview document
     match /student_results/{assignmentId} {
-      allow get: if true;
+      allow get: if request.auth != null && request.auth.token.email != null && isAuthorizedEmail(request.auth.token.email);
       allow list: if isAdmin();
       allow write: if isAdmin();
     }

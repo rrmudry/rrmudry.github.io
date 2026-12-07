@@ -73,45 +73,48 @@
       </svg>`;
     }
 
-    // Jump scene next to vertical meter stick (0 to 1.6 m mapped to y=300..60)
-    const maxM = Math.max(1.5, h_m * 1.15, h_pred * 1.15);
-    const yOf = m => 300 - (Math.min(m, maxM) / maxM) * 230;
-    const peakY = h_m > 0 ? yOf(h_m) : yOf(maxM * 0.65);
+    // Jump scene next to 2 vertically stacked meter sticks (0 to 2.0 m mapped to y=300..62)
+    const maxM = Math.max(2.0, h_m * 1.15, h_pred * 1.15);
+    const yOf = m => 300 - (Math.min(m, maxM) / maxM) * 238;
+    const peakY = h_m > 0 ? yOf(h_m) : yOf(maxM * 0.6);
     const predY = h_pred > 0 ? yOf(h_pred) : null;
+    const seamY = yOf(1.0);
 
     let ticks = '';
-    const step = maxM <= 1.6 ? 0.2 : 0.5;
+    const step = maxM <= 2.1 ? 0.5 : 0.5;
     for (let m = 0; m <= maxM + 0.001; m += step) {
       const y = yOf(m);
       ticks += `<line x1="118" y1="${y}" x2="132" y2="${y}" stroke="#0f172a" stroke-width="2"/>`;
-      ticks += `<text x="110" y="${y + 5}" text-anchor="end" class="svg-tick">${JL.fmt(m, 1)} m</text>`;
+      ticks += `<text x="110" y="${y + 5}" text-anchor="end" class="svg-tick">${Math.round(m * 100)} cm</text>`;
     }
 
-    return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Jumpee vertical launch beside a meter stick showing PEs at bottom, KE during launch, and PEg at peak height">
+    return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Jumpee vertical launch beside 2 stacked meter sticks showing PEs at bottom, KE during launch, and PEg at peak height">
       <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
-      <text x="320" y="32" text-anchor="middle" class="svg-title">${esc(label || 'Vertical Launch Next to Meter Stick')}</text>
+      <text x="320" y="32" text-anchor="middle" class="svg-title">${esc(label || 'Vertical Launch Next to 2 Stacked Meter Sticks')}</text>
 
       <!-- Desk -->
-      <line x1="60" y1="300" x2="540" y2="300" stroke="#0f172a" stroke-width="3"/>
-      <rect x="60" y="300" width="480" height="14" fill="#e2e8f0"/>
+      <line x1="116" y1="300" x2="540" y2="300" stroke="#0f172a" stroke-width="3"/>
+      <rect x="116" y="300" width="424" height="14" fill="#e2e8f0"/>
 
-      <!-- Vertical Meter Stick -->
-      <rect x="122" y="62" width="16" height="238" rx="3" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>
+      <!-- 2 Stacked Vertical Meter Sticks (0–1.0 m bottom, 1.0–2.0 m top) -->
+      <rect x="122" y="${seamY}" width="16" height="${300 - seamY}" rx="2" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>
+      <rect x="122" y="62" width="16" height="${seamY - 62}" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="2"/>
+      <line x1="119" y1="${seamY}" x2="141" y2="${seamY}" stroke="#0f172a" stroke-width="3"/>
       ${ticks}
 
       <!-- Launch trajectory arrow -->
-      <line x1="290" y1="265" x2="290" y2="${peakY + 26}" stroke="#0284c7" stroke-width="3" stroke-dasharray="7 5"/>
-      <polygon points="290,${peakY + 18} 283,${peakY + 32} 297,${peakY + 32}" fill="#0284c7"/>
+      ${peakY + 84 < 265 ? `<line x1="290" y1="265" x2="290" y2="${peakY + 84}" stroke="#0284c7" stroke-width="3" stroke-dasharray="7 5"/>
+      <polygon points="290,${peakY + 74} 283,${peakY + 88} 297,${peakY + 88}" fill="#0284c7"/>` : ''}
 
       <!-- Compressed Jumpee at desk -->
       ${drawJumpee(220, 300, 48, masses, true)}
       <text x="220" y="336" text-anchor="middle" class="svg-sub">1. Compressed (PEs)</text>
 
-      <!-- Peak Jumpee -->
-      ${drawJumpee(290, peakY + 20, 68, masses, false)}
-      ${h_m > 0 ? `<line x1="138" y1="${peakY}" x2="365" y2="${peakY}" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 4"/>
-        <rect x="370" y="${peakY - 14}" width="155" height="28" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-        <text x="447" y="${peakY + 5}" text-anchor="middle" class="svg-accent-purple">Peak h = ${JL.fmt(h_m, 2)} m</text>` : ''}
+      <!-- Peak Jumpee (top of foam head aligned to peakY) -->
+      ${drawJumpee(290, peakY + 72, 68, masses, false)}
+      ${h_m > 0 ? `<line x1="138" y1="${peakY}" x2="355" y2="${peakY}" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 4"/>
+        <rect x="360" y="${peakY - 14}" width="210" height="28" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="465" y="${peakY + 5}" text-anchor="middle" class="svg-accent-purple">Peak h = ${Math.round(h_m * 100)} cm (${JL.fmt(h_m, 2)} m)</text>` : ''}
 
       ${predY !== null ? `<line x1="138" y1="${predY}" x2="365" y2="${predY}" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6 4"/>
         <rect x="370" y="${predY - 14}" width="175" height="28" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
@@ -125,17 +128,103 @@
     </svg>`;
   }
 
-  // Mastery Check problem card scene
+  // Mastery Check problem card scene — tailored visual diagram per question
   function quizProblem(it) {
-    return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Mastery Check physics diagram">
+    if (it && it.id === 'q_subtract') {
+      const b = it.baseG || 12, t = it.totG || 23;
+      return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Diagram showing Jumpee plus screw base mass plus mystery object equals total mass">
+        <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
+        <text x="300" y="34" text-anchor="middle" class="svg-title">Isolating the Attached Mystery Object Mass</text>
+
+        <!-- Box 1: Jumpee + Screw (Base) -->
+        <rect x="30" y="62" width="146" height="196" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+        ${drawJumpee(103, 198, 72, 0, false)}
+        <rect x="99" y="106" width="8" height="14" rx="2" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="103" y="222" text-anchor="middle" class="svg-accent-teal">Jumpee + Screw</text>
+        <text x="103" y="244" text-anchor="middle" class="svg-title" style="font-size:16px;">${b} g</text>
+
+        <!-- Plus -->
+        <text x="197" y="168" text-anchor="middle" class="svg-title" style="font-size:28px;">+</text>
+
+        <!-- Box 2: Mystery Object (?) -->
+        <rect x="218" y="62" width="146" height="196" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <rect x="266" y="114" width="50" height="50" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <text x="291" y="149" text-anchor="middle" class="svg-accent-amber" style="font-size:28px;">?</text>
+        <text x="291" y="222" text-anchor="middle" class="svg-accent-amber">Mystery Object</text>
+        <text x="291" y="244" text-anchor="middle" class="svg-title" style="font-size:16px;">? g</text>
+
+        <!-- Equals -->
+        <text x="385" y="168" text-anchor="middle" class="svg-title" style="font-size:28px;">=</text>
+
+        <!-- Box 3: Total from Trendline -->
+        <rect x="406" y="62" width="164" height="196" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
+        ${drawJumpee(488, 204, 72, 0, false)}
+        <rect x="470" y="104" width="36" height="22" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="488" y="119" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">?</text>
+        <text x="488" y="224" text-anchor="middle" class="svg-accent-purple">Total (Trendline)</text>
+        <text x="488" y="246" text-anchor="middle" class="svg-title" style="font-size:16px;">${t} g</text>
+
+        <!-- Bottom visual subtraction bar -->
+        <rect x="70" y="280" width="460" height="54" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+        <text x="300" y="303" text-anchor="middle" class="svg-sub">To find the Mystery Object alone, subtract the Base from the Total:</text>
+        <text x="300" y="324" text-anchor="middle" class="svg-accent-purple">Total (${t} g)  −  Base (${b} g)  =  Mystery Object (? g)</text>
+      </svg>`;
+    }
+
+    if (it && it.id === 'q_scale') {
+      const mult = it.mult || 2, hB = it.hBase || 1.2;
+      return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Comparing jump height for original mass versus heavier mass with the same stored energy">
+        <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
+        <text x="300" y="34" text-anchor="middle" class="svg-title">Same Stored Energy · ${mult}× More Mass</text>
+        <line x1="60" y1="300" x2="540" y2="300" stroke="#0f172a" stroke-width="3"/>
+        <rect x="60" y="300" width="480" height="12" fill="#e2e8f0"/>
+
+        <!-- Left: 1x Mass -->
+        ${drawJumpee(180, 146, 68, 0, false)}
+        <line x1="120" y1="74" x2="240" y2="74" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="5 4"/>
+        <text x="180" y="64" text-anchor="middle" class="svg-accent-cyan">h = ${JL.fmt(hB, 2)} m</text>
+        <text x="180" y="334" text-anchor="middle" class="svg-sub">Original Mass (1×)</text>
+
+        <!-- Right: mult x Mass -->
+        ${drawJumpee(410, 240, 68, Math.min(4, mult), false)}
+        <line x1="350" y1="168" x2="470" y2="168" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="5 4"/>
+        <text x="410" y="${160 - Math.min(4, mult) * 7 - 10}" text-anchor="middle" class="svg-accent-purple">New height = ? m</text>
+        <text x="410" y="334" text-anchor="middle" class="svg-accent-purple">${mult}× Heavier (Same Spring!)</text>
+      </svg>`;
+    }
+
+    if (it && it.id === 'q_energy') {
+      const mG = it.mG || 25, h = it.h || 0.6;
+      return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Jumpee at peak height showing mass in grams, height in meters, and PEg formula">
+        <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
+        <text x="300" y="34" text-anchor="middle" class="svg-title">Peak Gravitational Potential Energy (PEg)</text>
+        <line x1="70" y1="296" x2="260" y2="296" stroke="#0f172a" stroke-width="3"/>
+        ${drawJumpee(165, 168, 68, 2, false)}
+        <line x1="110" y1="96" x2="220" y2="96" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 4"/>
+        <line x1="115" y1="96" x2="115" y2="296" stroke="#0284c7" stroke-width="2.2"/>
+        <text x="104" y="200" text-anchor="end" class="svg-accent-cyan">h = ${JL.fmt(h, 2)} m</text>
+        <text x="165" y="68" text-anchor="middle" class="svg-accent-teal">m = ${mG} g</text>
+
+        <rect x="285" y="80" width="275" height="205" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="305" y="114" class="svg-accent-teal">1. Convert mass to kg:</text>
+        <text x="320" y="140" class="svg-sub">m = ${mG} g ÷ 1,000</text>
+        <text x="305" y="178" class="svg-accent-purple">2. Use g = 10 m/s²:</text>
+        <text x="320" y="206" class="svg-accent-purple">PEg = m × 10 × ${JL.fmt(h, 2)}</text>
+        <text x="305" y="252" class="svg-sub">Units: kg · (m/s²) · m = Joules (J)</text>
+      </svg>`;
+    }
+
+    return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Comparing ideal predicted jump height versus real measured jump height">
       <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
-      <text x="300" y="42" text-anchor="middle" class="svg-title">Mastery Check · Energy Conservation</text>
-      <rect x="60" y="74" width="480" height="220" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-      ${drawJumpee(160, 260, 74, it.mult ? Math.min(3, it.mult - 1) : 1, false)}
-      <text x="240" y="130" class="svg-accent-purple">PEs = ½ · k · x²</text>
-      <text x="240" y="168" class="svg-accent-cyan">KE = ½ · m · v²</text>
-      <text x="240" y="206" class="svg-accent-teal">PEg = m · g · h  (g = 10 m/s²)</text>
-      <text x="240" y="248" class="svg-sub">PEs (bottom) = KE (launch) = PEg (peak)</text>
+      <text x="300" y="34" text-anchor="middle" class="svg-title">Ideal vs. Real-World Jump Height</text>
+      <line x1="70" y1="300" x2="530" y2="300" stroke="#0f172a" stroke-width="3"/>
+      <rect x="70" y="300" width="460" height="12" fill="#e2e8f0"/>
+      <line x1="110" y1="100" x2="490" y2="100" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <text x="485" y="90" text-anchor="end" class="svg-accent-purple">Ideal Predicted: 0.60 m</text>
+      <line x1="110" y1="138" x2="490" y2="138" stroke="#0f766e" stroke-width="2.5"/>
+      <text x="485" y="160" text-anchor="end" class="svg-accent-teal">Actual Measured: 0.54 m</text>
+      ${drawJumpee(240, 210, 68, 2, false)}
+      <text x="300" y="336" text-anchor="middle" class="svg-sub">Where did the missing 0.06 m of energy go?</text>
     </svg>`;
   }
 

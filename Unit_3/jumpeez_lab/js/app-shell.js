@@ -25,21 +25,21 @@
     const st = A.state, tr = st.trials || [], pg = A.page();
     const now = pg && (pg.kind === 'trial' || pg.kind === 'plot') ? pg.n - 1 : -1;
     const cls = i => (i === now ? ' class="cell-now"' : '');
-    const cols = [0, 1, 2, 3];
-    const head = `<thead><tr><th scope="col">Mass Trial</th>${cols.map(i => `<th scope="col"${cls(i)}>${JL.HW.TRIALS[i].short}</th>`).join('')}</tr></thead>`;
+    const cols = [0, 1, 2, 3, 4];
+    const head = `<thead><tr><th scope="col">Washers</th>${cols.map(i => `<th scope="col"${cls(i)}>${JL.HW.TRIALS[i].short}</th>`).join('')}</tr></thead>`;
     const graphing = st.current === 'graph' && !!(st.pg.g_axes && st.pg.g_axes.ok);
-    const showPE = st.current === 'graph' && !!(st.pg.g_pe && st.pg.g_pe.ok);
+    const showPE = (st.current === 'graph' || st.current === 'predict') && !!(st.pg.g_pe && st.pg.g_pe.ok);
     const rows = [
-      ['mass, m (kg)', i => (tr[i] ? tr[i].m_kg : undefined), 'hl-x-text', 'x'],
-      ['peak height, h (m)', i => (tr[i] ? tr[i].h_m : undefined), 'hl-F-text', 'y'],
+      ['mass, m (g)', i => (tr[i] ? tr[i].m_g : undefined), 'hl-x-text', 'x'],
+      ['max height, h (m)', i => (tr[i] ? tr[i].h_m : undefined), 'hl-F-text', 'y'],
       ...(showPE ? [['peak PE_g (J)', i => (tr[i] ? tr[i].pe_J : undefined), 'hl-F2-text', '']] : [])
     ];
     const body = `<tbody>${rows.map(([label, get, color, axis]) => `<tr class="${graphing ? (axis ? 'row-plot' : 'row-dim') : ''}"><th scope="row" class="${color}">${graphing && axis ? `<span class="axis-chip">${axis}</span>` : ''}${label}</th>${cols.map(i => {
       const v = get(i);
       return `<td${cls(i)}>${v === undefined || v === null ? '' : esc(typeof v === 'number' ? JL.fmt(v, 3) : v)}</td>`;
     }).join('')}</tr>`).join('')}</tbody>`;
-    const baseStrip = st.setup && st.setup.x_m
-      ? `<div class="table-strip"><strong>Baseline:</strong> x = ${JL.fmt(st.setup.x_m, 3)} m (${JL.fmt(st.setup.x_cm, 1)} cm) · Bare m_0 = ${JL.fmt(st.setup.m0_kg, 4)} kg${st.graph.eAvg ? ` · Avg E_total = ${JL.fmt(st.graph.eAvg, 3)} J` : ''}</div>`
+    const baseStrip = st.setup && st.setup.m_base_g
+      ? `<div class="table-strip"><strong>Base (Jumpee + Screw):</strong> ${JL.fmt(st.setup.m_base_g, 1)} g · <strong>1 Washer:</strong> ${JL.fmt(st.setup.m_washer_g, 1)} g${st.graph.eAvg ? ` · <strong>Avg E<sub>total</sub>:</strong> ${JL.fmt(st.graph.eAvg, 3)} J` : ''}</div>`
       : '';
     return `<table class="data-table" aria-label="Your Jumpeez lab data table">${head}${body}</table>${baseStrip}`;
   };
@@ -74,10 +74,17 @@
 
   A.renderStage = () => {
     const pg = A.page(), k = A.kind();
-    if (A.state.current === 'quiz') { $('stage').innerHTML = A.quizScene(); $('stageCtl').innerHTML = A.quizCtl ? A.quizCtl() : ''; if (A.quizBindStage) A.quizBindStage(); return; }
+    if (A.state.current === 'quiz') {
+      $('stage').innerHTML = A.quizScene();
+      $('stageCtl').innerHTML = A.quizCtl ? A.quizCtl() : '';
+      if (A.quizBindStage) A.quizBindStage();
+      if (Scene.bindGraphHover) Scene.bindGraphHover($('stage').querySelector('svg.graph-svg'));
+      return;
+    }
     $('stage').innerHTML = pg ? k.scene(pg, A.d()) : restScene();
     $('stageCtl').innerHTML = pg && k.ctl ? k.ctl(pg, A.d()) : '';
     if (pg && k.bindStage) k.bindStage(pg, A.d());
+    if (Scene.bindGraphHover) Scene.bindGraphHover($('stage').querySelector('svg.graph-svg'));
   };
 
   A.render = () => {
@@ -109,8 +116,8 @@
     if (jump) {
       jump.addEventListener('change', e => {
         const idx = Number(e.target.value);
-        if (A.state.current === 'graph' && (!A.state.trials || A.state.trials.length < 4)) {
-          A.fillSampleData({ markMeasureDone: true, plotAll: idx >= 6 });
+        if (A.state.current === 'graph' && (!A.state.trials || A.state.trials.length < 5)) {
+          A.fillSampleData({ markMeasureDone: true, plotAll: idx >= 7 });
         }
         A.goTo(idx);
       });
@@ -126,7 +133,7 @@
   A.bindCommon = bindTask;
 
   A.rec = {};
-  A.recInput = (key, label, unit, sub = '') => `<div class="rec-field"><div class="rec-field-head"><label for="rec_${key}">${label}</label>${sub ? `<span class="rec-field-sub">${sub}</span>` : ''}</div><div class="rec-field-inp"><input id="rec_${key}" type="text" inputmode="decimal" autocomplete="off" data-rec="${key}" value="${esc(A.rec[key] || '')}"><span>${unit}</span></div></div>`;
+  A.recInput = (key, label, unit, sub = '', cls = '') => `<div class="rec-field${cls ? ' ' + cls : ''}"><div class="rec-field-head"><label for="rec_${key}">${label}</label>${sub ? `<span class="rec-field-sub">${sub}</span>` : ''}</div><div class="rec-field-inp"><input id="rec_${key}" type="text" inputmode="decimal" autocomplete="off" data-rec="${key}" value="${esc(A.rec[key] || '')}"><span>${unit}</span></div></div>`;
   A.bindRec = submit => document.querySelectorAll('#taskCard [data-rec]').forEach(el => {
     el.addEventListener('input', () => { A.rec[el.dataset.rec] = el.value; });
     el.addEventListener('keydown', e => { if (e.key === 'Enter' && submit) submit(); });

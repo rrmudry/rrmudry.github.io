@@ -1,6 +1,6 @@
 // Student Guided Slideshow & Target Range Application Logic
 // Step-by-Step Horizontal Projectile Ramp Build with Teacher Approval Checkpoints (Steps 3 & 6)
-// Single-Chromebook Group Member Tracking + Real-Time Firestore Sync
+// Single-Computer Group Member Tracking + Real-Time Firestore Sync
 // Strictly Zero LaTeX Notation
 
 (function () {
@@ -777,7 +777,7 @@
           els.claimedGroupDesc.innerHTML = 'Your team: <strong>' + escapeHtml(claim.groupNames) + '</strong> (Currently at <strong>Step ' + claim.currentStep + ' of 9</strong>).';
         }
         if (els.claimedGroupDetails) {
-          els.claimedGroupDetails.textContent = 'Since only 1 computer per team enters data, please work together on ' + claim.leadName + '\'s Chromebook.';
+          els.claimedGroupDetails.textContent = 'Since only 1 computer per team enters data, please work together on ' + claim.leadName + '\'s computer.';
         }
       }
     } else {

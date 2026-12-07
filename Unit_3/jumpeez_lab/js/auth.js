@@ -21,6 +21,10 @@ class StudioAuth {
     this.preview = false;
     this.stalled = false;
     this.profile = null;
+    this.rosterDirectory = null;
+    this._rosterListeners = [];
+    this.mysteryCatalog = null;
+    this._catalogListeners = [];
 
     this.gate = document.getElementById('loginGate');
     this.gateError = document.getElementById('gateError');
@@ -104,11 +108,37 @@ class StudioAuth {
     document.getElementById('userChip').hidden = false;
   }
 
+  onRosterReady(fn) {
+    if (this.rosterDirectory) fn(this.rosterDirectory);
+    else this._rosterListeners.push(fn);
+  }
+
+  onCatalogReady(fn) {
+    if (this.mysteryCatalog) fn(this.mysteryCatalog);
+    else this._catalogListeners.push(fn);
+  }
+
+  sampleMysteryCatalog() {
+    return [
+      { id: 'pop_1', name: 'Popper #1 — Hex Nut', desc: 'Green foam head with single steel hex nut' },
+      { id: 'pop_2', name: 'Popper #2 — Brass Bolt', desc: 'Orange foam head with short brass bolt' },
+      { id: 'pop_3', name: 'Popper #3 — Rubber Stopper', desc: 'Blue foam head with small black rubber stopper' },
+      { id: 'pop_4', name: 'Popper #4 — Binder Clip', desc: 'Yellow foam head with medium metal binder clip' }
+    ];
+  }
+
+  sampleRosterDirectory() {
+    const sample = ['Alex Rivera', 'Jordan Kim', 'Maya Patel', 'Sam Torres'];
+    return { '0': sample, '1': sample, '2': sample, '3': sample, '4': sample, '5': sample, '6': sample };
+  }
+
   startPreview(view) {
     const tier = ['conceptual', 'cp', 'honors'].includes(view) ? view : 'cp';
     this.preview = true; this.guest = true;
+    this.rosterDirectory = this.sampleRosterDirectory();
+    this.mysteryCatalog = this.sampleMysteryCatalog();
     this.state = JumpeezLab.newState();
-    this.profile = { guest: true, preview: true, previewView: tier, tier, period: null, name: 'Preview' };
+    this.profile = { guest: true, preview: true, previewView: tier, tier, period: null, name: 'Preview Student' };
     this.started = true; this.gate.hidden = true;
     this.showChip('👁 Preview', '');
     document.getElementById('btnSignOut').hidden = true;
@@ -119,8 +149,10 @@ class StudioAuth {
   startGuest() {
     if (this.started) return;
     this.guest = true;
+    this.rosterDirectory = this.sampleRosterDirectory();
+    this.mysteryCatalog = this.sampleMysteryCatalog();
     this.state = StudioAuth.readLocal(GUEST_KEY) || JumpeezLab.newState();
-    this.profile = { guest: true, tier: 'cp', period: null, name: 'Guest' };
+    this.profile = { guest: true, tier: 'cp', period: null, name: 'Guest Student' };
     this.started = true; this.gate.hidden = true;
     this.showChip('Guest', 'Not graded');
     document.getElementById('btnSignOut').hidden = true;
@@ -188,6 +220,23 @@ class StudioAuth {
     document.getElementById('btnChipSignIn').hidden = true;
     this.onReady({ state: this.state, cloud: this, profile: this.profile });
     this.setIndicator('ok', 'Saved');
+
+    try {
+      const cfg = await this.db.collection('student_results').doc(ASSIGNMENT_ID).get();
+      if (cfg.exists && cfg.data()) {
+        const d = cfg.data();
+        if (d.rosterDirectory) {
+          this.rosterDirectory = d.rosterDirectory;
+          this._rosterListeners.forEach(fn => { try { fn(this.rosterDirectory); } catch (e) {} });
+          this._rosterListeners = [];
+        }
+        if (Array.isArray(d.mysteryCatalog) && d.mysteryCatalog.length) {
+          this.mysteryCatalog = d.mysteryCatalog;
+          this._catalogListeners.forEach(fn => { try { fn(this.mysteryCatalog); } catch (e) {} });
+          this._catalogListeners = [];
+        }
+      }
+    } catch (e) { /* assignment config optional */ }
   }
 
   setIndicator(cls, text) {
@@ -236,6 +285,8 @@ class StudioAuth {
         minutes: score.minutes,
         mistakes: score.mistakes,
         cert: score.cert,
+        teamName: (this.state.setup && this.state.setup.team) || '',
+        groupMembers: (this.state.setup && Array.isArray(this.state.setup.groupMembers)) ? this.state.setup.groupMembers : [],
         state: this.state,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });

@@ -1,125 +1,218 @@
-// Jumpeez Pop-Up Energy Lab — Part 4: Predict & Test Showdown (mystery mass prediction locked in BEFORE launching).
+// Jumpeez Pop-Up Energy Lab — Part 4: Mystery Object A, B & C Showdown!
+// Students launch each mystery-object Jumpee, use their Height vs. Mass trendline to find total mass,
+// and subtract (Jumpee + Screw) base mass to determine the attached object's mass in grams.
 (function () {
   const A = window.JLApp, JL = window.JL, Scene = window.Scene;
   const eAvg = () => A.state.graph.eAvg || JL.avgEnergy(A.state.trials) || 0.12;
+  const baseG = () => (A.state.setup && A.state.setup.m_base_g) || 10.0;
 
-  // Step 1: Weigh the mystery added-mass combo (without launching yet!)
-  A.kinds.predMass = {
-    enter: () => {
-      const t = A.state.test || {};
-      A.rec = {
-        m_g:  t.m_g  !== null && t.m_g  !== undefined ? JL.fmt(t.m_g) : '',
-        m_kg: t.m_kg !== null && t.m_kg !== undefined ? JL.fmt(t.m_kg, 4) : ''
-      };
-    },
-    scene: () => Scene.heightMassGraph({ trials: A.state.trials, plotted: 4, showCurve: true, eAvg: eAvg() }),
-    task: (pg, d) => {
-      const done = !!d.ok && !!A.state.test.m_kg;
-      return `${A.title('Showdown Setup: Weigh your mystery mass combo')}
-        <p class="task-sub">Tape a <strong>new mass combo</strong> onto your Jumpee (different from Trials 1–4). <strong>Do NOT launch it yet!</strong> Weigh it on the scale and convert to kilograms.</p>
-        <div class="rec-grid">
-          ${A.recInput('m_g',  'Mystery total mass', 'g', 'Read digital scale')}
-          ${A.recInput('m_kg', 'Mystery total mass (kg)', 'kg', 'Divide grams by 1,000')}
-        </div>
-        ${done ? A.okNote(`Mystery mass recorded: m_test = ${JL.fmt(A.state.test.m_kg, 4)} kg. Now predict how high it will jump before launching!`) : A.fbHTML()}
-        ${A.actions(done ? A.nextBtn() : '<button type="button" class="btn-primary" id="btnCheckPM">Save Mystery Mass</button>')}
-        ${done ? '' : A.hintsHTML(['Divide grams by 1,000 to convert to kg (example: 30 g = 0.030 kg).'])}`;
-    },
-    bindTask: (pg, d) => {
-      const submit = () => {
-        const mg = JL.parseNum(A.rec.m_g), mkg = JL.parseNum(A.rec.m_kg);
-        if (mg === null || mkg === null) { A.ui.fb = { retry: true, msg: 'Enter both grams and kilograms first.' }; return A.renderTask(); }
-        if (mg < JL.HW.MASS_MIN_G || mg > JL.HW.MASS_MAX_G) { A.ui.fb = { retry: true, msg: `Mass (${JL.fmt(mg)} g) is outside expected lab range.` }; return A.renderTask(); }
-        if (JL.close(mkg, mg, 0.05, 0.1) && mg >= 1) { A.recordMistake('g_not_kg'); A.ui.fb = { retry: true, msg: 'Divide grams by 1,000 for kilograms!' }; return A.renderTask(); }
-        if (!JL.close(mkg, mg / 1000, 0.03, 0.0005)) { A.recordMistake('g_to_kg'); A.ui.fb = { retry: true, msg: `Check your g → kg conversion: ${JL.fmt(mg)} ÷ 1,000.` }; return A.renderTask(); }
-        A.state.test.m_g = Number(mg.toFixed(2));
-        A.state.test.m_kg = Number(mkg.toFixed(4));
-        d.ok = true; A.ui.fb = null; A.save(); A.render();
-      };
-      A.bindRec(submit);
-      A.on('btnCheckPM', submit);
-    }
-  };
-
-  // Step 2: Calculate & lock in predicted peak height BEFORE launching
-  function qPred() {
-    const E = eAvg();
-    const m = A.state.test.m_kg || 0.03;
-    const want = JL.predictHeight(E, m);
-    return {
-      ask: `Predict your mystery Jumpee's peak height BEFORE launching! Use your average energy (E_total = ${JL.fmt(E, 3)} J) and m_test = ${JL.fmt(m, 4)} kg.`,
-      formula: A.tier === 'conceptual'
-        ? `Read h from Graph A at m = ${JL.fmt(m, 4)} kg, or use h = E_total ÷ (m × 10)`
-        : 'h_predicted = E_total ÷ (m_test × g)   (g = 10 m/s²)',
-      sym: 'h_pred', unit: 'm', want, abs: 0.025, rel: 0.06,
-      calc: A.tier !== 'conceptual', needs: { op: true },
-      hints: [
-        `First multiply m_test × g = ${JL.fmt(m, 4)} × 10 = ${JL.fmt(m * 10, 4)} N.`,
-        `Then divide: ${JL.fmt(E, 3)} ÷ (${JL.fmt(m, 4)} × 10) = ${JL.fmt(want, 2)} m.`
-      ],
-      okMsg: `Prediction locked in: h_pred = ${JL.fmt(want, 2)} m! Share your prediction in class discussion before you launch.`
-    };
+  function infoFor(key) {
+    return JL.HW.MYSTERIES.find(m => m.id === key) || { id: key, label: `Mystery Object ${key}`, color: '#d97706' };
   }
-  A.kinds.predHeight = {
-    calc: () => (A.d().ok || A.tier === 'conceptual' ? null : qPred()),
-    scene: () => {
-      const m = A.state.test.m_kg || 0.03;
+
+  function getCatalog() {
+    return (A.cloud && Array.isArray(A.cloud.mysteryCatalog) && A.cloud.mysteryCatalog.length) ? A.cloud.mysteryCatalog : [];
+  }
+
+  function usedPopperIds(exceptKey) {
+    const mys = A.state.mysteries || {};
+    const used = new Set();
+    ['A', 'B', 'C'].forEach(k => {
+      if (k !== exceptKey && mys[k] && mys[k].popperId) used.add(mys[k].popperId);
+    });
+    return used;
+  }
+
+  A.kinds.mystery = {
+    enter: pg => {
+      const m = (A.state.mysteries && A.state.mysteries[pg.key]) || {};
+      A.rec = {
+        h1_cm:     m.pops ? JL.fmt(m.pops[0]) : '',
+        h2_cm:     m.pops ? JL.fmt(m.pops[1]) : '',
+        h3_cm:     m.pops ? JL.fmt(m.pops[2]) : '',
+        h_avg_cm:  m.h_avg_cm !== undefined && m.h_avg_cm !== null ? JL.fmt(m.h_avg_cm, 1) : '',
+        h_m:       m.h_m      !== undefined && m.h_m      !== null ? JL.fmt(m.h_m, 3)      : '',
+        m_total_g: m.m_total_g !== undefined && m.m_total_g !== null ? JL.fmt(m.m_total_g, 1) : '',
+        m_obj_g:   m.m_obj_g   !== undefined && m.m_obj_g   !== null ? JL.fmt(m.m_obj_g, 1)   : ''
+      };
+      if (A.cloud && A.cloud.onCatalogReady) {
+        A.cloud.onCatalogReady(() => { if (A.page() && A.page().kind === 'mystery') A.renderTask(); });
+      }
+    },
+    scene: pg => {
+      const m = (A.state.mysteries && A.state.mysteries[pg.key]) || {};
+      const info = infoFor(pg.key);
+      const dispName = m.popperName || info.label;
+      if (!m.h_m) {
+        return Scene.benchScene({ mode: 'jump', masses: 2, h_m: 0, label: `${dispName}: Launch 3 Pops Beside 2 Meter Sticks` });
+      }
       return Scene.heightMassGraph({
-        trials: A.state.trials, plotted: 4, showCurve: true, eAvg: eAvg(),
-        testPt: A.d().ok ? { m, h_pred: A.state.test.h_pred_m } : null
+        trials: A.state.trials,
+        plotted: 5,
+        showCurve: true,
+        eAvg: eAvg(),
+        title: `Use Your Trendline to Find ${dispName}'s Mass`,
+        mysteryGuide: {
+          label: dispName.length > 16 ? dispName.slice(0, 15) + '…' : dispName,
+          h_m: m.h_m,
+          color: info.color,
+          showMass: !!m.locked
+        }
       });
     },
-    task: (pg, d) => A.qHTML(qPred(), d, { next: A.nextBtn('Launch Live & Test ▶') }),
-    bindTask: (pg, d) => {
-      A.on('btnCheck', () => A.checkQ(qPred(), d, 'p_calc', {
-        onOk: v => { A.state.test.h_pred_m = Number(v.toFixed(3)); }
-      }));
-      A.on('btnNew', () => { d.bad = null; A.ui.fb = null; A.render(); });
-    }
-  };
-
-  // Step 3: Launch live 3 times, record h_actual, see Predicted vs Actual & % diff
-  A.kinds.testLaunch = {
-    enter: () => {
-      const t = A.state.test || {};
-      A.rec = {
-        h_cm: t.h_actual_m ? JL.fmt(t.h_actual_m * 100, 1) : '',
-        h_m:  t.h_actual_m ? JL.fmt(t.h_actual_m, 3) : ''
-      };
-    },
-    scene: () => Scene.benchScene({
-      mode: 'jump', masses: 3,
-      h_pred: A.state.test.h_pred_m || 0.4,
-      h_m: A.state.test.h_actual_m || 0,
-      label: 'Live Test: Predicted vs. Actual Peak Height'
-    }),
     task: (pg, d) => {
-      const t = A.state.test;
-      const done = !!d.ok && !!t.h_actual_m;
-      const errTxt = done ? `Predicted: <strong>${JL.fmt(t.h_pred_m, 2)} m</strong> · Actual: <strong>${JL.fmt(t.h_actual_m, 2)} m</strong> · Difference: <strong>${JL.fmt(t.pctErr, 1)}%</strong>` : '';
-      return `${A.title('Launch live and compare with your prediction!')}
-        <p class="task-sub">Pop your mystery Jumpee 3 times beside the meter stick, average the height, and enter your actual result below.</p>
-        <div class="rec-grid">
-          ${A.recInput('h_cm', 'Actual average height', 'cm', 'Average of 3 pops')}
-          ${A.recInput('h_m',  'Actual average height (m)', 'm', 'Divide cm by 100')}
+      const key = pg.key;
+      const info = infoFor(key);
+      if (!A.state.mysteries) A.state.mysteries = { A: null, B: null, C: null };
+      const m = A.state.mysteries[key] || {};
+      const catalog = getCatalog();
+      const used = usedPopperIds(key);
+      const pickedItem = catalog.find(c => c.id === m.popperId) || null;
+      const dispName = (pickedItem && pickedItem.name) || m.popperName || info.label;
+      const dispDesc = (pickedItem && pickedItem.desc) || m.popperDesc || '';
+      const slotNum = key === 'A' ? 1 : key === 'B' ? 2 : 3;
+      const hasH = !!m.h_m;
+      const done = !!d.ok && !!m.locked;
+
+      const pickerHTML = catalog.length ? `<div class="popper-picker">
+        <label for="selMysteryPopper"><strong>Which Mystery Popper are you testing?</strong></label>
+        <select id="selMysteryPopper">
+          <option value="">— Select a Mystery Popper —</option>
+          ${catalog.map(c => {
+            const taken = used.has(c.id);
+            return `<option value="${A.esc(c.id)}" ${m.popperId === c.id ? 'selected' : ''} ${taken ? 'disabled' : ''}>${A.esc(c.name)}${taken ? ' (already tested)' : ''}</option>`;
+          }).join('')}
+        </select>
+        ${dispDesc ? `<div class="popper-desc">📝 <strong>Description:</strong> ${A.esc(dispDesc)}</div>` : ''}
+      </div>` : '';
+
+      if (!hasH) {
+        return `${A.title(`Mystery Popper ${slotNum} of 3 — Step 1: Launch & Measure Height`)}
+          ${pickerHTML}
+          <p class="task-sub">Pop <strong>${A.esc(dispName)}</strong> 3 times beside your 2 stacked meter sticks. Average the heights and convert to meters.</p>
+          <div class="rec-col">
+            ${A.recInput('h1_cm',    'Pop 1 height', 'cm', 'Top of head on meter stick')}
+            ${A.recInput('h2_cm',    'Pop 2 height', 'cm', 'Top of head on meter stick')}
+            ${A.recInput('h3_cm',    'Pop 3 height', 'cm', 'Top of head on meter stick')}
+            ${A.recInput('h_avg_cm', 'Average height', 'cm', '(Pop 1 + Pop 2 + Pop 3) ÷ 3', 'rec-avg')}
+            ${A.recInput('h_m',      'Convert to meters (m)', 'm', 'Divide average cm by 100', 'rec-conv')}
+          </div>
+          ${A.fbHTML()}
+          ${A.actions('<button type="button" class="btn-primary" id="btnSaveMysH">Plot Height on Trendline ▶</button>')}
+          ${A.hintsHTML(['Average = (Pop 1 + Pop 2 + Pop 3) ÷ 3, then divide cm by 100 to get meters.'])}`;
+      }
+
+      const E = eAvg();
+      const base = baseG();
+      const estTotalG = JL.predictTotalMassG(E, m.h_m);
+
+      return `${A.title(`${A.esc(dispName)} — Step 2: Find Attached Object Mass`)}
+        ${dispDesc ? `<div class="popper-desc">📝 <strong>Description:</strong> ${A.esc(dispDesc)}</div>` : ''}
+        <p class="task-sub"><strong>${A.esc(dispName)}</strong> reached <strong>h = ${JL.fmt(m.h_m, 3)} m</strong> (${JL.fmt(m.h_avg_cm, 1)} cm). Follow the dashed line on your trendline to find its <strong>Total Mass (g)</strong>, then subtract your <strong>Jumpee + Screw base (${JL.fmt(base, 1)} g)</strong>.</p>
+        <div class="formula-box" style="display:flex;flex-direction:column;gap:0.25rem;white-space:normal;">
+          <div><strong>1.</strong> Read <strong>m<sub>total</sub> (g)</strong> straight off your trendline at <strong>h = ${JL.fmt(m.h_m, 2)} m</strong></div>
+          <div><strong>2.</strong> <strong>m<sub>object</sub> = m<sub>total</sub> − m<sub>base</sub></strong> <span style="font-weight:600;color:var(--text-dim);">(m<sub>base</sub> = ${JL.fmt(base, 1)} g)</span></div>
         </div>
-        ${done ? A.okNote(`${errTxt}<br>Notice how close energy conservation got! Small differences come from air drag, sound, and mesh friction.`) : A.fbHTML()}
-        ${A.actions(done ? A.nextBtn('Finish Predict & Test ▶') : '<button type="button" class="btn-primary" id="btnCheckTest">Record Live Result</button>')}
-        ${done ? '' : A.hintsHTML(['Divide your average height in cm by 100 to convert to meters.'])}`;
+        <div class="rec-grid">
+          ${A.recInput('m_total_g', 'Total mass from trendline', 'g', 'Jumpee + Screw + Object')}
+          ${A.recInput('m_obj_g',   `Attached object mass`, 'g', `m<sub>total</sub> − ${JL.fmt(base, 1)} g`)}
+        </div>
+        ${done ? A.okNote(`Locked in <strong>${A.esc(dispName)}</strong> = <strong>${JL.fmt(m.m_obj_g, 1)} g</strong> (Total ${JL.fmt(m.m_total_g, 1)} g − Base ${JL.fmt(base, 1)} g)! Your entry is live on Mr. Mudry's showdown leaderboard.`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn(key === 'C' ? 'Finish Mystery Showdown ▶' : `Next: Mystery Popper ${slotNum + 1} ▶`) : '<button type="button" class="btn-secondary" id="btnEditMysH">Edit Heights</button><button type="button" class="btn-primary" id="btnSaveMysM">Submit Object Mass</button>')}
+        ${done ? '' : A.hintsHTML([
+          `Follow the dashed line across from h = ${JL.fmt(m.h_m, 2)} m to your curve and straight down to the Total Mass (g) axis (≈ ${JL.fmt(estTotalG, 1)} g).`,
+          `Subtract your Jumpee + Screw base mass (${JL.fmt(base, 1)} g): m<sub>object</sub> = m<sub>total</sub> − ${JL.fmt(base, 1)} g.`
+        ])}`;
     },
     bindTask: (pg, d) => {
-      const submit = () => {
-        const hcm = JL.parseNum(A.rec.h_cm), hm = JL.parseNum(A.rec.h_m);
-        if (hcm === null || hm === null) { A.ui.fb = { retry: true, msg: 'Enter both cm and meters first.' }; return A.renderTask(); }
-        if (hcm < JL.HW.HEIGHT_MIN_CM || hcm > JL.HW.HEIGHT_MAX_CM) { A.ui.fb = { retry: true, msg: `Height (${JL.fmt(hcm)} cm) looks outside meter-stick range.` }; return A.renderTask(); }
-        if (JL.close(hm, hcm, 0.05, 0.1) && hcm >= 4) { A.recordMistake('cm_not_m'); A.ui.fb = { retry: true, msg: 'Divide cm by 100 to get meters!' }; return A.renderTask(); }
-        if (!JL.close(hm, hcm / 100, 0.03, 0.01)) { A.recordMistake('cm_to_m'); A.ui.fb = { retry: true, msg: `Check cm → m: ${JL.fmt(hcm)} ÷ 100.` }; return A.renderTask(); }
-        A.state.test.h_actual_m = Number(hm.toFixed(3));
-        A.state.test.pctErr = Number(JL.pctDiff(A.state.test.h_pred_m || hm, hm).toFixed(1));
-        d.ok = true; A.ui.fb = null; A.save(); A.render();
+      const key = pg.key;
+      if (!A.state.mysteries) A.state.mysteries = { A: null, B: null, C: null };
+      const catalog = getCatalog();
+
+      const sel = document.getElementById('selMysteryPopper');
+      if (sel) {
+        sel.addEventListener('change', () => {
+          const picked = catalog.find(c => c.id === sel.value);
+          A.state.mysteries[key] = Object.assign(A.state.mysteries[key] || {}, {
+            popperId: picked ? picked.id : null,
+            popperName: picked ? picked.name : null,
+            popperDesc: picked ? picked.desc : null
+          });
+          A.ui.fb = null;
+          A.save(); A.render();
+        });
+      }
+
+      const saveH = () => {
+        if (catalog.length && !(A.state.mysteries[key] && A.state.mysteries[key].popperId)) {
+          A.ui.fb = { retry: true, msg: 'Choose which Mystery Popper you are testing from the dropdown first!' };
+          return A.renderTask();
+        }
+        const res = JL.auditMysteryHeight(A.rec);
+        A.recordTry(`mys_${key}_h`, res.ok);
+        if (!res.ok) {
+          A.recordMistake(res.mistake);
+          A.ui.fb = { retry: true, msg: res.msg };
+          return A.renderTask();
+        }
+        A.state.mysteries[key] = Object.assign(A.state.mysteries[key] || {}, res.data, { locked: false });
+        d.ok = false;
+        A.ui.fb = null;
+        A.save(); A.render();
       };
-      A.bindRec(submit);
-      A.on('btnCheckTest', submit);
+
+      const saveM = () => {
+        const m = A.state.mysteries[key];
+        const mTot = JL.parseNum(A.rec.m_total_g);
+        const mObj = JL.parseNum(A.rec.m_obj_g);
+        if (mTot === null || mObj === null) {
+          A.ui.fb = { retry: true, msg: 'Enter both Total Mass (g) and Attached Object Mass (g).' };
+          return A.renderTask();
+        }
+        const wantTotG = JL.predictTotalMassG(eAvg(), m.h_m);
+        if (mTot < 1 && wantTotG >= 5) {
+          A.recordMistake('kg_not_g');
+          A.ui.fb = { retry: true, msg: `It looks like you entered kilograms (${JL.fmt(mTot, 4)}) instead of grams! Multiply kg by 1,000.` };
+          return A.renderTask();
+        }
+        if (!JL.close(mTot, wantTotG, 0.16, 2.5)) {
+          A.recordMistake('trendline_read');
+          A.ui.fb = { retry: true, msg: `Check your trendline at h = ${JL.fmt(m.h_m, 2)} m — follow the dashed line to the curve and straight down to Total Mass in grams (around ${JL.fmt(wantTotG, 1)} g).` };
+          return A.renderTask();
+        }
+        const base = baseG();
+        const wantObj = mTot - base;
+        if (JL.close(mObj, mTot, 0.04, 0.5) && base >= 2) {
+          A.recordMistake('forgot_sub_base');
+          A.ui.fb = { retry: true, msg: `Don’t forget to subtract the Jumpee + Screw base mass (${JL.fmt(base, 1)} g) from ${JL.fmt(mTot, 1)} g!` };
+          return A.renderTask();
+        }
+        if (!JL.close(mObj, wantObj, 0.05, 0.6)) {
+          A.recordMistake('sub_err');
+          A.ui.fb = { retry: true, msg: `Check your subtraction: ${JL.fmt(mTot, 1)} g − ${JL.fmt(base, 1)} g.` };
+          return A.renderTask();
+        }
+        A.recordTry(`mys_${key}_m`, true);
+        A.state.mysteries[key] = Object.assign(m, {
+          m_total_g: Number(mTot.toFixed(1)),
+          m_obj_g: Number(mObj.toFixed(1)),
+          locked: true
+        });
+        d.ok = true;
+        A.ui.fb = null;
+        A.save(true); A.render();
+      };
+
+      const hasH = !!(A.state.mysteries[key] && A.state.mysteries[key].h_m);
+      A.bindRec(hasH ? saveM : saveH);
+      A.on('btnSaveMysH', saveH);
+      A.on('btnSaveMysM', saveM);
+      A.on('btnEditMysH', () => {
+        if (A.state.mysteries[key]) A.state.mysteries[key].h_m = null;
+        d.ok = false;
+        A.ui.fb = null;
+        A.save(); A.render();
+      });
     }
   };
 })();

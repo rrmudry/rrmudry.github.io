@@ -1,54 +1,48 @@
-// Jumpeez Pop-Up Energy Lab — parts, tiered page sequences, and step-by-step credit calculation.
+// Jumpeez Pop-Up Energy Lab — streamlined 55-minute observation flow (5 washer trials + Mystery A, B & C Showdown).
 (function (root) {
   const PARTS = [
-    { id: 'setup',   name: 'Setup',          icon: '📐', weight: 1.0 },
-    { id: 'measure', name: 'Measure',        icon: '📏', weight: 2.0 },
-    { id: 'graph',   name: 'Graph & Math',   icon: '📈', weight: 2.0 },
-    { id: 'predict', name: 'Predict & Test', icon: '🎯', weight: 1.0 },
-    { id: 'quiz',    name: 'Mastery Check',  icon: '🏆', weight: 0 }
+    { id: 'setup',   name: 'Setup',            icon: '🔩', weight: 1.0 },
+    { id: 'measure', name: 'Calibrate (0–4)',  icon: '📏', weight: 2.0 },
+    { id: 'graph',   name: 'Trendline Graph',  icon: '📈', weight: 1.5 },
+    { id: 'predict', name: 'Mystery A·B·C',    icon: '🎯', weight: 1.5 },
+    { id: 'quiz',    name: 'Mastery Check',    icon: '🏆', weight: 0 }
   ];
 
   function pages(partId, tier = 'cp') {
     if (partId === 'setup') {
       return [
-        { id: 's_safe',  kind: 'safety',   title: 'Lab Safety & Setup' },
-        { id: 's_base',  kind: 'baseline', title: 'Measure Compression x & Mass m_0' },
-        { id: 's_pred',  kind: 'pred0',    title: 'Your Prediction' }
+        { id: 's_team', kind: 'team',     title: 'Team Check-In' },
+        { id: 's_safe', kind: 'safety',   title: 'Lab Safety & Hardware Check' },
+        { id: 's_base', kind: 'baseline', title: 'Enter Jumpee, Screw & Washer Masses' },
+        { id: 's_pred', kind: 'pred0',    title: 'Your Prediction' }
       ];
     }
     if (partId === 'measure') {
       return [
-        { id: 'm1', kind: 'trial', n: 1, title: 'Trial 1: Bare Jumpee' },
-        { id: 'm2', kind: 'trial', n: 2, title: 'Trial 2: +1 Added Mass' },
-        { id: 'm3', kind: 'trial', n: 3, title: 'Trial 3: +2 Added Masses' },
-        { id: 'm4', kind: 'trial', n: 4, title: 'Trial 4: +3 Added Masses' }
+        { id: 'm1', kind: 'trial', n: 1, washers: 0, title: 'Trial 1: 0 Washers (Base)' },
+        { id: 'm2', kind: 'trial', n: 2, washers: 1, title: 'Trial 2: 1 Washer' },
+        { id: 'm3', kind: 'trial', n: 3, washers: 2, title: 'Trial 3: 2 Washers' },
+        { id: 'm4', kind: 'trial', n: 4, washers: 3, title: 'Trial 4: 3 Washers' },
+        { id: 'm5', kind: 'trial', n: 5, washers: 4, title: 'Trial 5: 4 Washers' }
       ];
     }
     if (partId === 'graph') {
-      const list = [
-        { id: 'g_pe',    kind: 'calcPE',     title: 'Calculate Peak PE_g (Your Data)' },
-        { id: 'g_axes',  kind: 'axes',       title: 'Choose Graph A Axes (h vs. m)' },
-        { id: 'g_p1',    kind: 'plot', n: 1, title: 'Plot Trial 1 (Bare)' },
-        { id: 'g_p2',    kind: 'plot', n: 2, title: 'Plot Trial 2 (+1 Mass)' },
-        { id: 'g_p3',    kind: 'plot', n: 3, title: 'Plot Trial 3 (+2 Masses)' },
-        { id: 'g_p4',    kind: 'plot', n: 4, title: 'Plot Trial 4 (+3 Masses)' },
-        { id: 'g_pat',   kind: 'pattern',    title: 'Interpret Graph A (Height vs. Mass)' },
-        { id: 'g_cross', kind: 'crossing',   title: 'Graph B: PE_g & KE vs. Height' },
-        { id: 'g_mid',   kind: 'midRead',    title: 'Read PE_g & KE at Mid-Flight' }
+      return [
+        { id: 'g_pe',   kind: 'calcPE',  title: 'Calculate Peak PE_g (0 Washers)' },
+        { id: 'g_axes', kind: 'axes',    title: 'Choose Graph Axes (h vs. m)' },
+        { id: 'g_p1',   kind: 'plot', n: 1, title: 'Plot 0 Washers' },
+        { id: 'g_p2',   kind: 'plot', n: 2, title: 'Plot 1 Washer' },
+        { id: 'g_p3',   kind: 'plot', n: 3, title: 'Plot 2 Washers' },
+        { id: 'g_p4',   kind: 'plot', n: 4, title: 'Plot 3 Washers' },
+        { id: 'g_p5',   kind: 'plot', n: 5, title: 'Plot 4 Washers & Trendline' },
+        { id: 'g_pat',  kind: 'pattern', title: 'Interpret Your Trendline' }
       ];
-      if (tier === 'cp' || tier === 'honors') {
-        list.push({ id: 'g_k', kind: 'calcK', title: 'Find Mesh Stiffness k' });
-      }
-      if (tier === 'honors') {
-        list.push({ id: 'g_v0', kind: 'calcV0', title: 'Honors: Launch Speed v_0' });
-      }
-      return list;
     }
     if (partId === 'predict') {
       return [
-        { id: 'p_mass', kind: 'predMass',   title: 'Weigh Mystery Mass Combo' },
-        { id: 'p_calc', kind: 'predHeight', title: 'Predict Peak Height (Lock In!)' },
-        { id: 'p_test', kind: 'testLaunch', title: 'Launch Live & Compare' }
+        { id: 'mys_A', kind: 'mystery', key: 'A', title: 'Mystery Object A' },
+        { id: 'mys_B', kind: 'mystery', key: 'B', title: 'Mystery Object B' },
+        { id: 'mys_C', kind: 'mystery', key: 'C', title: 'Mystery Object C' }
       ];
     }
     return [];
