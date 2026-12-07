@@ -2038,7 +2038,7 @@ Append-only log tracking pattern changes across recent sessions.
 - Built companion teacher monitor (`admin/hookes_law_lab_monitor.html`), added `unit3_day7_hookes_law_lab` to `admin/sprint_progress_3d.html`, updated Unit 3 Day 7 in `assets/lessons-data.js` and `Unit_3/outline.md`, and added `patterns/hookes-law-lab.md`.
 - Switched `Unit_3/hookes_law_lab/` from pull-to-stretch to pull-to-safe-force (`0.5–2.5 N` for 1 band, `1.0–3.0 N` for 2 bands, `3.0 N` for 3-band test) and measure stretch on the ruler, preventing snapped Size #18 bands while preserving 3-tier differentiation and `F` (y) vs. `x` (x) graphing.
 
-### 2026-12-02 — Observation Package (Thu Dec 10, Period 5) & Graph-First Bell-Ringer Policy
+### 2026-12-02 — Jumpeez Lab Package & Graph-First Bell-Ringer Policy
 - **Updated `.agents/wiki/patterns/bell-ringer-config.md`**: Added the **Graph-First & Data-Analysis Bell-Ringer Standard** (standing policy requiring clean `640×420` high-contrast SVG graphs/data tables + quantitative data-interpretation questions on Week 3 and all future Bell-Ringers).
 - **Created 5 Week 3 Bell-Ringer SVG Graphs** (`assets/images/u3_d11_ke_vs_speed_bellringer.svg` through `u3_d15_ideal_vs_actual_pe_bellringer.svg`).
-- **Built `Unit_3/jumpeez_lab/`** (`unit3_day14_jumpeez_lab`), **`admin/jumpeez_lab_monitor.html`**, **`Unit_3/worksheets/Jumpeez_Energy_Lab_Sheet.pdf`**, and **`tests/jumpeezLab.test.js`** (6/6 passing) for the Thursday, Dec 10 Period 5 observation (CSTP 1.5 & 3.5).
+- **Built `Unit_3/jumpeez_lab/`** (`unit3_day14_jumpeez_lab`), **`admin/jumpeez_lab_monitor.html`**, **`Unit_3/worksheets/Jumpeez_Energy_Lab_Sheet.pdf`**, and **`tests/jumpeezLab.test.js`** (6/6 passing) for Unit 3 Day 14 (Thu, Dec 10).

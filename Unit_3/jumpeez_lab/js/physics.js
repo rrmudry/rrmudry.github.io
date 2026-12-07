@@ -1,6 +1,6 @@
 // Jumpeez Pop-Up Energy Lab — pure physics, hardware bounds, data audits, energy calculations, and sample data.
 // Standard classroom gravity: g = 10 m/s².
-// Streamlined for Thursday Observation: Screw + Washers (0–4) Calibration → Height vs. Mass Trendline → Mystery A, B, C Showdown.
+// Lab flow: Screw + Washers (0–4) Calibration → Height vs. Mass Trendline → Mystery A, B, C Showdown.
 (function (root) {
   const G = 10;
 

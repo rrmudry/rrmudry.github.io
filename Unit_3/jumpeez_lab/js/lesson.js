@@ -1,4 +1,4 @@
-// Jumpeez Pop-Up Energy Lab — streamlined 55-minute observation flow (5 washer trials + Mystery A, B & C Showdown).
+// Jumpeez Pop-Up Energy Lab — streamlined 55-minute lab flow (5 washer trials + Mystery A, B & C Showdown).
 (function (root) {
   const PARTS = [
     { id: 'setup',   name: 'Setup',            icon: '🔩', weight: 1.0 },

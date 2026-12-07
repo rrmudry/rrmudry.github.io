@@ -13,7 +13,7 @@
 
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-  // Build 5 fresh Mastery Check items aligned directly with the observation lab
+  // Build 5 fresh Mastery Check items aligned directly with the lab
   function buildQuiz(tier = 'cp') {
     // Q1: Read total mass from an inverse Height vs. Mass trendline graph
     const E1 = pick([0.12, 0.16, 0.20, 0.24]);
