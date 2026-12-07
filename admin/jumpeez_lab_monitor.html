@@ -301,7 +301,8 @@
         let err = null;
         if (val !== null) {
           count++;
-          const trueM = keys[pid] || keys[k] || null;
+          // Score only against the popper the team actually picked; the A/B/C slot keys are for entries with no popper picked.
+          const trueM = (item && item.popperId) ? (keys[item.popperId] || null) : (keys[k] || null);
           if (trueM) {
             err = (Math.abs(val - trueM) / trueM) * 100;
             errs.push(err);
@@ -342,7 +343,7 @@
       $('tDone').textContent = list.filter(d => (d.quizBest || 0) > 0).length;
 
       // Leaderboard: show teams with at least 1 locked mystery, sorted by most scored mysteries then lowest avg % error
-      const lbList = summaries
+      const ranked = summaries
         .filter(x => x.mys.count > 0)
         .sort((a, b) => {
           if (b.mys.scoredCount !== a.mys.scoredCount) return b.mys.scoredCount - a.mys.scoredCount;
@@ -350,6 +351,26 @@
           if (b.mys.count !== a.mys.count) return b.mys.count - a.mys.count;
           return (a.team || a.d.studentName || '').localeCompare(b.team || b.d.studentName || '');
         });
+
+      // One row per team: every group member saves their own record, so merge records that share a team name
+      // (ignoring capitals and extra spaces) or, with no team name, the same member list. The team's most
+      // accurate record (first in rank order) is the one shown; the member names are combined.
+      const norm = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      const teamKey = x => {
+        if (x.team) return 't:' + norm(x.team);
+        const names = [...new Set(x.memberNames.map(norm))].sort();
+        return names.length > 1 ? 'm:' + names.join('|') : 's:' + (x.d.studentId || x.d.id);
+      };
+      const byTeam = new Map();
+      ranked.forEach(x => {
+        const key = teamKey(x);
+        let row = byTeam.get(key);
+        if (!row) { row = { ...x, memberNames: [] }; byTeam.set(key, row); }
+        x.memberNames.concat(x.d.studentName ? [x.d.studentName] : []).forEach(n => {
+          if (!row.memberNames.some(m => norm(m) === norm(n))) row.memberNames.push(n);
+        });
+      });
+      const lbList = [...byTeam.values()];
 
       const scoredPopperCount = poppers.filter(p => Number.isFinite(parseFloat(p.mass_g)) && parseFloat(p.mass_g) > 0).length;
       $('lbStatus').textContent = hasAnyKey
