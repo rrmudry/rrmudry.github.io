@@ -6287,44 +6287,56 @@ const lessonsData = [
     "day": 14,
     "date": "2026-12-10",
     "unit": 3,
-    "title": "Braking Distance Lab: Friction Work vs. Speed²",
-    "topic": "Stopping Distance Scaling (F<sub>f</sub> · d = ½ · m · v²) & Road Safety",
+    "title": "Jumpeez Pop-Up Energy Challenge: Washer Calibration & Mystery Mass Showdown",
+    "topic": "Conservation of Energy (PE<sub>s</sub> → KE → PE<sub>g</sub>), Inverse Height vs. Mass Trendlines & Experimental Mass Prediction",
     "dok": 3,
-    "type": "Engineering Investigation / CER",
+    "type": "Engineering Investigation / Lab",
     "semester": 1,
     "isFeatured": true,
-    "summary": "Why do highway safety manuals warn that doubling your speed requires four times as much room to stop? Because brakes apply a nearly fixed maximum friction force F<sub>f</sub>, stopping an object requires negative friction work W<sub>f</sub> = -F<sub>f</sub> · d equal to -KE. Since kinetic energy grows with v², minimum skid distance d also grows with v²!",
-    "activity": "Sliding Block Skid-Distance Investigation: Launch a felt-bottom block from a ramp at 1x, 1.5x, and 2x entry speeds along a tabletop meterstick, record stopping distance d for each speed, confirm the ~4x skid distance jump when entry speed doubles, calculate average friction force F<sub>f</sub> = KE ÷ d, and write a brief school-zone speed limit CER.",
-    "essentialQuestion": "Why does doubling a vehicle's speed quadruple its emergency stopping distance under identical tire friction?",
+    "summary": "Can you determine the mass of an unknown object without ever putting it on a scale? Because a compressed Jumpee stores the same elastic potential energy (PE<sub>s</sub>) every time it is pressed flat, conservation of energy (PE<sub>g</sub> = m · g · h = E) predicts an inverse curve between total mass and maximum jump height. Teams calibrate their Jumpee with 0–4 washers, generate a Height vs. Mass trendline, and compete to identify 3 Mystery Poppers with the lowest average percent error.",
+    "activity": "Jumpeez Pop-Up Energy Challenge (55-Minute Lab & Showdown): (1) Team Check-In & Hardware Setup: Register all lab group members and enter the given masses of the Jumpee, screw, and washer to find base mass m<sub>base</sub>. (2) Washer Calibration (0–4 Washers): Stack 2 meter sticks end-to-end (0–200 cm), launch 3 pops per washer count, measure to the top of the foam head, average, and convert cm → m. (3) Trendline Graph: Calculate peak PE<sub>g</sub> (g = 10 m/s²) and plot all 5 calibration points to build the inverse h vs. m (g) trendline. (4) Mystery Popper Showdown: Select 3 Mystery Poppers from the class dropdown, measure their pop heights, read total mass straight off the trendline, and subtract m<sub>base</sub> to submit each attached object's mass to the live class leaderboard. (5) Complete the 5-question Mastery Check (10 pts total).",
+    "essentialQuestion": "How can conservation of energy and an empirical Height vs. Mass trendline reveal the mass of an unknown object without using a scale?",
     "standards": [
       "HS-PS3-1",
-      "HS-ETS1-3"
+      "HS-PS3-2"
     ],
     "wicor": {
-      "Writing": "Drafting a traffic-safety Claim-Evidence-Reasoning argument backed by skid-distance lab data.",
-      "Inquiry": "Investigating how launch speed affects mechanical stopping distance under constant friction.",
-      "Collaboration": "Lab teams measure skid distances cleanly and pool data to check the d vs. v² ratio.",
-      "Organization": "Structuring Launch Height/Speed, Kinetic Energy (J), Skid Distance (m), and F<sub>f</sub> (N) tables.",
-      "Reading": "Analyzing real driver stopping-distance charts against the Work–Energy Theorem."
+      "Writing": "Explaining why peak jump height drops in an inverse curve as mass increases and why real jumps fall slightly below ideal predictions.",
+      "Inquiry": "Testing 5 calibrated washer masses to build a predictive model, then applying that trendline to identify 3 unknown Mystery Poppers.",
+      "Collaboration": "Lab teams check in together, coordinate vertical launches against 2 stacked meter sticks, verify averages, and compete for top accuracy on the showdown leaderboard.",
+      "Organization": "Logging 0–4 washer trials, 3-pop averages, cm-to-m conversions, and Mystery Popper subtractions (m<sub>object</sub> = m<sub>total</sub> − m<sub>base</sub>).",
+      "Reading": "Reading inverse Height vs. Mass trendlines with major and minor axis divisions to extract unknown masses."
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "Suppose maximum tire friction stops a car moving 10 m/s in a 10 m skid. If that same car enters the street going 20 m/s (twice as fast), how long will the skid distance be?",
-      "explanation": "Twice the speed means 4x the kinetic energy (½mv²). With the same friction force doing negative work W_f = -F_f · d, the car needs 4x the distance: 40 m!",
+      "promptQuestion": "A 10 g Jumpee pressed flat stores 0.12 J of elastic energy and pops to a peak height of 1.20 m (g = 10 m/s²). If you screw washers onto its head so its total mass doubles to 20 g (same stored energy), how high will it jump? Why?",
+      "explanation": "It will jump half as high: 0.60 m! Because stored energy E = m · g · h stays constant, doubling the mass (2×) cuts the peak height in half (1.20 m ÷ 2 = 0.60 m).",
       "defaultDuration": 3
     },
-    "links": {},
+    "links": {
+      "Jumpeez Pop-Up Energy Challenge (Interactive Lab)": "Unit_3/jumpeez_lab/index.html",
+      "Jumpeez Data Recording Sheet (PDF)": "Unit_3/worksheets/Jumpeez_Energy_Lab_Sheet.pdf",
+      "Jumpeez Data Recording Sheet (Print View)": "Unit_3/worksheets/Jumpeez_Energy_Lab_Sheet.html"
+    },
     "assignments": [
       {
-        "title": "Braking Skid-Distance Lab & Safety CER",
-        "typeLabel": "Engineering Lab",
-        "submission": "3-Speed Skid Table + Traffic Safety CER",
-        "actionLabel": "Planned Activity",
-        "description": "Measure stopping distance vs. launch speed for a sliding block, find F<sub>f</sub> from W<sub>f</sub> = -ΔKE, and defend a speed limit.",
-        "status": "planned"
+        "title": "Jumpeez Pop-Up Energy Challenge (Unit 3 Day 14)",
+        "url": "Unit_3/jumpeez_lab/index.html",
+        "typeLabel": "Interactive Lab + Showdown",
+        "submission": "5 Washer Trials + Trendline + 3 Mystery Poppers + Mastery Check (10 pts)",
+        "actionLabel": "Launch Lab Studio",
+        "description": "Calibrate a Jumpee with 0–4 washers, build a Height vs. Mass (g) trendline, identify 3 Mystery Poppers on the live leaderboard, and complete the 5-question Mastery Check.",
+        "status": "active"
       }
     ],
-    "resources": []
+    "resources": [
+      {
+        "title": "Jumpeez Energy Lab Recording Sheet (1-Page PDF)",
+        "url": "Unit_3/worksheets/Jumpeez_Energy_Lab_Sheet.pdf",
+        "typeLabel": "Lab Recording Sheet",
+        "description": "Single-page printable data table for 0–4 washer calibration trials, Mystery Popper 1–3 height averages and base-mass subtractions, and exit reflection."
+      }
+    ]
   },
   {
     "day": 15,
