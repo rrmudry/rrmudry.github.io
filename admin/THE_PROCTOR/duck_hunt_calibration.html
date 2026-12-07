@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>THE_PROCTOR // Duck Hunt Eye-Gaze Calibration</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <style>
+        :root {
+            --sky-blue: #3cbcfc;
+            --grass-green: #58b820;
+            --dirt-brown: #8b4513;
+            --hud-bg: #0f172a;
+            --hud-border: #38bdf8;
+            --accent-gold: #facc15;
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+            --text-light: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0b1120;
+            font-family: "Courier New", Courier, monospace;
+            color: var(--text-light);
+        }
+
+        /* Full-viewport game canvas */
+        #game-canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            cursor: none;
+            touch-action: none;
+        }
+
+        /* Top-left Proctor badge & controls */
+        .top-bar {
+            position: fixed;
+            top: 12px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 30;
+            gap: 12px;
+        }
+
+        .top-bar > * {
+            pointer-events: auto;
+        }
+
+        .proctor-pill {
+            background: rgba(15, 23, 42, 0.90);
+            border: 2px solid #38bdf8;
+            border-radius: 10px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+        }
+
+        .status-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #f59e0b;
+            box-shadow: 0 0 8px #f59e0b;
+            flex-shrink: 0;
+        }
+
+        .status-dot.ready {
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        .status-dot.sim {
+            background: #a855f7;
+            box-shadow: 0 0 8px #a855f7;
+        }
+
+        .status-dot.error {
+            background: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+        }
+
+        .pill-title {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #f8fafc;
+        }
+
+        .pill-sub {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .control-strip {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .ctrl-btn {
+            background: rgba(15, 23, 42, 0.90);
+            color: #f8fafc;
+            border: 2px solid #475569;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s, transform 0.1s;
+        }
+
+        .ctrl-btn:hover {
+            border-color: #38bdf8;
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.96);
+        }
+
+        .ctrl-btn.active {
+            border-color: #22c55e;
+            color: #86efac;
+        }
+
+        /* Webcam PiP debug preview with Iris Tracking */
+        #webcam-pip {
+            position: fixed;
+            top: 64px;
+            right: 14px;
+            width: 224px;
+            background: rgba(15, 23, 42, 0.94);
+            border: 2px solid #38bdf8;
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 25;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        #webcam-pip.pip-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-8px);
+        }
+
+        .pip-video-wrap {
+            position: relative;
+            width: 224px;
+            height: 150px;
+            background: #020617;
+        }
+
+        #webcam-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        #webcam-overlay {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .pip-telemetry {
+            padding: 6px 8px;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #e2e8f0;
+            border-top: 1px solid #334155;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px 8px;
+        }
+
+        .pip-telemetry strong {
+            color: #38bdf8;
+        }
+
+        /* Modal Overlays (Intro, Complete) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.78);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 16px;
+        }
+
+        .modal-backdrop.hidden {
+            display: none;
+        }
+
+        .arcade-card {
+            background: #0f172a;
+            border: 3px solid #38bdf8;
+            border-radius: 16px;
+            max-width: 650px;
+            width: 100%;
+            padding: 26px 28px;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.16), 0 24px 60px rgba(0, 0, 0, 0.65);
+            text-align: center;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .arcade-badge {
+            display: inline-block;
+            background: #1e293b;
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .arcade-title {
+            font-size: clamp(23px, 4vw, 33px);
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            color: #facc15;
+            text-shadow: 0 3px 0 #9a3412;
+            margin-bottom: 8px;
+        }
+
+        .arcade-subtitle {
+            font-size: 14px;
+            color: #cbd5e1;
+            line-height: 1.55;
+            margin-bottom: 18px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .info-box {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .info-box-label {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 4px;
+        }
+
+        .info-box-val {
+            font-size: 13px;
+            font-weight: 700;
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .primary-btn {
+            background: linear-gradient(180deg, #22c55e, #16a34a);
+            color: #052e16;
+            border: 2px solid #86efac;
+            border-radius: 10px;
+            padding: 13px 26px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #14532d;
+            transition: transform 0.1s, filter 0.15s;
+        }
+
+        .primary-btn:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .primary-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #14532d;
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 2px solid #475569;
+            border-radius: 10px;
+            padding: 11px 16px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .secondary-btn:hover {
+            border-color: #38bdf8;
+            background: #273549;
+        }
+
+        .secondary-btn.mode-active {
+            border-color: #38bdf8;
+            color: #38bdf8;
+            background: #0c233a;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 14px;
+        }
+
+        .camera-status-box {
+            background: #020617;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Results summary layout */
+        .results-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 14px 0;
+            text-align: left;
+        }
+
+        .metric-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .metric-value {
+            font-size: 19px;
+            font-weight: 900;
+            color: #38bdf8;
+            margin-top: 2px;
+        }
+
+        .metric-hint {
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-top: 2px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        #coverage-map {
+            width: 100%;
+            max-width: 450px;
+            height: 195px;
+            border-radius: 10px;
+            border: 2px solid #334155;
+            background: #0b192c;
+            display: block;
+            margin: 10px auto 14px;
+        }
+
+        /* Live verification banner */
+        #verify-banner {
+            position: fixed;
+            bottom: 104px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.95);
+            border: 2px solid #22c55e;
+            border-radius: 12px;
+            padding: 12px 18px;
+            z-index: 40;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+            max-width: calc(100vw - 24px);
+        }
+
+        #verify-banner.hidden {
+            display: none;
+        }
+
+        .verify-state {
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+        }
+
+        .verify-detail {
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 640px) {
+            .info-grid, .results-metrics {
+                grid-template-columns: 1fr;
+            }
+            #webcam-pip {
+                width: 156px;
+            }
+            .pip-video-wrap {
+                width: 156px;
+                height: 105px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Full-Viewport Duck Hunt Calibration Canvas -->
+    <canvas id="game-canvas" aria-label="Duck Hunt Eye-Gaze Calibration Game"></canvas>
+
+    <!-- Top Status & Controls -->
+    <div class="top-bar">
+        <div class="proctor-pill">
+            <span id="cam-dot" class="status-dot"></span>
+            <div>
+                <div class="pill-title">THE_PROCTOR // EYE-GAZE CALIBRATION</div>
+                <div id="cam-status-text" class="pill-sub">Waiting for camera setup...</div>
+            </div>
+        </div>
+        <div class="control-strip">
+            <button id="btn-toggle-pip" class="ctrl-btn active" type="button" title="Toggle webcam iris preview">IRIS PREVIEW: ON</button>
+            <button id="btn-toggle-sound" class="ctrl-btn active" type="button" title="Toggle retro sound effects">SFX: ON</button>
+            <button id="btn-restart-top" class="ctrl-btn" type="button" title="Restart calibration">RESET</button>
+        </div>
+    </div>
+
+    <!-- Webcam + MediaPipe Iris Landmark PiP -->
+    <div id="webcam-pip">
+        <div class="pip-video-wrap">
+            <video id="webcam-video" autoplay playsinline muted></video>
+            <canvas id="webcam-overlay" width="224" height="150"></canvas>
+        </div>
+        <div class="pip-telemetry">
+            <span>IRIS X: <strong id="hud-eye-x">--</strong></span>
+            <span>IRIS Y: <strong id="hud-eye-y">--</strong></span>
+            <span>BLINK: <strong id="hud-blink">OPEN</strong></span>
+            <span>RES: <strong id="hud-res">--</strong></span>
+        </div>
+    </div>
+
+    <!-- Live Verification Floating Banner -->
+    <div id="verify-banner" class="hidden">
+        <div>
+            <div id="verify-state-text" class="verify-state" style="color: #22c55e;">EYE GAZE LOCKED</div>
+            <div id="verify-detail-text" class="verify-detail">Look at any target — or stare at a target and CLICK it to fine-tune!</div>
+        </div>
+        <button id="btn-toggle-model" class="secondary-btn mode-active" type="button">MODE: EYES + HEAD COMP</button>
+        <button id="btn-back-to-results" class="secondary-btn" type="button">REPORT</button>
+    </div>
+
+    <!-- SCREEN 1: Intro & Camera Initialization -->
+    <div id="modal-intro" class="modal-backdrop">
+        <div class="arcade-card">
+            <div class="arcade-badge">THE_PROCTOR // 9-ZONE HD IRIS CALIBRATION</div>
+            <h1 class="arcade-title">DUCK HUNT EYE TRACKER</h1>
+            <p class="arcade-subtitle">
+                Track and shoot <strong>9 moving ducks</strong> across a full 3×3 screen grid!
+                When you hit a duck, keep your eyes on the shocked duck for a split second while it locks your iris coordinates.
+            </p>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <div class="info-box-label">1. 9-Zone Coverage</div>
+                    <div class="info-box-val">Grass + High Side Swoops</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-box-label">2. Shocked-Duck Lock</div>
+                    <div class="info-box-val">Zero-Lag Fixation Capture</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-box-label">3. Z-Score Ridge AI</div>
+                    <div class="info-box-val">720p Roll-Corrected Iris</div>
+                </div>
+            </div>
+
+            <div class="camera-status-box">
+                <span id="intro-dot" class="status-dot"></span>
+                <span id="intro-cam-msg">Click "Enable Camera &amp; Start" to load 720p MediaPipe Iris AI.</span>
+            </div>
+
+            <div class="btn-row">
+                <button id="btn-enable-start" class="primary-btn" type="button">ENABLE CAMERA &amp; START</button>
+                <button id="btn-demo-mode" class="secondary-btn" type="button">TRY WITHOUT CAMERA (DEMO)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: Calibration Complete & Eye Telemetry Report -->
+    <div id="modal-complete" class="modal-backdrop hidden">
+        <div class="arcade-card">
+            <div class="arcade-badge" id="result-badge">EYE CALIBRATION LOCKED // 9/9 ZONES</div>
+            <h2 class="arcade-title">EYE GAZE CALIBRATED!</h2>
+            <p class="arcade-subtitle" id="result-summary-text">
+                Z-score standardized iris regression trained across all 9 moving-target zones.
+            </p>
+
+            <canvas id="coverage-map" width="450" height="195" aria-label="Calibration hit zone coverage map"></canvas>
+
+            <div class="results-metrics">
+                <div class="metric-card">
+                    <div class="metric-label">Hybrid Fit Accuracy</div>
+                    <div class="metric-value" id="res-accuracy">--</div>
+                    <div class="metric-hint">Eyes + head compensation across all 9 zones</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Fixation Frames Locked</div>
+                    <div class="metric-value" id="res-samples">--</div>
+                    <div class="metric-hint">Blink-filtered iris samples from shocked-duck holds</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Eye-Only Fit Accuracy</div>
+                    <div class="metric-value" id="res-eye-only-acc">--</div>
+                    <div class="metric-hint">Pure iris + eye-gaze blendshapes (head still)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Horizontal Iris Span</div>
+                    <div class="metric-value" id="res-eye-h">--</div>
+                    <div class="metric-hint">Left-to-right roll-corrected iris excursion</div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button id="btn-live-verify" class="primary-btn" type="button">TEST EYE GAZE LIVE</button>
+                <button id="btn-copy-json" class="secondary-btn" type="button">COPY CALIBRATION JSON</button>
+                <button id="btn-play-again" class="secondary-btn" type="button">RECALIBRATE</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { FilesetResolver, FaceLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+        // =========================================================================
+        // THE_PROCTOR // DUCK HUNT HD EYE-MOVEMENT GAZE CALIBRATION
+        // 720p MediaPipe Iris + Roll-Corrected Eye Frame + Z-Score Ridge Regression
+        // + Shocked-Duck Fixation Sampling + One-Euro Filter + Click-to-Refine
+        // =========================================================================
+
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const videoEl = document.getElementById('webcam-video');
+        const overlayCanvas = document.getElementById('webcam-overlay');
+        const overlayCtx = overlayCanvas.getContext('2d');
+
+        // UI Elements
+        const modalIntro = document.getElementById('modal-intro');
+        const modalComplete = document.getElementById('modal-complete');
+        const verifyBanner = document.getElementById('verify-banner');
+        const camDot = document.getElementById('cam-dot');
+        const camStatusText = document.getElementById('cam-status-text');
+        const introDot = document.getElementById('intro-dot');
+        const introCamMsg = document.getElementById('intro-cam-msg');
+
+        const hudEyeX = document.getElementById('hud-eye-x');
+        const hudEyeY = document.getElementById('hud-eye-y');
+        const hudBlink = document.getElementById('hud-blink');
+        const hudRes = document.getElementById('hud-res');
+        const webcamPip = document.getElementById('webcam-pip');
+
+        const btnEnableStart = document.getElementById('btn-enable-start');
+        const btnDemoMode = document.getElementById('btn-demo-mode');
+        const btnTogglePip = document.getElementById('btn-toggle-pip');
+        const btnToggleSound = document.getElementById('btn-toggle-sound');
+        const btnRestartTop = document.getElementById('btn-restart-top');
+        const btnLiveVerify = document.getElementById('btn-live-verify');
+        const btnCopyJson = document.getElementById('btn-copy-json');
+        const btnPlayAgain = document.getElementById('btn-play-again');
+        const btnBackToResults = document.getElementById('btn-back-to-results');
+        const btnToggleModel = document.getElementById('btn-toggle-model');
+
+        // -------------------------------------------------------------------------
+        // 1. ONE-EURO FILTER (Steady Fixation + Zero-Lag Saccade Snap)
+        // -------------------------------------------------------------------------
+        class OneEuroFilter {
+            constructor(minCutoff = 1.1, beta = 0.04, dCutoff = 1.0) {
+                this.minCutoff = minCutoff;
+                this.beta = beta;
+                this.dCutoff = dCutoff;
+                this.xPrev = null;
+                this.dxPrev = 0;
+                this.tPrev = null;
+            }
+            reset(val = null) {
+                this.xPrev = val;
+                this.dxPrev = 0;
+                this.tPrev = null;
+            }
+            alpha(cutoff, dt) {
+                const tau = 1.0 / (2 * Math.PI * cutoff);
+                return 1.0 / (1.0 + tau / Math.max(dt, 1e-4));
+            }
+            filter(x, tSec) {
+                if (this.xPrev === null || this.tPrev === null) {
+                    this.xPrev = x;
+                    this.tPrev = tSec;
+                    return x;
+                }
+                const dt = Math.max(0.004, tSec - this.tPrev);
+                const dx = (x - this.xPrev) / dt;
+                const aD = this.alpha(this.dCutoff, dt);
+                const dxHat = aD * dx + (1 - aD) * this.dxPrev;
+                const cutoff = this.minCutoff + this.beta * Math.abs(dxHat);
+                const aX = this.alpha(cutoff, dt);
+                const xHat = aX * x + (1 - aX) * this.xPrev;
+                this.xPrev = xHat;
+                this.dxPrev = dxHat;
+                this.tPrev = tSec;
+                return xHat;
+            }
+        }
+
+        const gazeFilterX = new OneEuroFilter(1.2, 0.08, 1.0);
+        const gazeFilterY = new OneEuroFilter(1.2, 0.08, 1.0);
+
+        // -------------------------------------------------------------------------
+        // 2. WEB AUDIO RETRO 8-BIT SYNTHESIZER
+        // -------------------------------------------------------------------------
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playTone(freqStart, freqEnd, duration, type = 'square', gainPeak = 0.14, delay = 0) {
+            const ac = ensureAudio();
+            if (!ac) return;
+            const t0 = ac.currentTime + delay;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freqStart, t0);
+            if (freqEnd !== freqStart) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + duration);
+            }
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.linearRampToValueAtTime(gainPeak, t0 + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(t0);
+            osc.stop(t0 + duration + 0.02);
+        }
+
+        function playNoiseBurst(duration = 0.11, gainPeak = 0.22) {
+            const ac = ensureAudio();
+            if (!ac) return;
+            const bufferSize = Math.floor(ac.sampleRate * duration);
+            const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+            }
+            const src = ac.createBufferSource();
+            src.buffer = buffer;
+            const filter = ac.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 900;
+            const gain = ac.createGain();
+            gain.gain.setValueAtTime(gainPeak, ac.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(ac.destination);
+            src.start();
+        }
+
+        const SFX = {
+            shot() {
+                playNoiseBurst(0.11, 0.22);
+                playTone(320, 75, 0.10, 'sawtooth', 0.13);
+            },
+            quack() {
+                playTone(540, 390, 0.08, 'sawtooth', 0.07);
+                playTone(520, 360, 0.07, 'sawtooth', 0.06, 0.10);
+            },
+            hit() {
+                playTone(880, 1320, 0.09, 'square', 0.13);
+                playTone(1320, 1760, 0.12, 'square', 0.11, 0.08);
+            },
+            refine() {
+                playTone(660, 990, 0.08, 'sine', 0.12);
+                playTone(990, 1320, 0.10, 'sine', 0.11, 0.07);
+            },
+            fall() {
+                playTone(720, 180, 0.36, 'triangle', 0.10, 0.16);
+            },
+            thud() {
+                playTone(120, 42, 0.12, 'sine', 0.18);
+            },
+            dogCatch() {
+                playTone(523.25, 523.25, 0.08, 'square', 0.09, 0.0);
+                playTone(659.25, 659.25, 0.08, 'square', 0.09, 0.09);
+                playTone(783.99, 783.99, 0.13, 'square', 0.10, 0.18);
+            },
+            dogLaugh() {
+                for (let i = 0; i < 4; i++) {
+                    playTone(440, 330, 0.07, 'square', 0.07, i * 0.10);
+                }
+            },
+            roundStart() {
+                const notes = [392, 523.25, 659.25, 783.99];
+                notes.forEach((n, idx) => playTone(n, n, 0.10, 'square', 0.09, idx * 0.10));
+            },
+            complete() {
+                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                const times = [0, 0.10, 0.20, 0.32, 0.46, 0.58];
+                notes.forEach((n, idx) => playTone(n, n, 0.14, 'square', 0.11, times[idx]));
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // 3. MEDIAPIPE FACELANDMARKER — 720p ROLL-CORRECTED IRIS TRACKER
+        // -------------------------------------------------------------------------
+        let faceLandmarker = null;
+        let cameraActive = false;
+        let demoMode = false;
+        let faceDetected = false;
+        let lastVideoTime = -1;
+
+        const liveEye = {
+            irisX: 0,       // Roll-corrected horizontal iris offset (- = left, + = right)
+            irisY: 0,       // Roll-corrected vertical iris offset vs corners (- = up, + = down)
+            blendX: 0,      // MediaPipe eyeLookRight - eyeLookLeft
+            blendY: 0,      // MediaPipe eyeLookDown - eyeLookUp
+            headYaw: 0,     // Nose offset vs eyes
+            headPitch: 1.4, // Proctor eyeToNose / noseToMouth
+            faceScale: 0.2, // Inter-ocular distance
+            blinkScore: 0,
+            isBlinking: false,
+            ready: false
+        };
+
+        const predictedGaze = {
+            x: 0.5,
+            y: 0.5,
+            trail: []
+        };
+
+        // Default to Hybrid (Eyes + Head Compensation) so small posture shifts don't break eye tracking
+        let verifyModelMode = 'eye_plus_head'; // 'eye_plus_head' | 'eye_only'
+        let calibrationResult = null;
+        let refineCount = 0;
+
+        const RIGHT_EYE_LOOP = [33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7];
+        const LEFT_EYE_LOOP  = [362, 398, 384, 385, 386, 387, 388, 466, 263, 249, 390, 373, 374, 380, 381, 382];
+
+        function setCamStatus(text, stateClass) {
+            camStatusText.textContent = text;
+            introCamMsg.textContent = text;
+            camDot.className = 'status-dot ' + stateClass;
+            introDot.className = 'status-dot ' + stateClass;
+        }
+
+        async function initCameraAndAI() {
+            btnEnableStart.disabled = true;
+            btnEnableStart.textContent = 'LOADING 720p IRIS AI...';
+            setCamStatus('Requesting 720p webcam access...', '');
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+                    audio: false
+                });
+                videoEl.srcObject = stream;
+                await new Promise((resolve) => {
+                    videoEl.onloadedmetadata = () => {
+                        videoEl.play().then(resolve).catch(resolve);
+                    };
+                });
+
+                hudRes.textContent = `${videoEl.videoWidth}p`;
+                setCamStatus('Loading MediaPipe 478-point Iris Landmarker...', '');
+
+                const filesetResolver = await FilesetResolver.forVisionTasks(
+                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+                );
+
+                const modelAssetPath = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+                try {
+                    faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+                        baseOptions: { modelAssetPath, delegate: "GPU" },
+                        outputFaceBlendshapes: true,
+                        runningMode: "VIDEO",
+                        numFaces: 1
+                    });
+                } catch (gpuErr) {
+                    console.warn('GPU delegate failed, falling back to CPU:', gpuErr);
+                    faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+                        baseOptions: { modelAssetPath, delegate: "CPU" },
+                        outputFaceBlendshapes: true,
+                        runningMode: "VIDEO",
+                        numFaces: 1
+                    });
+                }
+
+                cameraActive = true;
+                demoMode = false;
+                setCamStatus(`MediaPipe Iris AI Active (${videoEl.videoWidth}×${videoEl.videoHeight})`, 'ready');
+                startFaceLoop();
+                startGame();
+            } catch (err) {
+                console.warn('Camera/MediaPipe init failed:', err);
+                setCamStatus('Camera unavailable — retry or use Demo Mode.', 'error');
+                btnEnableStart.disabled = false;
+                btnEnableStart.textContent = 'RETRY CAMERA & START';
+            }
+        }
+
+        function startDemoMode() {
+            demoMode = true;
+            cameraActive = false;
+            faceDetected = true;
+            liveEye.ready = true;
+            hudRes.textContent = 'DEMO';
+            setCamStatus('Demo Mode (Simulated Eye Movement)', 'sim');
+            webcamPip.classList.add('pip-hidden');
+            btnTogglePip.classList.remove('active');
+            btnTogglePip.textContent = 'IRIS PREVIEW: OFF';
+            startGame();
+        }
+
+        function updateSimulatedEyeFromPointer(normX, normY) {
+            if (!demoMode) return;
+            const jx = (Math.random() - 0.5) * 0.005;
+            const jy = (Math.random() - 0.5) * 0.005;
+            liveEye.irisX = (normX - 0.5) * 0.24 + jx;
+            liveEye.irisY = (normY - 0.5) * 0.09 + jy;
+            liveEye.blendX = (normX - 0.5) * 0.85 + jx;
+            liveEye.blendY = (normY - 0.5) * 0.72 + jy;
+            liveEye.headYaw = (normX - 0.5) * 0.08;
+            liveEye.headPitch = 1.38 + (normY - 0.5) * 0.08;
+            liveEye.faceScale = 0.20;
+            liveEye.isBlinking = false;
+            liveEye.ready = true;
+
+            hudEyeX.textContent = (liveEye.irisX >= 0 ? '+' : '') + liveEye.irisX.toFixed(3);
+            hudEyeY.textContent = (liveEye.irisY >= 0 ? '+' : '') + liveEye.irisY.toFixed(3);
+            hudBlink.textContent = 'OPEN';
+        }
+
+        function startFaceLoop() {
+            if (!cameraActive || !faceLandmarker) return;
+            if (videoEl.readyState >= 2 && videoEl.currentTime !== lastVideoTime) {
+                lastVideoTime = videoEl.currentTime;
+                try {
+                    const results = faceLandmarker.detectForVideo(videoEl, performance.now());
+                    processFaceLandmarkerResults(results);
+                } catch (e) {
+                    // Ignore transient frame error
+                }
+            }
+            requestAnimationFrame(startFaceLoop);
+        }
+
+        function getBlendshapeMap(results) {
+            const map = {};
+            if (results.faceBlendshapes && results.faceBlendshapes.length > 0) {
+                const cats = results.faceBlendshapes[0].categories;
+                for (let i = 0; i < cats.length; i++) {
+                    map[cats[i].categoryName] = cats[i].score;
+                }
+            }
+            return map;
+        }
+
+        // Compute roll-corrected local coordinates of iris inside an eye defined by outer & inner corners
+        function computeEyeLocalCoords(iris, cornerA, cornerB, aspect) {
+            // Convert normalized coords to isotropic aspect-corrected space
+            const ax = cornerA.x * aspect, ay = cornerA.y;
+            const bx = cornerB.x * aspect, by = cornerB.y;
+            const ix = iris.x * aspect,    iy = iris.y;
+
+            const dx = bx - ax;
+            const dy = by - ay;
+            const len = Math.max(0.008, Math.hypot(dx, dy));
+            // Unit vector along eye corner axis (ux, uy) and perpendicular downward axis (vx, vy)
+            const ux = dx / len;
+            const uy = dy / len;
+            const vx = -uy;
+            const vy = ux;
+
+            const midX = (ax + bx) * 0.5;
+            const midY = (ay + by) * 0.5;
+            const relX = ix - midX;
+            const relY = iy - midY;
+
+            return {
+                // Normalized by eye width: 0 = centered between corners
+                localX: (relX * ux + relY * uy) / len,
+                localY: (relX * vx + relY * vy) / len,
+                width: len
+            };
+        }
+
+        function processFaceLandmarkerResults(results) {
+            const w = overlayCanvas.width;
+            const h = overlayCanvas.height;
+            overlayCtx.clearRect(0, 0, w, h);
+
+            if (!results.faceLandmarks || results.faceLandmarks.length === 0) {
+                faceDetected = false;
+                hudEyeX.textContent = 'NO FACE';
+                hudEyeY.textContent = '--';
+                overlayCtx.fillStyle = 'rgba(239, 68, 68, 0.9)';
+                overlayCtx.font = 'bold 11px monospace';
+                overlayCtx.fillText('NO FACE DETECTED', 10, 20);
+                return;
+            }
+
+            faceDetected = true;
+            const lm = results.faceLandmarks[0];
+            const bs = getBlendshapeMap(results);
+            const aspect = (videoEl.videoWidth || 1280) / (videoEl.videoHeight || 720);
+
+            // Blink detection
+            const blinkL = bs.eyeBlinkLeft || 0;
+            const blinkR = bs.eyeBlinkRight || 0;
+            liveEye.blinkScore = Math.max(blinkL, blinkR);
+            liveEye.isBlinking = liveEye.blinkScore > 0.38;
+            hudBlink.textContent = liveEye.isBlinking ? 'BLINK' : 'OPEN';
+            hudBlink.style.color = liveEye.isBlinking ? '#facc15' : '#4ade80';
+
+            // Draw eye contours & iris crosshairs on mirrored PiP
+            const toX = (nx) => (1 - nx) * w;
+            const toY = (ny) => ny * h;
+
+            overlayCtx.strokeStyle = liveEye.isBlinking ? '#facc15' : '#22c55e';
+            overlayCtx.lineWidth = 1.4;
+            [RIGHT_EYE_LOOP, LEFT_EYE_LOOP].forEach((loop) => {
+                overlayCtx.beginPath();
+                loop.forEach((idx, k) => {
+                    const px = toX(lm[idx].x);
+                    const py = toY(lm[idx].y);
+                    if (k === 0) overlayCtx.moveTo(px, py);
+                    else overlayCtx.lineTo(px, py);
+                });
+                overlayCtx.closePath();
+                overlayCtx.stroke();
+            });
+
+            if (lm.length >= 478 && !liveEye.isBlinking) {
+                const rIris = lm[468];
+                const lIris = lm[473];
+
+                [rIris, lIris].forEach((iris) => {
+                    const ix = toX(iris.x);
+                    const iy = toY(iris.y);
+                    overlayCtx.strokeStyle = '#38bdf8';
+                    overlayCtx.lineWidth = 1.5;
+                    overlayCtx.beginPath();
+                    overlayCtx.arc(ix, iy, 5.5, 0, Math.PI * 2);
+                    overlayCtx.stroke();
+
+                    overlayCtx.fillStyle = '#facc15';
+                    overlayCtx.beginPath();
+                    overlayCtx.arc(ix, iy, 2.0, 0, Math.PI * 2);
+                    overlayCtx.fill();
+                });
+
+                // 1. Roll-corrected, aspect-corrected iris coordinates inside each eye socket
+                // Right eye: 33 (outer) -> 133 (inner). Left eye: 362 (inner) -> 263 (outer).
+                const rLocal = computeEyeLocalCoords(rIris, lm[33], lm[133], aspect);
+                const lLocal = computeEyeLocalCoords(lIris, lm[362], lm[263], aspect);
+
+                // Mirror horizontal sign: positive = looking screen-right
+                const rawIrisX = -(rLocal.localX + lLocal.localX) * 0.5;
+                // Positive = iris below eye-corner line (looking down), negative = looking up
+                const rawIrisY = (rLocal.localY + lLocal.localY) * 0.5;
+
+                // 2. MediaPipe Eye-Gaze Blendshapes (very responsive to vertical & horizontal eye shifts)
+                const lookRight = ((bs.eyeLookOutRight || 0) + (bs.eyeLookInLeft || 0)) * 0.5;
+                const lookLeft  = ((bs.eyeLookOutLeft || 0) + (bs.eyeLookInRight || 0)) * 0.5;
+                const lookDown  = ((bs.eyeLookDownLeft || 0) + (bs.eyeLookDownRight || 0)) * 0.5;
+                const lookUp    = ((bs.eyeLookUpLeft || 0) + (bs.eyeLookUpRight || 0)) * 0.5;
+
+                const rawBlendX = lookRight - lookLeft;
+                const rawBlendY = lookDown - lookUp;
+
+                // 3. Head pose compensation features (yaw, pitch, face scale)
+                const eyeMidX = (lm[33].x + lm[263].x) * 0.5;
+                const eyeMidY = (lm[33].y + lm[263].y) * 0.5;
+                const faceScale = Math.max(0.03, Math.hypot((lm[263].x - lm[33].x) * aspect, lm[263].y - lm[33].y));
+                const noseTip = lm[1];
+                const mouthMidY = (lm[13].y + lm[14].y) * 0.5;
+                const eyeToNose = noseTip.y - eyeMidY;
+                const noseToMouth = Math.max(0.005, mouthMidY - noseTip.y);
+
+                const rawHeadPitch = eyeToNose / noseToMouth;
+                const rawHeadYaw = -((noseTip.x - eyeMidX) * aspect) / faceScale;
+
+                // Light fast EMA at sensor level (0.55) so fixation holds capture responsive signal
+                const a = liveEye.ready ? 0.55 : 1.0;
+                liveEye.irisX = liveEye.irisX * (1 - a) + rawIrisX * a;
+                liveEye.irisY = liveEye.irisY * (1 - a) + rawIrisY * a;
+                liveEye.blendX = liveEye.blendX * (1 - a) + rawBlendX * a;
+                liveEye.blendY = liveEye.blendY * (1 - a) + rawBlendY * a;
+                liveEye.headYaw = liveEye.headYaw * (1 - a) + rawHeadYaw * a;
+                liveEye.headPitch = liveEye.headPitch * (1 - a) + rawHeadPitch * a;
+                liveEye.faceScale = liveEye.faceScale * (1 - a) + faceScale * a;
+                liveEye.ready = true;
+
+                // Draw live gaze direction arrows on PiP
+                [rIris, lIris].forEach((iris) => {
+                    const ix = toX(iris.x);
+                    const iy = toY(iris.y);
+                    overlayCtx.strokeStyle = '#facc15';
+                    overlayCtx.lineWidth = 1.6;
+                    overlayCtx.beginPath();
+                    overlayCtx.moveTo(ix, iy);
+                    overlayCtx.lineTo(ix + liveEye.blendX * 22, iy + liveEye.blendY * 22);
+                    overlayCtx.stroke();
+                });
+
+                hudEyeX.textContent = (liveEye.irisX >= 0 ? '+' : '') + liveEye.irisX.toFixed(3);
+                hudEyeY.textContent = (liveEye.irisY >= 0 ? '+' : '') + liveEye.irisY.toFixed(3);
+            }
+        }
+
+        function snapshotEyeFeatures() {
+            return {
+                irisX: liveEye.irisX,
+                irisY: liveEye.irisY,
+                blendX: liveEye.blendX,
+                blendY: liveEye.blendY,
+                headYaw: liveEye.headYaw,
+                headPitch: liveEye.headPitch,
+                faceScale: liveEye.faceScale
+            };
+        }
+
+        // Raw feature arrays (before z-score standardization)
+        const EYE_ONLY_KEYS = ['irisX', 'irisY', 'blendX', 'blendY'];
+        const HYBRID_KEYS   = ['irisX', 'irisY', 'blendX', 'blendY', 'headYaw', 'headPitch', 'faceScale'];
+
+        function extractRaw(f, keys) {
+            return keys.map((k) => f[k]);
+        }
+
+        // -------------------------------------------------------------------------
+        // 4. Z-SCORE STANDARDIZED RIDGE REGRESSION SOLVER (Pure Vanilla JS)
+        // -------------------------------------------------------------------------
+        function computeScaler(rows, weights) {
+            const p = rows[0].length;
+            const mean = new Array(p).fill(0);
+            const std = new Array(p).fill(1);
+            let wSum = 0;
+            for (let i = 0; i < rows.length; i++) wSum += weights[i];
+            wSum = Math.max(wSum, 1e-6);
+
+            for (let j = 0; j < p; j++) {
+                let s = 0;
+                for (let i = 0; i < rows.length; i++) s += weights[i] * rows[i][j];
+                mean[j] = s / wSum;
+            }
+            for (let j = 0; j < p; j++) {
+                let v = 0;
+                for (let i = 0; i < rows.length; i++) {
+                    const d = rows[i][j] - mean[j];
+                    v += weights[i] * d * d;
+                }
+                std[j] = Math.max(1e-4, Math.sqrt(v / wSum));
+            }
+            return { mean, std };
+        }
+
+        function standardizeRow(row, scaler) {
+            const out = [1]; // intercept bias term
+            for (let j = 0; j < row.length; j++) {
+                out.push((row[j] - scaler.mean[j]) / scaler.std[j]);
+            }
+            return out;
+        }
+
+        function fitRidgeNormalEq(Z, targets, weights, lambdas) {
+            const n = Z.length;
+            const p = Z[0].length;
+            const A = Array.from({ length: p }, () => new Float64Array(p));
+            const b = new Float64Array(p);
+
+            for (let i = 0; i < n; i++) {
+                const row = Z[i];
+                const wi = weights[i];
+                const yi = targets[i];
+                for (let j = 0; j < p; j++) {
+                    const wj = wi * row[j];
+                    b[j] += wj * yi;
+                    for (let k = j; k < p; k++) {
+                        A[j][k] += wj * row[k];
+                    }
+                }
+            }
+            for (let j = 0; j < p; j++) {
+                for (let k = 0; k < j; k++) A[j][k] = A[k][j];
+                if (j > 0) A[j][j] += (Array.isArray(lambdas) ? lambdas[j] : lambdas);
+            }
+
+            const M = A.map((row, idx) => {
+                const ext = new Float64Array(p + 1);
+                ext.set(row);
+                ext[p] = b[idx];
+                return ext;
+            });
+
+            for (let col = 0; col < p; col++) {
+                let pivot = col;
+                for (let r = col + 1; r < p; r++) {
+                    if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+                }
+                if (pivot !== col) {
+                    const tmp = M[col];
+                    M[col] = M[pivot];
+                    M[pivot] = tmp;
+                }
+                const diag = M[col][col];
+                if (Math.abs(diag) < 1e-10) continue;
+
+                for (let r = col + 1; r < p; r++) {
+                    const factor = M[r][col] / diag;
+                    for (let c = col; c <= p; c++) {
+                        M[r][c] -= factor * M[col][c];
+                    }
+                }
+            }
+
+            const beta = new Array(p).fill(0);
+            for (let r = p - 1; r >= 0; r--) {
+                let sum = M[r][p];
+                for (let c = r + 1; c < p; c++) sum -= M[r][c] * beta[c];
+                beta[r] = Math.abs(M[r][r]) > 1e-10 ? sum / M[r][r] : 0;
+            }
+            return beta;
+        }
+
+        function trainStandardizedModel(dataset, keys, lambdas) {
+            const rawRows = dataset.map((d) => extractRaw(d.features, keys));
+            const weights = dataset.map((d) => d.weight);
+            const scaler = computeScaler(rawRows, weights);
+            const Z = rawRows.map((r) => standardizeRow(r, scaler));
+            const yX = dataset.map((d) => d.normX);
+            const yY = dataset.map((d) => d.normY);
+
+            return {
+                keys,
+                scaler,
+                weightsX: fitRidgeNormalEq(Z, yX, weights, lambdas),
+                weightsY: fitRidgeNormalEq(Z, yY, weights, lambdas)
+            };
+        }
+
+        function dot(a, b) {
+            let s = 0;
+            for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+            return s;
+        }
+
+        function predictWithModel(model, features) {
+            const raw = extractRaw(features, model.keys);
+            const z = standardizeRow(raw, model.scaler);
+            return {
+                x: dot(z, model.weightsX),
+                y: dot(z, model.weightsY)
+            };
+        }
+
+        function predictScreenGaze(features, mode = verifyModelMode) {
+            if (!calibrationResult || !calibrationResult.models) return { x: 0.5, y: 0.5 };
+            const model = mode === 'eye_only'
+                ? calibrationResult.models.eyeOnly
+                : calibrationResult.models.eyePlusHead;
+            return predictWithModel(model, features);
+        }
+
+        // -------------------------------------------------------------------------
+        // 5. 9-ZONE DUCK HUNT CALIBRATION WAVE (Full 3x3 Grid Coverage!)
+        // -------------------------------------------------------------------------
+        const CALIBRATION_ZONES = [
+            { id: 'center',       label: 'CENTER BASELINE',  zoneGroup: 'center', spawnType: 'grass',      spawnX: 0.50, targetYMin: 0.42, targetYMax: 0.54, variant: 'green', speedScale: 0.85 },
+            { id: 'top_left',     label: 'TOP-LEFT EYES',    zoneGroup: 'high',   spawnType: 'side_left',  spawnY: 0.13, targetYMin: 0.08, targetYMax: 0.19, variant: 'blue',  speedScale: 0.92 },
+            { id: 'top_right',    label: 'TOP-RIGHT EYES',   zoneGroup: 'high',   spawnType: 'side_right', spawnY: 0.13, targetYMin: 0.08, targetYMax: 0.19, variant: 'red',   speedScale: 0.92 },
+            { id: 'mid_left',     label: 'MID-LEFT EYES',    zoneGroup: 'mid',    spawnType: 'side_left',  spawnY: 0.44, targetYMin: 0.38, targetYMax: 0.52, variant: 'green', speedScale: 0.88 },
+            { id: 'mid_right',    label: 'MID-RIGHT EYES',   zoneGroup: 'mid',    spawnType: 'side_right', spawnY: 0.44, targetYMin: 0.38, targetYMax: 0.52, variant: 'blue',  speedScale: 0.88 },
+            { id: 'bottom_left',  label: 'LOW-LEFT EYES',    zoneGroup: 'low',    spawnType: 'grass',      spawnX: 0.16, targetYMin: 0.62, targetYMax: 0.72, variant: 'green', speedScale: 0.85 },
+            { id: 'bottom_right', label: 'LOW-RIGHT EYES',   zoneGroup: 'low',    spawnType: 'grass',      spawnX: 0.84, targetYMin: 0.62, targetYMax: 0.72, variant: 'blue',  speedScale: 0.85 },
+            { id: 'top_center',   label: 'TOP-CENTER EYES',  zoneGroup: 'high',   spawnType: 'side_left',  spawnY: 0.11, targetYMin: 0.07, targetYMax: 0.17, variant: 'red',   speedScale: 0.94 },
+            { id: 'bottom_center',label: 'LOW-CENTER EYES',  zoneGroup: 'low',    spawnType: 'grass',      spawnX: 0.50, targetYMin: 0.63, targetYMax: 0.72, variant: 'red',   speedScale: 0.85 }
+        ];
+
+        const DUCK_PALETTES = {
+            green: { head: '#16a34a', body: '#78350f', wing: '#1e3a8a', accent: '#f8fafc', beak: '#facc15', pts: 500 },
+            blue:  { head: '#1d4ed8', body: '#1e293b', wing: '#38bdf8', accent: '#f8fafc', beak: '#fb923c', pts: 1000 },
+            red:   { head: '#dc2626', body: '#111827', wing: '#ef4444', accent: '#fef08a', beak: '#facc15', pts: 1500 }
+        };
+
+        // -------------------------------------------------------------------------
+        // 6. GAME STATE
+        // -------------------------------------------------------------------------
+        let W = window.innerWidth;
+        let H = window.innerHeight;
+        let groundY = H * 0.76;
+
+        let gameState = 'intro'; // 'intro' | 'dog_intro' | 'playing' | 'dog_react' | 'complete' | 'verify'
+        let stateTimer = 0;
+
+        let zoneQueue = [];
+        let capturedHits = [];        // 9 primary zone records
+        let regressionDataset = [];   // All blink-filtered fixation samples (from shocked-duck holds + live refinements)
+
+        let activeDuck = null;
+        let shotsLeft = 3;
+        let score = 0;
+        let streak = 0;
+
+        let pointer = { x: W / 2, y: H / 2 };
+        let shotEffects = [];
+        let feathers = [];
+        let clouds = [];
+        let bannerText = '';
+        let bannerSub = '';
+        let bannerTimer = 0;
+
+        let dog = {
+            x: 0,
+            y: 0,
+            mode: 'hidden',
+            timer: 0,
+            targetX: 0,
+            duckVariant: 'green'
+        };
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            W = window.innerWidth;
+            H = window.innerHeight;
+            canvas.width = Math.floor(W * dpr);
+            canvas.height = Math.floor(H * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            groundY = Math.max(H * 0.76, H - 175);
+            initClouds();
+        }
+
+        function initClouds() {
+            clouds = [
+                { x: W * 0.14, y: H * 0.16, s: 1.0, v: 9 },
+                { x: W * 0.48, y: H * 0.11, s: 1.25, v: 6 },
+                { x: W * 0.80, y: H * 0.21, s: 0.9, v: 11 }
+            ];
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // -------------------------------------------------------------------------
+        // 7. GAME FLOW & DUCK SPAWNING
+        // -------------------------------------------------------------------------
+        function startGame() {
+            modalIntro.classList.add('hidden');
+            modalComplete.classList.add('hidden');
+            verifyBanner.classList.add('hidden');
+            canvas.style.cursor = 'none';
+
+            capturedHits = [];
+            regressionDataset = [];
+            refineCount = 0;
+            zoneQueue = CALIBRATION_ZONES.map((z) => ({ ...z }));
+            score = 0;
+            streak = 0;
+            shotsLeft = 3;
+            activeDuck = null;
+            feathers = [];
+            shotEffects = [];
+            predictedGaze.trail = [];
+            gazeFilterX.reset(0.5);
+            gazeFilterY.reset(0.5);
+
+            gameState = 'dog_intro';
+            stateTimer = 0;
+            dog = {
+                x: W * 0.28,
+                y: groundY + 18,
+                mode: 'sniff',
+                timer: 0,
+                targetX: W * 0.48,
+                duckVariant: 'green'
+            };
+            showBanner('9-ZONE EYE CALIBRATION', 'Keep your eyes on each duck — even when it freezes!');
+            SFX.roundStart();
+        }
+
+        function showBanner(title, sub = '', duration = 1.6) {
+            bannerText = title;
+            bannerSub = sub;
+            bannerTimer = duration;
+        }
+
+        function spawnNextDuck() {
+            if (capturedHits.length >= CALIBRATION_ZONES.length) {
+                finishCalibration();
+                return;
+            }
+
+            const zone = zoneQueue[0];
+            shotsLeft = 3;
+
+            const baseSpeed = Math.min(Math.max(W * 0.17, 145), 265) * zone.speedScale;
+            let x, y, vx, vy;
+            const radius = Math.max(34, Math.min(W, H) * 0.046);
+
+            if (zone.spawnType === 'grass') {
+                x = W * zone.spawnX + (Math.random() - 0.5) * W * 0.04;
+                x = Math.max(85, Math.min(W - 85, x));
+                y = groundY + 26;
+                const dir = (x < W * 0.5) ? 1 : -1;
+                vx = dir * baseSpeed * 0.65;
+                vy = -baseSpeed * 0.62;
+            } else if (zone.spawnType === 'side_left') {
+                x = -radius - 10;
+                y = H * zone.spawnY;
+                vx = baseSpeed * 0.88;
+                vy = (Math.random() - 0.5) * 35;
+            } else {
+                x = W + radius + 10;
+                y = H * zone.spawnY;
+                vx = -baseSpeed * 0.88;
+                vy = (Math.random() - 0.5) * 35;
+            }
+
+            activeDuck = {
+                zone,
+                x,
+                y,
+                vx,
+                vy,
+                radius,
+                state: 'flying',
+                stateTime: 0,
+                age: 0,
+                maxFlightTime: 8.5,
+                wingPhase: 0,
+                wavePhase: Math.random() * Math.PI * 2,
+                quackTimer: 0.7,
+                // Fixation capture buffer during the 0.42s shocked-duck freeze!
+                fixationSamples: [],
+                fixationTick: 0
+            };
+
+            const spawnHint = zone.spawnType === 'grass' ? 'GRASS LAUNCH — LOCK EYES ON TARGET' : 'SIDE SWOOP — FOLLOW WITH EYES';
+            showBanner(`${zone.label} (${capturedHits.length + 1}/${CALIBRATION_ZONES.length})`, spawnHint, 1.35);
+            SFX.quack();
+        }
+
+        function handleShot(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const sx = clientX - rect.left;
+            const sy = clientY - rect.top;
+            pointer.x = sx;
+            pointer.y = sy;
+
+            if (demoMode) {
+                updateSimulatedEyeFromPointer(sx / W, sy / H);
+            }
+
+            // In Live Verify mode: clicking anywhere while staring at that spot refines the model!
+            if (gameState === 'verify' && calibrationResult && liveEye.ready && !liveEye.isBlinking) {
+                const normX = Math.max(0.02, Math.min(0.98, sx / W));
+                const normY = Math.max(0.02, Math.min(0.95, sy / H));
+                const feat = snapshotEyeFeatures();
+                // Add a crisp refinement sample and re-fit instantly (< 1 ms)
+                regressionDataset.push({
+                    normX,
+                    normY,
+                    features: feat,
+                    weight: 4.5,
+                    kind: 'refine'
+                });
+                refineCount++;
+                retrainModels();
+                SFX.refine();
+                shotEffects.push({
+                    type: 'ring',
+                    x: sx,
+                    y: sy,
+                    age: 0,
+                    maxAge: 0.4,
+                    color: '#22c55e'
+                });
+                shotEffects.push({
+                    type: 'score',
+                    x: sx,
+                    y: sy - 18,
+                    text: `REFINED #${refineCount}`,
+                    age: 0,
+                    maxAge: 0.85,
+                    color: '#86efac'
+                });
+                return;
+            }
+
+            if (gameState !== 'playing' || !activeDuck || activeDuck.state !== 'flying') return;
+            if (shotsLeft <= 0) return;
+
+            shotsLeft--;
+            SFX.shot();
+
+            shotEffects.push({
+                type: 'ring',
+                x: sx,
+                y: sy,
+                age: 0,
+                maxAge: 0.28,
+                color: '#fef08a'
+            });
+
+            const hitRadius = activeDuck.radius * 1.32;
+            const dist = Math.hypot(sx - activeDuck.x, sy - activeDuck.y);
+
+            if (dist <= hitRadius) {
+                const duck = activeDuck;
+                duck.state = 'hit_freeze';
+                duck.stateTime = 0;
+                duck.fixationSamples = [];
+                duck.fixationTick = 0;
+
+                // Capture initial hit-moment sample if not blinking
+                if (liveEye.ready && !liveEye.isBlinking) {
+                    duck.fixationSamples.push(snapshotEyeFeatures());
+                }
+
+                streak++;
+                const pal = DUCK_PALETTES[duck.zone.variant];
+                const speedBonus = shotsLeft === 2 ? 250 : 0;
+                const pts = pal.pts + speedBonus;
+                score += pts;
+
+                shotEffects.push({
+                    type: 'score',
+                    x: duck.x,
+                    y: duck.y - 26,
+                    text: `+${pts} LOCKING EYES...`,
+                    age: 0,
+                    maxAge: 0.9,
+                    color: '#facc15'
+                });
+
+                spawnFeathers(duck.x, duck.y, pal);
+                SFX.hit();
+            } else {
+                shotEffects.push({
+                    type: 'score',
+                    x: sx,
+                    y: sy - 16,
+                    text: 'MISS',
+                    age: 0,
+                    maxAge: 0.55,
+                    color: '#f87171'
+                });
+
+                if (shotsLeft === 0) {
+                    activeDuck.state = 'fly_away';
+                    activeDuck.stateTime = 0;
+                    streak = 0;
+                    showBanner('FLY AWAY!', 'Zone will retry — follow with your eyes!', 1.3);
+                }
+            }
+        }
+
+        function commitDuckFixation(duck) {
+            const normX = Math.max(0.02, Math.min(0.98, duck.x / W));
+            const normY = Math.max(0.02, Math.min(0.95, duck.y / H));
+
+            const samples = duck.fixationSamples.length > 0
+                ? duck.fixationSamples
+                : [snapshotEyeFeatures()];
+
+            // Compute median/average feature vector for this zone hit record
+            const avgFeat = {};
+            HYBRID_KEYS.forEach((k) => {
+                avgFeat[k] = samples.reduce((acc, s) => acc + s[k], 0) / samples.length;
+            });
+
+            capturedHits.push({
+                zoneId: duck.zone.id,
+                label: duck.zone.label,
+                zoneGroup: duck.zone.zoneGroup,
+                spawnType: duck.zone.spawnType,
+                normX: Number(normX.toFixed(3)),
+                normY: Number(normY.toFixed(3)),
+                frameCount: samples.length,
+                features: avgFeat,
+                timestamp: Date.now()
+            });
+
+            // Push all individual fixation frames (total weight per zone = 6.0 regardless of FPS!)
+            const perFrameWeight = 6.0 / samples.length;
+            samples.forEach((feat) => {
+                regressionDataset.push({
+                    normX,
+                    normY,
+                    features: feat,
+                    weight: perFrameWeight,
+                    kind: 'fixation'
+                });
+            });
+
+            zoneQueue.shift();
+        }
+
+        function spawnFeathers(x, y, pal) {
+            const colors = [pal.wing, pal.head, pal.accent, '#facc15'];
+            for (let i = 0; i < 14; i++) {
+                const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.4;
+                const spd = 70 + Math.random() * 140;
+                feathers.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd - 40,
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 10,
+                    color: colors[i % colors.length],
+                    age: 0,
+                    maxAge: 0.9 + Math.random() * 0.4
+                });
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // 8. REGRESSION TRAINING & REPORT
+        // -------------------------------------------------------------------------
+        function avg(arr) {
+            return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+        }
+
+        function retrainModels() {
+            // Standardized Ridge lambdas:
+            // Eye features get light regularization (0.6); head compensation gets slightly more (1.2)
+            // so eyes drive the primary motion while head pose cleanly absorbs posture shifts!
+            const eyeOnlyModel = trainStandardizedModel(
+                regressionDataset,
+                EYE_ONLY_KEYS,
+                [0, 0.55, 0.55, 0.55, 0.55]
+            );
+            const eyePlusHeadModel = trainStandardizedModel(
+                regressionDataset,
+                HYBRID_KEYS,
+                [0, 0.45, 0.45, 0.45, 0.45, 1.1, 1.1, 2.5]
+            );
+
+            let errHybridSum = 0;
+            let errEyeOnlySum = 0;
+
+            const evaluatedHits = capturedHits.map((h) => {
+                const pHyb = predictWithModel(eyePlusHeadModel, h.features);
+                const pEye = predictWithModel(eyeOnlyModel, h.features);
+                const eHyb = Math.hypot(pHyb.x - h.normX, pHyb.y - h.normY);
+                const eEye = Math.hypot(pEye.x - h.normX, pEye.y - h.normY);
+                errHybridSum += eHyb;
+                errEyeOnlySum += eEye;
+                return {
+                    ...h,
+                    predX: Number(pHyb.x.toFixed(3)),
+                    predY: Number(pHyb.y.toFixed(3)),
+                    errorPct: Number((eHyb * 100).toFixed(1))
+                };
+            });
+
+            const meanHybridErr = Number(((errHybridSum / Math.max(1, capturedHits.length)) * 100).toFixed(1));
+            const meanEyeOnlyErr = Number(((errEyeOnlySum / Math.max(1, capturedHits.length)) * 100).toFixed(1));
+
+            const highHits = capturedHits.filter((h) => h.zoneGroup === 'high');
+            const lowHits = capturedHits.filter((h) => h.zoneGroup === 'low');
+            const centerHits = capturedHits.filter((h) => h.zoneGroup === 'center');
+
+            const highEyeBlendY = avg(highHits.map((h) => h.features.blendY));
+            const lowEyeBlendY  = avg(lowHits.map((h) => h.features.blendY));
+            const minIrisX = Math.min(...capturedHits.map((h) => h.features.irisX));
+            const maxIrisX = Math.max(...capturedHits.map((h) => h.features.irisX));
+
+            const centerPitch = centerHits.length
+                ? avg(centerHits.map((h) => h.features.headPitch))
+                : avg(capturedHits.map((h) => h.features.headPitch));
+            const lowPitch = lowHits.length
+                ? avg(lowHits.map((h) => h.features.headPitch))
+                : centerPitch;
+
+            calibrationResult = {
+                method: 'duck_hunt_9zone_standardized_iris',
+                mode: demoMode ? 'demo_simulated' : 'mediapipe_iris_720p',
+                timestamp: new Date().toISOString(),
+                zonesCaptured: capturedHits.length,
+                totalZones: CALIBRATION_ZONES.length,
+                totalSamples: regressionDataset.length,
+                refinementsAdded: refineCount,
+                meanHybridErrorPct: meanHybridErr,
+                meanEyeOnlyErrorPct: meanEyeOnlyErr,
+                score,
+                baselinePitchRatio: Number(centerPitch.toFixed(4)),
+                downGazeThreshold: Number(Math.max(centerPitch + 0.35, lowPitch + 0.18).toFixed(4)),
+                models: {
+                    eyeOnly: eyeOnlyModel,
+                    eyePlusHead: eyePlusHeadModel
+                },
+                eyeSpans: {
+                    highBlendY: Number(highEyeBlendY.toFixed(3)),
+                    lowBlendY: Number(lowEyeBlendY.toFixed(3)),
+                    minIrisX: Number(minIrisX.toFixed(3)),
+                    maxIrisX: Number(maxIrisX.toFixed(3))
+                },
+                hits: evaluatedHits
+            };
+
+            window.PROCTOR_CALIBRATION_RESULT = calibrationResult;
+            return { evaluatedHits, meanHybridErr, meanEyeOnlyErr, minIrisX, maxIrisX };
+        }
+
+        function finishCalibration() {
+            gameState = 'complete';
+            activeDuck = null;
+            SFX.complete();
+
+            const { evaluatedHits, meanHybridErr, meanEyeOnlyErr, minIrisX, maxIrisX } = retrainModels();
+
+            window.dispatchEvent(new CustomEvent('proctor-calibration-complete', {
+                detail: calibrationResult
+            }));
+
+            document.getElementById('result-badge').textContent =
+                `EYE CALIBRATION LOCKED // ${capturedHits.length}/${CALIBRATION_ZONES.length} ZONES` +
+                (demoMode ? ' (DEMO)' : '');
+            document.getElementById('result-summary-text').textContent = demoMode
+                ? `Demo 9-zone iris calibration finished (${score.toLocaleString()} pts). Enable webcam for live 720p iris tracking.`
+                : `Z-score standardized iris model trained on ${regressionDataset.length} fixation frames! In Live Test, you can also click any target while staring at it to refine accuracy even further.`;
+
+            document.getElementById('res-accuracy').textContent = `±${meanHybridErr}% screen`;
+            document.getElementById('res-samples').textContent = `${regressionDataset.length} frames`;
+            document.getElementById('res-eye-only-acc').textContent = `±${meanEyeOnlyErr}% screen`;
+            document.getElementById('res-eye-h').textContent =
+                `${minIrisX.toFixed(3)} → ${maxIrisX >= 0 ? '+' : ''}${maxIrisX.toFixed(3)}`;
+
+            drawCoverageMap(evaluatedHits);
+            modalComplete.classList.remove('hidden');
+        }
+
+        function drawCoverageMap(evaluatedHits) {
+            const mapCanvas = document.getElementById('coverage-map');
+            const mctx = mapCanvas.getContext('2d');
+            const mw = mapCanvas.width;
+            const mh = mapCanvas.height;
+
+            mctx.clearRect(0, 0, mw, mh);
+
+            mctx.fillStyle = '#0f2942';
+            mctx.fillRect(0, 0, mw, mh * 0.76);
+            mctx.fillStyle = '#14532d';
+            mctx.fillRect(0, mh * 0.76, mw, mh * 0.24);
+
+            mctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            mctx.lineWidth = 1;
+            for (let i = 1; i < 3; i++) {
+                mctx.beginPath();
+                mctx.moveTo((mw * i) / 3, 0);
+                mctx.lineTo((mw * i) / 3, mh);
+                mctx.stroke();
+
+                mctx.beginPath();
+                mctx.moveTo(0, (mh * i) / 3);
+                mctx.lineTo(mw, (mh * i) / 3);
+                mctx.stroke();
+            }
+
+            mctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+            mctx.font = '10px monospace';
+            mctx.fillText('9-ZONE IRIS FIT   ○ Duck Target   ● Model Fit', 8, 14);
+
+            evaluatedHits.forEach((h, idx) => {
+                const tx = h.normX * mw;
+                const ty = h.normY * mh;
+                const px = Math.max(6, Math.min(mw - 6, h.predX * mw));
+                const py = Math.max(6, Math.min(mh - 6, h.predY * mh));
+                const color = h.zoneGroup === 'high' ? '#38bdf8' : h.zoneGroup === 'center' ? '#facc15' : h.zoneGroup === 'mid' ? '#c084fc' : '#4ade80';
+
+                mctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+                mctx.lineWidth = 1.5;
+                mctx.beginPath();
+                mctx.moveTo(tx, ty);
+                mctx.lineTo(px, py);
+                mctx.stroke();
+
+                mctx.beginPath();
+                mctx.arc(tx, ty, 9, 0, Math.PI * 2);
+                mctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                mctx.fill();
+                mctx.lineWidth = 2;
+                mctx.strokeStyle = color;
+                mctx.stroke();
+
+                mctx.fillStyle = '#f8fafc';
+                mctx.font = 'bold 9px monospace';
+                mctx.textAlign = 'center';
+                mctx.fillText(String(idx + 1), tx, ty + 3);
+
+                mctx.fillStyle = color;
+                mctx.beginPath();
+                mctx.arc(px, py, 3.6, 0, Math.PI * 2);
+                mctx.fill();
+            });
+            mctx.textAlign = 'left';
+        }
+
+        // -------------------------------------------------------------------------
+        // 9. UPDATE LOOP
+        // -------------------------------------------------------------------------
+        let lastTime = performance.now();
+
+        function update(dt) {
+            clouds.forEach((c) => {
+                c.x += c.v * dt;
+                if (c.x > W + 120) c.x = -120;
+            });
+
+            if (bannerTimer > 0) bannerTimer = Math.max(0, bannerTimer - dt);
+
+            for (let i = shotEffects.length - 1; i >= 0; i--) {
+                shotEffects[i].age += dt;
+                if (shotEffects[i].age >= shotEffects[i].maxAge) shotEffects.splice(i, 1);
+            }
+
+            for (let i = feathers.length - 1; i >= 0; i--) {
+                const f = feathers[i];
+                f.age += dt;
+                f.x += f.vx * dt;
+                f.y += f.vy * dt;
+                f.vy += 260 * dt;
+                f.rot += f.vrot * dt;
+                if (f.age >= f.maxAge) feathers.splice(i, 1);
+            }
+
+            if (gameState === 'dog_intro') {
+                stateTimer += dt;
+                dog.timer += dt;
+                if (stateTimer < 0.85) {
+                    dog.mode = 'sniff';
+                    dog.x += (dog.targetX - dog.x) * Math.min(1, dt * 3.5);
+                } else if (stateTimer < 1.30) {
+                    dog.mode = 'jump';
+                } else {
+                    dog.mode = 'hidden';
+                    gameState = 'playing';
+                    spawnNextDuck();
+                }
+            } else if (gameState === 'playing') {
+                updateDuck(dt);
+            } else if (gameState === 'dog_react') {
+                dog.timer += dt;
+                if (dog.timer >= 0.78) {
+                    dog.mode = 'hidden';
+                    gameState = 'playing';
+                    spawnNextDuck();
+                }
+            } else if (gameState === 'verify') {
+                updateVerifyGaze();
+            }
+        }
+
+        function updateDuck(dt) {
+            const d = activeDuck;
+            if (!d) return;
+
+            d.age += dt;
+            d.wingPhase += dt * 15;
+
+            if (d.state === 'flying') {
+                d.quackTimer -= dt;
+                if (d.quackTimer <= 0) {
+                    d.quackTimer = 2.0 + Math.random() * 1.4;
+                    SFX.quack();
+                }
+
+                const bob = Math.sin(d.age * 4.2 + d.wavePhase) * 22;
+                d.x += d.vx * dt;
+                d.y += (d.vy + bob) * dt;
+
+                const minY = Math.max(54, H * d.zone.targetYMin);
+                const maxY = Math.min(groundY - 40, H * d.zone.targetYMax);
+
+                if (d.zone.spawnType === 'grass') {
+                    if (d.y < minY) {
+                        d.y = minY;
+                        d.vy = Math.abs(d.vy) * 0.75 + 22;
+                    } else if (d.age > 0.70 && d.y > maxY) {
+                        d.y = maxY;
+                        d.vy = -Math.abs(d.vy) * 0.75 - 22;
+                    }
+                } else {
+                    if (d.y < minY) {
+                        d.y = minY;
+                        d.vy = Math.abs(d.vy) + 16;
+                    } else if (d.y > maxY) {
+                        d.y = maxY;
+                        d.vy = -Math.abs(d.vy) - 16;
+                    }
+                }
+
+                const margin = d.radius + 20;
+                if (d.age > 0.80) {
+                    if (d.x < margin && d.vx < 0) {
+                        d.x = margin;
+                        d.vx = Math.abs(d.vx);
+                    } else if (d.x > W - margin && d.vx > 0) {
+                        d.x = W - margin;
+                        d.vx = -Math.abs(d.vx);
+                    }
+                }
+
+                if (d.age >= d.maxFlightTime) {
+                    d.state = 'fly_away';
+                    d.stateTime = 0;
+                    streak = 0;
+                    showBanner('FLY AWAY!', 'Target escaped — retrying this eye zone!', 1.3);
+                }
+            } else if (d.state === 'hit_freeze') {
+                // Capture clean, zero-lag fixation frames while the shocked duck freezes!
+                d.stateTime += dt;
+                d.fixationTick += dt;
+                if (d.fixationTick >= 0.055 && liveEye.ready && !liveEye.isBlinking) {
+                    d.fixationTick = 0;
+                    d.fixationSamples.push(snapshotEyeFeatures());
+                }
+                if (d.stateTime >= 0.42) {
+                    commitDuckFixation(d);
+                    d.state = 'falling';
+                    d.stateTime = 0;
+                    SFX.fall();
+                }
+            } else if (d.state === 'falling') {
+                d.stateTime += dt;
+                d.y += 490 * dt;
+                if (d.y >= groundY + 34) {
+                    SFX.thud();
+                    SFX.dogCatch();
+                    dog = {
+                        x: Math.max(90, Math.min(W - 90, d.x)),
+                        y: groundY + 12,
+                        mode: 'hold',
+                        timer: 0,
+                        targetX: d.x,
+                        duckVariant: d.zone.variant
+                    };
+                    activeDuck = null;
+                    gameState = 'dog_react';
+                }
+            } else if (d.state === 'fly_away') {
+                d.stateTime += dt;
+                d.y -= 500 * dt;
+                d.x += d.vx * 0.4 * dt;
+                if (d.y < -80 || d.stateTime > 1.1) {
+                    SFX.dogLaugh();
+                    dog = {
+                        x: W * 0.5,
+                        y: groundY + 12,
+                        mode: 'laugh',
+                        timer: 0,
+                        targetX: W * 0.5,
+                        duckVariant: 'green'
+                    };
+                    activeDuck = null;
+                    gameState = 'dog_react';
+                }
+            }
+        }
+
+        function updateVerifyGaze() {
+            if (!calibrationResult || !liveEye.ready) return;
+            const stateEl = document.getElementById('verify-state-text');
+            const detailEl = document.getElementById('verify-detail-text');
+
+            if (!faceDetected && !demoMode) {
+                stateEl.textContent = 'NO FACE DETECTED';
+                stateEl.style.color = '#facc15';
+                verifyBanner.style.borderColor = '#facc15';
+                detailEl.textContent = 'Center your face in the webcam frame.';
+                return;
+            }
+
+            if (!liveEye.isBlinking) {
+                const raw = predictScreenGaze(snapshotEyeFeatures(), verifyModelMode);
+                const tSec = performance.now() / 1000;
+                predictedGaze.x = gazeFilterX.filter(raw.x, tSec);
+                predictedGaze.y = gazeFilterY.filter(raw.y, tSec);
+
+                predictedGaze.trail.push({ x: predictedGaze.x * W, y: predictedGaze.y * H });
+                if (predictedGaze.trail.length > 12) predictedGaze.trail.shift();
+            }
+
+            const gx = predictedGaze.x;
+            const gy = predictedGaze.y;
+
+            const offDown = gy > 1.10 || liveEye.blendY > (calibrationResult.eyeSpans.lowBlendY + 0.24);
+            const offSide = gx < -0.15 || gx > 1.15;
+            const offUp = gy < -0.15;
+
+            if (offDown) {
+                stateEl.textContent = 'ALERT: EYES LOOKING DOWN (OFF-SCREEN)';
+                stateEl.style.color = '#ef4444';
+                verifyBanner.style.borderColor = '#ef4444';
+            } else if (offSide) {
+                stateEl.textContent = gx < 0 ? 'ALERT: EYES OFF-SCREEN LEFT' : 'ALERT: EYES OFF-SCREEN RIGHT';
+                stateEl.style.color = '#f97316';
+                verifyBanner.style.borderColor = '#f97316';
+            } else if (offUp) {
+                stateEl.textContent = 'EYES ABOVE SCREEN';
+                stateEl.style.color = '#facc15';
+                verifyBanner.style.borderColor = '#facc15';
+            } else {
+                const vLabel = gy < 0.33 ? 'TOP' : gy > 0.66 ? 'BOTTOM' : 'MIDDLE';
+                const hLabel = gx < 0.33 ? 'LEFT' : gx > 0.66 ? 'RIGHT' : 'CENTER';
+                stateEl.textContent = `EYES ON SCREEN — ${vLabel}-${hLabel}`;
+                stateEl.style.color = '#22c55e';
+                verifyBanner.style.borderColor = '#22c55e';
+            }
+
+            detailEl.textContent =
+                `Gaze: (${Math.round(gx * 100)}%, ${Math.round(gy * 100)}%)  |  Tip: Stare at any target & CLICK it to refine (+${refineCount} added)`;
+        }
+
+        // -------------------------------------------------------------------------
+        // 10. CANVAS RENDERER
+        // -------------------------------------------------------------------------
+        function render() {
+            const isFlyAway = activeDuck && activeDuck.state === 'fly_away';
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+            if (isFlyAway) {
+                skyGrad.addColorStop(0, '#f472b6');
+                skyGrad.addColorStop(1, '#fda4af');
+            } else {
+                skyGrad.addColorStop(0, '#2aa8f2');
+                skyGrad.addColorStop(0.75, '#55ccff');
+                skyGrad.addColorStop(1, '#9be4ff');
+            }
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            clouds.forEach(drawCloud);
+            drawTree(W * 0.14, groundY);
+            drawBush(W * 0.84, groundY + 6, 1.0);
+            drawBush(W * 0.36, groundY + 10, 0.65);
+
+            ctx.fillStyle = '#3f9b1b';
+            ctx.beginPath();
+            ctx.moveTo(0, groundY + 8);
+            ctx.quadraticCurveTo(W * 0.25, groundY - 26, W * 0.52, groundY + 4);
+            ctx.quadraticCurveTo(W * 0.78, groundY - 22, W, groundY + 6);
+            ctx.lineTo(W, H);
+            ctx.lineTo(0, H);
+            ctx.closePath();
+            ctx.fill();
+
+            if (dog.mode === 'hold' || dog.mode === 'laugh') drawDogPopUp();
+            if (activeDuck) drawDuck(activeDuck);
+
+            drawForegroundGrass();
+            if (dog.mode === 'sniff' || dog.mode === 'jump') drawDogIntro();
+
+            drawFeathers();
+            drawShotEffects();
+            drawBottomHUD();
+
+            if (bannerTimer > 0 && gameState !== 'intro' && gameState !== 'complete') {
+                drawBanner();
+            }
+
+            if (gameState === 'verify' && calibrationResult) {
+                drawLiveEyeGazeOverlay();
+            }
+
+            if (gameState === 'playing' || gameState === 'dog_intro' || gameState === 'dog_react') {
+                drawCrosshair(pointer.x, pointer.y);
+            }
+        }
+
+        function drawLiveEyeGazeOverlay() {
+            const targets = [
+                { x: W * 0.15, y: H * 0.15, label: 'TOP-LEFT' },
+                { x: W * 0.50, y: H * 0.14, label: 'TOP-MID' },
+                { x: W * 0.85, y: H * 0.15, label: 'TOP-RIGHT' },
+                { x: W * 0.16, y: H * 0.45, label: 'MID-LEFT' },
+                { x: W * 0.50, y: H * 0.45, label: 'CENTER' },
+                { x: W * 0.84, y: H * 0.45, label: 'MID-RIGHT' },
+                { x: W * 0.18, y: H * 0.68, label: 'LOW-LEFT' },
+                { x: W * 0.82, y: H * 0.68, label: 'LOW-RIGHT' }
+            ];
+
+            const gx = Math.max(18, Math.min(W - 18, predictedGaze.x * W));
+            const gy = Math.max(18, Math.min(H - 18, predictedGaze.y * H));
+
+            targets.forEach((t) => {
+                const near = Math.hypot(gx - t.x, gy - t.y) < 90;
+                ctx.save();
+                ctx.strokeStyle = near ? '#22c55e' : 'rgba(15, 23, 42, 0.55)';
+                ctx.fillStyle = near ? 'rgba(34, 197, 94, 0.25)' : 'rgba(15, 23, 42, 0.18)';
+                ctx.lineWidth = near ? 3 : 2;
+                ctx.beginPath();
+                ctx.arc(t.x, t.y, 32, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = near ? '#bbf7d0' : '#0f172a';
+                ctx.font = 'bold 10px "Courier New", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(t.label, t.x, t.y + 4);
+                ctx.restore();
+            });
+
+            for (let i = 0; i < predictedGaze.trail.length; i++) {
+                const pt = predictedGaze.trail[i];
+                const alpha = (i + 1) / predictedGaze.trail.length * 0.45;
+                ctx.fillStyle = `rgba(56, 189, 248, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(
+                    Math.max(12, Math.min(W - 12, pt.x)),
+                    Math.max(12, Math.min(H - 12, pt.y)),
+                    4 + (i / predictedGaze.trail.length) * 6,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+            }
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+            ctx.beginPath();
+            ctx.arc(gx, gy, 28, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(gx, gy, 15, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(gx, gy, 15, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(gx, gy, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 11px "Courier New", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('EYE GAZE', gx, gy - 22);
+            ctx.restore();
+        }
+
+        function drawCloud(c) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            const s = c.s * 24;
+            ctx.fillRect(c.x - s * 1.4, c.y, s * 2.8, s * 0.85);
+            ctx.fillRect(c.x - s * 0.9, c.y - s * 0.55, s * 1.8, s * 0.65);
+            ctx.fillRect(c.x - s * 0.3, c.y - s * 0.9, s * 0.9, s * 0.5);
+        }
+
+        function drawTree(tx, ty) {
+            const trunkW = Math.max(28, W * 0.035);
+            const trunkH = Math.max(150, H * 0.30);
+
+            ctx.fillStyle = '#7c3f12';
+            ctx.fillRect(tx - trunkW / 2, ty - trunkH, trunkW, trunkH + 14);
+            ctx.fillStyle = '#5c2d0c';
+            ctx.fillRect(tx + trunkW * 0.1, ty - trunkH, trunkW * 0.4, trunkH + 14);
+
+            ctx.fillStyle = '#7c3f12';
+            ctx.beginPath();
+            ctx.moveTo(tx + trunkW * 0.2, ty - trunkH * 0.58);
+            ctx.lineTo(tx + trunkW * 1.8, ty - trunkH * 0.82);
+            ctx.lineTo(tx + trunkW * 1.8, ty - trunkH * 0.70);
+            ctx.lineTo(tx + trunkW * 0.2, ty - trunkH * 0.44);
+            ctx.closePath();
+            ctx.fill();
+
+            const r = trunkW * 1.65;
+            const clusters = [
+                { dx: 0, dy: -trunkH - r * 0.2, rad: r * 1.15, col: '#2f8a18' },
+                { dx: -r * 0.85, dy: -trunkH + r * 0.1, rad: r * 0.9, col: '#2f8a18' },
+                { dx: r * 0.9, dy: -trunkH + r * 0.05, rad: r * 0.95, col: '#2f8a18' },
+                { dx: -r * 0.2, dy: -trunkH - r * 0.45, rad: r * 0.8, col: '#4ade80' },
+                { dx: r * 0.55, dy: -trunkH - r * 0.25, rad: r * 0.65, col: '#58b820' }
+            ];
+            clusters.forEach((cl) => {
+                ctx.fillStyle = cl.col;
+                ctx.beginPath();
+                ctx.arc(tx + cl.dx, ty + cl.dy, cl.rad, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawBush(bx, by, scale) {
+            const r = 34 * scale;
+            ctx.fillStyle = '#257a14';
+            ctx.beginPath();
+            ctx.arc(bx - r * 0.8, by, r * 0.85, 0, Math.PI * 2);
+            ctx.arc(bx + r * 0.8, by, r * 0.85, 0, Math.PI * 2);
+            ctx.arc(bx, by - r * 0.45, r * 1.0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#4cb820';
+            ctx.beginPath();
+            ctx.arc(bx - r * 0.35, by - r * 0.55, r * 0.55, 0, Math.PI * 2);
+            ctx.arc(bx + r * 0.35, by - r * 0.25, r * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawForegroundGrass() {
+            ctx.fillStyle = '#58b820';
+            ctx.fillRect(0, groundY, W, 38);
+
+            const bladeW = 18;
+            ctx.fillStyle = '#58b820';
+            ctx.beginPath();
+            ctx.moveTo(0, groundY);
+            for (let x = 0; x <= W + bladeW; x += bladeW) {
+                const peak = ((x / bladeW) % 2 === 0) ? 16 : 9;
+                ctx.lineTo(x + bladeW * 0.5, groundY - peak);
+                ctx.lineTo(x + bladeW, groundY);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#84cc16';
+            for (let x = 8; x < W; x += 36) {
+                ctx.fillRect(x, groundY + 4, 4, 14);
+                ctx.fillRect(x + 14, groundY + 10, 4, 12);
+            }
+
+            ctx.fillStyle = '#7c3f12';
+            ctx.fillRect(0, groundY + 32, W, H - (groundY + 32));
+
+            ctx.fillStyle = '#5c2d0c';
+            for (let x = 18; x < W; x += 64) {
+                ctx.fillRect(x, groundY + 44, 12, 6);
+                ctx.fillRect(x + 28, groundY + 60, 16, 6);
+            }
+        }
+
+        function drawDuck(d) {
+            const pal = DUCK_PALETTES[d.zone.variant];
+            const facingLeft = d.vx < 0;
+            const s = d.radius / 30;
+
+            ctx.save();
+            ctx.translate(d.x, d.y);
+
+            if (d.state === 'hit_freeze') {
+                // Draw pulsing eye-lock progress ring around the shocked duck!
+                const prog = Math.min(1, d.stateTime / 0.42);
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, d.radius * 1.15, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
+                ctx.stroke();
+
+                ctx.scale(s, s);
+                ctx.fillStyle = pal.body;
+                ctx.beginPath();
+                ctx.ellipse(0, 4, 18, 13, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = pal.head;
+                ctx.beginPath();
+                ctx.arc(0, -13, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-4, -15, 4.2, 0, Math.PI * 2);
+                ctx.arc(4, -15, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(-4, -15, 1.8, 0, Math.PI * 2);
+                ctx.arc(4, -15, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = pal.beak;
+                ctx.fillRect(-4, -9, 8, 5);
+                ctx.fillStyle = pal.wing;
+                ctx.fillRect(-26, -4, 12, 8);
+                ctx.fillRect(14, -4, 12, 8);
+                ctx.restore();
+                return;
+            }
+
+            if (d.state === 'falling') {
+                ctx.rotate(d.stateTime * 10);
+                ctx.scale(s, s);
+                ctx.fillStyle = pal.body;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 14, 18, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = pal.wing;
+                ctx.fillRect(-20, -4, 40, 8);
+                ctx.fillStyle = pal.head;
+                ctx.beginPath();
+                ctx.arc(0, 15, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            if (facingLeft) ctx.scale(-s, s);
+            else ctx.scale(s, s);
+
+            const tilt = Math.max(-0.28, Math.min(0.28, d.vy / 420));
+            ctx.rotate(tilt);
+
+            ctx.fillStyle = pal.body;
+            ctx.beginPath();
+            ctx.moveTo(-16, 0);
+            ctx.lineTo(-28, -8);
+            ctx.lineTo(-24, 6);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = pal.body;
+            ctx.beginPath();
+            ctx.ellipse(-2, 4, 19, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.accent;
+            ctx.fillRect(8, -5, 6, 10);
+
+            ctx.fillStyle = pal.head;
+            ctx.beginPath();
+            ctx.arc(17, -6, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(20, -8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#020617';
+            ctx.beginPath();
+            ctx.arc(21, -8, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.beak;
+            ctx.beginPath();
+            ctx.moveTo(25, -8);
+            ctx.lineTo(35, -5);
+            ctx.lineTo(25, -2);
+            ctx.closePath();
+            ctx.fill();
+
+            const flap = Math.sin(d.wingPhase);
+            ctx.fillStyle = pal.wing;
+            ctx.beginPath();
+            if (flap > 0.3) {
+                ctx.moveTo(-6, 0);
+                ctx.lineTo(-14, -22);
+                ctx.lineTo(6, -16);
+                ctx.lineTo(6, 2);
+            } else if (flap < -0.3) {
+                ctx.moveTo(-6, 4);
+                ctx.lineTo(-10, 22);
+                ctx.lineTo(8, 16);
+                ctx.lineTo(6, 4);
+            } else {
+                ctx.moveTo(-10, 0);
+                ctx.lineTo(-18, -4);
+                ctx.lineTo(8, -6);
+                ctx.lineTo(8, 5);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawDogBody(x, y, scale, laughing) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(-18, -4, 36, 30);
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(-10, 2, 20, 20);
+
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath();
+            ctx.arc(0, -16, 16, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(-20, -20, 9, 18);
+            ctx.fillRect(11, -20, 9, 18);
+
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.ellipse(0, -10, 10, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(0, -13, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (laughing) {
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(-8, -20);
+                ctx.lineTo(-3, -22);
+                ctx.lineTo(-8, -18);
+                ctx.moveTo(8, -20);
+                ctx.lineTo(3, -22);
+                ctx.lineTo(8, -18);
+                ctx.stroke();
+            } else {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-8, -23, 5, 6);
+                ctx.fillRect(3, -23, 5, 6);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(-6, -21, 2.5, 3.5);
+                ctx.fillRect(5, -21, 2.5, 3.5);
+            }
+
+            ctx.restore();
+        }
+
+        function drawDogIntro() {
+            const bounce = Math.abs(Math.sin(dog.timer * 10)) * 6;
+            const jumpArc = dog.mode === 'jump' ? -Math.sin(((dog.timer - 0.85) / 0.45) * Math.PI) * 58 : 0;
+            drawDogBody(dog.x, dog.y - bounce + jumpArc, 1.15, false);
+        }
+
+        function drawDogPopUp() {
+            const lift = Math.min(1, dog.timer / 0.22) * 34;
+            const laughBounce = dog.mode === 'laugh' ? Math.sin(dog.timer * 24) * 3 : 0;
+            const dy = groundY + 14 - lift + laughBounce;
+            drawDogBody(dog.x, dy, 1.15, dog.mode === 'laugh');
+
+            if (dog.mode === 'hold') {
+                const pal = DUCK_PALETTES[dog.duckVariant];
+                ctx.fillStyle = pal.head;
+                ctx.beginPath();
+                ctx.arc(dog.x + 26, dy - 18, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = pal.body;
+                ctx.beginPath();
+                ctx.ellipse(dog.x + 26, dy - 6, 11, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = pal.beak;
+                ctx.fillRect(dog.x + 33, dy - 20, 8, 4);
+            }
+        }
+
+        function drawFeathers() {
+            feathers.forEach((f) => {
+                const alpha = 1 - f.age / f.maxAge;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.translate(f.x, f.y);
+                ctx.rotate(f.rot);
+                ctx.fillStyle = f.color;
+                ctx.fillRect(-5, -2, 10, 4);
+                ctx.restore();
+            });
+        }
+
+        function drawShotEffects() {
+            shotEffects.forEach((e) => {
+                const t = e.age / e.maxAge;
+                ctx.save();
+                ctx.globalAlpha = 1 - t;
+                if (e.type === 'ring') {
+                    ctx.strokeStyle = e.color;
+                    ctx.lineWidth = 3 * (1 - t);
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, 12 + t * 34, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if (e.type === 'score') {
+                    ctx.fillStyle = e.color;
+                    ctx.font = 'bold 17px "Courier New", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 4;
+                    ctx.strokeText(e.text, e.x, e.y - t * 32);
+                    ctx.fillText(e.text, e.x, e.y - t * 32);
+                }
+                ctx.restore();
+            });
+        }
+
+        function drawBottomHUD() {
+            const hudH = 74;
+            const hudY = H - hudH - 12;
+            const hudW = Math.min(820, W - 28);
+            const hudX = (W - hudW) / 2;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+            ctx.strokeStyle = '#84cc16';
+            ctx.lineWidth = 3;
+            roundRect(ctx, hudX, hudY, hudW, hudH, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            const sec1X = hudX + 18;
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 12px "Courier New", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('SHOT', sec1X, hudY + 22);
+
+            for (let i = 0; i < 3; i++) {
+                const bx = sec1X + i * 18;
+                const by = hudY + 32;
+                ctx.fillStyle = i < shotsLeft ? '#facc15' : '#334155';
+                ctx.fillRect(bx, by + 6, 10, 18);
+                ctx.fillStyle = i < shotsLeft ? '#ef4444' : '#1e293b';
+                ctx.fillRect(bx + 2, by, 6, 7);
+            }
+
+            const sec2X = hudX + hudW * 0.21;
+            const sec2W = hudW * 0.56;
+            ctx.fillStyle = '#84cc16';
+            ctx.font = 'bold 12px "Courier New", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+                `EYE ZONES LOCKED (${capturedHits.length}/${CALIBRATION_ZONES.length})`,
+                sec2X + sec2W / 2,
+                hudY + 22
+            );
+
+            const total = CALIBRATION_ZONES.length;
+            const spacing = Math.min(38, (sec2W - 14) / total);
+            const startDuckX = sec2X + sec2W / 2 - ((total - 1) * spacing) / 2;
+
+            for (let i = 0; i < total; i++) {
+                const dx = startDuckX + i * spacing;
+                const dy = hudY + 46;
+                const locked = i < capturedHits.length;
+                const isCurrent = i === capturedHits.length && activeDuck !== null;
+
+                ctx.fillStyle = locked ? '#ef4444' : isCurrent ? '#facc15' : '#475569';
+                ctx.beginPath();
+                ctx.ellipse(dx - 2, dy + 2, 8, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(dx + 5, dy - 3.5, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(dx + 8, dy - 4.5, 3.5, 2.2);
+
+                const z = CALIBRATION_ZONES[i];
+                ctx.fillStyle = z.zoneGroup === 'high' ? '#38bdf8' : z.zoneGroup === 'center' ? '#facc15' : z.zoneGroup === 'mid' ? '#c084fc' : '#4ade80';
+                ctx.fillRect(dx - 5, dy + 11, 10, 3);
+            }
+
+            const sec3X = hudX + hudW - 18;
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 20px "Courier New", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(String(score).padStart(6, '0'), sec3X, hudY + 38);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 11px "Courier New", monospace';
+            ctx.fillText('SCORE', sec3X, hudY + 56);
+            ctx.textAlign = 'left';
+        }
+
+        function drawBanner() {
+            const alpha = Math.min(1, bannerTimer * 2.5);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            const bw = Math.min(460, W - 40);
+            const bh = bannerSub ? 64 : 44;
+            const bx = (W - bw) / 2;
+            const by = 78;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2.5;
+            roundRect(ctx, bx, by, bw, bh, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#facc15';
+            ctx.font = 'bold 17px "Courier New", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(bannerText, W / 2, by + 26);
+
+            if (bannerSub) {
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+                ctx.fillText(bannerSub, W / 2, by + 48);
+            }
+            ctx.restore();
+        }
+
+        function drawCrosshair(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(-26, 0);
+            ctx.lineTo(-9, 0);
+            ctx.moveTo(9, 0);
+            ctx.lineTo(26, 0);
+            ctx.moveTo(0, -26);
+            ctx.lineTo(0, -9);
+            ctx.moveTo(0, 9);
+            ctx.lineTo(0, 26);
+            ctx.stroke();
+
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.arc(0, 0, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function roundRect(c, x, y, w, h, r) {
+            c.beginPath();
+            c.moveTo(x + r, y);
+            c.lineTo(x + w - r, y);
+            c.quadraticCurveTo(x + w, y, x + w, y + r);
+            c.lineTo(x + w, y + h - r);
+            c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            c.lineTo(x + r, y + h);
+            c.quadraticCurveTo(x, y + h, x, y + h - r);
+            c.lineTo(x, y + r);
+            c.quadraticCurveTo(x, y, x + r, y);
+            c.closePath();
+        }
+
+        // -------------------------------------------------------------------------
+        // 11. MAIN ANIMATION LOOP
+        // -------------------------------------------------------------------------
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            update(dt);
+            render();
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+
+        // -------------------------------------------------------------------------
+        // 12. POINTER & BUTTON EVENT LISTENERS
+        // -------------------------------------------------------------------------
+        canvas.addEventListener('pointermove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            pointer.x = e.clientX - rect.left;
+            pointer.y = e.clientY - rect.top;
+            if (demoMode) {
+                updateSimulatedEyeFromPointer(pointer.x / W, pointer.y / H);
+            }
+        });
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            handleShot(e.clientX, e.clientY);
+        });
+
+        btnEnableStart.addEventListener('click', initCameraAndAI);
+        btnDemoMode.addEventListener('click', startDemoMode);
+
+        btnTogglePip.addEventListener('click', () => {
+            const hidden = webcamPip.classList.toggle('pip-hidden');
+            btnTogglePip.classList.toggle('active', !hidden);
+            btnTogglePip.textContent = hidden ? 'IRIS PREVIEW: OFF' : 'IRIS PREVIEW: ON';
+        });
+
+        btnToggleSound.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            btnToggleSound.classList.toggle('active', soundEnabled);
+            btnToggleSound.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+        });
+
+        btnRestartTop.addEventListener('click', () => {
+            if (!cameraActive && !demoMode) {
+                modalIntro.classList.remove('hidden');
+                return;
+            }
+            startGame();
+        });
+
+        btnPlayAgain.addEventListener('click', startGame);
+
+        btnLiveVerify.addEventListener('click', () => {
+            modalComplete.classList.add('hidden');
+            verifyBanner.classList.remove('hidden');
+            gameState = 'verify';
+            predictedGaze.trail = [];
+            gazeFilterX.reset(0.5);
+            gazeFilterY.reset(0.5);
+            canvas.style.cursor = 'crosshair';
+        });
+
+        btnBackToResults.addEventListener('click', () => {
+            verifyBanner.classList.add('hidden');
+            // Refresh report metrics in case user clicked to refine in live test
+            const { evaluatedHits, meanHybridErr, meanEyeOnlyErr } = retrainModels();
+            document.getElementById('res-accuracy').textContent = `±${meanHybridErr}% screen`;
+            document.getElementById('res-samples').textContent = `${regressionDataset.length} frames`;
+            document.getElementById('res-eye-only-acc').textContent = `±${meanEyeOnlyErr}% screen`;
+            drawCoverageMap(evaluatedHits);
+            modalComplete.classList.remove('hidden');
+            gameState = 'complete';
+            canvas.style.cursor = 'none';
+        });
+
+        btnToggleModel.addEventListener('click', () => {
+            verifyModelMode = verifyModelMode === 'eye_plus_head' ? 'eye_only' : 'eye_plus_head';
+            btnToggleModel.textContent = verifyModelMode === 'eye_plus_head' ? 'MODE: EYES + HEAD COMP' : 'MODE: EYE-ONLY';
+            predictedGaze.trail = [];
+        });
+
+        btnCopyJson.addEventListener('click', async () => {
+            if (!calibrationResult) return;
+            const payload = JSON.stringify(calibrationResult, null, 2);
+            try {
+                await navigator.clipboard.writeText(payload);
+                const orig = btnCopyJson.textContent;
+                btnCopyJson.textContent = 'COPIED!';
+                setTimeout(() => { btnCopyJson.textContent = orig; }, 1600);
+            } catch {
+                window.prompt('Copy Calibration JSON:', payload);
+            }
+        });
+    </script>
+</body>
+</html>

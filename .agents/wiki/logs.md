@@ -3,6 +3,18 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-04 — Standalone Duck Hunt Eye-Gaze Calibration Screen for THE_PROCTOR
+**Files Added**: `admin/THE_PROCTOR/duck_hunt_calibration.html`.
+**Notes**:
+- Built a standalone, zero-asset HTML5 Canvas + Web Audio + **720p MediaPipe FaceLandmarker (`@mediapipe/tasks-vision@0.10.14`, 478-point iris + ARKit eye-gaze blendshapes)** calibration game (`admin/THE_PROCTOR/duck_hunt_calibration.html`) modeled after classic Duck Hunt.
+- Upgraded to a **9-zone 3×3 calibration wave** combining grass-launched ducks (center, low-left, low-center, low-right) and side-entry swoopers (top-left, top-center, top-right, mid-left, mid-right).
+- **Eye-Tracking Accuracy Fixes**:
+  - Added **z-score feature standardization** before Ridge Regression (raw `irisY` variance is ~150× smaller than `blendY`, so unstandardized ridge regularization previously zeroed out iris weights).
+  - Replaced unstable eyelid-ratio `lidY` with **aspect- & head-roll-corrected iris coordinates** relative to rigid eye corners (`33/133`, `362/263`), paired with MediaPipe eye-gaze blendshapes (`eyeLookUp/Down/In/Out`), head pose compensation (`headYaw`, `headPitch`, `faceScale`), and blink filtering (`eyeBlink > 0.38`).
+  - Switched from noisy pre-shot cursor-chasing samples to **0.42s shocked-duck fixation sampling** (with a pulsing progress ring around the frozen duck) so eyes are locked dead-center on the exact target coordinates.
+  - Added a **One-Euro Filter** for smooth fixation + zero-lag saccade snaps, defaulted Live Test to **HYBRID (EYES + HEAD COMP)** with an `EYE-ONLY` toggle, and added **Click-to-Refine** (stare at any target in Live Test and click it to add a weighted fixation point and retrain in `< 1 ms`).
+- Verified JS syntax and passed `scripts/audit-web-filter-cdn.js` with zero `unpkg.com` / Babel flags.
+
 ## 2026-12-03 — Differentiated Unit 3 Potential Energy Quiz & Reference Graphs in THE_PROCTOR
 **Patterns Followed**: `proctor-assessment-question-bank.md`, `student-app-standards.md`, `classroom-projection-and-high-contrast-theming.md`.
 **Patterns Updated**: `proctor-assessment-question-bank.md`.
