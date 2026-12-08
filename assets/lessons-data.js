@@ -6226,7 +6226,10 @@ const lessonsData = [
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "A 500 kg roller coaster car starts from rest at the top of a 20 m frictionless hill (g = 10 m/s²). How much gravitational potential energy (PE_g) does it have at the top, and how much kinetic energy (KE) will it have at the valley floor (h = 0 m)?",
+      "promptQuestion": "Use the roller coaster diagram and energy ledger table below. A 500 kg roller coaster car starts from rest at the top of a 20 m frictionless hill (g = 10 m/s²). (1) How much gravitational potential energy (PE_g) does it have at Station A (top)? (2) How much kinetic energy (KE) will it have at Station B (valley floor, h = 0 m)?",
+      "phenomenonType": "image",
+      "phenomenonImageUrl": "https://rrmudry.github.io/assets/images/roller_coaster_energy_bellringer_dec8.svg",
+      "phenomenonDesc": "Roller coaster hill diagram and energy ledger table: 500 kg car starting from rest at Station A (h = 20 m) rolling down a frictionless track to Station B (valley floor, h = 0 m), with g = 10 m/s².",
       "explanation": "At the top, PE_g = 500 kg × 10 m/s² × 20 m = 100,000 J. With zero friction, all 100,000 J transforms into kinetic energy (KE = 100,000 J) at the valley floor!",
       "defaultDuration": 3
     },

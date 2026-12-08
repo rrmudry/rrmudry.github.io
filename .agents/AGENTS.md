@@ -39,6 +39,11 @@ Whenever building or modifying games, physics character simulations, or interact
 - Use the **Sprite Gen Studio** tool available at `https://rrmudry.github.io/Sprite_Gen/`.
 - It supports custom poses, multi-action animation loops (Idle, Walk, Run, Jump, Crawl, Crouch), modular outfits/weapons/palettes, and generates exportable PNG spritesheets, master atlases, GIFs, and Phaser/Godot/Unity/CSS coordinate data.
 
+## 🔔 Mandatory Bell-Ringer Visual Standard (Graphs, Data Tables & Diagrams)
+Every bell-ringer created or updated in `assets/lessons-data.js` MUST include a **graph, data table, or physics diagram** (`phenomenonType: "image"`, `phenomenonImageUrl` pointing to a crisp high-contrast SVG/image in `assets/images/`, and `phenomenonDesc`).
+- **Why**: Reading graphs, data tables, and visual models every day builds CAST science-test data literacy and anchors warm-up discussions visually for whole-class projection.
+- **Standard**: Prefer clean, high-contrast white-background SVGs (`640 × 400` or `640 × 420`) with bold dark labels and zero LaTeX syntax.
+
 ## 🤖 Default AI Concept Chat Persona & System Instructions
 Whenever creating, modifying, configuring, or storing Bell-Ringer activities of type `concept_chat` (AI Messaging / AI Mentor) across `rrmudry.github.io`:
 - **Master Persona Definition**: ALWAYS preserve and use the following standard system instruction persona for the AI mentor. Never alter, summarize, or replace these core rules:
