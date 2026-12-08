@@ -6204,41 +6204,44 @@ const lessonsData = [
     "day": 12,
     "date": "2026-12-08",
     "unit": 3,
-    "title": "Photogate Speed & Kinetic Energy Measurement Lab",
-    "topic": "Measuring Velocity via Photogates (v = d ÷ Δt) & Testing PE → KE",
+    "title": "Roller Coaster Conservation of Energy 3D Lab",
+    "topic": "Energy Transformations (PE<sub>g</sub> ↔ KE), Mechanical Conservation & Track Friction",
     "dok": 3,
     "type": "Lab Activity",
     "semester": 1,
     "isFeatured": true,
-    "summary": "To measure kinetic energy in the lab without guessing, you need accurate speed at the bottom of a ramp. Using a photogate timer and a narrow flag on a rolling cart, v = flag width ÷ blocked time Δt turns raw milliseconds into exact bottom speed and KE = ½ · m · v² to compare against starting height energy PE<sub>g</sub> = m · g · h.",
-    "activity": "Height-to-Speed Photogate Lab: Release a rolling dynamics cart from 4 distinct vertical drop heights h, record 3 photogate transit times Δt per height, calculate mean v and KE<sub>bottom</sub>, plot KE against drop height h (Honors: linearize KE vs. v² to extract slope = ½ · m), and submit your verified 4-height comparison table.",
-    "essentialQuestion": "How closely does the kinetic energy measured by a photogate at the bottom of a ramp match the gravitational potential energy at release?",
+    "summary": "After seeing how kinetic energy scales with v², how do roller coasters trade height for speed without an engine? Riding a 3D theme-park coaster across 4 track stations (A–D), students watch gravitational potential energy (PE<sub>g</sub>) and kinetic energy (KE) transform in real time, log a 4-station Energy Ledger, test Target Hill clearance with track friction OFF vs. ON (tracking thermal heat E<sub>thermal</sub>), verify why doubled mass doubles KE but keeps speed identical, and finish a 5-question Mastery Check.",
+    "activity": "Roller Coaster Energy 3D Lab (Unit 3 Day 12): (1) Observe the 3D ride and live PE<sub>g</sub> / KE / Total Energy bars. (2) Build the 4-Station Energy Ledger (Stations A–D, verifying PE<sub>g</sub> + KE = E<sub>total</sub>, g = 10 m/s²). (3) Hills & Friction Challenge: find the minimum Start Hill height without friction, then turn Friction ON to measure thermal heat losses. (4) Mass & Speed Test: compare empty vs. 2× loaded trains. (5) 5-Question Mastery Check (10 pts total).",
+    "essentialQuestion": "How do gravitational potential energy, kinetic energy, and thermal energy trade off along a roller coaster track while total energy stays conserved?",
     "standards": [
       "HS-PS3-1",
       "HS-PS3-2"
     ],
     "wicor": {
-      "Writing": "Explaining small gaps between release PE<sub>g</sub> and bottom KE via rolling/track friction work.",
-      "Inquiry": "Testing four ramp elevations to establish an empirical relationship between height and kinetic energy.",
-      "Collaboration": "Teams coordinate release markers, photogate resets, and trial averaging.",
-      "Organization": "Logging Height (m), Flag Width (m), Δt (s), v (m/s), PE<sub>g</sub> (J), and KE (J) systematically.",
-      "Reading": "Comparing linear KE vs. h plots against curved KE vs. v plots."
+      "Writing": "Explaining why friction forces coasters to start higher than Target Hill D and why mass cancels out of bottom speed.",
+      "Inquiry": "Testing start hill heights with Friction OFF vs. ON and comparing Empty vs. Full 2× mass coaster drops.",
+      "Collaboration": "Partners compare station ledger Joules and predict Target Hill clearance before launching the 3D ride.",
+      "Organization": "Logging Station A–D height, PE<sub>g</sub>, KE, and E<sub>total</sub> in a 4-station ledger table.",
+      "Reading": "Interpreting live 3D telemetry HUDs and dynamic PE<sub>g</sub>/KE/Heat/Total energy bar charts."
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "A 0.50 kg cart carries a 0.05 m flag that blocks a photogate beam for 0.025 s. What is the cart's speed, and how much kinetic energy does it have?",
-      "explanation": "Speed v = 0.05 m ÷ 0.025 s = 2.0 m/s. Kinetic energy KE = ½ · (0.50 kg) · (2.0 m/s)² = 1.0 J.",
+      "promptQuestion": "A 500 kg roller coaster car starts from rest at the top of a 20 m frictionless hill (g = 10 m/s²). How much gravitational potential energy (PE_g) does it have at the top, and how much kinetic energy (KE) will it have at the valley floor (h = 0 m)?",
+      "explanation": "At the top, PE_g = 500 kg × 10 m/s² × 20 m = 100,000 J. With zero friction, all 100,000 J transforms into kinetic energy (KE = 100,000 J) at the valley floor!",
       "defaultDuration": 3
     },
-    "links": {},
+    "links": {
+      "Roller Coaster Energy 3D Lab (Classroom assignment)": "Unit_3/coaster_energy_studio/index.html"
+    },
     "assignments": [
       {
-        "title": "Height-to-Speed Photogate KE Lab",
-        "typeLabel": "Photogate Lab",
-        "submission": "4 Drop Heights (3 Trials Each) + KE Graph",
-        "actionLabel": "Planned Activity",
-        "description": "Use photogates to measure cart speed from 4 release heights and compare bottom KE against release PE<sub>g</sub>.",
-        "status": "planned"
+        "title": "Roller Coaster Energy 3D Lab (Unit 3 Day 12)",
+        "url": "Unit_3/coaster_energy_studio/index.html",
+        "typeLabel": "Interactive 3D Lab",
+        "submission": "Guided 3D Lab (6 pts) + Mastery Check (4 pts) = 10 pts",
+        "actionLabel": "Launch 3D Coaster Lab",
+        "description": "Ride the 3D coaster across 4 stations, balance PE<sub>g</sub> + KE = E<sub>total</sub>, test friction heat losses, compare empty vs. loaded trains, and complete the Mastery Check.",
+        "status": "active"
       }
     ],
     "resources": []

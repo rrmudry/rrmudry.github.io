@@ -2054,3 +2054,9 @@ Append-only log tracking pattern changes across recent sessions.
 - **Updated `.agents/wiki/patterns/bell-ringer-config.md`**: Added the **Graph-First & Data-Analysis Bell-Ringer Standard** (standing policy requiring clean `640×420` high-contrast SVG graphs/data tables + quantitative data-interpretation questions on Week 3 and all future Bell-Ringers).
 - **Created 5 Week 3 Bell-Ringer SVG Graphs** (`assets/images/u3_d11_ke_vs_speed_bellringer.svg` through `u3_d15_ideal_vs_actual_pe_bellringer.svg`).
 - **Built `Unit_3/jumpeez_lab/`** (`unit3_day14_jumpeez_lab`), **`admin/jumpeez_lab_monitor.html`**, **`Unit_3/worksheets/Jumpeez_Energy_Lab_Sheet.pdf`**, and **`tests/jumpeezLab.test.js`** (6/6 passing) for Unit 3 Day 14 (Thu, Dec 10).
+
+## 2026-12-07 — Roller Coaster Conservation of Energy 3D Lab (`Unit_3/coaster_energy_studio/`)
+- Created Unit 3 Day 12 3D Three.js roller coaster lab (`unit3_day12_coaster_energy_studio`) replacing the unavailable Photogate Lab to bridge `KE Crash Lab` (Day 11) into the observed `Jumpeez Pop-Up Energy Challenge` (Day 14).
+- Features dynamic dual-rail tubular 3D tracks, truss towers, A/B/C/D glowing station rings, 2-car train with rider POV/park/side cameras, WebGL 2D fallback, live SVG Energy Bar HUD (`PE<sub>g</sub>`, `KE`, `E<sub>thermal</sub>`, `E<sub>total</sub>`), 4-station Energy Ledger, friction stall/rollback physics, empty vs. 2× mass drops, 5-question Mastery Check, PDF certificate, and `admin/coaster_energy_monitor.html`.
+- Inlined `window.NGSS_STANDARDS_DATA` directly in `js/ngss-data.js` to avoid double-injecting `ngss-explorer/standards-data.js` (`const NGSS_STANDARDS_DATA` syntax collision).
+- Updated Unit 3 Day 12 (`2026-12-08`) in `assets/lessons-data.js`, added `patterns/coaster-energy-studio.md`, and verified `tests/coasterEnergyStudio.test.js` (5/5 passing) + headless Chrome across all 3 tiers.

@@ -1,0 +1,234 @@
+// Roller Coaster Energy Lab — shared state, credit, step navigation, wait timers, and task-card helpers.
+(function () {
+  if (typeof document !== 'undefined') document.addEventListener('contextmenu', e => e.preventDefault());
+  const $ = id => document.getElementById(id);
+  const CE = window.CE, Lesson = window.Lesson;
+  const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+  const A = window.CEApp = { $, esc, kinds: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
+  A.ui = { fb: null, draft: '', work: null, hints: 0, label: '' };
+
+  A.newState = () => {
+    const parts = {};
+    Lesson.PARTS.filter(p => p.id !== 'quiz').forEach(p => { parts[p.id] = { i: 0, far: 0, done: false }; });
+    return {
+      v: 1,
+      tier: null,
+      rig: CE.newRig(),
+      current: 'look',
+      parts,
+      pg: {},
+      ledger: { A: null, B: null, C: null, D: null },
+      hills: { startH: null, friction: false, clearedNoFric: false, testedFric: false },
+      massTest: { emptyRun: null, fullRun: null },
+      quiz: { best: 0, attempts: [], cur: null, last: null, lockUntil: 0 },
+      mistakes: {},
+      tries: {},
+      time: {},
+      calcUnavailable: false,
+      bestPoints: 0,
+      savedAt: 0
+    };
+  };
+  A.validState = s => !!(s && s.v === 1 && s.rig && s.parts && s.parts.look && s.quiz && s.pg && typeof s.current === 'string');
+
+  A.scoreState = (st, forTier) => {
+    const tier = forTier || A.tier || st.tier || 'cp';
+    const earned = Math.round(Lesson.earnedPoints(st, tier) * 10) / 10;
+    st.bestPoints = Math.max(st.bestPoints || 0, earned);
+    const req = Lesson.PARTS.filter(p => p.weight > 0);
+    const done = req.filter(p => st.parts[p.id] && st.parts[p.id].done).map(p => p.id);
+    if ((st.quiz.attempts || []).length) done.push('quiz');
+    const last = st.quiz.attempts[st.quiz.attempts.length - 1];
+    const tries = Object.values(st.tries || {});
+    return {
+      points: st.bestPoints,
+      percentage: Math.round(st.bestPoints * 10),
+      progress: Object.fromEntries(req.map(p => [p.id, Math.round(Lesson.partProgress(st, p.id, tier) * 100)])),
+      done,
+      required: req.length + 1,
+      quizBest: st.quiz.best || 0,
+      quizHistory: st.quiz.attempts.map(a => a.pct),
+      skills: last ? last.skills : {},
+      mistakes: st.mistakes,
+      calcUnavailable: !!st.calcUnavailable,
+      cert: st.cert || null,
+      questions: tries.length,
+      firstTry: tries.length ? Math.round((100 * tries.filter(t => t.first).length) / tries.length) : null,
+      minutes: Math.round(Object.values(st.time || {}).reduce((s, v) => s + v, 0) / 60)
+    };
+  };
+
+  A.save = immediate => {
+    A.scoreState(A.state);
+    if (A.cloud) A.cloud.queueSave(immediate);
+    if (A.updateScoreChip) A.updateScoreChip();
+  };
+
+  A.recordMistake = id => { if (id && id !== 'blank') A.state.mistakes[id] = (A.state.mistakes[id] || 0) + 1; };
+  A.recordTry = (key, ok) => { const t = A.state.tries[key] || (A.state.tries[key] = { n: 0, first: !!ok }); t.n++; };
+
+  A.fast = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
+  A.wait = secs => Date.now() + secs * (A.fast ? 50 : 1000);
+  A.left = until => { const ms = (until || 0) - Date.now(); return ms > 0 && ms < 120000 ? Math.ceil(ms / 1000) : 0; };
+  A.btn = (id, label, cls = 'btn-primary', until = 0, attrs = '') => {
+    const left = A.left(until);
+    return `<button type="button" class="${cls}" id="${id}" ${attrs} ${left ? `disabled data-until="${until}" data-label="${esc(label)}"` : ''}>${label}${left ? ` (${left})` : ''}</button>`;
+  };
+  if (typeof setInterval !== 'undefined' && typeof document !== 'undefined') {
+    setInterval(() => document.querySelectorAll('[data-until]').forEach(b => {
+      const left = A.left(Number(b.dataset.until));
+      if (left) { b.textContent = `${b.dataset.label} (${left})`; return; }
+      b.disabled = false; b.textContent = b.dataset.label; b.removeAttribute('data-until');
+    }), 250);
+
+    let lastTick = Date.now(), lastInput = Date.now();
+    ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastInput = Date.now(); }, true));
+    setInterval(() => {
+      const now = Date.now(), gap = Math.min(30, (now - lastTick) / 1000);
+      lastTick = now;
+      if (!A.state || document.hidden || now - lastInput > 120000) return;
+      const key = A.state.current === 'quiz' ? 'quiz' : (A.page() ? A.page().id : null);
+      if (key) A.state.time[key] = Math.round(((A.state.time[key] || 0) + gap) * 10) / 10;
+    }, 5000);
+  }
+
+  // ---------- Navigation ----------
+  A.part = () => A.state.parts[A.state.current];
+  A.pages = () => Lesson.pages(A.state.current, A.tier);
+  A.page = () => (A.state.current === 'quiz' || !A.part() || A.part().i >= A.pages().length ? null : A.pages()[A.part().i]);
+  A.d = id => { const k = id || A.page().id; return A.state.pg[k] || (A.state.pg[k] = {}); };
+  A.kind = () => { const pg = A.page(); return pg ? A.kinds[pg.kind] : null; };
+  A.partName = id => Lesson.PARTS.find(p => p.id === id).name;
+
+  const unlockedAll = () => A.profile && (A.profile.teacher || A.profile.preview);
+  A.isUnlocked = id => {
+    if (unlockedAll()) return true;
+    const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
+    return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
+  };
+
+  A.fillSampleData = () => {
+    if (!unlockedAll()) return;
+    const st = A.state, r = st.rig, tier = A.tier;
+    ['A', 'B', 'C', 'D'].forEach(k => {
+      const e = CE.energyAt(CE.STATION_U[k], { m: r.m, hA: r.hA, hC: r.hC, hD: r.hD });
+      st.ledger[k] = { h: e.h, pe: e.pe, ke: e.ke, eTotal: e.eTotal, v: e.v };
+      A.d(`e_${k}`).ok = true;
+    });
+    st.parts.look.done = true; st.parts.look.far = Lesson.pages('look', tier).length;
+    st.parts.ledger.done = true; st.parts.ledger.far = Lesson.pages('ledger', tier).length;
+    st.hills.clearedNoFric = true; st.hills.testedFric = true;
+    st.hills.startH = r.targetHillD + r.fricDrop;
+    st.parts.hills.done = true; st.parts.hills.far = Lesson.pages('hills', tier).length;
+    A.save(); A.render();
+  };
+
+  A.fresh = () => {
+    A.ui = { fb: null, draft: '', work: null, hints: A.tier === 'conceptual' ? 1 : 0, label: '' };
+    A.rec = {};
+    if (A.clearCalc) A.clearCalc();
+  };
+  A.enter = () => {
+    A.fresh();
+    if (window.Coaster3D) window.Coaster3D.stop();
+    const pg = A.page(), k = A.kind();
+    if (pg && k && k.enter) k.enter(pg, A.d());
+    if (A.quizEnter) A.quizEnter();
+  };
+  A.goTo = i => { const p = A.part(); p.far = Math.max(p.far || 0, i); p.i = i; A.enter(); A.save(); A.render(); };
+  A.advance = () => {
+    const p = A.part(), n = A.pages().length;
+    if (p.i + 1 < n) return A.goTo(p.i + 1);
+    p.far = n; p.i = n; p.done = true;
+    A.fresh(); A.save(true); A.render();
+  };
+  const previousPart = () => { const list = Lesson.PARTS, idx = list.findIndex(x => x.id === A.state.current); return idx > 0 ? list[idx - 1].id : null; };
+  A.canBack = () => !(A.ui.fb && A.ui.fb.bad) && (!!previousPart() || (A.part() && A.part().i > 0));
+  A.goBack = () => {
+    if (A.state.current === 'quiz') return A.quizBack();
+    const p = A.part();
+    if (p.i === 0) return A.openPart(previousPart());
+    p.i = Math.min(p.i, A.pages().length) - 1;
+    A.enter(); A.save(); A.render();
+  };
+  A.openPart = id => {
+    if (!id || !A.isUnlocked(id)) return;
+    A.state.current = id;
+    A.enter(); A.save(); A.render();
+  };
+
+  const READ = '<button type="button" class="btn-read" id="btnRead" title="Read this page out loud">🔊 Read to me</button>';
+  A.top = label => {
+    const canJump = unlockedAll() && A.state.current !== 'quiz' && A.pages().length > 1;
+    const stepSelect = canJump ? `<select id="stepJump" class="step-jump" aria-label="Teacher: jump to step">${A.pages().map((pg, idx) => `<option value="${idx}" ${idx === A.part().i ? 'selected' : ''}>Step ${idx + 1}: ${esc(pg.title)}</option>`).join('')}</select>` : '';
+    return `<div class="task-top"><span class="task-count">${label}</span><div class="task-top-tools">${stepSelect}${READ}</div></div>`;
+  };
+  A.header = () => A.top(`${A.partName(A.state.current)} · Step ${A.part().i + 1} of ${A.pages().length}`);
+  A.backBtn = () => (A.canBack() ? '<button type="button" class="btn-secondary" id="btnBack">◀ Back</button>' : '');
+  A.nextBtn = (label = 'Next ▶') => `<button type="button" class="btn-primary" id="btnNext">${label}</button>`;
+  A.actions = (...buttons) => `<div class="task-actions">${A.backBtn()}${buttons.join('')}</div>`;
+  A.title = t => `<h2 class="task-title" id="readable">${t}</h2>`;
+
+  A.note = (cls, html) => `<div class="feedback ${cls}" role="status">${html}</div>`;
+  A.okNote = msg => A.note('fb-ok', `<strong>✓ Correct!</strong> ${msg || ''}`);
+  A.fbHTML = () => {
+    const fb = A.ui.fb;
+    if (!fb) return '';
+    if (fb.retry) return A.note('fb-retry', fb.msg);
+    return A.note(fb.ok ? 'fb-ok' : 'fb-bad', `<strong>${fb.ok ? '✓ Correct!' : '✗ Not yet.'}</strong> ${fb.msg || ''}`);
+  };
+  A.hintsHTML = hints => {
+    if (!hints || !hints.length) return '';
+    const open = A.ui.hints, shown = hints.slice(0, open).map(h => `<div class="hint">💡 ${h}</div>`).join('');
+    const more = open < hints.length ? `<button type="button" class="btn-hint" id="btnHint">${open ? 'Another hint' : 'Show a hint'}</button>` : '';
+    return `<div class="hints">${shown}${more}</div>`;
+  };
+  A.answerBox = (q, disabled, value) => {
+    const useCalc = q.calc && window.Desmos;
+    if (q.calc && !window.Desmos) A.state.calcUnavailable = true;
+    return `<label class="ans-row"><span class="ans-sym">${q.sym} =</span>
+      <input id="answer" type="text" inputmode="decimal" autocomplete="off" value="${esc(value)}"
+        placeholder="${useCalc ? 'type or use calc' : ''}" ${disabled ? 'disabled' : ''}
+        aria-label="${q.sym.replace(/<[^>]+>/g, '').replace(/_/g, ' ')}">
+      <span class="ans-unit">${q.unit}</span></label>`;
+  };
+  A.qHTML = (q, s, o = {}) => {
+    const done = !!s.ok, bad = !done && !!s.bad;
+    const button = done ? (o.next || A.nextBtn()) : bad ? A.btn('btnNew', 'Try again ▶', 'btn-primary', s.until) : A.btn('btnCheck', 'Check', 'btn-primary', s.until);
+    return `${A.title(o.title || q.ask)}
+      ${q.formula ? `<p class="formula-box"><span class="formula">${q.formula}</span></p>` : ''}
+      ${A.answerBox(q, done || bad, done ? CE.fmt(s.val, q.digits ?? 1) : A.ui.draft)}
+      ${done ? A.okNote(s.msg) : bad ? A.note('fb-bad', `<strong>✗ Not yet.</strong> ${s.bad}`) : A.fbHTML()}
+      ${A.actions(button)}${done || bad ? '' : A.hintsHTML(q.hints)}`;
+  };
+  A.checkQ = (q, s, key, o = {}) => {
+    if (s.ok || A.left(s.until)) return;
+    const r = CE.grade(q, A.ui.draft);
+    if (r.mistake === 'blank') { A.ui.fb = { retry: true, msg: r.msg }; return A.renderTask(); }
+    A.recordTry(key, r.ok);
+    if (r.ok) {
+      s.ok = true; s.val = CE.parseNum(A.ui.draft); s.msg = o.okMsg ? o.okMsg(s.val) : r.msg;
+      if (A.ui.work) s.work = A.ui.work;
+      A.ui.fb = null;
+      if (o.onOk) o.onOk(s.val);
+      A.ui.draft = ''; A.ui.work = null;
+      if (A.clearCalc) A.clearCalc();
+    } else {
+      A.recordMistake(r.mistake);
+      s.miss = (s.miss || 0) + 1;
+      if (r.retry) { s.until = A.wait(Math.min(14, 3 + 3 * s.miss)); A.ui.fb = { retry: true, msg: r.msg }; }
+      else { s.until = A.wait(5); s.bad = r.msg; A.ui.fb = { bad: true, msg: r.msg }; }
+      A.ui.draft = ''; A.ui.work = null;
+      if (A.clearCalc) A.clearCalc();
+    }
+    A.save(); A.render();
+  };
+
+  A.readAloud = () => {
+    const el = $('readable');
+    if (!window.speechSynthesis || !el) return;
+    speechSynthesis.cancel();
+    const clean = el.innerText.replace(/m\/s²/g, 'meters per second squared').replace(/\bJ\b/g, 'joules');
+    speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
+  };
+})();
