@@ -10,13 +10,21 @@
 
   const S = {
     host: null, gl: null, flat: null, visible: true, cam: 'park',
-    cfg: { m: 500, hA: 20, hC: 10, hD: 15, friction: false, fricDrop: 6 },
+    cfg: { m: 500, hA: 20, hC: 10, hD: 15, friction: false, fricDrop: 6, loaded: false },
     u: 0.04, speedSign: 1, rolling: false, run: null, raf: 0, last: 0, sparksT: 0
   };
 
   const trackX = u => -26 + u * 52;
-  const trackY = (u, cfg) => 0.9 + CE.trackHeight(u, cfg.hA, cfg.hC, cfg.hD) * 0.72;
+  const trackY = (u, cfg) => 0.9 + CE.trackHeight(u, cfg.hA, cfg.hC, cfg.hD) * 0.52;
   const trackZ = u => Math.sin(u * Math.PI * 2.15) * 4.5;
+
+  function makeState(u, extra) {
+    return Object.assign(
+      CE.energyAt(u, S.cfg),
+      { friction: !!S.cfg.friction, loaded: !!S.cfg.loaded, rolling: S.rolling },
+      extra
+    );
+  }
 
   function stop() {
     S.run = null;
@@ -24,9 +32,9 @@
   }
 
   function configure(nextCfg) {
-    const prevKey = `${S.cfg.hA}|${S.cfg.hC}|${S.cfg.hD}`;
-    Object.assign(S.cfg, nextCfg);
-    const nextKey = `${S.cfg.hA}|${S.cfg.hC}|${S.cfg.hD}`;
+    const prevKey = `${S.cfg.hA}|${S.cfg.hC}|${S.cfg.hD}|${S.cfg.friction}`;
+    Object.assign(S.cfg, { loaded: false }, nextCfg);
+    const nextKey = `${S.cfg.hA}|${S.cfg.hC}|${S.cfg.hD}|${S.cfg.friction}`;
     if (S.gl && prevKey !== nextKey) S.gl.rebuildTrack();
     drawNow();
   }
@@ -36,7 +44,7 @@
     if (nextCfg) configure(nextCfg);
     S.u = Math.max(0.01, Math.min(0.98, u));
     S.speedSign = 1;
-    const st = CE.energyAt(S.u, S.cfg);
+    const st = makeState(S.u);
     drawNow();
     return st;
   }
@@ -73,7 +81,7 @@
         S.u = R.stallU - 0.008;
         R.phase = 'pause_top';
         R.pauseT = 0;
-        const stallState = Object.assign(CE.energyAt(S.u, S.cfg), { v: 0, stalled: true, rolling: true });
+        const stallState = makeState(S.u, { v: 0, stalled: true, rolling: true });
         R.onFrame && R.onFrame(stallState);
         return;
       }
@@ -81,12 +89,12 @@
         S.u = R.targetEnd;
         S.rolling = false;
         S.run = null;
-        const finalSt = Object.assign(CE.energyAt(S.u, S.cfg), { stalled: false, rolling: false });
+        const finalSt = makeState(S.u, { stalled: false, rolling: false });
         R.onFrame && R.onFrame(finalSt);
         R.onDone && R.onDone(finalSt);
         return;
       }
-      const cur = Object.assign(CE.energyAt(S.u, S.cfg), { stalled: false, rolling: true });
+      const cur = makeState(S.u, { stalled: false, rolling: true });
       R.onFrame && R.onFrame(cur);
     } else if (R.phase === 'pause_top') {
       R.pauseT += dt;
@@ -94,13 +102,13 @@
     } else if (R.phase === 'rollback') {
       S.speedSign = -1;
       S.u -= vVis * dt;
-      const cur = Object.assign(CE.energyAt(Math.max(CE.STATION_U.B, S.u), S.cfg), { stalled: true, rolling: true });
+      const cur = makeState(Math.max(CE.STATION_U.B, S.u), { stalled: true, rolling: true });
       R.onFrame && R.onFrame(cur);
       if (S.u <= CE.STATION_U.B) {
         S.u = CE.STATION_U.B;
         S.rolling = false;
         S.run = null;
-        const doneSt = Object.assign(CE.energyAt(S.u, S.cfg), { v: 0, stalled: true, rolling: false });
+        const doneSt = makeState(S.u, { v: 0, stalled: true, rolling: false });
         R.onFrame && R.onFrame(doneSt);
         R.onDone && R.onDone(doneSt);
       }
@@ -247,8 +255,8 @@
 
       for (let i = 0; i <= 72; i++) {
         const u = i / 72;
-        const p = curve.getPointAt(u);
-        const tan = curve.getTangentAt(u).normalize();
+        const p = curve.getPoint(u);
+        const tan = curve.getTangent(u).normalize();
         const side = new THREE.Vector3().crossVectors(tan, up).normalize();
         leftPts.push(p.clone().addScaledVector(side, 0.55));
         rightPts.push(p.clone().addScaledVector(side, -0.55));
@@ -280,8 +288,8 @@
       // Station rings and height badges A, B, C, D
       const stCols = { A: '#7c3aed', B: '#0284c7', C: '#0f766e', D: '#d97706' };
       Object.entries(CE.STATION_U).forEach(([k, su]) => {
-        const p = curve.getPointAt(su);
-        const tan = curve.getTangentAt(su);
+        const p = curve.getPoint(su);
+        const tan = curve.getTangent(su);
         const ring = new THREE.Mesh(
           new THREE.TorusGeometry(1.45, 0.09, 10, 28),
           new THREE.MeshStandardMaterial({ color: stCols[k], emissive: stCols[k], emissiveIntensity: 0.35 })
@@ -292,12 +300,12 @@
 
         const hVal = k === 'A' ? S.cfg.hA : k === 'B' ? 0 : k === 'C' ? S.cfg.hC : S.cfg.hD;
         const badge = buildLabelSprite(`${k}: ${CE.fmt(hVal, 0)}m`, stCols[k]);
-        badge.position.copy(p).add(new THREE.Vector3(0, 3.0, 0));
+        badge.position.copy(p).add(new THREE.Vector3(0, 2.5, 0));
         trackGroup.add(badge);
       });
     }
 
-    // Glossy 2-car coaster train
+    // Glossy 2-car coaster train (constant physical size; riders fill seats when loaded = true)
     const train = new THREE.Group();
     function makeCar(isLead) {
       const car = new THREE.Group();
@@ -312,11 +320,25 @@
         new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 })
       );
       trim.position.y = 0.28;
-      const seat = new THREE.Mesh(
-        new THREE.BoxGeometry(1.1, 0.45, 0.95),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 })
-      );
-      seat.position.set(-0.2, 0.95, 0);
+
+      // Two open seat rows with cushions + lap bars so empty seats are clearly visible
+      const seatMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+      const lapMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.7, roughness: 0.25 });
+      const seatBackGeo = new THREE.BoxGeometry(0.24, 0.48, 1.02);
+      const cushionGeo = new THREE.BoxGeometry(0.38, 0.14, 1.02);
+      const lapGeo = new THREE.CylinderGeometry(0.04, 0.04, 1.06, 8);
+      lapGeo.rotateX(Math.PI / 2);
+
+      [-0.05, -0.78].forEach(sx => {
+        const back = new THREE.Mesh(seatBackGeo, seatMat);
+        back.position.set(sx, 0.92, 0);
+        const cushion = new THREE.Mesh(cushionGeo, seatMat);
+        cushion.position.set(sx + 0.20, 0.76, 0);
+        const lap = new THREE.Mesh(lapGeo, lapMat);
+        lap.position.set(sx + 0.34, 1.02, 0);
+        car.add(back, cushion, lap);
+      });
+
       const wheelGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.14, 12);
       wheelGeo.rotateX(Math.PI / 2);
       const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 });
@@ -334,7 +356,55 @@
         nose.position.set(1.42, 0.52, 0);
         car.add(nose);
       }
-      car.add(body, trim, seat);
+
+      // 4 stylized cheering riders (2 rows x 2 seats) toggled in Full (loaded) mode
+      const riders = new THREE.Group();
+      const armPivots = [];
+      const shirtCols = isLead ? [0x2563eb, 0x16a34a, 0x9333ea, 0xeab308] : [0x0891b2, 0xdb2777, 0x4f46e5, 0x10b981];
+      const skinCols = [0xfdba74, 0xe0ac69, 0x8d5524, 0xfcd5b5];
+      const hairCols = [0x1e293b, 0x78350f, 0xd97706, 0x0f172a];
+      const torsoGeo = new THREE.CylinderGeometry(0.16, 0.19, 0.52, 10);
+      const headGeo = new THREE.SphereGeometry(0.20, 12, 10);
+      const hairGeo = new THREE.SphereGeometry(0.19, 10, 8);
+      const armGeo = new THREE.CylinderGeometry(0.048, 0.052, 0.46, 8);
+      const seats = [[0.18, -0.30], [0.18, 0.30], [-0.54, -0.30], [-0.54, 0.30]];
+
+      seats.forEach(([rx, rz], idx) => {
+        const shirtMat = new THREE.MeshStandardMaterial({ color: shirtCols[idx % shirtCols.length], roughness: 0.55 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: skinCols[(idx + (isLead ? 0 : 2)) % skinCols.length], roughness: 0.65 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: hairCols[(idx + (isLead ? 1 : 0)) % hairCols.length], roughness: 0.75 });
+
+        const torso = new THREE.Mesh(torsoGeo, shirtMat);
+        torso.position.set(rx, 1.12, rz);
+        torso.castShadow = true;
+
+        const head = new THREE.Mesh(headGeo, skinMat);
+        head.position.set(rx, 1.54, rz);
+        head.castShadow = true;
+
+        const hair = new THREE.Mesh(hairGeo, hairMat);
+        hair.position.set(rx - 0.04, 1.61, rz);
+        hair.scale.set(1.02, 0.85, 1.02);
+
+        riders.add(torso, head, hair);
+
+        [-1, 1].forEach(sideSign => {
+          const pivot = new THREE.Group();
+          pivot.position.set(rx + 0.04, 1.32, rz + sideSign * 0.18);
+          const arm = new THREE.Mesh(armGeo, shirtMat);
+          arm.position.set(0, 0.22, 0);
+          pivot.add(arm);
+          const baseX = sideSign * 0.35;
+          pivot.rotation.set(baseX, 0, -0.18);
+          riders.add(pivot);
+          armPivots.push({ pivot, baseX, phase: idx * 1.3 + (sideSign > 0 ? 0.5 : 0) });
+        });
+      });
+
+      riders.visible = false;
+      car.userData.riders = riders;
+      car.userData.armPivots = armPivots;
+      car.add(body, trim, riders);
       return car;
     }
     const leadCar = makeCar(true);
@@ -360,8 +430,8 @@
     function placeCarOnCurve(obj, uVal) {
       if (!curve) return;
       const u = Math.max(0.005, Math.min(0.995, uVal));
-      const p = curve.getPointAt(u);
-      const tan = curve.getTangentAt(u).normalize();
+      const p = curve.getPoint(u);
+      const tan = curve.getTangent(u).normalize();
       obj.position.copy(p).add(new THREE.Vector3(0, 0.1, 0));
       const m = new THREE.Matrix4();
       const up = new THREE.Vector3(0, 1, 0);
@@ -372,28 +442,60 @@
       return { p, tan, orthoUp };
     }
 
+    function findTrailingU(uLead, targetDist = 2.55) {
+      if (!curve) return Math.max(0.005, uLead - 0.048);
+      const pLead = curve.getPoint(Math.max(0.005, Math.min(0.995, uLead)));
+      let lo = 0.002, hi = Math.max(0.003, uLead);
+      for (let i = 0; i < 10; i++) {
+        const mid = (lo + hi) * 0.5;
+        if (curve.getPoint(mid).distanceTo(pLead) > targetDist) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) * 0.5;
+    }
+
     function syncTheme() {
       const dark = document.documentElement.classList.contains('theme-dark');
       scene.background = new THREE.Color(dark ? 0x0b1324 : 0xdbeafe);
       scene.fog = new THREE.Fog(dark ? 0x0b1324 : 0xdbeafe, 65, 165);
     }
 
-    function resize() {
-      const w = Math.max(100, host.clientWidth || 640);
-      const h = Math.max(100, host.clientHeight || 420);
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+    let lastW = 0, lastH = 0;
+    function resize(redraw = false) {
+      const w = host.clientWidth, h = host.clientHeight;
+      if (!w || !h) return;
+      if (w !== lastW || h !== lastH) {
+        lastW = w;
+        lastH = h;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        if (redraw) draw();
+      }
     }
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize(true)) : null;
     if (ro) ro.observe(host);
+    const onWinResize = () => resize(true);
+    window.addEventListener('resize', onWinResize);
+    const onRestored = () => draw();
+    renderer.domElement.addEventListener('webglcontextrestored', onRestored);
 
     function draw() {
+      resize(false);
       syncTheme();
       const pose = placeCarOnCurve(train, S.u);
-      placeCarOnCurve(trailCar, Math.max(0.005, S.u - 0.048));
-      train.scale.setScalar(S.cfg.m > 750 ? 1.15 : 1.0);
-      trailCar.scale.setScalar(S.cfg.m > 750 ? 1.15 : 1.0);
+      placeCarOnCurve(trailCar, findTrailingU(S.u, 2.55));
+      const hasRiders = !!S.cfg.loaded;
+      leadCar.userData.riders.visible = hasRiders;
+      trailCar.userData.riders.visible = hasRiders;
+      if (hasRiders) {
+        const t = performance.now() * 0.012;
+        [leadCar, trailCar].forEach(c => {
+          c.userData.armPivots.forEach(p => {
+            p.pivot.rotation.x = p.baseX + (S.rolling && !calm ? Math.sin(t + p.phase) * 0.18 : 0);
+          });
+        });
+      }
 
       // Friction sparks
       const showSparks = S.cfg.friction && S.rolling && pose;
@@ -409,24 +511,33 @@
 
       // Cameras
       if (S.cam === 'pov' && pose) {
-        const eye = pose.p.clone().addScaledVector(pose.orthoUp, 1.55).addScaledVector(pose.tan, 0.8);
+        const eye = pose.p.clone().addScaledVector(pose.orthoUp, 1.75).addScaledVector(pose.tan, 0.95);
         const target = eye.clone().addScaledVector(pose.tan, 12).add(new THREE.Vector3(0, -0.5, 0));
         camPos.lerp(eye, 0.35);
         camLook.lerp(target, 0.35);
       } else if (S.cam === 'side') {
-        camPos.set(0, 14, 52);
-        camLook.set(0, 10, 0);
+        camPos.set(0, 17, 58);
+        camLook.set(0, 13.5, 0);
       } else {
-        camPos.set(-10, 23, 47);
-        camLook.set(1, 9, 0);
+        camPos.set(-8, 21, 55);
+        camLook.set(0, 14.0, 0);
       }
       camera.position.copy(camPos);
       camera.lookAt(camLook);
       renderer.render(scene, camera);
     }
 
-    resize();
-    return { draw, rebuildTrack, dispose: () => { if (ro) ro.disconnect(); renderer.dispose(); } };
+    resize(false);
+    return {
+      draw,
+      rebuildTrack,
+      dispose: () => {
+        if (ro) ro.disconnect();
+        window.removeEventListener('resize', onWinResize);
+        renderer.domElement.removeEventListener('webglcontextrestored', onRestored);
+        renderer.dispose();
+      }
+    };
   }
 
   // ---------- 2D Canvas WebGL Fallback ----------
@@ -465,18 +576,40 @@
         ctx.fillText(k, xOf(su) - 4, yOf(su) - 10);
       });
 
+      const cx = xOf(S.u), cy = yOf(S.u);
+      if (S.cfg.loaded) {
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        [-7, 0, 7].forEach((dx, idx) => {
+          const hx = cx + dx, hy = cy - 19;
+          ctx.fillStyle = ['#2563eb', '#16a34a', '#9333ea'][idx];
+          ctx.beginPath(); ctx.arc(hx, hy, 3.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(hx - 4, hy - 5); ctx.lineTo(hx, hy + 2); ctx.lineTo(hx + 4, hy - 5);
+          ctx.stroke();
+        });
+      }
       ctx.fillStyle = '#ef4444';
-      ctx.beginPath(); ctx.arc(xOf(S.u), yOf(S.u) - 8, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(cx - 12, cy - 15, 24, 11);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(cx - 12, cy - 7, 24, 3);
     }
-    return { draw };
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => draw()) : null;
+    if (ro) ro.observe(host);
+    return { draw, dispose: () => { if (ro) ro.disconnect(); } };
   }
 
   function init(host) {
+    if (S.gl && S.gl.dispose) S.gl.dispose();
+    if (S.flat && S.flat.dispose) S.flat.dispose();
+    S.gl = null;
+    S.flat = null;
     S.host = host;
     host.innerHTML = '';
     S.gl = makeGL(host);
     if (!S.gl) S.flat = makeFlat(host);
     drawNow();
+    requestAnimationFrame(() => { if (S.visible) drawNow(); });
     return S.gl ? 'gl' : 'flat';
   }
 
@@ -494,6 +627,6 @@
   window.Coaster3D = {
     get mode() { return S.gl ? 'gl' : 'flat'; },
     init, setVisible, setCam, configure, parkAt, runRide, stop,
-    state: () => Object.assign(CE.energyAt(S.u, S.cfg), { friction: S.cfg.friction, rolling: S.rolling })
+    state: () => makeState(S.u)
   };
 })();

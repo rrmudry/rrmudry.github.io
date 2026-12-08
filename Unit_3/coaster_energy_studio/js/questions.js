@@ -78,12 +78,13 @@
 
     const hDrop5 = pick([20, 45]);
     const v5 = Math.sqrt(2 * 10 * hDrop5);
+    const rad = s => (typeof root.radHTML === 'function' ? root.radHTML(s) : `√(${s})`);
     const q5 = tier === 'honors'
       ? {
         id: 'q_mass_v', skill: 'mass_v', type: 'calc',
         hDrop: hDrop5,
         ask: `A frictionless coaster drops from rest at h = ${hDrop5} m down to the valley floor (h = 0 m, g = 10 m/s²). Because mass cancels in m·g·h = ½·m·v², calculate its speed at the bottom.`,
-        formula: 'v = √(2 × 10 × h)',
+        formula: `v = ${rad('2 × 10 × h')}`,
         sym: 'v', unit: 'm/s', want: v5, abs: 0.3, rel: 0.03, calc: true, needs: { op: true, sqrt: true },
         explain: `v = √(2 × 10 × ${hDrop5}) = √${20 * hDrop5} = ${fmt(v5, 1)} m/s — completely independent of the coaster's mass!`
       }

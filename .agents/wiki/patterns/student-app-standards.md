@@ -1,7 +1,7 @@
 # Student App Standards (How We Build for This Class)
 
 > **Tags**: `standards`, `pedagogy`, `differentiation`, `notation`, `desmos`, `firestore`, `checklist`, `investigation`, `data-table`, `graphing`
-> **Last Updated**: 2026-11-11
+> **Last Updated**: 2026-12-07
 
 The teaching standards every student-facing app, worksheet and lesson follows. These came from the teacher's reviews of real apps. To check a finished app against them, use the "Definition of Done" in `.agent/workflows/create-student-webapp.md`.
 
@@ -15,6 +15,8 @@ This repo is a public website, so keep this page about how we teach. Don't descr
 - **Keep the real term and explain it.** Write "photogate" and define it in place. Don't swap in a friendlier name.
 - **Use "Mr. Mudry"** on certificates and other student-facing materials.
 - **Write for students who are still building reading and math confidence:** short sentences, everyday words and a read-aloud button.
+- **Match answer options to the prompt's grammar:** Never answer a "What will happen?" question with `Yes — ...` / `No — ...` / `Only if ...` options; write parallel, direct outcome statements.
+- **Show mass changes realistically, not by inflating the object:** When comparing empty vs. loaded mass (e.g., roller coaster trains or carts), keep the vehicle the exact same physical size and show added mass with visible riders, passengers, or weights.
 
 ## How math looks
 - **Real subscripts:** F<sub>net</sub>, not F_net. Canvases draw a true lowered subscript. No LaTeX anywhere.
@@ -28,6 +30,8 @@ This repo is a public website, so keep this page about how we teach. Don't descr
 
   Never chain them, like ΔX = v<sub>ox</sub> × t = 20 × 6 = 120 m. Reference: `PR.stack` in `Unit_2/projectile_range_studio/js/physics.js`.
 - **A formula line never wraps.** Keep each number with its unit and the spaces around =, −, +, ×, ÷ non-breaking. Reference: `subHTML` in `Unit_2/projectile_range_studio/js/text.js`.
+- **Real stacked fractions and stretched radical overbars (zero LaTeX):** Never write nested inline radicals like `v = √((2 × KE) ÷ m)`. Render fractions with pure HTML/CSS flexbox (`.frac`, `.frac-num`, `.frac-den`) and radicals with a stretched inline-SVG hook plus `border-top` vinculum (`.rad`, `.rad-sign`, `.rad-body`) using `currentColor` so they scale cleanly in Light, Dark, and Projector modes. Reference: `fracHTML` / `radHTML` in `Unit_3/coaster_energy_studio/js/text.js` and `.rad` / `.frac` in `Unit_3/coaster_energy_studio/css/style.css`.
+- **Show variable cancellation step by step:** Never compress an algebra cancellation onto one line (`m·g·h = ½·m·v² → v = √(2·g·h)`). Stack labeled derivation rows (`PE_g = KE`, `Divide by m` with stacked fractions and red diagonal `.cancel` slashes on both sides, `Solve for v`) so students can immediately see the variable cancel. Reference: `A.kinds.mass_rule` in `Unit_3/coaster_energy_studio/js/app-parts.js` and `.deriv` / `.cancel` in `Unit_3/coaster_energy_studio/css/style.css`.
 
 ## How a lesson moves
 - **One instruction or question on screen at a time.** No long checklists.
@@ -105,3 +109,4 @@ Classes come from `roster/{id}.class_period`:
 - `Unit_2/centripetal_force_lab/`: the model investigation. Read a dial, fill a checked table, plot your own points, predict and test an untested case, with guess-proof picks. Start here for an investigation. *(See `centripetal-force-lab.md`.)*
 - `Unit_2/horizontal_projectile_workbench/`: measure, table and graph tasks.
 - `Unit_2/newtons_second_law_studio/`: guided lessons with force diagrams.
+- `Unit_3/coaster_energy_studio/`: Three.js 3D coaster with 2D fallback, constant-size cars with 3D riders, HTML/CSS stacked fractions under radical bars, and visual variable-cancellation derivations.

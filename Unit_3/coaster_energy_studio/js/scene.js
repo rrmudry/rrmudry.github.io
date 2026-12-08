@@ -15,7 +15,7 @@
   // Crisp see-through SVG HUD layered over the 3D WebGL canvas
   function hudOverlay(st, label = '') {
     const eTot = Math.max(1, st.eTotal || 1);
-    const barH = 112;
+    const barH = 90;
     const hPE = Math.round((st.pe / eTot) * barH);
     const hKE = Math.round((st.ke / eTot) * barH);
     const hTh = Math.round(((st.eThermal || 0) / eTot) * barH);
@@ -26,8 +26,8 @@
     const colBar = (x, h, color, title, val) => `
       <rect x="${x}" y="38" width="42" height="${barH}" rx="4" fill="#e2e8f0" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
       <rect x="${x}" y="${38 + barH - h}" width="42" height="${h}" rx="4" fill="${color}"/>
-      <text x="${x + 21}" y="166" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11.5" font-weight="800" fill="${color}">${title}</text>
-      <text x="${x + 21}" y="180" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11" font-weight="800" fill="#0f172a">${CE.fmt(val / 1000, 1)}kJ</text>`;
+      <text x="${x + 21}" y="143" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11.5" font-weight="800" fill="${color}">${title}</text>
+      <text x="${x + 21}" y="157" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11" font-weight="800" fill="#0f172a">${CE.fmt(val / 1000, 1)}kJ</text>`;
 
     return `<svg viewBox="0 0 760 500" class="scene-svg" aria-hidden="true">
       <!-- Top-left Live Telemetry Panel -->
@@ -39,7 +39,7 @@
       <text x="24" y="105" font-family="Outfit,sans-serif" font-size="13" font-weight="700" fill="#0f766e">Mass m = ${CE.fmtInt(st.m)} kg  |  Friction: ${st.friction ? 'ON' : 'OFF'}</text>
 
       <!-- Top-right Live Energy Bar Chart -->
-      <rect x="492" y="12" width="254" height="176" rx="10" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.8"/>
+      <rect x="492" y="12" width="254" height="152" rx="10" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.8"/>
       <text x="619" y="30" text-anchor="middle" font-family="Outfit,sans-serif" font-size="12.5" font-weight="800" fill="#0f172a">LIVE ENERGY BAR CHART</text>
       ${colBar(506, hPE, '#7c3aed', 'PEg', st.pe)}
       ${colBar(560, hKE, '#0284c7', 'KE', st.ke)}

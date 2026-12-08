@@ -220,19 +220,19 @@ Students transition from forces and kinematics into an energy-accounting framewo
 - **Links:** [Kinetic Energy Crash Lab](ke_crash_lab/index.html)
 
 #### Day 12 — Tue, Dec 8, 2026
-- **Title:** Photogate Speed & Kinetic Energy Measurement Lab
-- **Type:** Lab Activity (Photogate / Digital Timer Data)
+- **Title:** Roller Coaster Conservation of Energy 3D Lab
+- **Type:** Interactive 3D Lab (`Three.js` Studio + Mastery Check)
 - **DOK:** DOK 2–3
 - **Standards:** HS-PS3-1, HS-PS3-2
 - **Essential Question:** EQ3, EQ4
-- **Bell-Ringer:** How can a photogate with flag width `d = 0.05 m` and blocked time `Δt = 0.025 s` tell us the kinetic energy of a `0.50 kg` rolling cart?
-- **Lesson Focus:** Connect experimental velocity measurements (`v = flag width / Δt`) directly to `KE = ½ · m · v²` as a cart rolls down a ramp from measured release heights.
-- **Activity & Completion Requirement:** *Height-to-Speed Photogate Lab* — students drop/release a lab cart from 4 marked vertical elevations (`h`), measure flag transit time, compute `v` and `KE`, and compare `KE_bottom` against starting `PE_g = m · g · h` (`4` trials logged + graph submitted).
+- **Bell-Ringer:** A `500 kg` roller coaster car starts from rest at the top of a `20 m` frictionless hill (`g = 10 m/s²`). How much gravitational potential energy (`PE_g`) does it have at the top, and how much kinetic energy (`KE`) will it have at the valley floor (`h = 0 m`)?
+- **Lesson Focus:** Track how `PE_g` and `KE` transform back and forth along a 3D roller coaster while total mechanical energy `E_total` remains conserved, examine why track friction converts energy into thermal heat (`E_thermal`), and see why doubling train mass doubles `KE` while leaving bottom speed unchanged (`m` cancels out).
+- **Activity & Completion Requirement:** *Roller Coaster Energy Lab (3D)* — students explore the 3D coaster, log all 4 stations (`A`, `B`, `C`, `D`) in the Energy Ledger, test friction vs. frictionless hill clearance, compare empty vs. full (riders) trains, and complete the 5-question Mastery Check (`10 pts`: `6 pts` guided + `4 pts` quiz; ≥ 75% earns completion certificate).
 - **Differentiation:**
-  - *P1–3:* Pre-formatted lab table calculating `v = width / time`; plot `KE` vs. `h` on grid paper and observe 1:1 linear match with `PE_g`.
-  - *P4–6:* Collect raw photogate `Δt` across 4 heights (`3` repeats per height), compute mean `v`, `KE`, and `PE_g`, and plot `KE` vs. `v`.
-  - *P0:* Linearize data by plotting `KE` vs. `v²` to verify slope equals `½ · m` and quantify systematic discrepancy against `PE_g`.
-- **Links:** None yet
+  - *P1–3:* Step-level formula scaffolds (`E_total − PE_g`), pre-opened first hints, and conceptual ratio/trend checks on mass & speed.
+  - *P4–6:* Standard 4-station Energy Ledger (`PE_g = m · g · h`, `KE = E_total − PE_g`), friction heat loss accounting (`E_thermal`), and empty vs. 2× loaded mass investigation.
+  - *P0:* Additional speed derivations solving `KE = ½ · m · v²` for Valley B speed (`v = √(2·KE / m)`) and predicting mid-hill speed (`v_C = √(2·g·(h_A − h_C))`).
+- **Links:** [Roller Coaster Energy Lab](coaster_energy_studio/index.html)
 
 #### Day 13 — Wed, Dec 9, 2026
 - **Title:** The Work–Energy Theorem (`W_net = ΔKE`)
@@ -367,6 +367,6 @@ Students transition from forces and kinematics into an energy-accounting framewo
 | **Ramp & Pulley Work Lab** | Day 3 | `0.50 kg` dynamics cart, adjustable low-friction track/board (`0.50–1.20 m`), `0–10 N` spring scale, meterstick, `0.30 m` stacked shelf support, Chromebooks (`pulley-work/index.html`) |
 | **Staircase Mechanical Power Lab** | Day 5 | Digital stopwatch, meterstick / tape measure, classroom stairwell (`3.0 m`) or `0.40 m` sturdy step-up platform, bathroom scale (`lb` / `kg`) |
 | **Spring Calibration & Slingshot** | Days 7–9 | 2 color-coded coiled springs (`k₁ ≈ 20 N/m`, `k₂ ≈ 50 N/m`), ring stand, hooked masses (`100–500 g`), meterstick, pop-up launcher or spring track bumper |
-| **Photogate Speed & KE Lab** | Day 12 | PASCO/DIY Photogate timer, `0.05 m` cardboard flag mounted on rolling cart, inclined aluminum track, digital balance |
+| **Roller Coaster Energy 3D Lab** | Day 12 | Chromebooks (`coaster_energy_studio/index.html`) |
 | **Braking Skid Distance Lab** | Day 14 | Wooden block with felt base, launch ramp, meterstick, spring scale (to verify friction baseline), masking tape markers |
 | **Foam-Pipe Marble Coaster** | Days 17, 20 | 2 × 6-ft foam pipe insulation halves, glass & steel marbles, digital scale, masking tape, meterstick, target landing cup |

@@ -195,7 +195,20 @@ body.calc-open .task-card { padding-bottom: calc(var(--calc-height) + 1rem); }
 .btn-read { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 0.45rem; padding: 0.08rem 0.45rem; font-size: 0.78rem; font-weight: 600; }
 .task-title { margin: 0; font-size: 1.3rem; line-height: 1.25; font-weight: 800; }
 .task-sub { margin: 0; font-size: 1.02rem; color: var(--text-main); }
-.formula-box { margin: 0; padding: 0.4rem 0.7rem; font-size: 1.15rem; background: var(--bg-subcard); border: 1px solid var(--border-subtle); border-radius: 0.5rem; text-align: center; overflow-x: auto; }
+.formula-box { margin: 0; padding: 0.45rem 0.7rem; font-size: 1.15rem; background: var(--bg-subcard); border: 1px solid var(--border-subtle); border-radius: 0.5rem; text-align: center; overflow-x: auto; }
+.formula { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.22em; font-weight: 800; }
+.rad { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 0.08em; }
+.rad-sign { width: 0.85em; align-self: stretch; flex: none; overflow: visible; }
+.rad-body { display: inline-flex; align-items: center; border-top: 2.2px solid currentColor; padding: 0.14em 0.34em 0.04em 0.12em; margin-left: -1px; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.12; font-size: 0.92em; padding: 0 0.1em; }
+.frac-num { padding: 0 0.24em 0.14em; border-bottom: 2px solid currentColor; }
+.frac-den { padding: 0.12em 0.24em 0; }
+.deriv { display: grid; gap: 0.45rem; text-align: left; }
+.deriv-row { display: grid; grid-template-columns: 7.4rem 1fr; align-items: center; gap: 0.5rem 0.75rem; }
+.deriv-lbl { font-size: 0.78rem; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.03em; }
+.deriv-eq { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.25em; font-weight: 800; font-size: 1.08rem; }
+.cancel { position: relative; display: inline-block; padding: 0 0.16em; color: var(--bad); }
+.cancel::after { content: ''; position: absolute; left: -0.06em; right: -0.06em; top: 52%; height: 2.4px; background: var(--bad); transform: rotate(-28deg); border-radius: 2px; }
 .ans-row { display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; font-weight: 700; white-space: nowrap; }
 .ans-row input { font: inherit; width: 8.5rem; padding: 0.3rem 0.5rem; border: 2px solid var(--accent); border-radius: 0.5rem; color: var(--text-main); background: var(--bg-card); font-variant-numeric: tabular-nums; }
 .ans-row input:disabled { border-color: var(--border-color); background: var(--bg-subcard); }
@@ -453,6 +466,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     .replace(/(\d)\s+(?=(?:m\/s²|m\/s|kg|kJ|J|N|m|s)(?![A-Za-z]))/g, '$1' + NBSP)
     .replace(/\s+([=−+×÷])\s+/g, NBSP + '$1' + NBSP)
   )).join('');
+  window.fracHTML = (num, den) => `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+  window.radHTML = inner => `<span class="rad"><svg class="rad-sign" viewBox="0 0 18 40" preserveAspectRatio="none" aria-hidden="true"><path d="M1 24 L5 21 L9.5 37 L17.5 1.5" fill="none" stroke="currentColor" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rad-body">${inner}</span></span>`;
   window.SUB_RE = SUB_RE;
 })();
 
@@ -1208,12 +1223,13 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
     const hDrop5 = pick([20, 45]);
     const v5 = Math.sqrt(2 * 10 * hDrop5);
+    const rad = s => (typeof root.radHTML === 'function' ? root.radHTML(s) : `√(${s})`);
     const q5 = tier === 'honors'
       ? {
         id: 'q_mass_v', skill: 'mass_v', type: 'calc',
         hDrop: hDrop5,
         ask: `A frictionless coaster drops from rest at h = ${hDrop5} m down to the valley floor (h = 0 m, g = 10 m/s²). Because mass cancels in m·g·h = ½·m·v², calculate its speed at the bottom.`,
-        formula: 'v = √(2 × 10 × h)',
+        formula: `v = ${rad('2 × 10 × h')}`,
         sym: 'v', unit: 'm/s', want: v5, abs: 0.3, rel: 0.03, calc: true, needs: { op: true, sqrt: true },
         explain: `v = √(2 × 10 × ${hDrop5}) = √${20 * hDrop5} = ${fmt(v5, 1)} m/s — completely independent of the coaster's mass!`
       }
@@ -1284,13 +1300,21 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   const S = {
     host: null, gl: null, flat: null, visible: true, cam: 'park',
-    cfg: { m: 500, hA: 20, hC: 10, hD: 15, friction: false, fricDrop: 6 },
+    cfg: { m: 500, hA: 20, hC: 10, hD: 15, friction: false, fricDrop: 6, loaded: false },
     u: 0.04, speedSign: 1, rolling: false, run: null, raf: 0, last: 0, sparksT: 0
   };
 
   const trackX = u => -26 + u * 52;
-  const trackY = (u, cfg) => 0.9 + CE.trackHeight(u, cfg.hA, cfg.hC, cfg.hD) * 0.72;
+  const trackY = (u, cfg) => 0.9 + CE.trackHeight(u, cfg.hA, cfg.hC, cfg.hD) * 0.52;
   const trackZ = u => Math.sin(u * Math.PI * 2.15) * 4.5;
+
+  function makeState(u, extra) {
+    return Object.assign(
+      CE.energyAt(u, S.cfg),
+      { friction: !!S.cfg.friction, loaded: !!S.cfg.loaded, rolling: S.rolling },
+      extra
+    );
+  }
 
   function stop() {
     S.run = null;
@@ -1298,9 +1322,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   }
 
   function configure(nextCfg) {
-    const prevKey = `${S.cfg.hA}|${S.cfg.hC}|${S.cfg.hD}`;
-    Object.assign(S.cfg, nextCfg);
-    const nextKey = `${S.cfg.hA}|${S.cfg.hC}|${S.cfg.hD}`;
+    const prevKey = `${S.cfg.hA}|${S.cfg.hC}|${S.cfg.hD}|${S.cfg.friction}`;
+    Object.assign(S.cfg, { loaded: false }, nextCfg);
+    const nextKey = `${S.cfg.hA}|${S.cfg.hC}|${S.cfg.hD}|${S.cfg.friction}`;
     if (S.gl && prevKey !== nextKey) S.gl.rebuildTrack();
     drawNow();
   }
@@ -1310,7 +1334,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     if (nextCfg) configure(nextCfg);
     S.u = Math.max(0.01, Math.min(0.98, u));
     S.speedSign = 1;
-    const st = CE.energyAt(S.u, S.cfg);
+    const st = makeState(S.u);
     drawNow();
     return st;
   }
@@ -1347,7 +1371,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         S.u = R.stallU - 0.008;
         R.phase = 'pause_top';
         R.pauseT = 0;
-        const stallState = Object.assign(CE.energyAt(S.u, S.cfg), { v: 0, stalled: true, rolling: true });
+        const stallState = makeState(S.u, { v: 0, stalled: true, rolling: true });
         R.onFrame && R.onFrame(stallState);
         return;
       }
@@ -1355,12 +1379,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         S.u = R.targetEnd;
         S.rolling = false;
         S.run = null;
-        const finalSt = Object.assign(CE.energyAt(S.u, S.cfg), { stalled: false, rolling: false });
+        const finalSt = makeState(S.u, { stalled: false, rolling: false });
         R.onFrame && R.onFrame(finalSt);
         R.onDone && R.onDone(finalSt);
         return;
       }
-      const cur = Object.assign(CE.energyAt(S.u, S.cfg), { stalled: false, rolling: true });
+      const cur = makeState(S.u, { stalled: false, rolling: true });
       R.onFrame && R.onFrame(cur);
     } else if (R.phase === 'pause_top') {
       R.pauseT += dt;
@@ -1368,13 +1392,13 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     } else if (R.phase === 'rollback') {
       S.speedSign = -1;
       S.u -= vVis * dt;
-      const cur = Object.assign(CE.energyAt(Math.max(CE.STATION_U.B, S.u), S.cfg), { stalled: true, rolling: true });
+      const cur = makeState(Math.max(CE.STATION_U.B, S.u), { stalled: true, rolling: true });
       R.onFrame && R.onFrame(cur);
       if (S.u <= CE.STATION_U.B) {
         S.u = CE.STATION_U.B;
         S.rolling = false;
         S.run = null;
-        const doneSt = Object.assign(CE.energyAt(S.u, S.cfg), { v: 0, stalled: true, rolling: false });
+        const doneSt = makeState(S.u, { v: 0, stalled: true, rolling: false });
         R.onFrame && R.onFrame(doneSt);
         R.onDone && R.onDone(doneSt);
       }
@@ -1521,8 +1545,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
       for (let i = 0; i <= 72; i++) {
         const u = i / 72;
-        const p = curve.getPointAt(u);
-        const tan = curve.getTangentAt(u).normalize();
+        const p = curve.getPoint(u);
+        const tan = curve.getTangent(u).normalize();
         const side = new THREE.Vector3().crossVectors(tan, up).normalize();
         leftPts.push(p.clone().addScaledVector(side, 0.55));
         rightPts.push(p.clone().addScaledVector(side, -0.55));
@@ -1554,8 +1578,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       // Station rings and height badges A, B, C, D
       const stCols = { A: '#7c3aed', B: '#0284c7', C: '#0f766e', D: '#d97706' };
       Object.entries(CE.STATION_U).forEach(([k, su]) => {
-        const p = curve.getPointAt(su);
-        const tan = curve.getTangentAt(su);
+        const p = curve.getPoint(su);
+        const tan = curve.getTangent(su);
         const ring = new THREE.Mesh(
           new THREE.TorusGeometry(1.45, 0.09, 10, 28),
           new THREE.MeshStandardMaterial({ color: stCols[k], emissive: stCols[k], emissiveIntensity: 0.35 })
@@ -1566,12 +1590,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
         const hVal = k === 'A' ? S.cfg.hA : k === 'B' ? 0 : k === 'C' ? S.cfg.hC : S.cfg.hD;
         const badge = buildLabelSprite(`${k}: ${CE.fmt(hVal, 0)}m`, stCols[k]);
-        badge.position.copy(p).add(new THREE.Vector3(0, 3.0, 0));
+        badge.position.copy(p).add(new THREE.Vector3(0, 2.5, 0));
         trackGroup.add(badge);
       });
     }
 
-    // Glossy 2-car coaster train
+    // Glossy 2-car coaster train (constant physical size; riders fill seats when loaded = true)
     const train = new THREE.Group();
     function makeCar(isLead) {
       const car = new THREE.Group();
@@ -1586,11 +1610,25 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 })
       );
       trim.position.y = 0.28;
-      const seat = new THREE.Mesh(
-        new THREE.BoxGeometry(1.1, 0.45, 0.95),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 })
-      );
-      seat.position.set(-0.2, 0.95, 0);
+
+      // Two open seat rows with cushions + lap bars so empty seats are clearly visible
+      const seatMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+      const lapMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.7, roughness: 0.25 });
+      const seatBackGeo = new THREE.BoxGeometry(0.24, 0.48, 1.02);
+      const cushionGeo = new THREE.BoxGeometry(0.38, 0.14, 1.02);
+      const lapGeo = new THREE.CylinderGeometry(0.04, 0.04, 1.06, 8);
+      lapGeo.rotateX(Math.PI / 2);
+
+      [-0.05, -0.78].forEach(sx => {
+        const back = new THREE.Mesh(seatBackGeo, seatMat);
+        back.position.set(sx, 0.92, 0);
+        const cushion = new THREE.Mesh(cushionGeo, seatMat);
+        cushion.position.set(sx + 0.20, 0.76, 0);
+        const lap = new THREE.Mesh(lapGeo, lapMat);
+        lap.position.set(sx + 0.34, 1.02, 0);
+        car.add(back, cushion, lap);
+      });
+
       const wheelGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.14, 12);
       wheelGeo.rotateX(Math.PI / 2);
       const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 });
@@ -1608,7 +1646,55 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         nose.position.set(1.42, 0.52, 0);
         car.add(nose);
       }
-      car.add(body, trim, seat);
+
+      // 4 stylized cheering riders (2 rows x 2 seats) toggled in Full (loaded) mode
+      const riders = new THREE.Group();
+      const armPivots = [];
+      const shirtCols = isLead ? [0x2563eb, 0x16a34a, 0x9333ea, 0xeab308] : [0x0891b2, 0xdb2777, 0x4f46e5, 0x10b981];
+      const skinCols = [0xfdba74, 0xe0ac69, 0x8d5524, 0xfcd5b5];
+      const hairCols = [0x1e293b, 0x78350f, 0xd97706, 0x0f172a];
+      const torsoGeo = new THREE.CylinderGeometry(0.16, 0.19, 0.52, 10);
+      const headGeo = new THREE.SphereGeometry(0.20, 12, 10);
+      const hairGeo = new THREE.SphereGeometry(0.19, 10, 8);
+      const armGeo = new THREE.CylinderGeometry(0.048, 0.052, 0.46, 8);
+      const seats = [[0.18, -0.30], [0.18, 0.30], [-0.54, -0.30], [-0.54, 0.30]];
+
+      seats.forEach(([rx, rz], idx) => {
+        const shirtMat = new THREE.MeshStandardMaterial({ color: shirtCols[idx % shirtCols.length], roughness: 0.55 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: skinCols[(idx + (isLead ? 0 : 2)) % skinCols.length], roughness: 0.65 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: hairCols[(idx + (isLead ? 1 : 0)) % hairCols.length], roughness: 0.75 });
+
+        const torso = new THREE.Mesh(torsoGeo, shirtMat);
+        torso.position.set(rx, 1.12, rz);
+        torso.castShadow = true;
+
+        const head = new THREE.Mesh(headGeo, skinMat);
+        head.position.set(rx, 1.54, rz);
+        head.castShadow = true;
+
+        const hair = new THREE.Mesh(hairGeo, hairMat);
+        hair.position.set(rx - 0.04, 1.61, rz);
+        hair.scale.set(1.02, 0.85, 1.02);
+
+        riders.add(torso, head, hair);
+
+        [-1, 1].forEach(sideSign => {
+          const pivot = new THREE.Group();
+          pivot.position.set(rx + 0.04, 1.32, rz + sideSign * 0.18);
+          const arm = new THREE.Mesh(armGeo, shirtMat);
+          arm.position.set(0, 0.22, 0);
+          pivot.add(arm);
+          const baseX = sideSign * 0.35;
+          pivot.rotation.set(baseX, 0, -0.18);
+          riders.add(pivot);
+          armPivots.push({ pivot, baseX, phase: idx * 1.3 + (sideSign > 0 ? 0.5 : 0) });
+        });
+      });
+
+      riders.visible = false;
+      car.userData.riders = riders;
+      car.userData.armPivots = armPivots;
+      car.add(body, trim, riders);
       return car;
     }
     const leadCar = makeCar(true);
@@ -1634,8 +1720,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     function placeCarOnCurve(obj, uVal) {
       if (!curve) return;
       const u = Math.max(0.005, Math.min(0.995, uVal));
-      const p = curve.getPointAt(u);
-      const tan = curve.getTangentAt(u).normalize();
+      const p = curve.getPoint(u);
+      const tan = curve.getTangent(u).normalize();
       obj.position.copy(p).add(new THREE.Vector3(0, 0.1, 0));
       const m = new THREE.Matrix4();
       const up = new THREE.Vector3(0, 1, 0);
@@ -1646,28 +1732,60 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       return { p, tan, orthoUp };
     }
 
+    function findTrailingU(uLead, targetDist = 2.55) {
+      if (!curve) return Math.max(0.005, uLead - 0.048);
+      const pLead = curve.getPoint(Math.max(0.005, Math.min(0.995, uLead)));
+      let lo = 0.002, hi = Math.max(0.003, uLead);
+      for (let i = 0; i < 10; i++) {
+        const mid = (lo + hi) * 0.5;
+        if (curve.getPoint(mid).distanceTo(pLead) > targetDist) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) * 0.5;
+    }
+
     function syncTheme() {
       const dark = document.documentElement.classList.contains('theme-dark');
       scene.background = new THREE.Color(dark ? 0x0b1324 : 0xdbeafe);
       scene.fog = new THREE.Fog(dark ? 0x0b1324 : 0xdbeafe, 65, 165);
     }
 
-    function resize() {
-      const w = Math.max(100, host.clientWidth || 640);
-      const h = Math.max(100, host.clientHeight || 420);
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+    let lastW = 0, lastH = 0;
+    function resize(redraw = false) {
+      const w = host.clientWidth, h = host.clientHeight;
+      if (!w || !h) return;
+      if (w !== lastW || h !== lastH) {
+        lastW = w;
+        lastH = h;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        if (redraw) draw();
+      }
     }
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize(true)) : null;
     if (ro) ro.observe(host);
+    const onWinResize = () => resize(true);
+    window.addEventListener('resize', onWinResize);
+    const onRestored = () => draw();
+    renderer.domElement.addEventListener('webglcontextrestored', onRestored);
 
     function draw() {
+      resize(false);
       syncTheme();
       const pose = placeCarOnCurve(train, S.u);
-      placeCarOnCurve(trailCar, Math.max(0.005, S.u - 0.048));
-      train.scale.setScalar(S.cfg.m > 750 ? 1.15 : 1.0);
-      trailCar.scale.setScalar(S.cfg.m > 750 ? 1.15 : 1.0);
+      placeCarOnCurve(trailCar, findTrailingU(S.u, 2.55));
+      const hasRiders = !!S.cfg.loaded;
+      leadCar.userData.riders.visible = hasRiders;
+      trailCar.userData.riders.visible = hasRiders;
+      if (hasRiders) {
+        const t = performance.now() * 0.012;
+        [leadCar, trailCar].forEach(c => {
+          c.userData.armPivots.forEach(p => {
+            p.pivot.rotation.x = p.baseX + (S.rolling && !calm ? Math.sin(t + p.phase) * 0.18 : 0);
+          });
+        });
+      }
 
       // Friction sparks
       const showSparks = S.cfg.friction && S.rolling && pose;
@@ -1683,24 +1801,33 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
       // Cameras
       if (S.cam === 'pov' && pose) {
-        const eye = pose.p.clone().addScaledVector(pose.orthoUp, 1.55).addScaledVector(pose.tan, 0.8);
+        const eye = pose.p.clone().addScaledVector(pose.orthoUp, 1.75).addScaledVector(pose.tan, 0.95);
         const target = eye.clone().addScaledVector(pose.tan, 12).add(new THREE.Vector3(0, -0.5, 0));
         camPos.lerp(eye, 0.35);
         camLook.lerp(target, 0.35);
       } else if (S.cam === 'side') {
-        camPos.set(0, 14, 52);
-        camLook.set(0, 10, 0);
+        camPos.set(0, 17, 58);
+        camLook.set(0, 13.5, 0);
       } else {
-        camPos.set(-10, 23, 47);
-        camLook.set(1, 9, 0);
+        camPos.set(-8, 21, 55);
+        camLook.set(0, 14.0, 0);
       }
       camera.position.copy(camPos);
       camera.lookAt(camLook);
       renderer.render(scene, camera);
     }
 
-    resize();
-    return { draw, rebuildTrack, dispose: () => { if (ro) ro.disconnect(); renderer.dispose(); } };
+    resize(false);
+    return {
+      draw,
+      rebuildTrack,
+      dispose: () => {
+        if (ro) ro.disconnect();
+        window.removeEventListener('resize', onWinResize);
+        renderer.domElement.removeEventListener('webglcontextrestored', onRestored);
+        renderer.dispose();
+      }
+    };
   }
 
   // ---------- 2D Canvas WebGL Fallback ----------
@@ -1739,18 +1866,40 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         ctx.fillText(k, xOf(su) - 4, yOf(su) - 10);
       });
 
+      const cx = xOf(S.u), cy = yOf(S.u);
+      if (S.cfg.loaded) {
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        [-7, 0, 7].forEach((dx, idx) => {
+          const hx = cx + dx, hy = cy - 19;
+          ctx.fillStyle = ['#2563eb', '#16a34a', '#9333ea'][idx];
+          ctx.beginPath(); ctx.arc(hx, hy, 3.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(hx - 4, hy - 5); ctx.lineTo(hx, hy + 2); ctx.lineTo(hx + 4, hy - 5);
+          ctx.stroke();
+        });
+      }
       ctx.fillStyle = '#ef4444';
-      ctx.beginPath(); ctx.arc(xOf(S.u), yOf(S.u) - 8, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(cx - 12, cy - 15, 24, 11);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(cx - 12, cy - 7, 24, 3);
     }
-    return { draw };
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => draw()) : null;
+    if (ro) ro.observe(host);
+    return { draw, dispose: () => { if (ro) ro.disconnect(); } };
   }
 
   function init(host) {
+    if (S.gl && S.gl.dispose) S.gl.dispose();
+    if (S.flat && S.flat.dispose) S.flat.dispose();
+    S.gl = null;
+    S.flat = null;
     S.host = host;
     host.innerHTML = '';
     S.gl = makeGL(host);
     if (!S.gl) S.flat = makeFlat(host);
     drawNow();
+    requestAnimationFrame(() => { if (S.visible) drawNow(); });
     return S.gl ? 'gl' : 'flat';
   }
 
@@ -1768,7 +1917,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   window.Coaster3D = {
     get mode() { return S.gl ? 'gl' : 'flat'; },
     init, setVisible, setCam, configure, parkAt, runRide, stop,
-    state: () => Object.assign(CE.energyAt(S.u, S.cfg), { friction: S.cfg.friction, rolling: S.rolling })
+    state: () => makeState(S.u)
   };
 })();
 
@@ -1790,7 +1939,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   // Crisp see-through SVG HUD layered over the 3D WebGL canvas
   function hudOverlay(st, label = '') {
     const eTot = Math.max(1, st.eTotal || 1);
-    const barH = 112;
+    const barH = 90;
     const hPE = Math.round((st.pe / eTot) * barH);
     const hKE = Math.round((st.ke / eTot) * barH);
     const hTh = Math.round(((st.eThermal || 0) / eTot) * barH);
@@ -1801,8 +1950,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const colBar = (x, h, color, title, val) => `
       <rect x="${x}" y="38" width="42" height="${barH}" rx="4" fill="#e2e8f0" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
       <rect x="${x}" y="${38 + barH - h}" width="42" height="${h}" rx="4" fill="${color}"/>
-      <text x="${x + 21}" y="166" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11.5" font-weight="800" fill="${color}">${title}</text>
-      <text x="${x + 21}" y="180" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11" font-weight="800" fill="#0f172a">${CE.fmt(val / 1000, 1)}kJ</text>`;
+      <text x="${x + 21}" y="143" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11.5" font-weight="800" fill="${color}">${title}</text>
+      <text x="${x + 21}" y="157" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11" font-weight="800" fill="#0f172a">${CE.fmt(val / 1000, 1)}kJ</text>`;
 
     return `<svg viewBox="0 0 760 500" class="scene-svg" aria-hidden="true">
       <!-- Top-left Live Telemetry Panel -->
@@ -1814,7 +1963,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       <text x="24" y="105" font-family="Outfit,sans-serif" font-size="13" font-weight="700" fill="#0f766e">Mass m = ${CE.fmtInt(st.m)} kg  |  Friction: ${st.friction ? 'ON' : 'OFF'}</text>
 
       <!-- Top-right Live Energy Bar Chart -->
-      <rect x="492" y="12" width="254" height="176" rx="10" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.8"/>
+      <rect x="492" y="12" width="254" height="152" rx="10" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.8"/>
       <text x="619" y="30" text-anchor="middle" font-family="Outfit,sans-serif" font-size="12.5" font-weight="800" fill="#0f172a">LIVE ENERGY BAR CHART</text>
       ${colBar(506, hPE, '#7c3aed', 'PEg', st.pe)}
       ${colBar(560, hKE, '#0284c7', 'KE', st.ke)}
@@ -2500,9 +2649,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const r = A.state.rig;
       const picked = d.pick;
       const opts = [
-        { id: 'clear', label: `Yes — speed gained in the valley carries it over the ${r.hA + 6} m hill.` },
-        { id: 'stall', label: `No — without an engine it can only climb back up to ${r.hA} m, then rolls backward.` },
-        { id: 'mass',  label: `Only if we put heavier passengers in the coaster.` }
+        { id: 'clear', label: `Speed gained in the valley carries the coaster over the ${r.hA + 6} m hill.` },
+        { id: 'stall', label: `The coaster climbs back up to ${r.hA} m, stops, and rolls backward.` },
+        { id: 'mass',  label: `The coaster only clears the ${r.hA + 6} m hill if we load heavier riders into the cars.` }
       ];
       return `${A.title('Predict before you test (ungraded)')}
         <p class="task-sub">Look at the 3D track: Start Hill A is <strong>${r.hA} m</strong> tall, and Finish Hill D is taller (<strong>${r.hA + 6} m</strong>). With no engine, what will happen?</p>
@@ -2609,9 +2758,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const r = A.state.rig, atB = CE.energyAt(CE.STATION_U.B, baseCfg());
       const q = {
         ask: `From your Energy Ledger, Valley B has KE = ${CE.fmtInt(atB.ke)} J and m = ${r.m} kg. Solve KE = ½ · m · v² to verify the coaster's bottom speed (m/s).`,
-        formula: 'v = √((2 × KE) ÷ m)',
+        formula: 'v = ' + window.radHTML(window.fracHTML('2 · KE', 'm')),
         sym: 'v_B', unit: 'm/s', want: atB.v, abs: 0.4, rel: 0.03, calc: true,
-        hints: [`v = √((2 × ${CE.fmtInt(atB.ke)}) ÷ ${r.m}) = √${CE.fmt((2 * atB.ke) / r.m, 1)}`]
+        hints: ['v = ' + window.radHTML(window.fracHTML(`2 × ${CE.fmtInt(atB.ke)}`, `${r.m}`)) + ' = ' + window.radHTML(CE.fmt((2 * atB.ke) / r.m, 1))]
       };
       return A.qHTML(q, d);
     },
@@ -2784,21 +2933,22 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.kinds.mass_test = {
     enter: () => { if (!A.ui.massMode) A.ui.massMode = 'empty'; },
     scene: () => {
-      const r = A.state.rig, mult = A.ui.massMode === 'full' ? 2 : 1;
-      C3D().parkAt(CE.STATION_U.B, { m: r.m * mult, hA: r.hA, hC: r.hC, hD: r.hD, friction: false });
+      const r = A.state.rig, full = A.ui.massMode === 'full', mult = full ? 2 : 1;
+      C3D().parkAt(CE.STATION_U.B, { m: r.m * mult, hA: r.hA, hC: r.hC, hD: r.hD, friction: false, loaded: full });
     },
     ctl: () => {
       const r = A.state.rig, m1 = r.m, m2 = r.m * 2;
       return `<button type="button" class="btn-test ${A.ui.massMode === 'empty' ? 'on' : ''}" id="btnEmpty">Empty (${m1} kg)</button>
-        <button type="button" class="btn-test ${A.ui.massMode === 'full' ? 'on' : ''}" id="btnFull">Full (${m2} kg, 2×)</button>
+        <button type="button" class="btn-test ${A.ui.massMode === 'full' ? 'on' : ''}" id="btnFull">Full · Riders (${m2} kg, 2×)</button>
         <button type="button" class="btn-step" id="btnRunMass">🚀 Drop to Valley B</button>`;
     },
     bindStage: (pg, d) => {
       const r = A.state.rig;
       const runMode = mode => {
         A.ui.massMode = mode;
-        const mVal = mode === 'full' ? r.m * 2 : r.m;
-        const cfg = { m: mVal, hA: r.hA, hC: r.hC, hD: r.hD, friction: false };
+        const full = mode === 'full';
+        const mVal = full ? r.m * 2 : r.m;
+        const cfg = { m: mVal, hA: r.hA, hC: r.hC, hD: r.hD, friction: false, loaded: full };
         C3D().runRide({
           cfg, pauseAtU: CE.STATION_U.B,
           onFrame: st => A.updateHud(st),
@@ -2836,7 +2986,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         { id: 'less',   label: 'Kinetic energy stays identical when mass doubles.' }
       ];
       return `${A.title('Why do both trains hit the exact same speed?')}
-        <p class="formula-box"><span class="formula">m · g · h = ½ · m · v²   →   v = √(2 · g · h)</span></p>
+        <div class="formula-box deriv">
+          <div class="deriv-row"><span class="deriv-lbl">PE_g = KE</span><span class="deriv-eq">m · g · h = ½ · m · v²</span></div>
+          <div class="deriv-row"><span class="deriv-lbl">Divide by m</span><span class="deriv-eq">${window.fracHTML('<span class="cancel">m</span> · g · h', '<span class="cancel">m</span>')} = ${window.fracHTML('½ · <span class="cancel">m</span> · v²', '<span class="cancel">m</span>')}</span></div>
+          <div class="deriv-row"><span class="deriv-lbl">Solve for v</span><span class="deriv-eq">g · h = ½ · v² &nbsp; → &nbsp; v = ${window.radHTML('2 · g · h')}</span></div>
+        </div>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${d.pick === o.id ? 'opt-picked' : ''}" data-opt="${o.id}" ${done ? 'disabled' : ''}>${o.label}</button>`).join('')}</div>
         ${done ? A.okNote('Exactly! Gravity pulls harder on the heavier coaster, giving it twice as much kinetic energy — which accelerates twice the mass at the exact same rate.') : A.fbHTML()}
         ${A.actions(done ? A.nextBtn(A.tier === 'honors' ? 'Next: Predict Mid-Hill Speed ▶' : 'Start Mastery Check ▶') : '')}`;
@@ -2861,9 +3015,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const wantV = CE.speedFromDrop(r.hA, r.hC);
       const q = {
         ask: `Released from rest at h_A = ${r.hA} m with zero friction, predict the coaster's speed as it crests Hill C at h_C = ${r.hC} m (Δh = ${drop} m, g = 10 m/s²).`,
-        formula: 'v_C = √(2 × g × (h_A − h_C))',
+        formula: 'v_C = ' + window.radHTML('2 · g · (h_A − h_C)'),
         sym: 'v_C', unit: 'm/s', want: wantV, abs: 0.4, rel: 0.03, calc: true,
-        hints: [`v_C = √(2 × 10 × (${r.hA} − ${r.hC})) = √(${20 * drop})`]
+        hints: ['v_C = ' + window.radHTML(`2 × 10 × (${r.hA} − ${r.hC})`) + ' = ' + window.radHTML(String(20 * drop))]
       };
       return A.qHTML(q, d);
     },

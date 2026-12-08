@@ -86,9 +86,9 @@
       const r = A.state.rig;
       const picked = d.pick;
       const opts = [
-        { id: 'clear', label: `Yes — speed gained in the valley carries it over the ${r.hA + 6} m hill.` },
-        { id: 'stall', label: `No — without an engine it can only climb back up to ${r.hA} m, then rolls backward.` },
-        { id: 'mass',  label: `Only if we put heavier passengers in the coaster.` }
+        { id: 'clear', label: `Speed gained in the valley carries the coaster over the ${r.hA + 6} m hill.` },
+        { id: 'stall', label: `The coaster climbs back up to ${r.hA} m, stops, and rolls backward.` },
+        { id: 'mass',  label: `The coaster only clears the ${r.hA + 6} m hill if we load heavier riders into the cars.` }
       ];
       return `${A.title('Predict before you test (ungraded)')}
         <p class="task-sub">Look at the 3D track: Start Hill A is <strong>${r.hA} m</strong> tall, and Finish Hill D is taller (<strong>${r.hA + 6} m</strong>). With no engine, what will happen?</p>
@@ -195,9 +195,9 @@
       const r = A.state.rig, atB = CE.energyAt(CE.STATION_U.B, baseCfg());
       const q = {
         ask: `From your Energy Ledger, Valley B has KE = ${CE.fmtInt(atB.ke)} J and m = ${r.m} kg. Solve KE = ½ · m · v² to verify the coaster's bottom speed (m/s).`,
-        formula: 'v = √((2 × KE) ÷ m)',
+        formula: 'v = ' + window.radHTML(window.fracHTML('2 · KE', 'm')),
         sym: 'v_B', unit: 'm/s', want: atB.v, abs: 0.4, rel: 0.03, calc: true,
-        hints: [`v = √((2 × ${CE.fmtInt(atB.ke)}) ÷ ${r.m}) = √${CE.fmt((2 * atB.ke) / r.m, 1)}`]
+        hints: ['v = ' + window.radHTML(window.fracHTML(`2 × ${CE.fmtInt(atB.ke)}`, `${r.m}`)) + ' = ' + window.radHTML(CE.fmt((2 * atB.ke) / r.m, 1))]
       };
       return A.qHTML(q, d);
     },
@@ -370,21 +370,22 @@
   A.kinds.mass_test = {
     enter: () => { if (!A.ui.massMode) A.ui.massMode = 'empty'; },
     scene: () => {
-      const r = A.state.rig, mult = A.ui.massMode === 'full' ? 2 : 1;
-      C3D().parkAt(CE.STATION_U.B, { m: r.m * mult, hA: r.hA, hC: r.hC, hD: r.hD, friction: false });
+      const r = A.state.rig, full = A.ui.massMode === 'full', mult = full ? 2 : 1;
+      C3D().parkAt(CE.STATION_U.B, { m: r.m * mult, hA: r.hA, hC: r.hC, hD: r.hD, friction: false, loaded: full });
     },
     ctl: () => {
       const r = A.state.rig, m1 = r.m, m2 = r.m * 2;
       return `<button type="button" class="btn-test ${A.ui.massMode === 'empty' ? 'on' : ''}" id="btnEmpty">Empty (${m1} kg)</button>
-        <button type="button" class="btn-test ${A.ui.massMode === 'full' ? 'on' : ''}" id="btnFull">Full (${m2} kg, 2×)</button>
+        <button type="button" class="btn-test ${A.ui.massMode === 'full' ? 'on' : ''}" id="btnFull">Full · Riders (${m2} kg, 2×)</button>
         <button type="button" class="btn-step" id="btnRunMass">🚀 Drop to Valley B</button>`;
     },
     bindStage: (pg, d) => {
       const r = A.state.rig;
       const runMode = mode => {
         A.ui.massMode = mode;
-        const mVal = mode === 'full' ? r.m * 2 : r.m;
-        const cfg = { m: mVal, hA: r.hA, hC: r.hC, hD: r.hD, friction: false };
+        const full = mode === 'full';
+        const mVal = full ? r.m * 2 : r.m;
+        const cfg = { m: mVal, hA: r.hA, hC: r.hC, hD: r.hD, friction: false, loaded: full };
         C3D().runRide({
           cfg, pauseAtU: CE.STATION_U.B,
           onFrame: st => A.updateHud(st),
@@ -422,7 +423,11 @@
         { id: 'less',   label: 'Kinetic energy stays identical when mass doubles.' }
       ];
       return `${A.title('Why do both trains hit the exact same speed?')}
-        <p class="formula-box"><span class="formula">m · g · h = ½ · m · v²   →   v = √(2 · g · h)</span></p>
+        <div class="formula-box deriv">
+          <div class="deriv-row"><span class="deriv-lbl">PE_g = KE</span><span class="deriv-eq">m · g · h = ½ · m · v²</span></div>
+          <div class="deriv-row"><span class="deriv-lbl">Divide by m</span><span class="deriv-eq">${window.fracHTML('<span class="cancel">m</span> · g · h', '<span class="cancel">m</span>')} = ${window.fracHTML('½ · <span class="cancel">m</span> · v²', '<span class="cancel">m</span>')}</span></div>
+          <div class="deriv-row"><span class="deriv-lbl">Solve for v</span><span class="deriv-eq">g · h = ½ · v² &nbsp; → &nbsp; v = ${window.radHTML('2 · g · h')}</span></div>
+        </div>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${d.pick === o.id ? 'opt-picked' : ''}" data-opt="${o.id}" ${done ? 'disabled' : ''}>${o.label}</button>`).join('')}</div>
         ${done ? A.okNote('Exactly! Gravity pulls harder on the heavier coaster, giving it twice as much kinetic energy — which accelerates twice the mass at the exact same rate.') : A.fbHTML()}
         ${A.actions(done ? A.nextBtn(A.tier === 'honors' ? 'Next: Predict Mid-Hill Speed ▶' : 'Start Mastery Check ▶') : '')}`;
@@ -447,9 +452,9 @@
       const wantV = CE.speedFromDrop(r.hA, r.hC);
       const q = {
         ask: `Released from rest at h_A = ${r.hA} m with zero friction, predict the coaster's speed as it crests Hill C at h_C = ${r.hC} m (Δh = ${drop} m, g = 10 m/s²).`,
-        formula: 'v_C = √(2 × g × (h_A − h_C))',
+        formula: 'v_C = ' + window.radHTML('2 · g · (h_A − h_C)'),
         sym: 'v_C', unit: 'm/s', want: wantV, abs: 0.4, rel: 0.03, calc: true,
-        hints: [`v_C = √(2 × 10 × (${r.hA} − ${r.hC})) = √(${20 * drop})`]
+        hints: ['v_C = ' + window.radHTML(`2 × 10 × (${r.hA} − ${r.hC})`) + ' = ' + window.radHTML(String(20 * drop))]
       };
       return A.qHTML(q, d);
     },
