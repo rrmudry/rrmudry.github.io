@@ -2067,3 +2067,12 @@ Append-only log tracking pattern changes across recent sessions.
 **Notes**:
 - Updated `student-app-standards.md` with durable standards learned during teacher review: pure HTML/CSS stacked fractions (`.frac`) under stretched SVG radical bars (`.rad`) with zero LaTeX, multi-row visual cancellation derivations (`.deriv` + red diagonal `.cancel` slashes) instead of single-line compressed algebra, parallel outcome wording (no Yes/No prefixes on "What will happen?" prompts), and keeping empty vs. loaded vehicles the same physical size while adding visible 3D riders/weights.
 - Updated `coaster-energy-studio.md` with `scene3d.js` Three.js patterns: switching `getPointAt()`/`getTangentAt()` to `getPoint()`/`getTangent()` + `findTrailingU()` binary search so Valley `B` (`h = 0 m`) and coupler spacing stay exact, guarding `ResizeObserver` `setSize()` with `lastW`/`lastH` tracking + `resize(false)` in `draw()` + `requestAnimationFrame` on `init()` to prevent blank initial canvases, and merging `friction`/`loaded`/`rolling` via `makeState()`.
+
+## 2026-12-07 — Coaster Forge 3D Sandbox Game (`coaster-maker/`)
+**Patterns Added**: `coaster-maker.md`.
+**Files Added**: `coaster-maker/index.html`, `coaster-maker/css/style.css`, `coaster-maker/js/{track,physics,audio,scene3d,app}.js`, `tests/coasterMaker.test.js`.
+**Files Updated**: `games.html`, `.agents/wiki/index.md`.
+**Notes**:
+- Built **Coaster Forge 3D** (`coaster-maker/`), a standalone 3D theme-park roller coaster builder game linked on `games.html` (no grading/Firestore writes, `g = 10 m/s²`, zero `unpkg.com`, zero LaTeX).
+- Features 9 snapping 3D track pieces (Chain Lift, Steep Drop, Airtime Hill, clothoid/teardrop Vertical Loop, 90° Banked Left/Right Turns, LSM Boost, Magnetic Brake Run, Straight), 4 presets (including `Fix This Staller!`), 1–4 coupled cars with cheering 3D riders, Day/Sunset/Night sky switcher, background spinning Ferris wheel, Orbit/Rider POV/Chase/Side cameras, procedural Web Audio SFX, 4 Engineering Challenges, Thrill Score (0–100) dialog, and shareable `CF1_` track codes.
+- Verified with `tests/coasterMaker.test.js` (4/4 passing), `audit-firestore-rules-coverage.js`, `audit-web-filter-cdn.js`, and headless Chrome at both `1366×768` and `375×812` mobile (`0` console errors, `0` horizontal overflow).

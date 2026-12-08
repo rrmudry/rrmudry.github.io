@@ -234,6 +234,7 @@ Flags:
     else if (arg.startsWith('--end=')) options.endDate = arg.split('=')[1];
     else if (arg.startsWith('--points=')) options.maxPoints = parseFloat(arg.split('=')[1]);
     else if (arg.startsWith('--target=')) options.targetGenuine = parseInt(arg.split('=')[1], 10);
+    else if (arg.startsWith('--topic=')) options.topic = arg.split('=').slice(1).join('=');
   }
 
   const WEEK_CALENDAR = {
@@ -244,7 +245,9 @@ Flags:
     10: { start: '2026-10-19', end: '2026-10-23', target: 2, periodTargets: { 0: 2, 1: 2, 2: 3, 3: 3, 4: 2, 5: 2, 6: 2 } },
     11: { start: '2026-10-26', end: '2026-10-30', target: 3, periodTargets: { 0: 3, 1: 2, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3 } },
     12: { start: '2026-11-02', end: '2026-11-06', target: 3, periodTargets: { 0: 3, 1: 2, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3 } },
-    13: { start: '2026-11-09', end: '2026-11-13', target: 3, periodTargets: { 0: 3, 1: 2, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3 } }
+    13: { start: '2026-11-09', end: '2026-11-13', target: 3, periodTargets: { 0: 3, 1: 2, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3 } },
+    14: { start: '2026-11-16', end: '2026-11-20', target: 5, topic: 'Unit 2: Motion' },
+    15: { start: '2026-11-30', end: '2026-12-04', target: 5, topic: 'Unit 3: Work and Energy' }
   };
 
   // Set defaults based on mode
@@ -279,6 +282,7 @@ Moving forward, Bell-Ringers will be graded weekly at 4 points per day (20 point
       if (!options.endDate) options.endDate = weekCfg.end;
       if (!options.targetGenuine && weekCfg.target) options.targetGenuine = weekCfg.target;
       if (weekCfg.periodTargets) options.periodTargets = weekCfg.periodTargets;
+      if (weekCfg.topic) options.topic = weekCfg.topic;
     }
     if (!options.startDate || !options.endDate) {
       options.startDate = '2026-11-09';
@@ -599,7 +603,14 @@ async function main() {
     // If still missing, create the coursework
     if (!cwId) {
       console.log(`   Period ${course.period}: Creating coursework "${options.title}"...`);
-      const topicId = KNOWN_TOPICS[course.courseId]?.[options.topic] || null;
+      let topicId = KNOWN_TOPICS[course.courseId]?.[options.topic] || null;
+      if (!topicId && options.topic) {
+        try {
+          const tRes = await classroom.courses.topics.list({ courseId: course.courseId });
+          const match = (tRes.data.topic || []).find(t => (t.name || '').trim().toLowerCase() === options.topic.trim().toLowerCase());
+          if (match) topicId = match.topicId;
+        } catch (e) { /* optional topic lookup */ }
+      }
 
       const cwPayload = {
         title: options.title,
