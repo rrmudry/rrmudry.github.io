@@ -219,13 +219,13 @@
       c.beginPath(); c.roundRect(6, 6, 148, 60, 14); c.fill();
       c.lineWidth = 5; c.strokeStyle = '#ffffff'; c.stroke();
       c.fillStyle = '#ffffff';
-      c.font = '800 30px Outfit, system-ui, sans-serif';
+      c.font = '900 34px Outfit, system-ui, sans-serif';
       c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(text, 80, 38);
       const tex = new THREE.CanvasTexture(cv);
       tex.colorSpace = THREE.SRGBColorSpace;
       const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-      spr.scale.set(3.8, 1.7, 1);
+      spr.scale.set(4.8, 2.15, 1);
       return spr;
     }
 

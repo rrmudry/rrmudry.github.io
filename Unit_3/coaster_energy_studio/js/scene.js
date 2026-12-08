@@ -24,30 +24,30 @@
     const badgeCol = st.stalled ? '#be123c' : (station ? '#7c3aed' : '#0284c7');
 
     const colBar = (x, h, color, title, val) => `
-      <rect x="${x}" y="38" width="42" height="${barH}" rx="4" fill="#e2e8f0" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-      <rect x="${x}" y="${38 + barH - h}" width="42" height="${h}" rx="4" fill="${color}"/>
-      <text x="${x + 21}" y="143" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11.5" font-weight="800" fill="${color}">${title}</text>
-      <text x="${x + 21}" y="157" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11" font-weight="800" fill="#0f172a">${CE.fmt(val / 1000, 1)}kJ</text>`;
+      <rect x="${x}" y="42" width="58" height="${barH}" rx="5" fill="#e2e8f0" fill-opacity="0.75" stroke="#94a3b8" stroke-width="1.4"/>
+      <rect x="${x}" y="${42 + barH - h}" width="58" height="${h}" rx="5" fill="${color}"/>
+      <text x="${x + 29}" y="156" text-anchor="middle" font-family="Outfit,sans-serif" font-size="16" font-weight="800" fill="${color}">${title}</text>
+      <text x="${x + 29}" y="180" text-anchor="middle" font-family="Outfit,sans-serif" font-size="17" font-weight="900" fill="#0f172a">${CE.fmt(val / 1000, 1)} kJ</text>`;
 
     return `<svg viewBox="0 0 760 500" class="scene-svg" aria-hidden="true">
       <!-- Top-left Live Telemetry Panel -->
-      <rect x="14" y="12" width="248" height="106" rx="10" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="1.8"/>
-      <rect x="24" y="20" width="150" height="22" rx="6" fill="${badgeCol}"/>
-      <text x="99" y="35" text-anchor="middle" font-family="Outfit,sans-serif" font-size="12" font-weight="800" fill="#ffffff">${esc(badge)}</text>
-      <text x="24" y="61" font-family="Outfit,sans-serif" font-size="14" font-weight="800" fill="#7c3aed">Height h = ${CE.fmt(st.h, 1)} m</text>
-      <text x="24" y="83" font-family="Outfit,sans-serif" font-size="14" font-weight="800" fill="#0284c7">Speed v = ${CE.fmt(st.v, 1)} m/s</text>
-      <text x="24" y="105" font-family="Outfit,sans-serif" font-size="13" font-weight="700" fill="#0f766e">Mass m = ${CE.fmtInt(st.m)} kg  |  Friction: ${st.friction ? 'ON' : 'OFF'}</text>
+      <rect x="12" y="10" width="322" height="148" rx="12" fill="#ffffff" fill-opacity="0.94" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="24" y="20" width="210" height="28" rx="7" fill="${badgeCol}"/>
+      <text x="129" y="40" text-anchor="middle" font-family="Outfit,sans-serif" font-size="16" font-weight="800" fill="#ffffff">${esc(badge)}</text>
+      <text x="24" y="80" font-family="Outfit,sans-serif" font-size="22" font-weight="900" fill="#7c3aed">Height h = ${CE.fmt(st.h, 1)} m</text>
+      <text x="24" y="112" font-family="Outfit,sans-serif" font-size="22" font-weight="900" fill="#0284c7">Speed v = ${CE.fmt(st.v, 1)} m/s</text>
+      <text x="24" y="142" font-family="Outfit,sans-serif" font-size="17" font-weight="800" fill="#0f766e">Mass m = ${CE.fmtInt(st.m)} kg | Friction: ${st.friction ? 'ON' : 'OFF'}</text>
 
       <!-- Top-right Live Energy Bar Chart -->
-      <rect x="492" y="12" width="254" height="152" rx="10" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.8"/>
-      <text x="619" y="30" text-anchor="middle" font-family="Outfit,sans-serif" font-size="12.5" font-weight="800" fill="#0f172a">LIVE ENERGY BAR CHART</text>
-      ${colBar(506, hPE, '#7c3aed', 'PEg', st.pe)}
-      ${colBar(560, hKE, '#0284c7', 'KE', st.ke)}
-      ${colBar(614, hTh, '#ea580c', 'Heat', st.eThermal || 0)}
-      ${colBar(668, barH, '#0f766e', 'Total', eTot)}
+      <rect x="408" y="10" width="340" height="184" rx="12" fill="#ffffff" fill-opacity="0.94" stroke="#94a3b8" stroke-width="2"/>
+      <text x="578" y="32" text-anchor="middle" font-family="Outfit,sans-serif" font-size="16" font-weight="900" fill="#0f172a">LIVE ENERGY BAR CHART</text>
+      ${colBar(424, hPE, '#7c3aed', 'PEg', st.pe)}
+      ${colBar(504, hKE, '#0284c7', 'KE', st.ke)}
+      ${colBar(584, hTh, '#ea580c', 'Heat', st.eThermal || 0)}
+      ${colBar(664, barH, '#0f766e', 'Total', eTot)}
 
-      ${label ? `<rect x="210" y="12" width="268" height="28" rx="8" fill="#0f172a" fill-opacity="0.82"/>
-        <text x="344" y="31" text-anchor="middle" font-family="Outfit,sans-serif" font-size="13" font-weight="800" fill="#ffffff">${esc(label)}</text>` : ''}
+      ${label ? `<rect x="210" y="204" width="340" height="32" rx="8" fill="#0f172a" fill-opacity="0.86"/>
+        <text x="380" y="225" text-anchor="middle" font-family="Outfit,sans-serif" font-size="15" font-weight="800" fill="#ffffff">${esc(label)}</text>` : ''}
     </svg>`;
   }
 
