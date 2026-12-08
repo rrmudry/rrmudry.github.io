@@ -6275,7 +6275,10 @@ const lessonsData = [
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "A 1,000 kg car starts from rest (KE_i = 0 J) and reaches 20 m/s (KE_f = 200,000 J) over 50 m. How much net work was done, and what average net force pushed the car?",
+      "promptQuestion": "Use the work–energy diagram and data table below. A 1,000 kg car starts from rest (KE_i = 0 J) and reaches 20 m/s (KE_f = 200,000 J) over 50 m. (1) How much net work (W_net) was done? (2) What average net force (F_net) pushed the car?",
+      "phenomenonType": "image",
+      "phenomenonImageUrl": "https://rrmudry.github.io/assets/images/work_energy_car_bellringer_dec9.svg",
+      "phenomenonDesc": "Work-energy diagram and data table showing a 1,000 kg car accelerating from rest (0 J) to 20 m/s (200,000 J) over a distance of 50 m.",
       "explanation": "W_net = KE_f - KE_i = 200,000 J. Dividing by distance: F_net = W_net ÷ d = 200,000 J ÷ 50 m = 4,000 N.",
       "defaultDuration": 3
     },
@@ -6318,7 +6321,10 @@ const lessonsData = [
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "A 10 g Jumpee pressed flat stores 0.12 J of elastic energy and pops to a peak height of 1.20 m (g = 10 m/s²). If you screw washers onto its head so its total mass doubles to 20 g (same stored energy), how high will it jump? Why?",
+      "promptQuestion": "Use the Jumpee Height vs. Mass graph and calibration table below. A 10 g Jumpee stores 0.12 J of elastic energy and pops to 1.20 m (g = 10 m/s²). If washers double its total mass to 20 g (same stored energy), how high will it jump, and why?",
+      "phenomenonType": "image",
+      "phenomenonImageUrl": "https://rrmudry.github.io/assets/images/jumpeez_inverse_bellringer_dec10.svg",
+      "phenomenonDesc": "Inverse Height vs. Mass graph and calibration data table for a Jumpee with constant stored energy 0.12 J: (10 g, 1.20 m), (20 g, ?), and (30 g, 0.40 m).",
       "explanation": "It will jump half as high: 0.60 m! Because stored energy E = m · g · h stays constant, doubling the mass (2×) cuts the peak height in half (1.20 m ÷ 2 = 0.60 m).",
       "defaultDuration": 3
     },
@@ -6373,7 +6379,10 @@ const lessonsData = [
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "A 2 kg skateboard rolls at 4 m/s. A constant braking force removes 12 J of mechanical work. What is its final kinetic energy?",
+      "promptQuestion": "Use the work–energy bar chart below. A 2 kg skateboard rolls at 4 m/s, and a constant braking force removes 12 J of mechanical work (−12 J). (1) What is its initial kinetic energy (KE_i)? (2) What is its final kinetic energy (KE_f)?",
+      "phenomenonType": "image",
+      "phenomenonImageUrl": "https://rrmudry.github.io/assets/images/work_energy_braking_bellringer_dec11.svg",
+      "phenomenonDesc": "Work-energy accounting bar chart for a 2 kg skateboard rolling at 4 m/s with −12 J of braking work removed: Initial KE + (−12 J) = Final KE.",
       "explanation": "Initial KE = ½ · 2 · 4² = 16 J. Removing 12 J leaves KE_f = 16 J - 12 J = 4 J (corresponding to v_f = 2 m/s).",
       "defaultDuration": 3
     },
