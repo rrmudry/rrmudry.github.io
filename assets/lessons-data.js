@@ -6253,47 +6253,78 @@ const lessonsData = [
     "day": 13,
     "date": "2026-12-09",
     "unit": 3,
-    "title": "The Work–Energy Theorem (W<sub>net</sub> = ΔKE)",
-    "topic": "Connecting Mechanical Work Directly to Change in Kinetic Energy",
-    "dok": 3,
-    "type": "Guided Practice",
+    "title": "Catch-Up Day + Jumpeez Lab Prep",
+    "topic": "Finishing the Kinetic Energy Crash Lab & Roller Coaster Energy Lab; Practicing Jumpeez Lab Measurement Skills",
+    "dok": 2,
+    "type": "Work Session / Lab Prep",
     "semester": 1,
     "isFeatured": false,
-    "summary": "Week 1's mechanical work and Week 3's kinetic energy are two sides of the exact same coin: Net Work equals Change in Kinetic Energy (W<sub>net</sub> = F<sub>net</sub> · d = KE<sub>f</sub> - KE<sub>i</sub>). Positive net work speeds objects up by adding energy; negative braking or friction work slows objects down by removing mechanical energy.",
-    "activity": "Work–Energy Balance Sheet Practice: Construct before/after energy bar charts featuring an external +W or -W arrow crossing the system boundary, solve 6 structured acceleration and braking problems equating F<sub>net</sub> · d = ΔKE, and achieve >= 5/6 on the exit check.",
-    "essentialQuestion": "How does mechanical work explain both how engines speed cars up and how brakes bring them to a stop?",
+    "summary": "A work session to finish this week's two energy labs, then get ready for tomorrow's Jumpeez Pop-Up Energy Challenge. First finish the Kinetic Energy Crash Lab (Day 11) and the Roller Coaster Energy 3D Lab (Day 12), including their Mastery Checks. When both are done, complete the Jumpeez Lab Prep sheet to practice the four lab skills: reading a meter stick at the top of the foam head, averaging 3 pops and converting cm → m, finding m<sub>base</sub> and converting g → kg, and reading a Height vs. Mass trendline to find a hidden mass (m<sub>object</sub> = m<sub>total</sub> − m<sub>base</sub>).",
+    "activity": "Catch-Up & Lab Prep Work Session: (1) Finish the Kinetic Energy Crash Lab (Day 11) — Mass Test, Speed Test and Mastery Check. (2) Finish the Roller Coaster Energy 3D Lab (Day 12) — 4-Station Energy Ledger, Hills & Friction Challenge, Mass & Speed Test and Mastery Check. (3) When both labs are complete, do the 1-page Jumpeez Lab Prep sheet: read 3 pops on a meter stick and average them, find the base mass and total mass with 2 washers, calculate peak PE<sub>g</sub> (g = 10 m/s²), and read a Height vs. Mass trendline to find a mystery object's mass.",
+    "essentialQuestion": "How do you measure a pop height and read a trendline accurately enough to find a mass you cannot weigh?",
     "standards": [
       "HS-PS3-1",
       "HS-PS3-2"
     ],
     "wicor": {
-      "Writing": "Explaining whether positive or negative work occurred solely by checking if speed increased or decreased.",
-      "Inquiry": "Tracing energy inflows (+W) and outflows (-W) across system boundaries on energy bar charts.",
-      "Collaboration": "Whiteboard pairs check bar arithmetic (KE<sub>i</sub> + W<sub>net</sub> = KE<sub>f</sub>) before algebraic steps.",
-      "Organization": "Separating Initial KE, Net Work Added/Removed, and Final KE in an accounting box.",
-      "Reading": "Parsing force, distance, and speed changes in multi-stage motion stories."
+      "Writing": "Showing stacked calculations for the average height, the cm → m and g → kg conversions, and peak PE<sub>g</sub>.",
+      "Inquiry": "Reading a Height vs. Mass trendline across and down to find an unknown total mass.",
+      "Collaboration": "Partners compare meter-stick readings and check each other's lab progress before moving on.",
+      "Organization": "Checking off unfinished parts of the Crash Lab and Coaster Lab before starting the prep sheet.",
+      "Reading": "Reading meter sticks to the nearest centimeter and graphs with major and minor gridlines."
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "Use the work–energy diagram and data table below. A 1,000 kg car starts from rest (KE_i = 0 J) and reaches 20 m/s (KE_f = 200,000 J) over 50 m. (1) How much net work (W_net) was done? (2) What average net force (F_net) pushed the car?",
+      "promptQuestion": "Use the picture of a Jumpee at the top of its pop beside two stacked meter sticks. (1) Which line should you read, A or B, and what height is that in cm? (2) Convert that height to meters.",
       "phenomenonType": "image",
-      "phenomenonImageUrl": "https://rrmudry.github.io/assets/images/work_energy_car_bellringer_dec9.svg",
-      "phenomenonDesc": "Work-energy diagram and data table showing a 1,000 kg car accelerating from rest (0 J) to 20 m/s (200,000 J) over a distance of 50 m.",
-      "explanation": "W_net = KE_f - KE_i = 200,000 J. Dividing by distance: F_net = W_net ÷ d = 200,000 J ÷ 50 m = 4,000 N.",
+      "phenomenonImageUrl": "https://rrmudry.github.io/assets/images/jumpeez_meterstick_bellringer_dec9.svg",
+      "phenomenonDesc": "A Jumpee at the top of its pop beside two meter sticks stacked end to end (0–200 cm), with a close-up from 115 to 140 cm. Line A marks the top of the foam head; line B marks the bottom of the base.",
+      "explanation": "Read line A, the top of the foam head: 132 cm. To change cm to m, divide by 100: 132 cm ÷ 100 = 1.32 m. (Line B, the bottom of the base, reads 123 cm — that is not the pop height.)",
       "defaultDuration": 3
     },
-    "links": {},
+    "links": {
+      "Kinetic Energy Crash Lab (Day 11)": "Unit_3/ke_crash_lab/index.html",
+      "Roller Coaster Energy 3D Lab (Day 12)": "Unit_3/coaster_energy_studio/index.html",
+      "Jumpeez Lab Prep Sheet (PDF)": "Unit_3/worksheets/Jumpeez_Lab_Prep_Sheet.pdf",
+      "Jumpeez Lab Prep Sheet (Print View)": "Unit_3/worksheets/Jumpeez_Lab_Prep_Sheet.html"
+    },
     "assignments": [
       {
-        "title": "Work–Energy Theorem Accounting Practice",
-        "typeLabel": "Guided Practice",
-        "submission": "6-Problem Accounting Set (>= 5/6)",
-        "actionLabel": "Planned Activity",
-        "description": "Use W<sub>net</sub> = F<sub>net</sub> · d = KE<sub>f</sub> - KE<sub>i</sub> and work-energy balance arrows to solve speedup and braking problems.",
-        "status": "planned"
+        "title": "Finish: Kinetic Energy Crash Lab (Unit 3 Day 11)",
+        "url": "Unit_3/ke_crash_lab/index.html",
+        "typeLabel": "Catch-Up",
+        "submission": "Mass Test + Speed Test tables & graphs + Formula practice + Mastery Check (10 pts)",
+        "actionLabel": "Launch Lab Studio",
+        "description": "Pick up where you left off. Finish every part and the Mastery Check.",
+        "status": "active"
+      },
+      {
+        "title": "Finish: Roller Coaster Energy 3D Lab (Unit 3 Day 12)",
+        "url": "Unit_3/coaster_energy_studio/index.html",
+        "typeLabel": "Catch-Up",
+        "submission": "Guided 3D Lab (6 pts) + Mastery Check (4 pts) = 10 pts",
+        "actionLabel": "Launch 3D Coaster Lab",
+        "description": "Pick up where you left off. Finish the Energy Ledger, the Friction and Mass tests, and the Mastery Check.",
+        "status": "active"
+      },
+      {
+        "title": "Jumpeez Lab Prep Sheet",
+        "url": "Unit_3/worksheets/Jumpeez_Lab_Prep_Sheet.pdf",
+        "typeLabel": "Lab Prep Worksheet",
+        "submission": "1-page practice sheet (4 parts)",
+        "actionLabel": "Open Prep Sheet",
+        "description": "When both labs are done: practice reading the meter stick, finding mass, calculating peak PE<sub>g</sub>, and reading the Height vs. Mass trendline.",
+        "status": "active"
       }
     ],
-    "resources": []
+    "resources": [
+      {
+        "title": "Jumpeez Lab Prep Sheet (1-Page PDF)",
+        "url": "Unit_3/worksheets/Jumpeez_Lab_Prep_Sheet.pdf",
+        "typeLabel": "Practice Sheet",
+        "description": "Printable practice for the four Jumpeez lab skills: meter-stick reading, base and total mass, peak PE<sub>g</sub>, and reading a Height vs. Mass trendline."
+      }
+    ]
   },
   {
     "day": 14,

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Unit 3: Jumpeez Lab Prep — Practice Sheet</title>
+  <style>
+    @page { size: letter portrait; margin: 0.32in 0.42in; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; background: #fff; margin: 0; line-height: 1.25; font-size: 9.6pt; }
+    @media screen {
+      body { background: #cbd5e1; padding: 18px 0; }
+      .worksheet-page { background: #fff; width: 8.5in; height: 10.95in; margin: 0 auto 20px; padding: 0.32in 0.42in; box-shadow: 0 8px 25px rgba(15,23,42,0.22); }
+      .print-toolbar { max-width: 8.5in; margin: 0 auto 12px; display: flex; justify-content: flex-end; }
+      .print-btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 800; font-size: 9.5pt; cursor: pointer; }
+    }
+    @media print {
+      .print-toolbar { display: none !important; }
+      .worksheet-page { width: 100%; height: 10.32in; padding: 0; margin: 0; }
+    }
+    .worksheet-page { display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    sub { font-size: 0.74em; line-height: 0; font-weight: 700; }
+    .sheet-header { border-bottom: 2.2px solid #0f172a; padding-bottom: 4px; margin-bottom: 6px; }
+    .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px; }
+    .header-title { font-size: 14pt; font-weight: 900; margin: 0; }
+    .header-sub { font-size: 7.8pt; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: 0.03em; margin-top: 2px; }
+    .ngss-pill { font-size: 7.6pt; font-weight: 800; border: 1.5px solid #0f172a; background: #f8fafc; padding: 2px 8px; border-radius: 5px; white-space: nowrap; }
+    .student-meta { display: flex; gap: 10px; font-size: 8.8pt; font-weight: 700; }
+    .meta-field { display: flex; align-items: baseline; gap: 4px; flex: 1; }
+    .meta-field.narrow { flex: 0 0 80px; }
+    .meta-line { flex: 1; border-bottom: 1.2px solid #0f172a; height: 12px; }
+    .intro { font-size: 9.6pt; font-weight: 700; margin: 0 0 6px; }
+    .row { display: flex; gap: 8px; margin-bottom: 7px; }
+    .part-box { border: 1.4px solid #334155; border-radius: 6px; padding: 6px 9px; }
+    .part-head { font-size: 10pt; font-weight: 900; border-bottom: 1.2px solid #cbd5e1; padding-bottom: 3px; margin-bottom: 5px; }
+    .part-head .num { display: inline-block; background: #0f172a; color: #fff; border-radius: 50%; width: 18px; height: 18px; text-align: center; line-height: 18px; font-size: 9pt; margin-right: 5px; }
+    .fig { width: 100%; height: auto; display: block; }
+    .t-head { font: 800 12px sans-serif; fill: #0f172a; }
+    .t-tick { font: 700 10px sans-serif; fill: #334155; }
+    .t-note { font: 700 10.5px sans-serif; fill: #000; }
+    .t-lcd { font: 800 15px monospace; fill: #000; }
+    .t-axis { font: 800 11.5px sans-serif; fill: #0f172a; }
+    .t-axis .sub { font-size: 8.5px; }
+    .t-orange { font: 900 13px sans-serif; fill: #000; }
+    table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 5px; }
+    th, td { border: 1.2px solid #334155; padding: 3px; text-align: center; }
+    th { background: #f1f5f9; font-weight: 800; font-size: 8.4pt; }
+    td { height: 26px; }
+    .line { margin: 7px 0 0; font-weight: 700; white-space: nowrap; }
+    .blank { display: inline-block; min-width: 48px; border-bottom: 1.3px solid #0f172a; height: 14px; margin: 0 2px; vertical-align: bottom; }
+    .blank.wide { min-width: 64px; }
+    .stack { display: grid; grid-template-columns: max-content max-content; column-gap: 6px; row-gap: 9px; font-weight: 700; font-size: 10pt; margin-top: 6px; align-self: start; }
+    .stack .lhs { text-align: right; }
+    .hint { font-size: 8.4pt; color: #475569; font-weight: 700; margin-top: 4px; }
+    .worked { background: #f0f0f0; border: 1.3px dashed #000; border-radius: 5px; padding: 5px 7px; font-weight: 700; margin-bottom: 7px; }
+    .worked .tag { color: #000; font-weight: 900; }
+    .yours { border: 1.3px solid #0f172a; border-radius: 5px; padding: 5px 7px; font-weight: 700; }
+    .ready { border: 1.6px solid #0f172a; border-radius: 6px; padding: 5px 9px; display: flex; flex-wrap: wrap; gap: 4px 18px; font-weight: 700; font-size: 9.2pt; }
+    .ready strong { width: 100%; } .ready { display: grid; grid-template-columns: 1fr 1fr; } .ready strong { grid-column: 1 / -1; }
+    .sheet-footer { display: flex; justify-content: space-between; font-size: 7.4pt; color: #475569; font-weight: 700; padding-top: 3px; border-top: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar"><button class="print-btn" onclick="window.print()">🖨️ Print / Save 1-Page PDF</button></div>
+  <div class="worksheet-page">
+    <div>
+      <header class="sheet-header">
+        <div class="header-top">
+          <div>
+            <h1 class="header-title">Jumpeez Lab Prep — Practice the 4 Lab Skills</h1>
+            <div class="header-sub">Unit 3: Energy · Day 13 · Get Ready for the Jumpeez Pop-Up Energy Challenge</div>
+          </div>
+          <div class="ngss-pill">HS-PS3-1 · HS-PS3-2</div>
+        </div>
+        <div class="student-meta">
+          <div class="meta-field"><span>Name:</span><span class="meta-line"></span></div>
+          <div class="meta-field narrow"><span>Per:</span><span class="meta-line"></span></div>
+          <div class="meta-field narrow"><span>Date:</span><span class="meta-line"></span></div>
+        </div>
+      </header>
+
+      <p class="intro">In the lab you pop a Jumpee, measure its height, and use a graph to find a hidden mass. Practice each step here.</p>
+
+      <div class="row">
+        <section class="part-box" style="flex: 1.25;">
+          <div class="part-head"><span class="num">1</span>Read the meter stick</div>
+          <svg viewBox="0 0 402 248.0" class="fig" role="img" aria-label="Three meter stick close-ups from 85 to 110 centimeters, each with a Jumpee at the top of its pop">
+<defs><pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#777777" stroke-width="0.7"/><line x1="0" y1="0" x2="4" y2="0" stroke="#777777" stroke-width="0.7"/></pattern></defs>
+<text x="72" y="16" text-anchor="middle" class="t-head">Pop 1</text>
+<rect x="46" y="26" width="34" height="200.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="46" y1="226.0" x2="57" y2="226.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="46" y1="218.0" x2="52" y2="218.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="210.0" x2="52" y2="210.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="202.0" x2="52" y2="202.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="194.0" x2="52" y2="194.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="186.0" x2="62" y2="186.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="78" y="190.0" text-anchor="end" class="t-tick">90</text>
+<line x1="46" y1="178.0" x2="52" y2="178.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="170.0" x2="52" y2="170.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="162.0" x2="52" y2="162.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="154.0" x2="52" y2="154.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="146.0" x2="57" y2="146.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="78" y="150.0" text-anchor="end" class="t-tick">95</text>
+<line x1="46" y1="138.0" x2="52" y2="138.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="130.0" x2="52" y2="130.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="122.0" x2="52" y2="122.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="114.0" x2="52" y2="114.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="106.0" x2="62" y2="106.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="78" y="110.0" text-anchor="end" class="t-tick">100</text>
+<line x1="46" y1="98.0" x2="52" y2="98.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="90.0" x2="52" y2="90.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="82.0" x2="52" y2="82.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="74.0" x2="52" y2="74.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="66.0" x2="57" y2="66.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="78" y="70.0" text-anchor="end" class="t-tick">105</text>
+<line x1="46" y1="58.0" x2="52" y2="58.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="50.0" x2="52" y2="50.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="42.0" x2="52" y2="42.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="34.0" x2="52" y2="34.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="26.0" x2="62" y2="26.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="21.0" y1="152.4" x2="9.4" y2="162.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="9.4" y1="162.0" x2="7.4" y2="159.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="9.4" y1="162.0" x2="7.0" y2="162.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="29.0" y1="152.4" x2="40.6" y2="162.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="40.6" y1="162.0" x2="42.6" y2="159.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="40.6" y1="162.0" x2="43.0" y2="162.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M21.4 146.0 L10.6 192.0 Q25.0 196.0 39.4 192.0 L28.6 146.0 Z" fill="#ffffff"/>
+<path d="M21.4 146.0 L10.6 192.0 Q25.0 196.0 39.4 192.0 L28.6 146.0 Z" fill="url(#mesh)" stroke="#111111" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="25.0" cy="134.8" r="12.8" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<ellipse cx="20.6" cy="132.0" rx="1.4" ry="2.1" fill="#111111"/>
+<ellipse cx="29.4" cy="132.0" rx="1.4" ry="2.1" fill="#111111"/>
+<path d="M18.6 137.6 Q25.0 144.0 31.4 137.6" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="11" y1="122.0" x2="80" y2="122.0" stroke="#000000" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="204" y="16" text-anchor="middle" class="t-head">Pop 2</text>
+<rect x="178" y="26" width="34" height="200.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="178" y1="226.0" x2="189" y2="226.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="178" y1="218.0" x2="184" y2="218.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="210.0" x2="184" y2="210.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="202.0" x2="184" y2="202.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="194.0" x2="184" y2="194.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="186.0" x2="194" y2="186.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="210" y="190.0" text-anchor="end" class="t-tick">90</text>
+<line x1="178" y1="178.0" x2="184" y2="178.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="170.0" x2="184" y2="170.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="162.0" x2="184" y2="162.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="154.0" x2="184" y2="154.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="146.0" x2="189" y2="146.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="210" y="150.0" text-anchor="end" class="t-tick">95</text>
+<line x1="178" y1="138.0" x2="184" y2="138.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="130.0" x2="184" y2="130.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="122.0" x2="184" y2="122.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="114.0" x2="184" y2="114.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="106.0" x2="194" y2="106.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="210" y="110.0" text-anchor="end" class="t-tick">100</text>
+<line x1="178" y1="98.0" x2="184" y2="98.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="90.0" x2="184" y2="90.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="82.0" x2="184" y2="82.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="74.0" x2="184" y2="74.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="66.0" x2="189" y2="66.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="210" y="70.0" text-anchor="end" class="t-tick">105</text>
+<line x1="178" y1="58.0" x2="184" y2="58.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="50.0" x2="184" y2="50.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="42.0" x2="184" y2="42.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="34.0" x2="184" y2="34.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="26.0" x2="194" y2="26.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="153.0" y1="104.4" x2="141.4" y2="114.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="141.4" y1="114.0" x2="139.4" y2="111.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="141.4" y1="114.0" x2="139.0" y2="114.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="161.0" y1="104.4" x2="172.6" y2="114.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="172.6" y1="114.0" x2="174.6" y2="111.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="172.6" y1="114.0" x2="175.0" y2="114.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M153.4 98.0 L142.6 144.0 Q157.0 148.0 171.4 144.0 L160.6 98.0 Z" fill="#ffffff"/>
+<path d="M153.4 98.0 L142.6 144.0 Q157.0 148.0 171.4 144.0 L160.6 98.0 Z" fill="url(#mesh)" stroke="#111111" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="157.0" cy="86.8" r="12.8" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<ellipse cx="152.6" cy="84.0" rx="1.4" ry="2.1" fill="#111111"/>
+<ellipse cx="161.4" cy="84.0" rx="1.4" ry="2.1" fill="#111111"/>
+<path d="M150.6 89.6 Q157.0 96.0 163.4 89.6" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="143" y1="74.0" x2="212" y2="74.0" stroke="#000000" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="336" y="16" text-anchor="middle" class="t-head">Pop 3</text>
+<rect x="310" y="26" width="34" height="200.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="310" y1="226.0" x2="321" y2="226.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="310" y1="218.0" x2="316" y2="218.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="210.0" x2="316" y2="210.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="202.0" x2="316" y2="202.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="194.0" x2="316" y2="194.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="186.0" x2="326" y2="186.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="342" y="190.0" text-anchor="end" class="t-tick">90</text>
+<line x1="310" y1="178.0" x2="316" y2="178.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="170.0" x2="316" y2="170.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="162.0" x2="316" y2="162.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="154.0" x2="316" y2="154.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="146.0" x2="321" y2="146.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="342" y="150.0" text-anchor="end" class="t-tick">95</text>
+<line x1="310" y1="138.0" x2="316" y2="138.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="130.0" x2="316" y2="130.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="122.0" x2="316" y2="122.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="114.0" x2="316" y2="114.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="106.0" x2="326" y2="106.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="342" y="110.0" text-anchor="end" class="t-tick">100</text>
+<line x1="310" y1="98.0" x2="316" y2="98.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="90.0" x2="316" y2="90.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="82.0" x2="316" y2="82.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="74.0" x2="316" y2="74.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="66.0" x2="321" y2="66.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="342" y="70.0" text-anchor="end" class="t-tick">105</text>
+<line x1="310" y1="58.0" x2="316" y2="58.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="50.0" x2="316" y2="50.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="42.0" x2="316" y2="42.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="34.0" x2="316" y2="34.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="26.0" x2="326" y2="26.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="285.0" y1="128.4" x2="273.4" y2="138.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="273.4" y1="138.0" x2="271.4" y2="135.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="273.4" y1="138.0" x2="271.0" y2="138.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="293.0" y1="128.4" x2="304.6" y2="138.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="304.6" y1="138.0" x2="306.6" y2="135.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="304.6" y1="138.0" x2="307.0" y2="138.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M285.4 122.0 L274.6 168.0 Q289.0 172.0 303.4 168.0 L292.6 122.0 Z" fill="#ffffff"/>
+<path d="M285.4 122.0 L274.6 168.0 Q289.0 172.0 303.4 168.0 L292.6 122.0 Z" fill="url(#mesh)" stroke="#111111" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="289.0" cy="110.8" r="12.8" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<ellipse cx="284.6" cy="108.0" rx="1.4" ry="2.1" fill="#111111"/>
+<ellipse cx="293.4" cy="108.0" rx="1.4" ry="2.1" fill="#111111"/>
+<path d="M282.6 113.6 Q289.0 120.0 295.4 113.6" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="275" y1="98.0" x2="344" y2="98.0" stroke="#000000" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="201.0" y="243.0" text-anchor="middle" class="t-note">Dashed line = TOP of the foam head. Each small mark = 1 cm.</text>
+</svg>
+          <table>
+            <tr><th>Pop 1 (cm)</th><th>Pop 2 (cm)</th><th>Pop 3 (cm)</th><th>Average (cm)</th><th>Average (m)<br>= cm ÷ 100</th></tr>
+            <tr><td></td><td></td><td></td><td></td><td></td></tr>
+          </table>
+          <div class="hint">Average = (Pop 1 + Pop 2 + Pop 3) ÷ 3</div>
+        </section>
+
+        <section class="part-box" style="flex: 1;">
+          <div class="part-head"><span class="num">2</span>Find the mass</div>
+          <svg viewBox="0 0 288 82" class="fig" role="img" aria-label="Digital scales: Jumpee 9.0 grams, screw 3.0 grams, one washer 4.0 grams">
+<text x="48" y="14" text-anchor="middle" class="t-head">Jumpee</text>
+<rect x="4" y="22" width="88" height="54" rx="8" fill="#e5e5e5" stroke="#000000" stroke-width="1.5"/>
+<rect x="14" y="32" width="68" height="28" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="48" y="52" text-anchor="middle" class="t-lcd">9.0 g</text>
+<circle cx="48" cy="68" r="3.5" fill="#555555"/>
+<text x="144" y="14" text-anchor="middle" class="t-head">Screw</text>
+<rect x="100" y="22" width="88" height="54" rx="8" fill="#e5e5e5" stroke="#000000" stroke-width="1.5"/>
+<rect x="110" y="32" width="68" height="28" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="144" y="52" text-anchor="middle" class="t-lcd">3.0 g</text>
+<circle cx="144" cy="68" r="3.5" fill="#555555"/>
+<text x="240" y="14" text-anchor="middle" class="t-head">1 Washer</text>
+<rect x="196" y="22" width="88" height="54" rx="8" fill="#e5e5e5" stroke="#000000" stroke-width="1.5"/>
+<rect x="206" y="32" width="68" height="28" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="240" y="52" text-anchor="middle" class="t-lcd">4.0 g</text>
+<circle cx="240" cy="68" r="3.5" fill="#555555"/>
+</svg>
+          <p class="line">Base mass = Jumpee + Screw</p>
+          <p class="line">m<sub>base</sub> = <span class="blank"></span> g + <span class="blank"></span> g = <span class="blank"></span> g</p>
+          <p class="line" style="margin-top:12px;">Now screw on 2 washers:</p>
+          <p class="line">m<sub>total</sub> = <span class="blank"></span> g + 2 × <span class="blank"></span> g = <span class="blank"></span> g</p>
+          <p class="line" style="margin-top:12px;">Change grams to kilograms:</p>
+          <p class="line">m = <span class="blank"></span> g ÷ 1000 = <span class="blank wide"></span> kg</p>
+        </section>
+      </div>
+
+      <section class="part-box" style="margin-bottom: 7px;">
+        <div class="part-head"><span class="num">3</span>Find the peak energy &nbsp;<span style="font-weight:700;">— the 2-washer Jumpee from Part 2 popped to an average of <strong>75 cm</strong>.</span></div>
+        <div style="display:flex; gap: 40px;">
+          <div class="stack">
+            <span class="lhs">h</span><span>= 75 cm ÷ 100</span>
+            <span class="lhs">h</span><span>= <span class="blank"></span> m</span>
+          </div>
+          <div class="stack">
+            <span class="lhs">PE<sub>g</sub></span><span>= m × g × h</span>
+            <span class="lhs">PE<sub>g</sub></span><span>= <span class="blank wide"></span> kg × 10 m/s² × <span class="blank"></span> m</span>
+            <span class="lhs">PE<sub>g</sub></span><span>= <span class="blank wide"></span> J</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="part-box" style="margin-bottom: 7px;">
+        <div class="part-head"><span class="num">4</span>Read the trendline to find a hidden mass &nbsp;<span style="font-weight:700;">(m<sub>base</sub> = 12 g)</span></div>
+        <div style="display:flex; gap: 10px; align-items: center;">
+          <div style="flex: 1.35;"><svg viewBox="0 0 426 270" class="fig" role="img" aria-label="Graph of Jumpee height in meters versus total mass in grams, an inverse curve through five calibration points">
+<line x1="52.0" y1="14" x2="52.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="52.0" y="239" text-anchor="middle" class="t-tick">10</text>
+<line x1="66.4" y1="14" x2="66.4" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="80.8" y1="14" x2="80.8" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="95.2" y1="14" x2="95.2" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="109.6" y1="14" x2="109.6" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="124.0" y1="14" x2="124.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="124.0" y="239" text-anchor="middle" class="t-tick">15</text>
+<line x1="138.4" y1="14" x2="138.4" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="152.8" y1="14" x2="152.8" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="167.2" y1="14" x2="167.2" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="181.6" y1="14" x2="181.6" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="196.0" y1="14" x2="196.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="196.0" y="239" text-anchor="middle" class="t-tick">20</text>
+<line x1="210.4" y1="14" x2="210.4" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="224.8" y1="14" x2="224.8" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="239.2" y1="14" x2="239.2" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="253.6" y1="14" x2="253.6" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="268.0" y1="14" x2="268.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="268.0" y="239" text-anchor="middle" class="t-tick">25</text>
+<line x1="282.4" y1="14" x2="282.4" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="296.8" y1="14" x2="296.8" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="311.2" y1="14" x2="311.2" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="325.6" y1="14" x2="325.6" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="340.0" y1="14" x2="340.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="340.0" y="239" text-anchor="middle" class="t-tick">30</text>
+<line x1="354.4" y1="14" x2="354.4" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="368.8" y1="14" x2="368.8" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="383.2" y1="14" x2="383.2" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="397.6" y1="14" x2="397.6" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="412.0" y1="14" x2="412.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="412.0" y="239" text-anchor="middle" class="t-tick">35</text>
+<line x1="52" y1="224.0" x2="412" y2="224.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="228.0" text-anchor="end" class="t-tick">0.00</text>
+<line x1="52" y1="209.0" x2="412" y2="209.0" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="194.0" x2="412" y2="194.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="198.0" text-anchor="end" class="t-tick">0.20</text>
+<line x1="52" y1="179.0" x2="412" y2="179.0" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="164.0" x2="412" y2="164.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="168.0" text-anchor="end" class="t-tick">0.40</text>
+<line x1="52" y1="149.0" x2="412" y2="149.0" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="134.0" x2="412" y2="134.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="138.0" text-anchor="end" class="t-tick">0.60</text>
+<line x1="52" y1="119.0" x2="412" y2="119.0" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="104.0" x2="412" y2="104.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="108.0" text-anchor="end" class="t-tick">0.80</text>
+<line x1="52" y1="89.0" x2="412" y2="89.0" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="74.0" x2="412" y2="74.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="78.0" text-anchor="end" class="t-tick">1.00</text>
+<line x1="52" y1="59.0" x2="412" y2="59.0" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="44.0" x2="412" y2="44.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="48.0" text-anchor="end" class="t-tick">1.20</text>
+<line x1="52" y1="29.0" x2="412" y2="29.0" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="14.0" x2="412" y2="14.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="18.0" text-anchor="end" class="t-tick">1.40</text>
+<path d="M52 14 V224 H412" fill="none" stroke="#0f172a" stroke-width="2"/>
+<text x="232.0" y="258" text-anchor="middle" class="t-axis">Total mass m<tspan class="sub" dy="3">total</tspan><tspan dy="-3"> (g)</tspan></text>
+<text transform="translate(13 119.0) rotate(-90)" text-anchor="middle" class="t-axis">Pop height h (m)</text>
+<polyline points="63.5,15.7 67.1,20.4 70.7,24.9 74.3,29.2 77.9,33.3 81.5,37.3 85.1,41.1 88.7,44.7 92.3,48.2 95.9,51.6 99.5,54.8 103.1,57.9 106.7,61.0 110.3,63.9 113.9,66.7 117.5,69.4 121.1,72.0 124.7,74.5 128.3,76.9 131.9,79.3 135.5,81.6 139.1,83.8 142.7,86.0 146.3,88.0 149.9,90.1 153.5,92.0 157.1,93.9 160.7,95.8 164.3,97.6 167.9,99.3 171.5,101.0 175.1,102.7 178.7,104.3 182.3,105.9 185.9,107.4 189.5,108.9 193.1,110.4 196.7,111.8 200.3,113.2 203.9,114.5 207.5,115.8 211.1,117.1 214.7,118.4 218.3,119.6 221.9,120.8 225.5,122.0 229.1,123.1 232.7,124.2 236.3,125.3 239.9,126.4 243.5,127.4 247.1,128.5 250.7,129.5 254.3,130.4 257.9,131.4 261.5,132.4 265.1,133.3 268.7,134.2 272.3,135.1 275.9,135.9 279.5,136.8 283.1,137.6 286.7,138.4 290.3,139.3 293.9,140.0 297.5,140.8 301.1,141.6 304.7,142.3 308.3,143.1 311.9,143.8 315.5,144.5 319.1,145.2 322.7,145.9 326.3,146.5 329.9,147.2 333.5,147.9 337.1,148.5 340.7,149.1 344.3,149.7 347.9,150.4 351.5,150.9 355.1,151.5 358.7,152.1 362.3,152.7 365.9,153.2 369.5,153.8 373.1,154.3 376.7,154.9 380.3,155.4 383.9,155.9 387.5,156.4 391.1,156.9 394.7,157.4 398.3,157.9 401.9,158.4 405.5,158.9 409.1,159.3" fill="none" stroke="#000000" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="80.8" cy="36.5" r="4" fill="#0f172a"/>
+<circle cx="138.4" cy="83.4" r="4" fill="#0f172a"/>
+<circle cx="196.0" cy="111.5" r="4" fill="#0f172a"/>
+<circle cx="253.6" cy="130.2" r="4" fill="#0f172a"/>
+<circle cx="311.2" cy="143.6" r="4" fill="#0f172a"/>
+<path d="M52 74.0 H124.0 V224" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="124.0" cy="74.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="132.0" y="68.0" class="t-orange">Y</text>
+</svg></div>
+          <div style="flex: 1;">
+            <div class="worked">
+              <span class="tag">Example — Mystery Y</span><br>
+              Popped to 1.00 m.<br>
+              Go <u>across</u> to the curve, then <u>down</u>.<br>
+              m<sub>total</sub> = 15 g<br>
+              m<sub>object</sub> = 15 g − 12 g = 3 g
+            </div>
+            <div class="yours">
+              <span style="font-weight:900;">Your turn — Mystery X</span><br>
+              Popped to 0.60 m.<br>
+              Draw across, then down, on the graph.
+              <p class="line">m<sub>total</sub> = <span class="blank"></span> g</p>
+              <p class="line">m<sub>object</sub> = <span class="blank"></span> g − 12 g = <span class="blank"></span> g</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ready">
+        <strong>I'm lab-ready when I can check all four:</strong>
+        <span>☐ I read at the TOP of the foam head.</span>
+        <span>☐ I divide cm by 100 to get m.</span>
+        <span>☐ I divide g by 1000 to get kg.</span>
+        <span>☐ On the graph I go across, then down.</span>
+      </section>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>Mr. Mudry · Physics of the Universe · Orange High School</span>
+      <span>Lab Prep for rrmudry.github.io/Unit_3/jumpeez_lab/</span>
+    </footer>
+  </div>
+</body>
+</html>

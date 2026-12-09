@@ -235,19 +235,19 @@ Students transition from forces and kinematics into an energy-accounting framewo
 - **Links:** [Roller Coaster Energy Lab](coaster_energy_studio/index.html)
 
 #### Day 13 — Wed, Dec 9, 2026
-- **Title:** The Work–Energy Theorem (`W_net = ΔKE`)
-- **Type:** Concept Derivation / Guided Practice
-- **DOK:** DOK 2–3
+- **Title:** Catch-Up Day + Jumpeez Lab Prep
+- **Type:** Work Session / Lab Prep
+- **DOK:** DOK 2
 - **Standards:** HS-PS3-1, HS-PS3-2
 - **Essential Question:** EQ3
-- **Bell-Ringer:** A `1,000 kg` car starts from rest (`KE_i = 0 J`) and reaches `20 m/s` (`KE_f = 200,000 J`). How much net work did the road push forward on the tires?
-- **Lesson Focus:** Connect Week 1 work directly to Week 3 speed: `W_net = F_net · d = KE_f - KE_i = ΔKE`. Distinguish positive work speeding an object up from negative friction/braking work slowing it down.
-- **Activity & Completion Requirement:** *Work–Energy Balance Sheet Practice* — students draw before/after energy bar diagrams containing `W_net` arrows (`+W` entering system, `-W` leaving system) and solve 6 structured scenarios (`≥ 5/6` mastery target).
+- **Bell-Ringer:** A Jumpee at the top of its pop beside two stacked meter sticks. Which line do you read — A (top of foam head) or B (bottom of base) — and what is that height in cm and in m? (`132 cm = 1.32 m`)
+- **Lesson Focus:** Finish this week's two energy labs, then practice the four measurement skills used in the Jumpeez lab. *(The Work–Energy Theorem lesson planned for this day is set aside for now.)*
+- **Activity & Completion Requirement:** *Catch-Up Work Session* — finish the Kinetic Energy Crash Lab (Day 11) and the Roller Coaster Energy 3D Lab (Day 12), including both Mastery Checks. When both are done, complete the 1-page *Jumpeez Lab Prep* sheet: read 3 pops on a meter stick and average them (cm → m), find `m_base` and the 2-washer total mass (g → kg), calculate peak `PE_g = m · g · h`, and read a Height vs. Mass trendline across and down to find a mystery mass (`m_object = m_total − m_base`).
 - **Differentiation:**
-  - *P1–3:* Bar-chart accounting: start with `KE_i` blocks, add `+W` or subtract `-W` blocks to read `KE_f` without nested square roots.
-  - *P4–6:* Compute `ΔKE` from speeds, equate `F_net · d = ΔKE`, and solve for average net force `F_net` or distance `d`.
-  - *P0:* Multi-stage systems (e.g., force speeds block up across segment A, then friction stops it across segment B) using `W_net = ΔKE`.
-- **Links:** None yet
+  - *P1–3:* The prep sheet's visual route: read the meter stick and the graph directly; a worked example (Mystery Y) sits beside the practice problem.
+  - *P4–6:* Full prep sheet, including the peak `PE_g` calculation.
+  - *P0:* Full prep sheet; check the answer to Mystery X with `m_total = E ÷ (g · h)`.
+- **Links:** [Kinetic Energy Crash Lab](ke_crash_lab/index.html) · [Roller Coaster Energy Lab](coaster_energy_studio/index.html) · [Jumpeez Lab Prep Sheet (PDF)](worksheets/Jumpeez_Lab_Prep_Sheet.pdf)
 
 #### Day 14 — Thu, Dec 10, 2026
 - **Title:** Braking Distance Lab: Friction Work vs. Speed²
