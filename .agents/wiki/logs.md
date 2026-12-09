@@ -3,6 +3,21 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-08 — Fix Desmos "Use calculator answer" Paste Bug in Roller Coaster Energy Lab
+**Patterns Updated**: `coaster-energy-studio.md`.
+**Files Updated**: `Unit_3/coaster_energy_studio/js/physics.js`, `Unit_3/coaster_energy_studio/index.html`, `tests/coasterEnergyStudio.test.js`.
+**Notes**:
+- Root cause: `CE.chainWork(lines)` checked `l.hasOp` and `l.hasSqrt`, which `window.Engine.parseCalc` never sets (it returns `{ value, nums, fns, latex }`). As a result, clicking the purple `📥 Use calculator answer` button always failed with `"Show your calculation step in the calculator (not just a single number)."`
+- Updated `CE.chainWork(lines)` to chain reused multi-line `nums`/`fns` and derive `hasOp` (`fns.length > 0 || nums.length > 1`) and `hasSqrt` (`fns.includes('sqrt')` or `^{0.5}`/`^{1/2}`), rebuilt `Unit_3/coaster_energy_studio/index.html`, and added unit tests covering single-line, multi-line, bare-number, and square-root expressions.
+- Enlarged the floating Desmos calculator panel (`width: 29rem`, `--calc-height: clamp(24rem, calc(100vh - 18rem), 36rem)`, `25rem` on short/tiny Chromebook viewports), switched Desmos `fontSize` from `LARGE` to `MEDIUM`, and triggered `desmos.resize()` on open and window resize so the expression/answer area is never squished above the keypad.
+
+## 2026-12-08 — Fix `serverTimestamp()` JSON-Sanitization Bug Blocking Rec-IGNITION
+**Patterns Updated**: `firebase-auth-gotchas.md`.
+**Files Updated**: `Unit_3/coaster_energy_studio/js/auth.js`, `Unit_3/coaster_energy_studio/index.html`, `Unit_3/jumpeez_lab/js/auth.js`, `Unit_3/jumpeez_lab/index.html`.
+**Notes**:
+- Root cause: both `coaster_energy_studio/js/auth.js` and `jumpeez_lab/js/auth.js` placed `updatedAt: firebase.firestore.FieldValue.serverTimestamp()` inside `this.sanitize(...)` (`JSON.parse(JSON.stringify(...))`), which flattened the sentinel into a plain Map `{ _methodName: "FieldValue.serverTimestamp" }`. Because Firestore `where('updatedAt', '>=', Date)` ignores non-Timestamp maps, Rec-IGNITION missed all submissions from `unit3_day12_coaster_energy_studio`.
+- Moved `payload.updatedAt` and `payload.timestamp` assignment after `this.sanitize(...)`, added `quiz_history` (plus `maxScore`/`isCompleted` in `jumpeez_lab`), rebuilt both inlined `index.html` files via `scripts/inline-studio.js`, and backfilled real Firestore `Timestamp` + `quiz_history` values onto the 9 existing Period 0 `unit3_day12_coaster_energy_studio` docs (and 1 `unit3_day14_jumpeez_lab` doc).
+
 ## 2026-12-04 — Standalone Duck Hunt Eye-Gaze Calibration Screen for THE_PROCTOR
 **Files Added**: `admin/THE_PROCTOR/duck_hunt_calibration.html`.
 **Notes**:

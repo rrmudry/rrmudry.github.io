@@ -5546,20 +5546,25 @@ class StudioAuth {
         tier: this.profile.tier || 'cp',
         score: score.points,
         points: score.points,
+        maxScore: MAX_POINTS,
         maxPoints: MAX_POINTS,
         percentage: score.percentage,
         quizBest: score.quizBest,
+        quiz_history: Array.isArray(score.quizHistory) ? score.quizHistory : [],
         done: score.done,
         progress: score.progress,
         firstTry: score.firstTry,
         minutes: score.minutes,
         mistakes: score.mistakes,
         cert: score.cert,
+        isCompleted: score.points >= MAX_POINTS,
         teamName: (this.state.setup && this.state.setup.team) || '',
         groupMembers: (this.state.setup && Array.isArray(this.state.setup.groupMembers)) ? this.state.setup.groupMembers : [],
-        state: this.state,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        state: this.state
       });
+      // Attach Firestore serverTimestamp sentinels AFTER JSON sanitization so they stay real Timestamps
+      payload.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+      payload.timestamp = firebase.firestore.FieldValue.serverTimestamp();
       await this.docRef().set(payload, { merge: true });
       this.setIndicator('ok', '✓ Saved');
     } catch (e) {

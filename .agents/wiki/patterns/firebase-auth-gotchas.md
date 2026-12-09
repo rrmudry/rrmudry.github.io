@@ -87,6 +87,7 @@ For multi-level scaffolded interactive webapps (e.g. `Physics Speed Calculator`)
 - **signInWithPopup blocking**: Mobile Safari sometimes blocks the popup. For mobile-heavy apps, consider `signInWithRedirect` as a fallback.
 - **Firestore rules require auth**: All reads/writes to `student_results` require `request.auth != null`. If a user somehow bypasses the frontend auth check, Firestore rules will reject the write.
 - **Roster lookup**: The Bell-Ringer system cross-references `roster/{studentId}` to verify class period. Not all apps do this — only period-gated apps need it.
+- **Never JSON-sanitize `FieldValue.serverTimestamp()`**: Passing `firebase.firestore.FieldValue.serverTimestamp()` inside `JSON.parse(JSON.stringify(payload))` flattens the sentinel into a plain Map `{ _methodName: "FieldValue.serverTimestamp" }`. Firestore stores that Map instead of a `Timestamp`, which silently hides every document from `collectionGroup('students').where(field, '>=', Date)` queries (like Rec-IGNITION). Always attach `updatedAt` and `timestamp` **after** JSON sanitization, and include `quiz_history` alongside `isCompleted` so Rec-IGNITION recognizes Mastery Check attempts.
 
 ## 🚨 Admin/Teacher Testing Hides Rule Failures (2026-10-16)
 - `firebase-admin` **bypasses security rules**, and the teacher account matches `isAdmin()` (global `match /{document=**}`). Neither one can catch a student `PERMISSION_DENIED`. Because of this, Period 0 lost work.

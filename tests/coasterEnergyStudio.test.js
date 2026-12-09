@@ -73,4 +73,42 @@ describe('Roller Coaster Energy Lab (Unit 3 Day 12)', () => {
       expect(res.mistakes).toHaveLength(0);
     });
   });
+
+  test('chainWork and workProblem accept Engine.parseCalc expressions and reject bare numbers', () => {
+    global.window = {};
+    require('../Unit_2/vector_decomposition_studio/js/engine');
+    const { parseCalc } = global.window.Engine;
+
+    const bare = CE.chainWork([parseCalc('60000', true, null)]);
+    expect(bare.hasOp).toBe(false);
+    expect(CE.workProblem(bare, { op: true })).toMatch(/Show your calculation step/i);
+
+    const sub = CE.chainWork([parseCalc('100000-40000', true, null)]);
+    expect(sub.value).toBe(60000);
+    expect(sub.hasOp).toBe(true);
+    expect(CE.workProblem(sub, { op: true })).toBeNull();
+
+    const heat = CE.chainWork([parseCalc('120000-(72000+18000)', true, null)]);
+    expect(heat.value).toBe(30000);
+    expect(heat.hasOp).toBe(true);
+    expect(CE.workProblem(heat, { op: true })).toBeNull();
+
+    const l1 = parseCalc('500\\cdot 10\\cdot 20', true, null);
+    const l2 = parseCalc('500\\cdot 10\\cdot 10', true, l1);
+    const l3 = parseCalc('100000-50000', true, l2);
+    const multi = CE.chainWork([l1, l2, l3]);
+    expect(multi.value).toBe(50000);
+    expect(multi.hasOp).toBe(true);
+    expect(CE.workProblem(multi, { op: true })).toBeNull();
+
+    const noSqrt = CE.chainWork([parseCalc('2\\cdot 10\\cdot 20', true, null)]);
+    expect(noSqrt.hasSqrt).toBe(false);
+    expect(CE.workProblem(noSqrt, { op: true, sqrt: true })).toMatch(/square root/i);
+
+    const withSqrt = CE.chainWork([parseCalc('\\sqrt{2\\cdot 10\\cdot 20}', true, null)]);
+    expect(withSqrt.value).toBeCloseTo(20, 4);
+    expect(withSqrt.hasOp).toBe(true);
+    expect(withSqrt.hasSqrt).toBe(true);
+    expect(CE.workProblem(withSqrt, { op: true, sqrt: true })).toBeNull();
+  });
 });

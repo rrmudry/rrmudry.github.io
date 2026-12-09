@@ -55,7 +55,7 @@
   --grid: #cbd5e1;
   --radius: 0.85rem;
   --font-sans: 'Outfit', system-ui, sans-serif;
-  --calc-height: clamp(20rem, calc(100vh - 26rem), 34rem);
+  --calc-height: clamp(24rem, calc(100vh - 18rem), 36rem);
   font-size: 16px;
 }
 
@@ -256,12 +256,12 @@ html.theme-dark .btn-primary { background: #38bdf8; color: #0f172a; }
 .misses { margin: 0.2rem 0 0; padding-left: 1.1rem; font-size: 0.96rem; display: grid; gap: 0.35rem; }
 
 /* ---------- Floating calculator ---------- */
-.calc-panel { position: fixed; right: 1.1rem; bottom: 0.8rem; width: 24rem; max-width: calc(100vw - 1.2rem); height: var(--calc-height); z-index: 90; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; background: var(--bg-card); border: 2px solid var(--accent); border-radius: 0.7rem; overflow: hidden; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); }
+.calc-panel { position: fixed; right: 1.1rem; bottom: 0.8rem; width: 29rem; max-width: calc(100vw - 1.2rem); height: var(--calc-height); z-index: 90; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; background: var(--bg-card); border: 2px solid var(--accent); border-radius: 0.7rem; overflow: hidden; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); }
 .calc-head { grid-area: 1 / 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.2rem 0.6rem; background: var(--bg-subcard); cursor: move; touch-action: none; font-size: 0.88rem; }
-.calc-drag { display: none; font-size: 0.75rem; font-weight: 600; color: var(--text-dim); }
+.calc-drag { display: inline; font-size: 0.75rem; font-weight: 600; color: var(--text-dim); }
 .calc-foot { display: contents; }
 .calc-foot .btn-grab { grid-area: 1 / 2; width: auto; background: var(--accent-v); color: #fff; border: 0; padding: 0.22rem 0.7rem; font-weight: 800; font-size: 0.92rem; }
-.calc-host { grid-area: 2 / 1 / 3 / 3; min-height: 0; }
+.calc-host { grid-area: 2 / 1 / 3 / 3; min-height: 0; width: 100%; height: 100%; }
 .calc-msg { grid-area: 3 / 1 / 4 / 3; margin: 0; padding: 0.3rem 0.55rem; background: var(--bg-subcard); border-top: 1px solid var(--border-color); color: var(--bad); font-size: 0.88rem; font-weight: 700; line-height: 1.2; }
 
 /* ---------- Sign-in gate ---------- */
@@ -281,16 +281,17 @@ html.theme-dark .btn-primary { background: #38bdf8; color: #0f172a; }
 
 /* ---------- Short/narrow screens ---------- */
 html.compact body.calc-open .task-card { gap: 0.45rem; padding-top: 0.55rem; }
-html.short { --calc-height: 19.5rem; }
+html.short { --calc-height: min(25rem, calc(100vh - 7.5rem)); }
 html.short .app-header { padding: 0.15rem 0.75rem 0.25rem; }
 html.short .workbench { padding-top: 0.35rem; padding-bottom: 0.35rem; }
-html.tiny .calc-panel { right: auto; left: 0.9rem; bottom: 0.25rem; width: min(24rem, 40vw); }
+html.tiny { --calc-height: min(25rem, calc(100vh - 5.5rem)); }
+html.tiny .calc-panel { right: auto; left: 0.9rem; bottom: 0.25rem; width: min(29rem, 52vw); }
 html.tiny body.calc-open .task-card { padding-bottom: 0.9rem; }
 @media (max-width: 900px) {
   body { height: auto; display: block; }
   .workbench { display: flex; flex-direction: column; }
   .stage { aspect-ratio: 760 / 500; flex: none; }
-  .calc-panel { position: static; width: auto; max-width: none; height: 25rem; margin: 0 0.65rem 0.65rem; }
+  .calc-panel { position: static; width: auto; max-width: none; height: 27rem; margin: 0 0.65rem 0.65rem; }
   body.calc-open .task-card { padding-bottom: 0.9rem; }
 }
 @media print { .calc-panel, .app-header { display: none; } }
@@ -1114,14 +1115,21 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     return { ok: false, mistake: q.mistake || 'calc', retry: !!q.retry, msg: q.badMsg || 'Check your formula and numbers, then try again.' };
   }
 
+  // Work split over several calculator lines: an earlier line counts when its answer is carried into a later line
+  // (typed in, or via "ans"). Compatible with window.Engine.parseCalc ({ value, nums, fns, latex }).
   function chainWork(lines) {
-    const last = lines[lines.length - 1];
-    if (!last) return { value: NaN, hasOp: false, hasSqrt: false };
-    return {
-      value: last.value,
-      hasOp: lines.some(l => l && l.hasOp),
-      hasSqrt: lines.some(l => l && l.hasSqrt)
-    };
+    const ok = (lines || []).filter(Boolean);
+    if (!ok.length) return { value: NaN, nums: [], fns: [], hasOp: false, hasSqrt: false };
+    const last = ok[ok.length - 1], used = [last];
+    const same = (a, b) => Math.abs(a - b) <= Math.max(Math.abs(b) * 1e-6, 1e-9);
+    for (let i = ok.length - 2; i >= 0; i--) {
+      if (used.some(u => (u.nums || []).some(n => same(n, Math.abs(ok[i].value))))) used.push(ok[i]);
+    }
+    const nums = [].concat(...used.map(u => u.nums || []));
+    const fns = [].concat(...used.map(u => u.fns || []));
+    const hasOp = fns.length > 0 || nums.length > 1 || used.some(u => u.hasOp);
+    const hasSqrt = fns.includes('sqrt') || used.some(u => u.hasSqrt || /\^\{?(?:0\.5|1\/2)\}?/.test(u.latex || ''));
+    return { value: last.value, nums, fns, hasOp, hasSqrt, lines: used.length };
   }
 
   function workProblem(work, needs = {}) {
@@ -3188,10 +3196,15 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         desmos = window.Desmos.ScientificCalculator($('calcHost'), {
           degreeMode: true,
           invertedColors: document.documentElement.classList.contains('theme-dark'),
-          fontSize: window.Desmos.FontSizes ? window.Desmos.FontSizes.LARGE : undefined
+          fontSize: window.Desmos.FontSizes ? window.Desmos.FontSizes.MEDIUM : undefined
         });
+        window.addEventListener('resize', () => { if (desmos && desmos.resize && !$('calcPanel').hidden) desmos.resize(); });
       } catch (e) { $('calcHost').innerHTML = '<p class="calc-missing">Calculator unavailable.</p>'; }
-    } else if (desmos.resize) desmos.resize();
+    }
+    if (desmos && desmos.resize) {
+      desmos.resize();
+      requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
+    }
   }
   function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };

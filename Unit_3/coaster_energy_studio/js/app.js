@@ -12,10 +12,15 @@
         desmos = window.Desmos.ScientificCalculator($('calcHost'), {
           degreeMode: true,
           invertedColors: document.documentElement.classList.contains('theme-dark'),
-          fontSize: window.Desmos.FontSizes ? window.Desmos.FontSizes.LARGE : undefined
+          fontSize: window.Desmos.FontSizes ? window.Desmos.FontSizes.MEDIUM : undefined
         });
+        window.addEventListener('resize', () => { if (desmos && desmos.resize && !$('calcPanel').hidden) desmos.resize(); });
       } catch (e) { $('calcHost').innerHTML = '<p class="calc-missing">Calculator unavailable.</p>'; }
-    } else if (desmos.resize) desmos.resize();
+    }
+    if (desmos && desmos.resize) {
+      desmos.resize();
+      requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
+    }
   }
   function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };

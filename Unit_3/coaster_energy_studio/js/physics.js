@@ -123,14 +123,21 @@
     return { ok: false, mistake: q.mistake || 'calc', retry: !!q.retry, msg: q.badMsg || 'Check your formula and numbers, then try again.' };
   }
 
+  // Work split over several calculator lines: an earlier line counts when its answer is carried into a later line
+  // (typed in, or via "ans"). Compatible with window.Engine.parseCalc ({ value, nums, fns, latex }).
   function chainWork(lines) {
-    const last = lines[lines.length - 1];
-    if (!last) return { value: NaN, hasOp: false, hasSqrt: false };
-    return {
-      value: last.value,
-      hasOp: lines.some(l => l && l.hasOp),
-      hasSqrt: lines.some(l => l && l.hasSqrt)
-    };
+    const ok = (lines || []).filter(Boolean);
+    if (!ok.length) return { value: NaN, nums: [], fns: [], hasOp: false, hasSqrt: false };
+    const last = ok[ok.length - 1], used = [last];
+    const same = (a, b) => Math.abs(a - b) <= Math.max(Math.abs(b) * 1e-6, 1e-9);
+    for (let i = ok.length - 2; i >= 0; i--) {
+      if (used.some(u => (u.nums || []).some(n => same(n, Math.abs(ok[i].value))))) used.push(ok[i]);
+    }
+    const nums = [].concat(...used.map(u => u.nums || []));
+    const fns = [].concat(...used.map(u => u.fns || []));
+    const hasOp = fns.length > 0 || nums.length > 1 || used.some(u => u.hasOp);
+    const hasSqrt = fns.includes('sqrt') || used.some(u => u.hasSqrt || /\^\{?(?:0\.5|1\/2)\}?/.test(u.latex || ''));
+    return { value: last.value, nums, fns, hasOp, hasSqrt, lines: used.length };
   }
 
   function workProblem(work, needs = {}) {

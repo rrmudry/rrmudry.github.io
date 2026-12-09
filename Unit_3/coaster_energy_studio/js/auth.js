@@ -221,6 +221,7 @@ class StudioAuth {
         maxPoints: MAX_POINTS,
         percentage: s.percentage,
         quizBest: s.quizBest,
+        quiz_history: Array.isArray(s.quizHistory) ? s.quizHistory : [],
         done: s.done,
         progress: s.progress,
         firstTry: s.firstTry,
@@ -228,9 +229,11 @@ class StudioAuth {
         mistakes: s.mistakes,
         cert: s.cert,
         isCompleted: s.points >= MAX_POINTS,
-        state: this.state,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        state: this.state
       });
+      // Attach Firestore serverTimestamp sentinels AFTER JSON sanitization so they stay real Timestamps
+      payload.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+      payload.timestamp = firebase.firestore.FieldValue.serverTimestamp();
       await this.docRef().set(payload, { merge: true });
       this.setIndicator('ok', '✓ Saved');
     } catch (e) {
