@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فصل ۳: آماده‌سازی آزمایش جامپیز — کاربرگ تمرین</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    @page { size: letter portrait; margin: 0.32in 0.42in; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: "Vazirmatn", Tahoma, "Segoe UI", Arial, sans-serif; color: #0f172a; background: #fff; margin: 0; line-height: 1.24; font-size: 8.9pt; }
+    @media screen {
+      body { background: #cbd5e1; padding: 18px 0; }
+      .worksheet-page { background: #fff; width: 8.5in; height: 10.95in; margin: 0 auto 20px; padding: 0.32in 0.42in; box-shadow: 0 8px 25px rgba(15,23,42,0.22); }
+      .print-toolbar { max-width: 8.5in; margin: 0 auto 12px; display: flex; justify-content: flex-start; }
+      .print-btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 800; font-size: 9.5pt; cursor: pointer; font-family: inherit; }
+    }
+    @media print {
+      .print-toolbar { display: none !important; }
+      .worksheet-page { width: 100%; height: 10.32in; padding: 0; margin: 0; }
+    }
+    .worksheet-page { display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    sub { font-size: 0.72em; line-height: 0; font-weight: 700; }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    .eq-line { direction: ltr; unicode-bidi: isolate; text-align: left; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 6px 0 0; font-weight: 700; white-space: nowrap; font-size: 9.5pt; }
+    .sheet-header { border-bottom: 2.2px solid #0f172a; padding-bottom: 4px; margin-bottom: 5px; }
+    .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px; }
+    .header-title { font-size: 13.5pt; font-weight: 900; margin: 0; }
+    .header-sub { font-size: 7.8pt; font-weight: 700; color: #334155; margin-top: 2px; }
+    .ngss-pill { font-size: 7.6pt; font-weight: 800; border: 1.5px solid #0f172a; background: #f8fafc; padding: 2px 8px; border-radius: 5px; white-space: nowrap; direction: ltr; font-family: Arial, sans-serif; }
+    .student-meta { display: flex; gap: 10px; font-size: 8.8pt; font-weight: 700; }
+    .meta-field { display: flex; align-items: baseline; gap: 4px; flex: 1; }
+    .meta-field.narrow { flex: 0 0 90px; }
+    .meta-line { flex: 1; border-bottom: 1.2px solid #0f172a; height: 12px; }
+    .intro { font-size: 8.7pt; font-weight: 700; margin: 0 0 4px; }
+    .row { display: flex; gap: 8px; margin-bottom: 5px; }
+    .part-box { border: 1.4px solid #334155; border-radius: 6px; padding: 5px 8px; }
+    .part-head { font-size: 9.4pt; font-weight: 900; border-bottom: 1.2px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 4px; }
+    .part-head .num { display: inline-block; background: #0f172a; color: #fff; border-radius: 50%; width: 18px; height: 18px; text-align: center; line-height: 18px; font-size: 9pt; margin-left: 6px; font-family: Arial, sans-serif; }
+    .fig { width: 100%; height: auto; display: block; direction: ltr; }
+    .t-head { font: 800 11.5px "Vazirmatn", Tahoma, sans-serif; fill: #0f172a; }
+    .t-tick { font: 700 10px Arial, sans-serif; fill: #334155; }
+    .t-note { font: 700 10px "Vazirmatn", Tahoma, sans-serif; fill: #000; }
+    .t-lcd { font: 800 15px monospace; fill: #000; }
+    .t-axis { font: 800 11px "Vazirmatn", Tahoma, sans-serif; fill: #0f172a; }
+    .t-orange { font: 900 13px Arial, sans-serif; fill: #000; }
+    table { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin-top: 5px; }
+    th, td { border: 1.2px solid #334155; padding: 3px; text-align: center; }
+    th { background: #f1f5f9; font-weight: 800; font-size: 8pt; }
+    td { height: 25px; }
+    .line { margin: 6px 0 0; font-weight: 700; }
+    .blank { display: inline-block; min-width: 46px; border-bottom: 1.3px solid #0f172a; height: 13px; margin: 0 2px; vertical-align: bottom; }
+    .blank.wide { min-width: 60px; }
+    .stack { direction: ltr; unicode-bidi: isolate; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; display: grid; grid-template-columns: max-content max-content; column-gap: 6px; row-gap: 8px; font-weight: 700; font-size: 9.8pt; margin-top: 5px; align-self: start; }
+    .stack .lhs { text-align: right; }
+    .hint { font-size: 8.2pt; color: #475569; font-weight: 700; margin-top: 4px; }
+    .worked { background: #f0f0f0; border: 1.3px dashed #000; border-radius: 5px; padding: 5px 7px; font-weight: 700; margin-bottom: 7px; font-size: 8.8pt; }
+    .worked .tag { color: #000; font-weight: 900; }
+    .yours { border: 1.3px solid #0f172a; border-radius: 5px; padding: 5px 7px; font-weight: 700; font-size: 8.8pt; }
+    .ready { border: 1.6px solid #0f172a; border-radius: 6px; padding: 5px 9px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 16px; font-weight: 700; font-size: 8.8pt; }
+    .ready strong { grid-column: 1 / -1; }
+    .sheet-footer { display: flex; justify-content: space-between; font-size: 7.4pt; color: #475569; font-weight: 700; padding-top: 3px; border-top: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar"><button class="print-btn" onclick="window.print()">🖨️ چاپ / ذخیره فایل PDF یک‌صفحه‌ای</button></div>
+  <div class="worksheet-page">
+    <div>
+      <header class="sheet-header">
+        <div class="header-top">
+          <div>
+            <h1 class="header-title">آماده‌سازی آزمایش جامپیز — تمرین ۴ مهارت آزمایشگاهی</h1>
+            <div class="header-sub">فصل ۳: انرژی · روز ۱۳ · آماده‌سازی برای چالش انرژی پرشی جامپیز (Jumpeez)</div>
+          </div>
+          <div class="ngss-pill">HS-PS3-1 · HS-PS3-2</div>
+        </div>
+        <div class="student-meta">
+          <div class="meta-field"><span>نام و نام خانوادگی:</span><span class="meta-line"></span></div>
+          <div class="meta-field narrow"><span>کلاس (Per):</span><span class="meta-line"></span></div>
+          <div class="meta-field narrow"><span>تاریخ:</span><span class="meta-line"></span></div>
+        </div>
+      </header>
+
+      <p class="intro">در این آزمایش یک جامپیز (Jumpee) را می‌پرانید، ارتفاع پرش آن را اندازه می‌گیرید و با استفاده از نمودار، جرم یک جسم پنهان را پیدا می‌کنید. هر مرحله را اینجا تمرین کنید.</p>
+
+      <div class="row">
+        <section class="part-box" style="flex: 1.25;">
+          <div class="part-head"><span class="num">1</span>خواندن خط‌کش متری</div>
+          <svg viewBox="0 0 402 248.0" class="fig" role="img" aria-label="سه نمای نزدیک از خط‌کش متری بین ۸۵ تا ۱۱۰ سانتی‌متر با جامپیز در اوج پرش">
+<defs><pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#777777" stroke-width="0.7"/><line x1="0" y1="0" x2="4" y2="0" stroke="#777777" stroke-width="0.7"/></pattern></defs>
+<text x="72" y="16" text-anchor="middle" class="t-head">پرش ۱</text>
+<rect x="46" y="26" width="34" height="200.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="46" y1="226.0" x2="57" y2="226.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="46" y1="218.0" x2="52" y2="218.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="210.0" x2="52" y2="210.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="202.0" x2="52" y2="202.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="194.0" x2="52" y2="194.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="186.0" x2="62" y2="186.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="78" y="190.0" text-anchor="end" class="t-tick">90</text>
+<line x1="46" y1="178.0" x2="52" y2="178.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="170.0" x2="52" y2="170.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="162.0" x2="52" y2="162.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="154.0" x2="52" y2="154.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="146.0" x2="57" y2="146.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="78" y="150.0" text-anchor="end" class="t-tick">95</text>
+<line x1="46" y1="138.0" x2="52" y2="138.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="130.0" x2="52" y2="130.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="122.0" x2="52" y2="122.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="114.0" x2="52" y2="114.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="106.0" x2="62" y2="106.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="78" y="110.0" text-anchor="end" class="t-tick">100</text>
+<line x1="46" y1="98.0" x2="52" y2="98.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="90.0" x2="52" y2="90.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="82.0" x2="52" y2="82.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="74.0" x2="52" y2="74.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="66.0" x2="57" y2="66.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="78" y="70.0" text-anchor="end" class="t-tick">105</text>
+<line x1="46" y1="58.0" x2="52" y2="58.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="50.0" x2="52" y2="50.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="42.0" x2="52" y2="42.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="34.0" x2="52" y2="34.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="46" y1="26.0" x2="62" y2="26.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="21.0" y1="152.4" x2="9.4" y2="162.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="9.4" y1="162.0" x2="7.4" y2="159.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="9.4" y1="162.0" x2="7.0" y2="162.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="29.0" y1="152.4" x2="40.6" y2="162.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="40.6" y1="162.0" x2="42.6" y2="159.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="40.6" y1="162.0" x2="43.0" y2="162.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M21.4 146.0 L10.6 192.0 Q25.0 196.0 39.4 192.0 L28.6 146.0 Z" fill="#ffffff"/>
+<path d="M21.4 146.0 L10.6 192.0 Q25.0 196.0 39.4 192.0 L28.6 146.0 Z" fill="url(#mesh)" stroke="#111111" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="25.0" cy="134.8" r="12.8" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<ellipse cx="20.6" cy="132.0" rx="1.4" ry="2.1" fill="#111111"/>
+<ellipse cx="29.4" cy="132.0" rx="1.4" ry="2.1" fill="#111111"/>
+<path d="M18.6 137.6 Q25.0 144.0 31.4 137.6" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="11" y1="122.0" x2="80" y2="122.0" stroke="#000000" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="204" y="16" text-anchor="middle" class="t-head">پرش ۲</text>
+<rect x="178" y="26" width="34" height="200.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="178" y1="226.0" x2="189" y2="226.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="178" y1="218.0" x2="184" y2="218.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="210.0" x2="184" y2="210.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="202.0" x2="184" y2="202.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="194.0" x2="184" y2="194.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="186.0" x2="194" y2="186.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="210" y="190.0" text-anchor="end" class="t-tick">90</text>
+<line x1="178" y1="178.0" x2="184" y2="178.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="170.0" x2="184" y2="170.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="162.0" x2="184" y2="162.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="154.0" x2="184" y2="154.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="146.0" x2="189" y2="146.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="210" y="150.0" text-anchor="end" class="t-tick">95</text>
+<line x1="178" y1="138.0" x2="184" y2="138.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="130.0" x2="184" y2="130.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="122.0" x2="184" y2="122.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="114.0" x2="184" y2="114.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="106.0" x2="194" y2="106.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="210" y="110.0" text-anchor="end" class="t-tick">100</text>
+<line x1="178" y1="98.0" x2="184" y2="98.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="90.0" x2="184" y2="90.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="82.0" x2="184" y2="82.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="74.0" x2="184" y2="74.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="66.0" x2="189" y2="66.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="210" y="70.0" text-anchor="end" class="t-tick">105</text>
+<line x1="178" y1="58.0" x2="184" y2="58.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="50.0" x2="184" y2="50.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="42.0" x2="184" y2="42.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="34.0" x2="184" y2="34.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="178" y1="26.0" x2="194" y2="26.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="153.0" y1="104.4" x2="141.4" y2="114.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="141.4" y1="114.0" x2="139.4" y2="111.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="141.4" y1="114.0" x2="139.0" y2="114.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="161.0" y1="104.4" x2="172.6" y2="114.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="172.6" y1="114.0" x2="174.6" y2="111.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="172.6" y1="114.0" x2="175.0" y2="114.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M153.4 98.0 L142.6 144.0 Q157.0 148.0 171.4 144.0 L160.6 98.0 Z" fill="#ffffff"/>
+<path d="M153.4 98.0 L142.6 144.0 Q157.0 148.0 171.4 144.0 L160.6 98.0 Z" fill="url(#mesh)" stroke="#111111" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="157.0" cy="86.8" r="12.8" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<ellipse cx="152.6" cy="84.0" rx="1.4" ry="2.1" fill="#111111"/>
+<ellipse cx="161.4" cy="84.0" rx="1.4" ry="2.1" fill="#111111"/>
+<path d="M150.6 89.6 Q157.0 96.0 163.4 89.6" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="143" y1="74.0" x2="212" y2="74.0" stroke="#000000" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="336" y="16" text-anchor="middle" class="t-head">پرش ۳</text>
+<rect x="310" y="26" width="34" height="200.0" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="310" y1="226.0" x2="321" y2="226.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="310" y1="218.0" x2="316" y2="218.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="210.0" x2="316" y2="210.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="202.0" x2="316" y2="202.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="194.0" x2="316" y2="194.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="186.0" x2="326" y2="186.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="342" y="190.0" text-anchor="end" class="t-tick">90</text>
+<line x1="310" y1="178.0" x2="316" y2="178.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="170.0" x2="316" y2="170.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="162.0" x2="316" y2="162.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="154.0" x2="316" y2="154.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="146.0" x2="321" y2="146.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="342" y="150.0" text-anchor="end" class="t-tick">95</text>
+<line x1="310" y1="138.0" x2="316" y2="138.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="130.0" x2="316" y2="130.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="122.0" x2="316" y2="122.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="114.0" x2="316" y2="114.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="106.0" x2="326" y2="106.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="342" y="110.0" text-anchor="end" class="t-tick">100</text>
+<line x1="310" y1="98.0" x2="316" y2="98.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="90.0" x2="316" y2="90.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="82.0" x2="316" y2="82.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="74.0" x2="316" y2="74.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="66.0" x2="321" y2="66.0" stroke="#0f172a" stroke-width="1.6"/>
+<text x="342" y="70.0" text-anchor="end" class="t-tick">105</text>
+<line x1="310" y1="58.0" x2="316" y2="58.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="50.0" x2="316" y2="50.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="42.0" x2="316" y2="42.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="34.0" x2="316" y2="34.0" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="310" y1="26.0" x2="326" y2="26.0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="285.0" y1="128.4" x2="273.4" y2="138.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="273.4" y1="138.0" x2="271.4" y2="135.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="273.4" y1="138.0" x2="271.0" y2="138.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="293.0" y1="128.4" x2="304.6" y2="138.0" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="304.6" y1="138.0" x2="306.6" y2="135.6" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="304.6" y1="138.0" x2="307.0" y2="138.8" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M285.4 122.0 L274.6 168.0 Q289.0 172.0 303.4 168.0 L292.6 122.0 Z" fill="#ffffff"/>
+<path d="M285.4 122.0 L274.6 168.0 Q289.0 172.0 303.4 168.0 L292.6 122.0 Z" fill="url(#mesh)" stroke="#111111" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="289.0" cy="110.8" r="12.8" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<ellipse cx="284.6" cy="108.0" rx="1.4" ry="2.1" fill="#111111"/>
+<ellipse cx="293.4" cy="108.0" rx="1.4" ry="2.1" fill="#111111"/>
+<path d="M282.6 113.6 Q289.0 120.0 295.4 113.6" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="275" y1="98.0" x2="344" y2="98.0" stroke="#000000" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="201.0" y="243.0" text-anchor="middle" class="t-note" direction="rtl">خط‌چین = بالای سرِ فومی. هر خط کوچک = 1 cm.</text>
+</svg>
+          <table>
+            <tr><th>پرش ۱ (<span class="ltr">cm</span>)</th><th>پرش ۲ (<span class="ltr">cm</span>)</th><th>پرش ۳ (<span class="ltr">cm</span>)</th><th>میانگین (<span class="ltr">cm</span>)</th><th>میانگین (<span class="ltr">m</span>)<br><span class="ltr">= cm ÷ 100</span></th></tr>
+            <tr><td></td><td></td><td></td><td></td><td></td></tr>
+          </table>
+          <div class="hint">میانگین = (پرش ۱ + پرش ۲ + پرش ۳) ÷ <span class="ltr">3</span></div>
+        </section>
+
+        <section class="part-box" style="flex: 1;">
+          <div class="part-head"><span class="num">2</span>پیدا کردن جرم</div>
+          <svg viewBox="0 0 288 82" class="fig" role="img" aria-label="ترازوهای دیجیتال: جامپیز ۴ گرم، پرچ ۱ گرم، یک واشر ۵ گرم">
+<text x="48" y="14" text-anchor="middle" class="t-head" direction="rtl">جامپیز</text>
+<rect x="4" y="22" width="88" height="54" rx="8" fill="#e5e5e5" stroke="#000000" stroke-width="1.5"/>
+<rect x="14" y="32" width="68" height="28" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="48" y="52" text-anchor="middle" class="t-lcd">4.0 g</text>
+<circle cx="48" cy="68" r="3.5" fill="#555555"/>
+<text x="144" y="14" text-anchor="middle" class="t-head" direction="rtl">پرچ (Rivet)</text>
+<rect x="100" y="22" width="88" height="54" rx="8" fill="#e5e5e5" stroke="#000000" stroke-width="1.5"/>
+<rect x="110" y="32" width="68" height="28" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="144" y="52" text-anchor="middle" class="t-lcd">1.0 g</text>
+<circle cx="144" cy="68" r="3.5" fill="#555555"/>
+<text x="240" y="14" text-anchor="middle" class="t-head" direction="rtl">۱ واشر</text>
+<rect x="196" y="22" width="88" height="54" rx="8" fill="#e5e5e5" stroke="#000000" stroke-width="1.5"/>
+<rect x="206" y="32" width="68" height="28" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="240" y="52" text-anchor="middle" class="t-lcd">5.0 g</text>
+<circle cx="240" cy="68" r="3.5" fill="#555555"/>
+</svg>
+          <p class="line">جرم پایه = جامپیز + پرچ</p>
+          <p class="eq-line">m<sub>base</sub> = <span class="blank"></span> g + <span class="blank"></span> g = <span class="blank"></span> g</p>
+          <p class="line" style="margin-top:11px;">حالا ۲ واشر اضافه کنید:</p>
+          <p class="eq-line">m<sub>total</sub> = <span class="blank"></span> g + 2 × <span class="blank"></span> g = <span class="blank"></span> g</p>
+          <p class="line" style="margin-top:11px;">تبدیل گرم به کیلوگرم:</p>
+          <p class="eq-line">m = <span class="blank"></span> g ÷ 1000 = <span class="blank wide"></span> kg</p>
+        </section>
+      </div>
+
+      <section class="part-box" style="margin-bottom: 5px;">
+        <div class="part-head"><span class="num">3</span>پیدا کردن انرژی بیشینه &nbsp;<span style="font-weight:700;">— جامپیز با ۲ واشر از بخش ۲ به‌طور میانگین تا ارتفاع <strong class="ltr">60 cm</strong> پرید.</span></div>
+        <div style="display:flex; gap: 40px; direction: ltr; justify-content: flex-start;">
+          <div class="stack">
+            <span class="lhs">h</span><span>= 60 cm ÷ 100</span>
+            <span class="lhs">h</span><span>= <span class="blank"></span> m</span>
+          </div>
+          <div class="stack">
+            <span class="lhs">PE<sub>g</sub></span><span>= m × g × h</span>
+            <span class="lhs">PE<sub>g</sub></span><span>= <span class="blank wide"></span> kg × 10 m/s² × <span class="blank"></span> m</span>
+            <span class="lhs">PE<sub>g</sub></span><span>= <span class="blank wide"></span> J</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="part-box" style="margin-bottom: 5px;">
+        <div class="part-head"><span class="num">4</span>خواندن خط روند نمودار برای یافتن جرم پنهان &nbsp;<span class="ltr" style="font-weight:700;">(m<sub>base</sub> = 5 g)</span></div>
+        <div style="display:flex; gap: 10px; align-items: center;">
+          <div style="flex: 1.35;"><svg viewBox="0 0 426 270" class="fig" role="img" aria-label="نمودار ارتفاع پرش جامپیز بر حسب متر در برابر جرم کل بر حسب گرم">
+<line x1="52.0" y1="14" x2="52.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="52.0" y="239" text-anchor="middle" class="t-tick">5</text>
+<line x1="66.4" y1="14" x2="66.4" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="80.8" y1="14" x2="80.8" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="95.2" y1="14" x2="95.2" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="109.6" y1="14" x2="109.6" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="124.0" y1="14" x2="124.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="124.0" y="239" text-anchor="middle" class="t-tick">10</text>
+<line x1="138.4" y1="14" x2="138.4" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="152.8" y1="14" x2="152.8" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="167.2" y1="14" x2="167.2" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="181.6" y1="14" x2="181.6" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="196.0" y1="14" x2="196.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="196.0" y="239" text-anchor="middle" class="t-tick">15</text>
+<line x1="210.4" y1="14" x2="210.4" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="224.8" y1="14" x2="224.8" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="239.2" y1="14" x2="239.2" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="253.6" y1="14" x2="253.6" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="268.0" y1="14" x2="268.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="268.0" y="239" text-anchor="middle" class="t-tick">20</text>
+<line x1="282.4" y1="14" x2="282.4" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="296.8" y1="14" x2="296.8" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="311.2" y1="14" x2="311.2" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="325.6" y1="14" x2="325.6" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="340.0" y1="14" x2="340.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="340.0" y="239" text-anchor="middle" class="t-tick">25</text>
+<line x1="354.4" y1="14" x2="354.4" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="368.8" y1="14" x2="368.8" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="383.2" y1="14" x2="383.2" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="397.6" y1="14" x2="397.6" y2="224" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="412.0" y1="14" x2="412.0" y2="224" stroke="#808080" stroke-width="1.2"/>
+<text x="412.0" y="239" text-anchor="middle" class="t-tick">30</text>
+<line x1="52" y1="224.0" x2="412" y2="224.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="228.0" text-anchor="end" class="t-tick">0.00</text>
+<line x1="52" y1="212.3" x2="412" y2="212.3" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="200.7" x2="412" y2="200.7" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="204.7" text-anchor="end" class="t-tick">0.20</text>
+<line x1="52" y1="189.0" x2="412" y2="189.0" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="177.3" x2="412" y2="177.3" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="181.3" text-anchor="end" class="t-tick">0.40</text>
+<line x1="52" y1="165.7" x2="412" y2="165.7" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="154.0" x2="412" y2="154.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="158.0" text-anchor="end" class="t-tick">0.60</text>
+<line x1="52" y1="142.3" x2="412" y2="142.3" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="130.7" x2="412" y2="130.7" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="134.7" text-anchor="end" class="t-tick">0.80</text>
+<line x1="52" y1="119.0" x2="412" y2="119.0" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="107.3" x2="412" y2="107.3" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="111.3" text-anchor="end" class="t-tick">1.00</text>
+<line x1="52" y1="95.7" x2="412" y2="95.7" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="84.0" x2="412" y2="84.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="88.0" text-anchor="end" class="t-tick">1.20</text>
+<line x1="52" y1="72.3" x2="412" y2="72.3" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="60.7" x2="412" y2="60.7" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="64.7" text-anchor="end" class="t-tick">1.40</text>
+<line x1="52" y1="49.0" x2="412" y2="49.0" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="37.3" x2="412" y2="37.3" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="41.3" text-anchor="end" class="t-tick">1.60</text>
+<line x1="52" y1="25.7" x2="412" y2="25.7" stroke="#c4c4c4" stroke-width="0.8"/>
+<line x1="52" y1="14.0" x2="412" y2="14.0" stroke="#808080" stroke-width="1.2"/>
+<text x="46" y="18.0" text-anchor="end" class="t-tick">1.80</text>
+<path d="M52 14 V224 H412" fill="none" stroke="#0f172a" stroke-width="2"/>
+<text x="232.0" y="259" text-anchor="middle" class="t-axis" direction="rtl">جرم کل (g)</text>
+<text transform="translate(13 119.0) rotate(-90)" text-anchor="middle" class="t-axis" direction="rtl">ارتفاع پرش (m)</text>
+<polyline points="52.0,14.0 55.6,24.0 59.2,33.1 62.8,41.4 66.4,49.0 70.0,56.0 73.6,62.5 77.2,68.4 80.8,74.0 84.4,79.2 88.0,84.0 91.6,88.5 95.2,92.8 98.8,96.7 102.4,100.5 106.0,104.0 109.6,107.3 113.2,110.5 116.8,113.5 120.4,116.3 124.0,119.0 127.6,121.6 131.2,124.0 134.8,126.3 138.4,128.5 142.0,130.7 145.6,132.7 149.2,134.6 152.8,136.5 156.4,138.3 160.0,140.0 163.6,141.6 167.2,143.2 170.8,144.8 174.4,146.2 178.0,147.6 181.6,149.0 185.2,150.3 188.8,151.6 192.4,152.8 196.0,154.0 199.6,155.1 203.2,156.3 206.8,157.3 210.4,158.4 214.0,159.4 217.6,160.4 221.2,161.3 224.8,162.2 228.4,163.1 232.0,164.0 235.6,164.8 239.2,165.7 242.8,166.5 246.4,167.2 250.0,168.0 253.6,168.7 257.2,169.5 260.8,170.2 264.4,170.8 268.0,171.5 271.6,172.1 275.2,172.8 278.8,173.4 282.4,174.0 286.0,174.6 289.6,175.2 293.2,175.7 296.8,176.3 300.4,176.8 304.0,177.3 307.6,177.8 311.2,178.3 314.8,178.8 318.4,179.3 322.0,179.8 325.6,180.3 329.2,180.7 332.8,181.1 336.4,181.6 340.0,182.0 343.6,182.4 347.2,182.8 350.8,183.2 354.4,183.6 358.0,184.0 361.6,184.4 365.2,184.7 368.8,185.1 372.4,185.5 376.0,185.8 379.6,186.2 383.2,186.5 386.8,186.8 390.4,187.2 394.0,187.5 397.6,187.8 401.2,188.1 404.8,188.4 408.4,188.7 412.0,189.0" fill="none" stroke="#000000" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="52.0" cy="14.0" r="4" fill="#0f172a"/>
+<circle cx="124.0" cy="119.0" r="4" fill="#0f172a"/>
+<circle cx="196.0" cy="154.0" r="4" fill="#0f172a"/>
+<circle cx="268.0" cy="171.5" r="4" fill="#0f172a"/>
+<circle cx="340.0" cy="182.0" r="4" fill="#0f172a"/>
+<path d="M52 107.3 H109.6 V224" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="109.6" cy="107.3" r="5" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="117.6" y="101.3" class="t-orange">Y</text>
+</svg></div>
+          <div style="flex: 1;">
+            <div class="worked">
+              <span class="tag">مثال — جسم مجهول Y</span><br>
+              تا ارتفاع <span class="ltr">1.00 m</span> پرید.<br>
+              <u>افقی</u> تا منحنی بروید، سپس <u>به پایین</u> بیایید.
+              <div class="eq-line" style="margin-top:4px;">m<sub>total</sub> = 9 g</div>
+              <div class="eq-line" style="margin-top:2px;">m<sub>object</sub> = 9 g − 5 g = 4 g</div>
+            </div>
+            <div class="yours">
+              <span style="font-weight:900;">نوبت شما — جسم مجهول X</span><br>
+              تا ارتفاع <span class="ltr">0.60 m</span> پرید.<br>
+              روی نمودار افقی به منحنی و سپس به پایین خط بکشید.
+              <p class="eq-line">m<sub>total</sub> = <span class="blank"></span> g</p>
+              <p class="eq-line">m<sub>object</sub> = <span class="blank"></span> g − 5 g = <span class="blank"></span> g</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ready">
+        <strong>وقتی هر چهار مورد زیر را تیک بزنم، برای آزمایش آماده‌ام:</strong>
+        <span>☐ ارتفاع را از بالای سرِ فومی می‌خوانم.</span>
+        <span>☐ برای تبدیل <span class="ltr">cm</span> به <span class="ltr">m</span> بر <span class="ltr">100</span> تقسیم می‌کنم.</span>
+        <span>☐ برای تبدیل <span class="ltr">g</span> به <span class="ltr">kg</span> بر <span class="ltr">1000</span> تقسیم می‌کنم.</span>
+        <span>☐ روی نمودار اول افقی به منحنی و بعد به پایین می‌روم.</span>
+      </section>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>آقای مادری (Mr. Mudry) · فیزیک جهان · دبیرستان اورنج</span>
+      <span class="ltr">rrmudry.github.io/Unit_3/jumpeez_lab/</span>
+    </footer>
+  </div>
+</body>
+</html>
