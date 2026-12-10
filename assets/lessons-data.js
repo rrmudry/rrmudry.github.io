@@ -6336,8 +6336,8 @@ const lessonsData = [
     "type": "Engineering Investigation / Lab",
     "semester": 1,
     "isFeatured": true,
-    "summary": "Can you determine the mass of an unknown object without ever putting it on a scale? Because a compressed Jumpee stores the same elastic potential energy (PE<sub>s</sub>) every time it is pressed flat, conservation of energy (PE<sub>g</sub> = m · g · h = E) predicts an inverse curve between total mass and maximum jump height. Teams (1 Chromebook per group — all registered members receive credit) calibrate one Jumpee with 0–4 washers, generate a Height vs. Mass trendline, and compete to identify 3 Mystery Masses from the basket with the lowest average percent error.",
-    "activity": "Jumpeez Pop-Up Energy Challenge (55-Minute Lab & Showdown — 1 Chromebook Per Group): (1) Team Check-In & Hardware Setup: Register all lab group members from your period's roster (everyone listed receives credit) and enter the given masses of your Jumpee, rivet, and washer to find base mass m<sub>base</sub>. (2) Washer Calibration (0–4 Washers): Stack 2 meter sticks end-to-end (0–200 cm), launch your Jumpee 3 pops per washer count, measure to the top of the foam head, average, and convert cm → m. (3) Trendline Graph: Calculate peak PE<sub>g</sub> (g = 10 m/s²) and plot all 5 calibration points to build the inverse h vs. m (g) trendline. (4) Mystery Masses Showdown: Grab 3 Mystery Masses from the class basket, slide each onto the rivet of your same calibrated Jumpee, measure its pop heights, read total mass straight off the trendline, and subtract m<sub>base</sub> to submit each attached object's mass to the live class leaderboard. (5) Complete the 5-question Mastery Check (10 pts total) and paper Exit Reflection.",
+    "summary": "Can you determine the mass of an unknown object without ever putting it on a scale? Because a compressed Jumpee stores the same elastic potential energy (PE<sub>s</sub>) every time it is pressed flat, conservation of energy (PE<sub>g</sub> = m · g · h = E) predicts an inverse curve between total mass and maximum jump height. Teams use 1 Chromebook per lab group (max 6 students) on Thursday for Parts 1–4 (6 pts shared across registered teammates) to calibrate one Jumpee with 0–4 washers, generate a Height vs. Mass trendline, and identify 3 Mystery Masses from the basket, then each student completes their own Mastery Check (4 pts) on Friday.",
+    "activity": "Jumpeez Pop-Up Energy Challenge (1 Chromebook Per Lab Group for Parts 1–4, max 6 students): (1) Team Check-In & Hardware Setup: Register all lab group members from your period's roster on Step 1 (up to 6 students; everyone listed shares the 6 lab points) and enter the given masses of your Jumpee, rivet, and washer to find base mass m<sub>base</sub>. (2) Washer Calibration (0–4 Washers): Stack 2 meter sticks end-to-end (0–200 cm), launch your Jumpee 3 pops per washer count, measure to the top of the foam head, average, and convert cm → m. (3) Trendline Graph: Calculate peak PE<sub>g</sub> (g = 10 m/s²) and plot all 5 calibration points to build the inverse h vs. m (g) trendline. (4) Mystery Masses Showdown: Grab 3 Mystery Masses from the class basket, slide each onto the rivet of your same calibrated Jumpee, measure its pop heights, read total mass straight off the trendline, and subtract m<sub>base</sub> to submit each attached object's mass to the live class leaderboard. (5) Individual Mastery Check (Friday, 4 pts): Each group member opens the webpage on their own Chromebook, clicks 'Take My Individual Mastery Check (4 pts)', and finishes their 5-question check (10 pts total with paper Exit Reflection).",
     "essentialQuestion": "How can conservation of energy and an empirical Height vs. Mass trendline reveal the mass of an unknown object without using a scale?",
     "standards": [
       "HS-PS3-1",
@@ -6369,18 +6369,18 @@ const lessonsData = [
         "title": "Jumpeez Pop-Up Energy Challenge (Unit 3 Day 14)",
         "url": "Unit_3/jumpeez_lab/index.html",
         "typeLabel": "Interactive Lab + Showdown",
-        "submission": "5 Washer Trials + Trendline + 3 Mystery Masses + Mastery Check (10 pts)",
+        "submission": "6 pts Shared Lab (Parts 1–4, 1 Chromebook/group, max 6) + 4 pts Individual Mastery Check (Friday)",
         "actionLabel": "Launch Lab Studio",
-        "description": "1 Chromebook per group (all registered teammates receive credit): calibrate your Jumpee with 0–4 washers, build a Height vs. Mass (g) trendline, identify 3 Mystery Masses from the basket, and complete the 5-question Mastery Check.",
+        "description": "Thursday: 1 Chromebook per lab group (max 6 students) completes Parts 1–4 for 6 shared points. Friday: every student opens their own Chromebook and selects 'Take My Individual Mastery Check (4 pts)' for the remaining 4 points.",
         "status": "active"
       }
     ],
     "resources": [
       {
-        "title": "Jumpeez Energy Lab Recording Sheet (1-Page PDF)",
+        "title": "Jumpeez Energy Lab Recording Sheet (2-Page PDF)",
         "url": "Unit_3/worksheets/Jumpeez_Energy_Lab_Sheet.pdf",
         "typeLabel": "Lab Recording Sheet",
-        "description": "Single-page printable data table for 0–4 washer calibration trials, Mystery Mass 1–3 height averages and base-mass subtractions, and exit reflection."
+        "description": "2-page (front & back) printable lab sheet with a 6-member roster, 0–4 washer calibration table, Mystery Masses 1–3 showdown table, full offline Height vs. Mass calibration graph, prediction cards, and exit reflection."
       }
     ]
   },
