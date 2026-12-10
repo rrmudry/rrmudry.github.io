@@ -30,6 +30,7 @@ const { google } = require('googleapis');
 const admin = require('firebase-admin');
 const fs = require('fs');
 const path = require('path');
+const { expandGroupCredit } = require('./group-credit');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 // ---------------------------------------------------------------------
@@ -377,46 +378,11 @@ async function fetchAssignmentScores(assignmentId, rosterMap) {
     try {
       const snap = await db.collection('student_results').doc(pid).collection('students').get();
       if (!snap.empty) {
-        snap.forEach(doc => {
-          const data = doc.data();
-          const sId = String(data.student_id || data.studentId || doc.id).trim();
-          if (!seenIds.has(sId)) {
-            seenIds.add(sId);
-            const rosterInfo = rosterMap.get(sId) || {};
-            const rawPeriod = (rosterInfo.period !== undefined && rosterInfo.period !== null && rosterInfo.period !== 'N/A' && rosterInfo.period !== '')
-              ? rosterInfo.period
-              : (data.class_period !== undefined && data.class_period !== null && data.class_period !== 'N/A' && data.class_period !== '' ? data.class_period : '---');
-            const cleanPeriod = (rawPeriod !== undefined && rawPeriod !== null && rawPeriod !== '') ? String(rawPeriod) : '---';
-
-            let rawPct = 0;
-            if (data.percentage !== undefined && data.percentage !== null) {
-              rawPct = Number(data.percentage);
-            } else if (data.score !== undefined && data.score !== null) {
-              const numScore = Number(data.score);
-              const max = Number(data.total_points || data.totalPoints || data.maxScore || data.maxPoints || 0);
-              if (max > 0 && numScore <= max) {
-                rawPct = Math.round((numScore / max) * 100);
-              } else {
-                rawPct = numScore;
-              }
-            } else if (data.isCompleted) {
-              rawPct = 100;
-            } else if (data.labState && data.labState.currentStep) {
-              const step = data.labState.currentStep;
-              rawPct = step >= 5 ? 85 : (step >= 3 ? 70 : (step >= 2 ? 60 : 50));
-            }
-
-            students.push({
-              studentId: sId,
-              name: data.student_name || data.studentName || rosterInfo.name || `Student ${sId}`,
-              email: rosterInfo.email || `${sId}@orangeusd.org`,
-              period: cleanPeriod,
-              rawPercentage: rawPct,
-              isTransferBaseline: !!(data.isTransferBaseline || rosterInfo.isTransferBaseline)
-            });
-          }
+        const rawDocs = snap.docs.map(doc => ({ id: doc.id, data: doc.data() }));
+        return expandGroupCredit(rawDocs, rosterMap, {
+          droppedIds: DROPPED_STUDENT_IDS,
+          log: msg => console.log(msg)
         });
-        return students;
       }
     } catch (e) {}
   }

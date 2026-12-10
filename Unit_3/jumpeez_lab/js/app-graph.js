@@ -3,7 +3,7 @@
   const A = window.JLApp, JL = window.JL, Scene = window.Scene;
 
   function bare() { return (A.state.trials && A.state.trials[0]) || { m_g: 10, m_kg: 0.01, h_m: 1.2, pe_J: 0.12 }; }
-  function eAvg() { return A.state.graph.eAvg || JL.avgEnergy(A.state.trials) || 0.12; }
+  function eAvg() { return JL.avgEnergy(A.state.trials) || A.state.graph.eAvg || 0.12; }
 
   // Step 1: Calculate Peak PE_g for Trial 1 (0 Washers) using Desmos
   function qPE() {
@@ -12,17 +12,18 @@
     const mKg = t.m_kg || mG / 1000;
     const want = JL.peG(mKg, t.h_m);
     return {
-      ask: `Use the calculator to find your 0-Washer Jumpee's peak Gravitational Potential Energy (PE_g) from Trial 1 (m = ${JL.fmt(mG, 1)} g = ${JL.fmt(mKg, 4)} kg, h = ${JL.fmt(t.h_m, 3)} m).`,
+      ask: `Use the calculator to find your 0-Washer Jumpee's peak Gravitational Potential Energy (PE_g) from Trial 1 (m = ${JL.fmt(mG, 1)} g, h = ${JL.fmt(t.h_m, 3)} m).`,
       formula: 'PE_g = (m_g ÷ 1,000) × 10 × h',
       sym: 'PE_g', unit: 'J', want, abs: 0.004, rel: 0.04, calc: true, needs: { op: true },
       hints: [
-        `Convert ${JL.fmt(mG, 1)} g to kg (÷ 1,000 = ${JL.fmt(mKg, 4)} kg), then multiply ${JL.fmt(mKg, 4)} × 10 × ${JL.fmt(t.h_m, 3)}.`,
+        `First convert ${JL.fmt(mG, 1)} g to kg by dividing by 1,000, then multiply by g (10 m/s²) and h (${JL.fmt(t.h_m, 3)} m).`,
         'This stored energy stays nearly constant even when you add washers!'
       ],
       okMsg: `Your Jumpee's launch energy is PE_g = ${JL.fmt(want, 3)} J — and your 5-trial average is ${JL.fmt(JL.avgEnergy(A.state.trials), 3)} J!`
     };
   }
   A.kinds.calcPE = {
+    enter: () => { A.state.graph.eAvg = JL.avgEnergy(A.state.trials) || A.state.graph.eAvg; },
     calc: () => (A.d().ok ? null : qPE()),
     scene: () => Scene.benchScene({ mode: 'jump', masses: 0, h_m: bare().h_m, label: 'Peak Energy: PEg = m · g · h' }),
     task: (pg, d) => A.qHTML(qPE(), d),
@@ -42,7 +43,7 @@
       const opts = [
         { id: 'mh', label: 'Horizontal (x): Total Mass m (g)   |   Vertical (y): Max Jump Height h (m)' },
         { id: 'hm', label: 'Horizontal (x): Max Jump Height h (m)   |   Vertical (y): Total Mass m (g)' },
-        { id: 'tp', label: 'Horizontal (x): Washer Count   |   Vertical (y): Screw Mass (g)' }
+        { id: 'tp', label: 'Horizontal (x): Washer Count   |   Vertical (y): Rivet Mass (g)' }
       ];
       return `${A.title('Set up your Trendline Graph: Which variable goes on each axis?')}
         <p class="task-sub">You changed the <strong>Total Mass (m)</strong> on purpose (independent variable) and measured the resulting <strong>Max Jump Height (h)</strong> (dependent variable).</p>
@@ -121,8 +122,8 @@
       return `${A.title('Interpret your Trendline: How can it identify mystery objects?')}
         <p class="task-sub">Look at your 5 plotted washer points, your smooth curve, and your <strong>PE_g (J)</strong> row below.</p>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${d.pick === o.id ? 'opt-picked' : ''}" data-pat="${o.id}" ${done ? 'disabled' : ''}>${o.label}</button>`).join('')}</div>
-        ${done ? A.okNote(`Ready for the Showdown! Because E_total ≈ ${JL.fmt(eAvg(), 3)} J stays steady, measuring any mystery Jumpee’s height lets your trendline reveal its total mass!`) : A.fbHTML()}
-        ${A.actions(done ? A.nextBtn('Start Mystery A·B·C Showdown ▶') : '')}`;
+        ${done ? A.okNote(`Ready for the Showdown! Because E_total ≈ ${JL.fmt(eAvg(), 3)} J stays steady, measuring any mystery mass’s jump height lets your trendline reveal its total mass!`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn('Start Mystery Masses Showdown ▶') : '')}`;
     },
     bindTask: (pg, d) => {
       document.querySelectorAll('#taskCard [data-pat]').forEach(b => b.addEventListener('click', () => {

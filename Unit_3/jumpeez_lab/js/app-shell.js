@@ -17,7 +17,14 @@
 
   A.updateScoreChip = () => {
     const el = $('scoreChip');
-    if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
+    if (el && A.state) {
+      if (A.state.quizOnly) {
+        const qp = (((A.state.quiz && A.state.quiz.best) || 0) / 100 * 4).toFixed(1);
+        el.textContent = `Quiz ${qp} / 4`;
+      } else {
+        el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
+      }
+    }
     if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
   };
 
@@ -38,8 +45,10 @@
       const v = get(i);
       return `<td${cls(i)}>${v === undefined || v === null ? '' : esc(typeof v === 'number' ? JL.fmt(v, 3) : v)}</td>`;
     }).join('')}</tr>`).join('')}</tbody>`;
+    const members = (st.setup && Array.isArray(st.setup.groupMembers)) ? st.setup.groupMembers.filter(m => m && m.name) : [];
+    const eNow = JL.avgEnergy(tr) || st.graph.eAvg;
     const baseStrip = st.setup && st.setup.m_base_g
-      ? `<div class="table-strip"><strong>Base (Jumpee + Screw):</strong> ${JL.fmt(st.setup.m_base_g, 1)} g · <strong>1 Washer:</strong> ${JL.fmt(st.setup.m_washer_g, 1)} g${st.graph.eAvg ? ` · <strong>Avg E<sub>total</sub>:</strong> ${JL.fmt(st.graph.eAvg, 3)} J` : ''}</div>`
+      ? `<div class="table-strip"><strong>Base (Jumpee + Rivet):</strong> ${JL.fmt(st.setup.m_base_g, 1)} g · <strong>1 Washer:</strong> ${JL.fmt(st.setup.m_washer_g, 1)} g${eNow ? ` · <strong>Avg E<sub>total</sub>:</strong> ${JL.fmt(eNow, 3)} J` : ''}${members.length > 1 ? ` · <strong>Group:</strong> ${members.length} credited` : ''}</div>`
       : '';
     return `<table class="data-table" aria-label="Your Jumpeez lab data table">${head}${body}</table>${baseStrip}`;
   };

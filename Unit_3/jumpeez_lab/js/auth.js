@@ -49,6 +49,8 @@ class StudioAuth {
     });
 
     const params = new URLSearchParams(window.location.search);
+    this.asPeriod = params.get('asPeriod');
+    this.freshStart = params.has('fresh') || params.has('reset');
     if (params.has('preview')) {
       this.startPreview(params.get('view') || 'cp');
       return;
@@ -120,10 +122,20 @@ class StudioAuth {
 
   sampleMysteryCatalog() {
     return [
-      { id: 'pop_1', name: 'Popper #1 — Hex Nut', desc: 'Green foam head with single steel hex nut' },
-      { id: 'pop_2', name: 'Popper #2 — Brass Bolt', desc: 'Orange foam head with short brass bolt' },
-      { id: 'pop_3', name: 'Popper #3 — Rubber Stopper', desc: 'Blue foam head with small black rubber stopper' },
-      { id: 'pop_4', name: 'Popper #4 — Binder Clip', desc: 'Yellow foam head with medium metal binder clip' }
+      { id: 'top_01', name: '#01 — Mini Star', desc: '5-point star' },
+      { id: 'top_02', name: '#02 — Hex Nut', desc: 'Chunky 6-sided hex nut' },
+      { id: 'top_03', name: '#03 — Royal Crown', desc: '6-point royal crown' },
+      { id: 'top_04', name: '#04 — UFO Saucer', desc: 'Flying saucer disc' },
+      { id: 'top_05', name: '#05 — Cog Gear', desc: '8-tooth gear' },
+      { id: 'top_06', name: '#06 — Stepped Pyramid', desc: '3-tier stepped pyramid' },
+      { id: 'top_07', name: '#07 — Ninja Shuriken', desc: '4-blade ninja shuriken' },
+      { id: 'top_08', name: '#08 — Lucky Clover', desc: '4-leaf clover' },
+      { id: 'top_09', name: '#09 — Lotus Flower', desc: '6-petal lotus flower' },
+      { id: 'top_10', name: '#10 — Volcano Crater', desc: 'Ridged volcano crater' },
+      { id: 'top_11', name: '#11 — Top Hat', desc: "Gentleman's top hat" },
+      { id: 'top_12', name: '#12 — Twisted Vortex', desc: 'Helical 6-fin vortex' },
+      { id: 'top_13', name: '#13 — Cut Diamond', desc: '12-facet cut diamond' },
+      { id: 'top_14', name: '#14 — Castle Rook', desc: 'Medieval castle rook' }
     ];
   }
 
@@ -176,10 +188,12 @@ class StudioAuth {
     this.studentId = email.split('@')[0];
 
     let period = null;
+    let rosterLoaded = false;
     let displayName = user.displayName || this.studentId;
     if (!isTeacher) {
       try {
         const snap = await this.db.collection('roster').doc(this.studentId).get();
+        rosterLoaded = true;
         if (snap.exists) {
           const r = snap.data() || {};
           if (r.class_period !== undefined && r.class_period !== null) period = Number(r.class_period);
@@ -187,40 +201,63 @@ class StudioAuth {
         }
       } catch (e) { /* fallback to default CP */ }
     }
-    const tier = isTeacher ? 'cp' : tierForPeriod(period);
+    const simStudent = isTeacher && this.asPeriod !== null && /^[0-6]$/.test(this.asPeriod);
+    const simPeriod = simStudent ? Number(this.asPeriod) : null;
+    if (simStudent) period = simPeriod;
+    const tier = simStudent ? tierForPeriod(simPeriod) : (isTeacher ? 'cp' : tierForPeriod(period));
     this.profile = {
       guest: false,
       teacher: isTeacher,
+      simStudent,
+      rosterLoaded: isTeacher ? true : rosterLoaded,
       tier,
-      period: isTeacher ? 'T' : (period !== null ? period : null),
+      period: simStudent ? simPeriod : (isTeacher ? 'T' : (period !== null ? period : null)),
       name: displayName,
       email
     };
 
-    let cloudState = null;
-    try {
-      const doc = await this.docRef().get();
-      if (doc.exists && doc.data() && JumpeezLab.validState(doc.data().state)) {
-        cloudState = doc.data().state;
-      }
-    } catch (e) { /* offline or first visit */ }
-
-    const localState = StudioAuth.readLocal(this.localKey());
-    if (cloudState && localState) {
-      this.state = (cloudState.savedAt || 0) >= (localState.savedAt || 0) ? cloudState : localState;
+    if (isTeacher && this.freshStart) {
+      try { localStorage.removeItem(this.localKey()); } catch (e) { /* ignore */ }
+      this.state = JumpeezLab.newState();
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.delete('fresh');
+        u.searchParams.delete('reset');
+        window.history.replaceState({}, '', u.toString());
+      } catch (e) { /* ignore */ }
     } else {
-      this.state = cloudState || localState || JumpeezLab.newState();
+      let cloudState = null;
+      try {
+        const doc = await this.docRef().get();
+        if (doc.exists && doc.data() && JumpeezLab.validState(doc.data().state)) {
+          cloudState = doc.data().state;
+        }
+      } catch (e) { /* offline or first visit */ }
+
+      const localState = StudioAuth.readLocal(this.localKey());
+      if (cloudState && localState) {
+        this.state = (cloudState.savedAt || 0) >= (localState.savedAt || 0) ? cloudState : localState;
+      } else {
+        this.state = cloudState || localState || JumpeezLab.newState();
+      }
     }
 
     this.started = true;
     this.gate.hidden = true;
-    const trackLabel = isTeacher ? 'Teacher' : (tier === 'honors' ? 'Period 0 · Honors' : (period !== null ? `Period ${period}` : ''));
+    const trackLabel = simStudent
+      ? `Period ${simPeriod} (Test)`
+      : (isTeacher ? 'Teacher' : (tier === 'honors' ? 'Period 0 · Honors' : (period !== null ? `Period ${period}` : '')));
     this.showChip(displayName, trackLabel);
     document.getElementById('btnSignOut').hidden = false;
     document.getElementById('btnChipSignIn').hidden = true;
     this.onReady({ state: this.state, cloud: this, profile: this.profile });
     this.setIndicator('ok', 'Saved');
 
+    await this.refreshCatalog();
+  }
+
+  async refreshCatalog() {
+    if (this.guest || this.preview || !this.db) return this.mysteryCatalog;
     try {
       const cfg = await this.db.collection('student_results').doc(ASSIGNMENT_ID).get();
       if (cfg.exists && cfg.data()) {
@@ -237,6 +274,7 @@ class StudioAuth {
         }
       }
     } catch (e) { /* assignment config optional */ }
+    return this.mysteryCatalog;
   }
 
   setIndicator(cls, text) {
@@ -276,6 +314,9 @@ class StudioAuth {
         tier: this.profile.tier || 'cp',
         score: score.points,
         points: score.points,
+        guidedPoints: score.guidedPoints,
+        quizPoints: score.quizPoints,
+        quizOnly: !!this.state.quizOnly,
         maxScore: MAX_POINTS,
         maxPoints: MAX_POINTS,
         percentage: score.percentage,
@@ -290,6 +331,7 @@ class StudioAuth {
         isCompleted: score.points >= MAX_POINTS,
         teamName: (this.state.setup && this.state.setup.team) || '',
         groupMembers: (this.state.setup && Array.isArray(this.state.setup.groupMembers)) ? this.state.setup.groupMembers : [],
+        isTeacherTest: !!(this.profile && (this.profile.simStudent || this.profile.teacher)),
         state: this.state
       });
       // Attach Firestore serverTimestamp sentinels AFTER JSON sanitization so they stay real Timestamps

@@ -4,7 +4,7 @@
     { id: 'setup',   name: 'Setup',            icon: '🔩', weight: 1.0 },
     { id: 'measure', name: 'Calibrate (0–4)',  icon: '📏', weight: 2.0 },
     { id: 'graph',   name: 'Trendline Graph',  icon: '📈', weight: 1.5 },
-    { id: 'predict', name: 'Mystery A·B·C',    icon: '🎯', weight: 1.5 },
+    { id: 'predict', name: 'Mystery Masses',   icon: '🎯', weight: 1.5 },
     { id: 'quiz',    name: 'Mastery Check',    icon: '🏆', weight: 0 }
   ];
 
@@ -13,7 +13,7 @@
       return [
         { id: 's_team', kind: 'team',     title: 'Team Check-In' },
         { id: 's_safe', kind: 'safety',   title: 'Lab Safety & Hardware Check' },
-        { id: 's_base', kind: 'baseline', title: 'Enter Jumpee, Screw & Washer Masses' },
+        { id: 's_base', kind: 'baseline', title: 'Enter Jumpee, Rivet & Washer Masses' },
         { id: 's_pred', kind: 'pred0',    title: 'Your Prediction' }
       ];
     }
@@ -40,9 +40,9 @@
     }
     if (partId === 'predict') {
       return [
-        { id: 'mys_A', kind: 'mystery', key: 'A', title: 'Mystery Object A' },
-        { id: 'mys_B', kind: 'mystery', key: 'B', title: 'Mystery Object B' },
-        { id: 'mys_C', kind: 'mystery', key: 'C', title: 'Mystery Object C' }
+        { id: 'mys_A', kind: 'mystery', key: 'A', title: 'Mystery Mass 1' },
+        { id: 'mys_B', kind: 'mystery', key: 'B', title: 'Mystery Mass 2' },
+        { id: 'mys_C', kind: 'mystery', key: 'C', title: 'Mystery Mass 3' }
       ];
     }
     return [];

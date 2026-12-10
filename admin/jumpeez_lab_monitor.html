@@ -77,10 +77,26 @@
     .rank-1 td { background: rgba(250, 204, 21, 0.16); }
     .rank-2 td { background: rgba(148, 163, 184, 0.14); }
     .rank-3 td { background: rgba(217, 119, 6, 0.12); }
+    .dup-alert { margin-bottom: 1rem; border: 2px solid var(--bad); background: rgba(220, 38, 38, 0.07); }
+    .dup-list { display: grid; gap: 0.3rem; font-size: 0.85rem; }
+    .dup-item { padding: 0.25rem 0.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 0.4rem; }
+    .mate-row { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
+    .mate-pill { display: inline-flex; align-items: center; gap: 0.3rem; background: var(--line-soft); border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.45rem; font-size: 0.78rem; font-weight: 700; }
+    .btn-mate-rm { border: 0; background: transparent; color: var(--bad); font: inherit; font-weight: 900; cursor: pointer; padding: 0 0.15rem; line-height: 1; }
+    .btn-mate-rm:hover { transform: scale(1.15); }
+    .quiz-tag { display: inline-block; margin-left: 0.3rem; padding: 0.08rem 0.4rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: rgba(2, 132, 199, 0.14); color: var(--accent); border: 1px solid var(--accent); }
+    .btn-team-edit { border: 1px solid transparent; background: transparent; color: var(--muted); padding: 0.08rem 0.3rem; margin-left: 0.2rem; font-size: 0.8rem; border-radius: 0.35rem; line-height: 1.1; }
+    .btn-team-edit:hover { border-color: var(--line); color: var(--accent); background: var(--line-soft); }
+    .team-dialog { background: var(--card); color: var(--text); border: 1.5px solid var(--line); border-radius: 0.85rem; padding: 1.1rem; width: min(26rem, calc(100vw - 2rem)); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28); }
+    .team-dialog::backdrop { background: rgba(15, 23, 42, 0.55); }
+    .team-dialog form { display: grid; gap: 0.65rem; }
+    .team-dialog input { width: 100%; font-weight: 600; }
+    .team-dialog-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; margin-top: 0.25rem; }
     body.projector-reveal #tilesSection,
     body.projector-reveal #keySection,
     body.projector-reveal #mistakesSection,
     body.projector-reveal #rosterSection { display: none !important; }
+    body.projector-reveal .btn-team-edit { display: none !important; }
     body.projector-reveal #leaderboardSection { font-size: 1.15rem; border: 2.5px solid var(--accent); }
     body.projector-reveal #leaderboardSection table { font-size: 1.05rem; }
   </style>
@@ -93,13 +109,13 @@
     </div>
     <div style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;">
       <select id="periodFilter" aria-label="Filter by period">
-        <option value="all">All Periods</option>
+        <option value="all" selected>All Periods</option>
         <option value="0">Period 0 (Honors)</option>
         <option value="1">Period 1</option>
         <option value="2">Period 2</option>
         <option value="3">Period 3</option>
         <option value="4">Period 4</option>
-        <option value="5" selected>Period 5</option>
+        <option value="5">Period 5</option>
         <option value="6">Period 6</option>
       </select>
       <button type="button" id="btnReveal" title="Hide grades/diagnostics and enlarge only the Mystery Showdown Leaderboard for classroom projection">🏆 Projector Reveal</button>
@@ -117,27 +133,30 @@
 
   <main id="dash" hidden>
     <section id="tilesSection" class="tiles">
-      <div class="card tile"><strong id="tCount">0</strong><span>Students Started</span></div>
+      <div class="card tile"><strong id="tCount">0</strong><span>Teams Started</span></div>
+      <div class="card tile"><strong id="tCredited">0</strong><span>Students Credited</span></div>
       <div class="card tile"><strong id="tAvg">0.0</strong><span>Average Score (/10)</span></div>
-      <div class="card tile"><strong id="tMys">0</strong><span>Mystery A·B·C Done</span></div>
+      <div class="card tile"><strong id="tMys">0</strong><span>Mystery Masses Done</span></div>
       <div class="card tile"><strong id="tDone">0</strong><span>Mastery Check Done</span></div>
     </section>
+
+    <section id="dupAlertSection" class="card dup-alert" hidden></section>
 
     <section id="keySection" class="card key-bar">
       <div class="key-head">
         <div>
-          <strong>🔒 Mystery Popper Manager — Names, Descriptions &amp; Hidden True Masses</strong>
+          <strong>🔒 Mystery Mass Manager — Names, Descriptions &amp; Hidden True Masses</strong>
           <div class="sub">Students only see <strong>Name &amp; Description</strong> in their dropdown. True attached masses are stored in admin-only Firestore (<code>admin_secrets/jumpeez_mystery_keys</code>) and never sent to students.</div>
         </div>
         <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
-          <button type="button" id="btnAddPopper">+ Add Mystery Popper</button>
+          <button type="button" id="btnAddPopper">+ Add Mystery Mass</button>
           <button type="button" id="btnSavePoppers" class="btn-save">💾 Save &amp; Publish to Students</button>
         </div>
       </div>
       <div class="popper-grid">
         <div class="popper-row popper-hdr">
-          <span>Popper Name (Student Dropdown)</span>
-          <span>Description (Shown to Students)</span>
+          <span>Mystery Mass Name (Student Dropdown)</span>
+          <span>Shape / Description (Shown to Students)</span>
           <span>Hidden Mass (g)</span>
           <span></span>
         </div>
@@ -148,8 +167,8 @@
 
     <section id="leaderboardSection" class="card">
       <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.4rem;">
-        <h2>🏆 Top-Performing Teams Leaderboard — Mystery Object A·B·C Accuracy</h2>
-        <span id="lbStatus" class="sub">Enter your true Mystery A, B, and C masses above to rank teams by lowest average % error.</span>
+        <h2>🏆 Top-Performing Teams Leaderboard — Mystery Masses 1–3 Accuracy</h2>
+        <span id="lbStatus" class="sub">Enter your true Mystery Mass values above to rank teams by lowest average % error.</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -157,9 +176,9 @@
             <tr>
               <th>Rank</th>
               <th>Team / Student</th>
-              <th>Popper 1</th>
-              <th>Popper 2</th>
-              <th>Popper 3</th>
+              <th>Mass 1</th>
+              <th>Mass 2</th>
+              <th>Mass 3</th>
               <th>Completed</th>
               <th>Avg % Error</th>
             </tr>
@@ -185,9 +204,9 @@
               <th>Score</th>
               <th>Parts (S·C·G·M·Q)</th>
               <th>Avg E (J)</th>
-              <th>Popper 1</th>
-              <th>Popper 2</th>
-              <th>Popper 3</th>
+              <th>Mass 1</th>
+              <th>Mass 2</th>
+              <th>Mass 3</th>
               <th>Avg % Err</th>
               <th>1st-Try %</th>
               <th>Quiz Best</th>
@@ -199,6 +218,21 @@
     </section>
   </main>
 
+  <dialog id="teamNameModal" class="team-dialog">
+    <form id="teamNameForm">
+      <h2 style="margin:0;">Rename Team</h2>
+      <p id="teamNameMeta" class="sub"></p>
+      <label for="teamNameInput" class="sub" style="font-weight:700;color:var(--text);">Team Name (max 32 chars — leave blank to clear)</label>
+      <input id="teamNameInput" type="text" maxlength="32" autocomplete="off" placeholder="e.g. Lab Table 4">
+      <p id="teamNameErr" class="err" style="margin:0;font-size:0.84rem;" hidden></p>
+      <div class="team-dialog-actions">
+        <button type="button" id="btnTeamReset" hidden>Reset Override</button>
+        <button type="button" id="btnTeamCancel">Cancel</button>
+        <button type="submit" id="btnTeamSave" class="btn-save">Save Name</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     const ASSIGNMENT_ID = 'unit3_day14_jumpeez_lab';
     const SECRET_DOC_PATH = 'jumpeez_mystery_keys';
@@ -207,9 +241,20 @@
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
     let allDocs = [];
     let poppers = [
-      { id: 'pop_1', name: 'Mystery Popper #1', desc: 'Describe attached object (e.g. hex nut)', mass_g: '' },
-      { id: 'pop_2', name: 'Mystery Popper #2', desc: 'Describe attached object (e.g. brass bolt)', mass_g: '' },
-      { id: 'pop_3', name: 'Mystery Popper #3', desc: 'Describe attached object (e.g. rubber stopper)', mass_g: '' }
+      { id: 'top_01', name: '#01 — Mini Star', desc: '5-point star', mass_g: '' },
+      { id: 'top_02', name: '#02 — Hex Nut', desc: 'Chunky 6-sided hex nut', mass_g: '' },
+      { id: 'top_03', name: '#03 — Royal Crown', desc: '6-point royal crown', mass_g: '' },
+      { id: 'top_04', name: '#04 — UFO Saucer', desc: 'Flying saucer disc', mass_g: '' },
+      { id: 'top_05', name: '#05 — Cog Gear', desc: '8-tooth gear', mass_g: '' },
+      { id: 'top_06', name: '#06 — Stepped Pyramid', desc: '3-tier stepped pyramid', mass_g: '' },
+      { id: 'top_07', name: '#07 — Ninja Shuriken', desc: '4-blade ninja shuriken', mass_g: '' },
+      { id: 'top_08', name: '#08 — Lucky Clover', desc: '4-leaf clover', mass_g: '' },
+      { id: 'top_09', name: '#09 — Lotus Flower', desc: '6-petal lotus flower', mass_g: '' },
+      { id: 'top_10', name: '#10 — Volcano Crater', desc: 'Ridged volcano crater', mass_g: '' },
+      { id: 'top_11', name: '#11 — Top Hat', desc: "Gentleman's top hat", mass_g: '' },
+      { id: 'top_12', name: '#12 — Twisted Vortex', desc: 'Helical 6-fin vortex', mass_g: '' },
+      { id: 'top_13', name: '#13 — Cut Diamond', desc: '12-facet cut diamond', mass_g: '' },
+      { id: 'top_14', name: '#14 — Castle Rook', desc: 'Medieval castle rook', mass_g: '' }
     ];
 
     function secretMassMap() {
@@ -230,8 +275,8 @@
       if (!wrap) return;
       wrap.innerHTML = poppers.map((p, i) => `
         <div class="popper-row" data-pidx="${i}">
-          <input type="text" maxlength="40" data-field="name" placeholder="e.g. Popper #1" value="${esc(p.name)}">
-          <input type="text" maxlength="90" data-field="desc" placeholder="e.g. Green foam head with brass nut" value="${esc(p.desc)}">
+          <input type="text" maxlength="40" data-field="name" placeholder="e.g. Mass #1" value="${esc(p.name)}">
+          <input type="text" maxlength="90" data-field="desc" placeholder="e.g. Blue 3D-printed hex prism" value="${esc(p.desc)}">
           <input type="number" step="0.1" min="0" data-field="mass_g" placeholder="e.g. 12.5" value="${esc(p.mass_g)}">
           <button type="button" class="btn-rm" data-rm="${i}" title="Remove popper">✕</button>
         </div>
@@ -261,7 +306,7 @@
       const cleaned = poppers
         .map((p, i) => ({
           id: p.id || `pop_${Date.now()}_${i}`,
-          name: String(p.name || '').trim() || `Mystery Popper #${i + 1}`,
+          name: String(p.name || '').trim() || `Mystery Mass #${i + 1}`,
           desc: String(p.desc || '').trim(),
           mass_g: p.mass_g === '' || p.mass_g == null ? '' : Number(p.mass_g)
         }));
@@ -280,7 +325,7 @@
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true })
         ]);
-        status.innerHTML = `<span class="good">✓ Published ${publicCatalog.length} mystery popper(s) to student dropdown (${Object.keys(hiddenMasses).length} hidden mass key(s) saved privately).</span>`;
+        status.innerHTML = `<span class="good">✓ Published ${publicCatalog.length} mystery mass(es) to student dropdown (${Object.keys(hiddenMasses).length} hidden mass key(s) saved privately).</span>`;
         renderPopperEditor();
         render();
       } catch (e) {
@@ -332,13 +377,54 @@
       $('tAvg').textContent = avg.toFixed(1);
 
       const summaries = list.map(d => {
-        const team = (d.teamName || (d.state && d.state.setup && d.state.setup.team) || '').trim();
+        const hasTeacherTeam = d.teacherTeamName !== undefined && d.teacherTeamName !== null;
+        const team = (hasTeacherTeam
+          ? String(d.teacherTeamName)
+          : (d.teamName || (d.state && d.state.setup && d.state.setup.team) || '')).trim();
         const rawMembers = Array.isArray(d.groupMembers) && d.groupMembers.length
           ? d.groupMembers
           : (d.state && d.state.setup && Array.isArray(d.state.setup.groupMembers) ? d.state.setup.groupMembers : []);
         const memberNames = rawMembers.map(m => (m && m.name ? String(m.name).trim() : '')).filter(Boolean);
         return { d, team, memberNames, mys: mysterySummary(d, keys) };
       });
+      const norm = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      const memberOccurrences = new Map();
+      summaries.forEach(({ d, team, memberNames }) => {
+        const p = String(d.class_period ?? d.period ?? '');
+        if (d.isTeacherTest || p === 'T' || !p || d.quizOnly) return;
+        const seenInDoc = new Set();
+        const lead = d.studentName || d.studentId;
+        [lead, ...memberNames].forEach(rawName => {
+          const kName = norm(rawName);
+          if (!kName || seenInDoc.has(kName)) return;
+          seenInDoc.add(kName);
+          const pKey = `${p}|${kName}`;
+          if (!memberOccurrences.has(pKey)) memberOccurrences.set(pKey, { name: rawName, period: p, groups: [] });
+          memberOccurrences.get(pKey).groups.push({ docId: d.id, team: team || lead });
+        });
+      });
+      const duplicates = [...memberOccurrences.values()].filter(x => x.groups.length > 1);
+      const dupEl = $('dupAlertSection');
+      if (duplicates.length) {
+        dupEl.hidden = false;
+        dupEl.innerHTML = `<strong>⚠️ Duplicate Group Member Alert (${duplicates.length})</strong>
+          <p class="sub" style="margin:0.25rem 0 0.45rem;">The same student appears in multiple groups in the same period. Click ✕ next to a teammate in Student Progress below to remove them from a group.</p>
+          <div class="dup-list">${duplicates.map(dup =>
+            `<div class="dup-item"><strong>${esc(dup.name)}</strong> (P${esc(dup.period)}) appears in: ${dup.groups.map(g => esc(g.team)).join(', ')}</div>`
+          ).join('')}</div>`;
+      } else {
+        dupEl.hidden = true;
+        dupEl.innerHTML = '';
+      }
+
+      const creditedSet = new Set();
+      summaries.forEach(({ d, memberNames }) => {
+        if (d.class_period === 'T' || d.period === 'T') return;
+        const lead = norm(d.studentName || d.studentId);
+        if (lead) creditedSet.add(lead);
+        memberNames.forEach(n => { const k = norm(n); if (k) creditedSet.add(k); });
+      });
+      $('tCredited').textContent = creditedSet.size;
       $('tMys').textContent = summaries.filter(x => x.mys.count === 3).length;
       $('tDone').textContent = list.filter(d => (d.quizBest || 0) > 0).length;
 
@@ -355,7 +441,6 @@
       // One row per team: every group member saves their own record, so merge records that share a team name
       // (ignoring capitals and extra spaces) or, with no team name, the same member list. The team's most
       // accurate record (first in rank order) is the one shown; the member names are combined.
-      const norm = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
       const teamKey = x => {
         if (x.team) return 't:' + norm(x.team);
         const names = [...new Set(x.memberNames.map(norm))].sort();
@@ -365,7 +450,8 @@
       ranked.forEach(x => {
         const key = teamKey(x);
         let row = byTeam.get(key);
-        if (!row) { row = { ...x, memberNames: [] }; byTeam.set(key, row); }
+        if (!row) { row = { ...x, memberNames: [], docIds: [] }; byTeam.set(key, row); }
+        if (!row.docIds.includes(x.d.id)) row.docIds.push(x.d.id);
         x.memberNames.concat(x.d.studentName ? [x.d.studentName] : []).forEach(n => {
           if (!row.memberNames.some(m => norm(m) === norm(n))) row.memberNames.push(n);
         });
@@ -375,14 +461,15 @@
       const scoredPopperCount = poppers.filter(p => Number.isFinite(parseFloat(p.mass_g)) && parseFloat(p.mass_g) > 0).length;
       $('lbStatus').textContent = hasAnyKey
         ? `Scoring live against ${scoredPopperCount} hidden teacher mystery mass key(s) — ranked by lowest average % error.`
-        : 'Enter hidden true masses in the Mystery Popper Manager above to rank teams by lowest average % error.';
+        : 'Enter hidden true masses in the Mystery Mass Manager above to rank teams by lowest average % error.';
 
       $('lbRows').innerHTML = lbList.map((x, idx) => {
         const rank = idx + 1;
         const medal = rank === 1 ? '🥇 #1' : rank === 2 ? '🥈 #2' : rank === 3 ? '🥉 #3' : `#${rank}`;
         const rowCls = hasAnyKey && x.mys.avgErr !== null && rank <= 3 ? `rank-${rank}` : '';
         const who = x.memberNames.length ? x.memberNames.join(', ') : (x.d.studentName || x.d.studentId);
-        const label = x.team ? `<strong>${esc(x.team)}</strong> <div class="sub">${esc(who)}</div>` : `<strong>${esc(who)}</strong>`;
+        const editBtn = `<button type="button" class="btn-team-edit" data-docs="${esc(x.docIds.join(','))}" title="Rename team" aria-label="Rename team">✏️</button>`;
+        const label = x.team ? `<strong>${esc(x.team)}</strong>${editBtn} <div class="sub">${esc(who)}</div>` : `<strong>${esc(who)}</strong>${editBtn}`;
         return `<tr class="${rowCls}">
           <td class="num">${medal}</td>
           <td>${label}</td>
@@ -392,7 +479,7 @@
           <td class="num">${x.mys.count} / 3</td>
           <td class="num ${x.mys.avgErr !== null && x.mys.avgErr <= 10 ? 'good' : ''}">${x.mys.avgErr !== null ? x.mys.avgErr.toFixed(1) + '%' : '—'}</td>
         </tr>`;
-      }).join('') || '<tr><td colspan="7" class="sub">No Mystery Object A·B·C submissions in this period yet.</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="sub">No Mystery Mass submissions in this period yet.</td></tr>';
 
       const mCounts = {};
       list.forEach(d => Object.entries(d.mistakes || {}).forEach(([k, v]) => { mCounts[k] = (mCounts[k] || 0) + Number(v || 0); }));
@@ -405,10 +492,15 @@
           .map(([id, ch]) => `<span class="pill ${done.has(id) ? 'on' : ''}">${ch}</span>`).join('');
         const eAvg = d.state && d.state.graph && d.state.graph.eAvg ? Number(d.state.graph.eAvg).toFixed(3) : '—';
         const leadName = d.studentName || d.studentId;
-        const mates = memberNames.filter(n => n.toLowerCase() !== String(leadName || '').toLowerCase());
+        const mates = memberNames.filter(n => norm(n) !== norm(leadName));
+        const matePills = mates.map(m =>
+          `<span class="mate-pill">${esc(m)} <button type="button" class="btn-mate-rm" data-doc="${esc(d.id)}" data-mate="${esc(m)}" title="Remove ${esc(m)} from this group" aria-label="Remove ${esc(m)}">✕</button></span>`
+        ).join('');
+        const quizTag = d.quizOnly ? ' <span class="quiz-tag">Quiz Only</span>' : '';
+        const editBtn = `<button type="button" class="btn-team-edit" data-docs="${esc(d.id)}" title="Rename team" aria-label="Rename team">✏️</button>`;
         const nameCell = team
-          ? `<strong>${esc(team)}</strong> <span class="sub">· ${esc(leadName)}${mates.length ? ' (+ ' + esc(mates.join(', ')) + ')' : ''}</span>`
-          : `<strong>${esc(leadName)}</strong>${mates.length ? `<div class="sub">Team: ${esc(mates.join(', '))}</div>` : ''}`;
+          ? `<strong>${esc(team)}</strong>${editBtn}${quizTag} <span class="sub">· ${esc(leadName)}</span>${matePills ? `<div class="mate-row">${matePills}</div>` : ''}`
+          : `<strong>${esc(leadName)}</strong>${editBtn}${quizTag}${matePills ? `<div class="mate-row">${matePills}</div>` : ''}`;
         return `<tr>
           <td>${nameCell}</td>
           <td class="num">${esc(d.class_period ?? d.period ?? '—')}</td>
@@ -428,11 +520,106 @@
     renderPopperEditor();
     $('btnAddPopper').addEventListener('click', () => {
       const nextNum = poppers.length + 1;
-      poppers.push({ id: `pop_${Date.now()}`, name: `Mystery Popper #${nextNum}`, desc: '', mass_g: '' });
+      poppers.push({ id: `pop_${Date.now()}`, name: `Mystery Mass #${nextNum}`, desc: '', mass_g: '' });
       renderPopperEditor();
     });
     $('btnSavePoppers').addEventListener('click', savePoppersToFirestore);
     $('periodFilter').addEventListener('change', render);
+
+    let editingDocIds = [];
+    const effectiveTeamName = d => {
+      const hasOverride = d && d.teacherTeamName !== undefined && d.teacherTeamName !== null;
+      return (hasOverride ? String(d.teacherTeamName) : (d && (d.teamName || (d.state && d.state.setup && d.state.setup.team))) || '').trim();
+    };
+    const setModalBusy = busy => {
+      $('btnTeamSave').disabled = busy;
+      $('btnTeamReset').disabled = busy;
+      $('btnTeamCancel').disabled = busy;
+    };
+    const openTeamNameModal = docIds => {
+      const docs = (docIds || []).map(id => allDocs.find(x => x.id === id)).filter(Boolean);
+      if (!docs.length) return;
+      editingDocIds = docs.map(d => d.id);
+      const first = docs[0];
+      const hasOverride = docs.some(d => d.teacherTeamName !== undefined && d.teacherTeamName !== null);
+      const who = [...new Set(docs.map(d => d.studentName || d.studentId).filter(Boolean))].join(', ');
+      $('teamNameMeta').textContent = `Applying to ${docs.length} record${docs.length === 1 ? '' : 's'}: ${who}`;
+      $('teamNameInput').value = effectiveTeamName(first);
+      $('teamNameErr').hidden = true;
+      $('teamNameErr').textContent = '';
+      $('btnTeamReset').hidden = !hasOverride;
+      setModalBusy(false);
+      $('teamNameModal').showModal();
+      $('teamNameInput').focus();
+      $('teamNameInput').select();
+    };
+    const applyTeamNameUpdate = async (mode, newName) => {
+      if (!editingDocIds.length) return;
+      setModalBusy(true);
+      $('teamNameErr').hidden = true;
+      try {
+        const col = firebase.firestore().collection('student_results').doc(ASSIGNMENT_ID).collection('students');
+        const cleaned = String(newName || '').trim().slice(0, 32);
+        await Promise.all(editingDocIds.map(docId => {
+          const rec = allDocs.find(x => x.id === docId);
+          const patch = mode === 'reset'
+            ? { teacherTeamName: firebase.firestore.FieldValue.delete() }
+            : (rec && rec.state
+              ? { teacherTeamName: cleaned, teamName: cleaned, 'state.setup.team': cleaned }
+              : { teacherTeamName: cleaned, teamName: cleaned });
+          return col.doc(docId).update(patch);
+        }));
+        $('teamNameModal').close();
+      } catch (e) {
+        $('teamNameErr').textContent = 'Could not update team name: ' + (e && e.message ? e.message : e);
+        $('teamNameErr').hidden = false;
+        setModalBusy(false);
+      }
+    };
+
+    $('btnTeamCancel').addEventListener('click', () => $('teamNameModal').close());
+    $('teamNameForm').addEventListener('submit', ev => {
+      ev.preventDefault();
+      applyTeamNameUpdate('save', $('teamNameInput').value);
+    });
+    $('btnTeamReset').addEventListener('click', () => applyTeamNameUpdate('reset'));
+    $('lbRows').addEventListener('click', ev => {
+      const editBtn = ev.target.closest('.btn-team-edit');
+      if (editBtn) openTeamNameModal((editBtn.dataset.docs || '').split(',').filter(Boolean));
+    });
+
+    $('rows').addEventListener('click', async ev => {
+      const editBtn = ev.target.closest('.btn-team-edit');
+      if (editBtn) {
+        openTeamNameModal((editBtn.dataset.docs || '').split(',').filter(Boolean));
+        return;
+      }
+      const btn = ev.target.closest('.btn-mate-rm');
+      if (!btn) return;
+      const docId = btn.dataset.doc;
+      const mateName = btn.dataset.mate;
+      if (!docId || !mateName) return;
+      const rec = allDocs.find(x => x.id === docId);
+      if (!rec) return;
+      btn.disabled = true;
+      const targetNorm = mateName.trim().replace(/\s+/g, ' ').toLowerCase();
+      const curMembers = Array.isArray(rec.groupMembers)
+        ? rec.groupMembers
+        : (rec.state && rec.state.setup && Array.isArray(rec.state.setup.groupMembers) ? rec.state.setup.groupMembers : []);
+      const nextMembers = curMembers.filter(m => {
+        if (!m || !m.name) return false;
+        if (m.isPrimary) return true;
+        return m.name.trim().replace(/\s+/g, ' ').toLowerCase() !== targetNorm;
+      });
+      const patch = rec.state ? { groupMembers: nextMembers, 'state.setup.groupMembers': nextMembers } : { groupMembers: nextMembers };
+      try {
+        await firebase.firestore().collection('student_results').doc(ASSIGNMENT_ID)
+          .collection('students').doc(docId).update(patch);
+      } catch (e) {
+        alert('Could not remove member: ' + (e && e.message ? e.message : e));
+        btn.disabled = false;
+      }
+    });
     $('btnReveal').addEventListener('click', () => {
       const on = document.body.classList.toggle('projector-reveal');
       $('btnReveal').classList.toggle('active', on);

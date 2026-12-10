@@ -29,7 +29,7 @@
     document.addEventListener('DOMContentLoaded', window.flFit);
   </script>
   <title>Jumpeez Pop-Up Energy Challenge</title>
-  <meta name="description" content="Measure Jumpee compression, mass, and peak jump height across 4 mass trials, graph Peak Height vs. Mass and PEg/KE vs. Height, and predict a mystery jump height.">
+  <meta name="description" content="Calibrate one Jumpee with 0–4 washers, build an inverse Height vs. Mass trendline, and identify 3 Mystery Masses from the basket.">
   <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
   <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
 
@@ -1622,15 +1622,16 @@ html.theme-dark .btn-primary {
 
 /* ---------- Floating calculator ---------- */
 :root {
-  --calc-height: clamp(23rem, calc(100vh - 22.5rem), 36rem);
+  --calc-height: clamp(27rem, calc(100vh - 14rem), 38rem);
 }
 
 .calc-panel {
   position: fixed;
   right: 1.1rem;
   bottom: 0.8rem;
-  width: min(29rem, calc(41vw - 1.5rem));
-  max-width: calc(100vw - 1.2rem);
+  box-sizing: border-box;
+  width: min(29rem, calc(46vw - 1.5rem));
+  max-width: calc(100vw - 1.5rem);
   height: var(--calc-height);
   z-index: 90;
   display: grid;
@@ -1640,6 +1641,11 @@ html.theme-dark .btn-primary {
   border-radius: 0.7rem;
   overflow: hidden;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+
+.calc-panel.calc-left {
+  right: auto;
+  left: 1rem;
 }
 
 .calc-head {
@@ -1656,6 +1662,22 @@ html.theme-dark .btn-primary {
   font-size: 0.88rem;
 }
 
+.btn-calc-close {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 0.35rem;
+  padding: 0.08rem 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-main);
+  cursor: pointer;
+  line-height: 1.1;
+}
+
+.btn-calc-close:hover {
+  background: var(--bg-card);
+}
+
 .calc-drag {
   font-size: 0.75rem;
   font-weight: 600;
@@ -1665,6 +1687,8 @@ html.theme-dark .btn-primary {
 .calc-host {
   grid-area: 2 / 1 / 3 / 3;
   min-height: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .calc-foot {
@@ -1883,7 +1907,7 @@ html.compact body.calc-open .task-card>.feedback~.hints>.hint:not(:last-of-type)
 }
 
 html.short {
-  --calc-height: 21rem;
+  --calc-height: min(28rem, calc(100vh - 5.8rem));
 }
 
 html.short .app-header {
@@ -1942,6 +1966,12 @@ html.short body.calc-open .task-actions .btn-ghost {
 html.short .calc-panel {
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+  bottom: 0.25rem;
+}
+
+html.short .calc-panel.calc-left {
+  left: 1rem;
+  right: auto;
   bottom: 0.25rem;
 }
 
@@ -2012,11 +2042,12 @@ html.short .opt {
     overflow: visible;
   }
 
-  .calc-panel {
+  .calc-panel,
+  .calc-panel.calc-left {
     position: static;
     width: auto;
     max-width: none;
-    height: 26rem;
+    height: 28rem;
     margin: 0 0.65rem 0.65rem;
   }
 
@@ -2078,6 +2109,7 @@ html.short .opt {
     .popper-picker { display: grid; gap: 0.4rem; padding: 0.55rem 0.7rem; background: var(--bg-subcard); border: 1.5px solid var(--accent); border-radius: 0.6rem; margin-bottom: 0.35rem; }
     .popper-picker select { font: inherit; font-weight: 700; padding: 0.35rem 0.55rem; border: 2px solid var(--accent); border-radius: 0.45rem; background: var(--bg-card); color: var(--text-main); }
     .popper-desc { font-size: 0.88rem; color: var(--text-main); background: color-mix(in srgb, var(--accent) 10%, var(--bg-card)); border-left: 3px solid var(--accent); padding: 0.35rem 0.6rem; border-radius: 0.35rem; }
+    .quiz-only-box { margin-top: 0.7rem; padding: 0.65rem 0.8rem; border: 1.5px dashed var(--accent); border-radius: 0.6rem; background: color-mix(in srgb, var(--accent) 7%, var(--bg-card)); display: grid; gap: 0.45rem; font-size: 0.9rem; color: var(--text-main); }
     @media (max-width: 560px) { .add-teammate-row { grid-template-columns: 1fr; } }
   </style>
 
@@ -2108,10 +2140,10 @@ html.short .opt {
       <div class="gate-icon" aria-hidden="true">🚀</div>
       <h1 id="gateTitle" class="gate-title">Jumpeez Pop-Up Energy Challenge</h1>
       <p class="gate-sub">Unit 3 · Energy · Day 14</p>
-      <p class="gate-text">Sign in with your <strong>@orangeusd.org</strong> Google account. Your measurements, graphs, and predictions save automatically as you work through each step.</p>
+      <p class="gate-text"><strong>One Chromebook per lab group for Parts 1–4!</strong> The team lead signs in with <strong>@orangeusd.org</strong> and adds teammates (max 6) on Step 1. Every student takes the <strong>Mastery Check (4 pts)</strong> on their own Chromebook.</p>
       <div class="gate-grading">
-        <div><span aria-hidden="true">📚</span> Guided parts (6 pts): Setup, 5 Washer Trials, Trendline Graph &amp; Mystery A·B·C Showdown</div>
-        <div><span aria-hidden="true">🏆</span> Mastery Check (4 pts): your best score counts</div>
+        <div><span aria-hidden="true">📚</span> Guided lab (6 pts shared per group): Setup, 5 Washer Trials, Trendline Graph &amp; Mystery Masses</div>
+        <div><span aria-hidden="true">🏆</span> Individual Mastery Check (4 pts): each student’s best score counts</div>
       </div>
       <button type="button" id="btnGateSignIn" class="btn-google">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20">
@@ -2143,6 +2175,7 @@ html.short .opt {
           </select>
         </label>
         <button type="button" id="btnSampleData" class="btn-tool" title="Fill in realistic sample Jumpeez data so you can inspect the graphs and questions" hidden>🧪 Sample Data</button>
+        <button type="button" id="btn-calc-toggle" class="btn-tool" title="Show or hide the Desmos scientific calculator">🧮 Calculator</button>
         <button type="button" id="btn-projector-mode" class="btn-tool" title="Big text and extra contrast for the classroom projector">🖥️ Projector</button>
         <button type="button" id="btn-theme-toggle" class="btn-tool" title="Toggle light / dark theme">🌙 Dark</button>
         <a id="btnMonitor" href="../../admin/jumpeez_lab_monitor.html" target="_blank" class="btn-tool" title="See class progress and common mistakes" hidden>📊 Class Progress</a>
@@ -2175,7 +2208,7 @@ html.short .opt {
 
   <!-- Floating Desmos Scientific Calculator -->
   <div id="calcPanel" class="calc-panel" hidden>
-    <div id="calcHead" class="calc-head" title="Drag to move the calculator"><strong>🧮 Calculator</strong><span class="calc-drag" aria-hidden="true">⠿ drag to move</span></div>
+    <div id="calcHead" class="calc-head" title="Drag to move the calculator"><strong>🧮 Calculator</strong><span class="calc-drag" aria-hidden="true">⠿ drag to move</span><button type="button" id="btnCloseCalc" class="btn-calc-close" title="Hide calculator" aria-label="Hide calculator">✕</button></div>
     <div id="calcHost" class="calc-host"></div>
     <div class="calc-foot">
       <p id="calcMsg" class="calc-msg" role="alert" hidden></p>
@@ -2195,13 +2228,13 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     topic: "Energy",
     title: "Conservation of Energy & Energy Transformations",
     pe: "Create a computational model or mathematical representation to calculate the change in the energy of one component in a system when the change in energy of the other component(s) and energy flows in and out of the system are known.",
-    clarification: "Emphasis is on measuring elastic restoring force against stretch (Fs = k · x) as the foundation for elastic potential energy.",
+    clarification: "Emphasis is on conservation of energy (PEs -> KE -> PEg) as the foundation for predicting peak jump height and unknown mass.",
     boundary: "Assessment is limited to basic algebraic expressions and simple closed/open systems.",
     sep: "Using Mathematics and Computational Thinking",
     dci: "PS3.A: Definitions of Energy",
     ccc: "Energy and Matter",
     unitLink: "../../unit3-dashboard.html",
-    keywords: ["hookes law", "spring constant", "elastic", "force", "stretch", "rubber band"]
+    keywords: ["conservation of energy", "gravitational potential energy", "elastic potential energy", "jumpeez", "inverse trendline"]
   },
   {
     code: "HS-PS3-2",
@@ -2211,20 +2244,20 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     topic: "Energy",
     title: "Macroscopic Energy & Relative Position",
     pe: "Develop and use models to illustrate that energy at the macroscopic scale can be accounted for as a combination of energy associated with the motion of particles (objects) and energy associated with the relative position of particles (objects).",
-    clarification: "Examples include elastic potential energy stored when stretching a rubber band or spring relative to its resting length.",
+    clarification: "Examples include elastic potential energy stored in a compressed Jumpee transforming into gravitational potential energy at peak height.",
     boundary: "Quantitative assessment uses algebraic expressions with g = 10 m/s².",
     sep: "Developing and Using Models",
     dci: "PS3.A: Definitions of Energy",
     ccc: "Energy and Matter",
     unitLink: "../../unit3-dashboard.html",
-    keywords: ["elastic potential energy", "stiffness", "stretch", "rubber band"]
+    keywords: ["conservation of energy", "potential energy", "washer calibration", "jumpeez", "mystery mass"]
   }
 ];
 
 // === Unit_3/jumpeez_lab/js/text.js ===
-// Rubber Band Stretch Lab — real subscripts and no-wrap math in the task card.
+// Jumpeez Pop-Up Energy Challenge — real subscripts and no-wrap math in the task card.
 (function () {
-  const SUB_RE = /\b(L|F|k|x|PE|W)_(0|1|2|3|s|g|eff|real|max|series)\b/g;
+  const SUB_RE = /\b(L|F|k|x|PE|W|E|m|h)_(0|1|2|3|s|g|eff|real|max|series|total|avg|base|obj|object|new|original)\b/g;
   const NBSP = '\u00a0';
   window.subHTML = str => String(str).split(/(<[^>]+>)/).map(part => (part.startsWith('<') ? part : part
     .replace(SUB_RE, '$1<sub>$2</sub>')
@@ -2754,7 +2787,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/jumpeez_lab/js/physics.js ===
 // Jumpeez Pop-Up Energy Lab — pure physics, hardware bounds, data audits, energy calculations, and sample data.
 // Standard classroom gravity: g = 10 m/s².
-// Lab flow: Screw + Washers (0–4) Calibration → Height vs. Mass Trendline → Mystery A, B, C Showdown.
+// Lab flow: Rivet + Washers (0–4) Calibration → Height vs. Mass Trendline → Mystery Masses Showdown.
 (function (root) {
   const G = 10;
 
@@ -2771,16 +2804,16 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     HEIGHT_MIN_CM: 5,
     HEIGHT_MAX_CM: 300,
     TRIALS: [
-      { id: 1, washers: 0, label: '0 Washers (Jumpee + Screw)', short: '0 W' },
+      { id: 1, washers: 0, label: '0 Washers (Jumpee + Rivet)', short: '0 W' },
       { id: 2, washers: 1, label: '1 Washer',  short: '1 W' },
       { id: 3, washers: 2, label: '2 Washers', short: '2 W' },
       { id: 4, washers: 3, label: '3 Washers', short: '3 W' },
       { id: 5, washers: 4, label: '4 Washers', short: '4 W' }
     ],
     MYSTERIES: [
-      { id: 'A', label: 'Mystery Object A', color: '#d97706' },
-      { id: 'B', label: 'Mystery Object B', color: '#7c3aed' },
-      { id: 'C', label: 'Mystery Object C', color: '#0284c7' }
+      { id: 'A', label: 'Mystery Mass #1', color: '#d97706' },
+      { id: 'B', label: 'Mystery Mass #2', color: '#7c3aed' },
+      { id: 'C', label: 'Mystery Mass #3', color: '#0284c7' }
     ]
   };
 
@@ -2856,20 +2889,20 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const mw = parseNum(inp.m_washer_g);
     const mb = parseNum(inp.m_base_g);
     if ([mj, ms, mw, mb].some(v => v === null)) {
-      return { ok: false, mistake: 'blank', msg: 'Fill in every mass box first (Jumpee, screw, 1 washer, and base total).' };
+      return { ok: false, mistake: 'blank', msg: 'Fill in every mass box first (Jumpee, rivet, 1 washer, and base total).' };
     }
     if (mj < HW.JUMPEE_MIN_G || mj > HW.JUMPEE_MAX_G) {
       return { ok: false, mistake: 'm_range', msg: `Check your bare Jumpee mass (${fmt(mj)} g). It should be between ${HW.JUMPEE_MIN_G} and ${HW.JUMPEE_MAX_G} g.` };
     }
     if (ms < HW.SCREW_MIN_G || ms > HW.SCREW_MAX_G) {
-      return { ok: false, mistake: 'm_range', msg: `Check your screw mass (${fmt(ms)} g). It should be between ${HW.SCREW_MIN_G} and ${HW.SCREW_MAX_G} g.` };
+      return { ok: false, mistake: 'm_range', msg: `Check your rivet mass (${fmt(ms)} g). It should be between ${HW.SCREW_MIN_G} and ${HW.SCREW_MAX_G} g.` };
     }
     if (mw < HW.WASHER_MIN_G || mw > HW.WASHER_MAX_G) {
       return { ok: false, mistake: 'm_range', msg: `Check your single washer mass (${fmt(mw)} g). It should be between ${HW.WASHER_MIN_G} and ${HW.WASHER_MAX_G} g.` };
     }
     const wantBase = mj + ms;
     if (!close(mb, wantBase, 0.03, 0.25)) {
-      return { ok: false, mistake: 'base_add', msg: `Base mass = Jumpee + Screw = ${fmt(mj)} + ${fmt(ms)} = ${fmt(wantBase, 2)} g. Re-check your addition.` };
+      return { ok: false, mistake: 'base_add', msg: `Base mass = Jumpee + Rivet = ${fmt(mj)} + ${fmt(ms)} = ${fmt(wantBase, 2)} g. Re-check your addition.` };
     }
     return {
       ok: true,
@@ -3027,7 +3060,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   const QUIZ_SKILLS = {
     trendline: 'Reading total mass from a Height vs. Mass trendline',
-    subtract:  'Subtracting Jumpee + screw mass to isolate attached object mass',
+    subtract:  'Subtracting Jumpee + rivet mass to isolate attached object mass',
     scale:     'Predicting height when mass doubles or triples',
     energy:    'Calculating gravitational potential energy (PE_g = m · g · h)',
     loss:      'Explaining real-world energy losses'
@@ -3057,19 +3090,19 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       explain: `Following the dashed line from h = ${fmt(h1, 2)} m to the curve and down to the horizontal axis gives m_total = ${fmt(mG1, 1)} g.`
     };
 
-    // Q2: Subtract Jumpee + screw base mass to isolate attached mystery object mass
+    // Q2: Subtract Jumpee + rivet base mass to isolate attached mystery object mass
     const baseG2 = pick([9, 10, 12, 14]);
     const objG2 = pick([7, 11, 15, 18, 22]);
     const totG2 = baseG2 + objG2;
     const q2 = {
       id: 'q_subtract', skill: 'subtract', type: 'calc',
       baseG: baseG2, totG: totG2,
-      ask: `A Jumpee + screw alone has a mass of ${baseG2} g. When a mystery object is screwed onto its head, the trendline shows a total mass of ${totG2} g. What is the mass of the attached mystery object alone?`,
+      ask: `A Jumpee + rivet alone has a mass of ${baseG2} g. When a mystery topper is placed on its rivet, the trendline shows a total mass of ${totG2} g. What is the mass of the attached mystery topper alone?`,
       formula: 'm<sub>object</sub> = m<sub>total</sub> − m<sub>base</sub>',
-      note: `Subtract Jumpee + screw (${baseG2} g) from total (${totG2} g)`,
+      note: `Subtract Jumpee + rivet (${baseG2} g) from total (${totG2} g)`,
       sym: 'm<sub>object</sub>', unit: 'g', want: objG2, abs: 0.2, rel: 0.02, calc: true,
       needs: { op: true },
-      explain: `Subtract the Jumpee + screw base mass: ${totG2} g − ${baseG2} g = ${objG2} g.`
+      explain: `Subtract the Jumpee + rivet base mass: ${totG2} g − ${baseG2} g = ${objG2} g.`
     };
 
     // Q3: Mass scaling prediction (doubling / tripling mass)
@@ -3080,7 +3113,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       ? {
         id: 'q_scale', skill: 'scale', type: 'choice',
         hBase: hBase3, mult,
-        ask: `A Jumpee jumps ${fmt(hBase3)} m high. You screw on washers until its total mass is ${mult}× heavier (same Jumpee, same push). How high will it jump now?`,
+        ask: `A Jumpee jumps ${fmt(hBase3)} m high. You stack washers onto its rivet until its total mass is ${mult}× heavier (same Jumpee, same push). How high will it jump now?`,
         options: [
           { id: 'same', label: `Still ${fmt(hBase3)} m (mass does not change height)` },
           { id: 'div',  label: `${fmt(wantH3)} m (${mult}× lower because the same energy lifts ${mult}× the mass)` },
@@ -3177,31 +3210,64 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   const JL = window.JL;
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
-  // Draw a cute, high-contrast mesh Jumpee at (cx, bottomY) with given height hPx and added masses count
+  function meshDefs() {
+    return `<defs>
+      <pattern id="jmesh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="4" stroke="#b45309" stroke-width="0.7"/>
+        <line x1="0" y1="0" x2="4" y2="0" stroke="#b45309" stroke-width="0.7"/>
+      </pattern>
+    </defs>`;
+  }
+
+  // Draw the bell-ringer-style golden-yellow mesh Jumpee at (cx, bottomY) with height hPx (top of foam head = bottomY - hPx)
   function drawJumpee(cx, bottomY, hPx, masses = 0, compressed = false) {
     const topY = bottomY - hPx;
-    const w = compressed ? 34 : 26;
-    const meshColor = '#0f766e';
-    const headColor = '#f59e0b';
+    const r = compressed ? Math.max(5.5, hPx * 0.25) : Math.max(5.5, hPx * 0.185);
+    const headCy = topY + r;
+    const neckY = topY + r * 1.85;
+    const nw = r * 0.30;
+    const bw = r * (compressed ? 1.55 : 1.12);
+    const sw = Math.max(1.0, Math.min(2.0, r * 0.12));
+    const skirtBottom = bottomY - r * 0.12;
+    const armY1 = neckY + r * 0.30;
+    const armX2 = cx - r * (compressed ? 1.48 : 1.22);
+    const armX2R = cx + r * (compressed ? 1.48 : 1.22);
+    const armY2 = neckY + r * 0.72;
+    const fLen = r * 0.20;
     let out = '';
-    // Base ring
-    out += `<ellipse cx="${cx}" cy="${bottomY - 3}" rx="${w * 0.6}" ry="5" fill="#1e293b"/>`;
-    // Mesh criss-cross body
-    out += `<path d="M ${cx - w / 2} ${bottomY - 4} Q ${cx - w * 0.65} ${(bottomY + topY) / 2} ${cx - 12} ${topY + 14} L ${cx + 12} ${topY + 14} Q ${cx + w * 0.65} ${(bottomY + topY) / 2} ${cx + w / 2} ${bottomY - 4} Z" fill="#ccfbf1" stroke="${meshColor}" stroke-width="2.5"/>`;
-    const bands = 4;
-    for (let i = 1; i < bands; i++) {
-      const y = topY + 16 + (i / bands) * (hPx - 20);
-      out += `<line x1="${cx - w * 0.45}" y1="${y}" x2="${cx + w * 0.45}" y2="${y}" stroke="${meshColor}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+
+    // Pop rivet pin + stacked washers on top of foam head
+    if (masses >= 0) {
+      const pinH = Math.max(3.5, r * 0.42);
+      const pinW = Math.max(2.6, r * 0.24);
+      const wh = Math.max(2.2, Math.min(4.2, r * 0.24));
+      const ww = Math.max(10, r * 1.45);
+      const totalH = Math.max(pinH, masses * (wh + 0.6) + 2.5);
+      out += `<rect x="${(cx - pinW / 2).toFixed(1)}" y="${(topY - totalH).toFixed(1)}" width="${pinW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="1" fill="#94a3b8" stroke="#1e293b" stroke-width="0.9"/>`;
+      for (let m = 0; m < masses; m++) {
+        const wy = topY - wh - 0.6 - m * (wh + 0.7);
+        out += `<rect x="${(cx - ww / 2).toFixed(1)}" y="${wy.toFixed(1)}" width="${ww.toFixed(1)}" height="${wh.toFixed(1)}" rx="1.2" fill="#64748b" stroke="#0f172a" stroke-width="0.9"/>`;
+      }
     }
-    // Foam head
-    out += `<circle cx="${cx}" cy="${topY + 10}" r="14" fill="${headColor}" stroke="#0f172a" stroke-width="2"/>`;
-    out += `<circle cx="${cx - 4.5}" cy="${topY + 8}" r="2.2" fill="#0f172a"/><circle cx="${cx + 4.5}" cy="${topY + 8}" r="2.2" fill="#0f172a"/>`;
-    out += `<path d="M ${cx - 5} ${topY + 14} Q ${cx} ${topY + 18} ${cx + 5} ${topY + 14}" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>`;
-    // Taped added masses on head
-    for (let m = 0; m < masses; m++) {
-      const my = topY - 6 - m * 7;
-      out += `<rect x="${cx - 12}" y="${my}" width="24" height="6" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="1.4"/>`;
-    }
+
+    // Little stick arms with two tiny fingers
+    out += `<line x1="${(cx - nw * 1.1).toFixed(1)}" y1="${armY1.toFixed(1)}" x2="${armX2.toFixed(1)}" y2="${armY2.toFixed(1)}" stroke="#1f2937" stroke-width="${(sw * 1.35).toFixed(1)}" stroke-linecap="round"/>`;
+    out += `<line x1="${armX2.toFixed(1)}" y1="${armY2.toFixed(1)}" x2="${(armX2 - fLen).toFixed(1)}" y2="${(armY2 - fLen * 0.9).toFixed(1)}" stroke="#1f2937" stroke-width="${(sw * 0.9).toFixed(1)}" stroke-linecap="round"/>`;
+    out += `<line x1="${armX2.toFixed(1)}" y1="${armY2.toFixed(1)}" x2="${(armX2 - fLen * 1.1).toFixed(1)}" y2="${(armY2 + fLen * 0.35).toFixed(1)}" stroke="#1f2937" stroke-width="${(sw * 0.9).toFixed(1)}" stroke-linecap="round"/>`;
+    out += `<line x1="${(cx + nw * 1.1).toFixed(1)}" y1="${armY1.toFixed(1)}" x2="${armX2R.toFixed(1)}" y2="${armY2.toFixed(1)}" stroke="#1f2937" stroke-width="${(sw * 1.35).toFixed(1)}" stroke-linecap="round"/>`;
+    out += `<line x1="${armX2R.toFixed(1)}" y1="${armY2.toFixed(1)}" x2="${(armX2R + fLen).toFixed(1)}" y2="${(armY2 - fLen * 0.9).toFixed(1)}" stroke="#1f2937" stroke-width="${(sw * 0.9).toFixed(1)}" stroke-linecap="round"/>`;
+    out += `<line x1="${armX2R.toFixed(1)}" y1="${armY2.toFixed(1)}" x2="${(armX2R + fLen * 1.1).toFixed(1)}" y2="${(armY2 + fLen * 0.35).toFixed(1)}" stroke="#1f2937" stroke-width="${(sw * 0.9).toFixed(1)}" stroke-linecap="round"/>`;
+
+    // Flared mesh skirt (yellow base + amber diagonal criss-cross pattern)
+    const skirtPath = `M ${(cx - nw).toFixed(1)} ${neckY.toFixed(1)} L ${(cx - bw).toFixed(1)} ${skirtBottom.toFixed(1)} Q ${cx.toFixed(1)} ${(bottomY + r * 0.08).toFixed(1)} ${(cx + bw).toFixed(1)} ${skirtBottom.toFixed(1)} L ${(cx + nw).toFixed(1)} ${neckY.toFixed(1)} Z`;
+    out += `<path d="${skirtPath}" fill="#fcd34d"/>`;
+    out += `<path d="${skirtPath}" fill="url(#jmesh)" stroke="#1f2937" stroke-width="${sw.toFixed(1)}" stroke-linejoin="round"/>`;
+
+    // Foam head + eyes + smile
+    out += `<circle cx="${cx.toFixed(1)}" cy="${headCy.toFixed(1)}" r="${r.toFixed(1)}" fill="#fcd34d" stroke="#1f2937" stroke-width="${sw.toFixed(1)}"/>`;
+    out += `<ellipse cx="${(cx - r * 0.35).toFixed(1)}" cy="${(headCy - r * 0.21).toFixed(1)}" rx="${(r * 0.11).toFixed(1)}" ry="${(r * 0.16).toFixed(1)}" fill="#1f2937"/>`;
+    out += `<ellipse cx="${(cx + r * 0.35).toFixed(1)}" cy="${(headCy - r * 0.21).toFixed(1)}" rx="${(r * 0.11).toFixed(1)}" ry="${(r * 0.16).toFixed(1)}" fill="#1f2937"/>`;
+    out += `<path d="M ${(cx - r * 0.50).toFixed(1)} ${(headCy + r * 0.22).toFixed(1)} Q ${cx.toFixed(1)} ${(headCy + r * 0.72).toFixed(1)} ${(cx + r * 0.50).toFixed(1)} ${(headCy + r * 0.22).toFixed(1)}" fill="none" stroke="#1f2937" stroke-width="${sw.toFixed(1)}" stroke-linecap="round"/>`;
     return out;
   }
 
@@ -3217,6 +3283,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
     if (mode === 'compress') {
       return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Diagram comparing resting Jumpee height L0 and compressed height Lc to measure compression x">
+        ${meshDefs()}
         <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
         <text x="300" y="34" text-anchor="middle" class="svg-title">Measure Compression: x = L₀ − Lc</text>
         <!-- Desk line -->
@@ -3224,25 +3291,25 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         <rect x="40" y="290" width="520" height="16" fill="#e2e8f0"/>
 
         <!-- Left: Resting Jumpee (L0) -->
-        ${drawJumpee(180, 290, 120, 0, false)}
-        <line x1="120" y1="170" x2="120" y2="290" stroke="#0284c7" stroke-width="2.5"/>
-        <line x1="112" y1="170" x2="128" y2="170" stroke="#0284c7" stroke-width="2.5"/>
+        ${drawJumpee(180, 290, 96, -1, false)}
+        <line x1="120" y1="194" x2="120" y2="290" stroke="#0284c7" stroke-width="2.5"/>
+        <line x1="112" y1="194" x2="128" y2="194" stroke="#0284c7" stroke-width="2.5"/>
         <line x1="112" y1="290" x2="128" y2="290" stroke="#0284c7" stroke-width="2.5"/>
-        <text x="104" y="234" text-anchor="end" class="svg-accent-cyan">L₀ (${JL.fmt(L0)} cm)</text>
+        <text x="104" y="246" text-anchor="end" class="svg-accent-cyan">L₀ (${JL.fmt(L0)} cm)</text>
         <text x="180" y="330" text-anchor="middle" class="svg-sub">1. Resting (0 N)</text>
 
         <!-- Right: Compressed Jumpee (Lc) -->
-        ${drawJumpee(410, 290, 56, 0, true)}
+        ${drawJumpee(410, 290, 48, -1, true)}
         <!-- Dashed L0 reference -->
-        <line x1="340" y1="170" x2="480" y2="170" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="340" y1="194" x2="480" y2="194" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
         <!-- x bracket -->
-        <line x1="472" y1="170" x2="472" y2="234" stroke="#7c3aed" stroke-width="3"/>
-        <line x1="464" y1="170" x2="480" y2="170" stroke="#7c3aed" stroke-width="3"/>
-        <line x1="464" y1="234" x2="480" y2="234" stroke="#7c3aed" stroke-width="3"/>
-        <text x="488" y="207" class="svg-accent-purple">x = L₀ − Lc</text>
+        <line x1="472" y1="194" x2="472" y2="242" stroke="#7c3aed" stroke-width="3"/>
+        <line x1="464" y1="194" x2="480" y2="194" stroke="#7c3aed" stroke-width="3"/>
+        <line x1="464" y1="242" x2="480" y2="242" stroke="#7c3aed" stroke-width="3"/>
+        <text x="488" y="222" class="svg-accent-purple">x = L₀ − Lc</text>
         <!-- Lc bracket -->
-        <line x1="350" y1="234" x2="350" y2="290" stroke="#0f766e" stroke-width="2.5"/>
-        <text x="340" y="266" text-anchor="end" class="svg-sub">Lc (${JL.fmt(Lc)} cm)</text>
+        <line x1="350" y1="242" x2="350" y2="290" stroke="#0f766e" stroke-width="2.5"/>
+        <text x="340" y="270" text-anchor="end" class="svg-sub">Lc (${JL.fmt(Lc)} cm)</text>
         <text x="410" y="330" text-anchor="middle" class="svg-sub">2. Pressed Flat (PEs stored)</text>
       </svg>`;
     }
@@ -3250,25 +3317,34 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     // Jump scene next to 2 vertically stacked meter sticks (0 to 2.0 m mapped to y=300..62)
     const maxM = Math.max(2.0, h_m * 1.15, h_pred * 1.15);
     const yOf = m => 300 - (Math.min(m, maxM) / maxM) * 238;
-    const peakY = h_m > 0 ? yOf(h_m) : yOf(maxM * 0.6);
+    const peakY = h_m > 0 ? yOf(h_m) : yOf(maxM * 0.62);
     const predY = h_pred > 0 ? yOf(h_pred) : null;
     const seamY = yOf(1.0);
 
+    // Compact proportional Jumpee sizes; clamp peakH so bottom stays cleanly above desk (y=298)
+    const compH = 22;
+    const peakH = Math.min(34, Math.max(18, 298 - peakY));
+    const peakBottom = peakY + peakH;
+
+    // Position legend out of the way of the Peak height badge
+    const legendY = peakY > 155 ? 58 : 214;
+    const peakBadgeY = Math.max(52, Math.min(268, peakY - 14));
+
     let ticks = '';
-    const step = maxM <= 2.1 ? 0.5 : 0.5;
-    for (let m = 0; m <= maxM + 0.001; m += step) {
+    for (let m = 0; m <= maxM + 0.001; m += 0.5) {
       const y = yOf(m);
       ticks += `<line x1="118" y1="${y}" x2="132" y2="${y}" stroke="#0f172a" stroke-width="2"/>`;
       ticks += `<text x="110" y="${y + 5}" text-anchor="end" class="svg-tick">${Math.round(m * 100)} cm</text>`;
     }
 
     return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Jumpee vertical launch beside 2 stacked meter sticks showing PEs at bottom, KE during launch, and PEg at peak height">
+      ${meshDefs()}
       <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
       <text x="320" y="32" text-anchor="middle" class="svg-title">${esc(label || 'Vertical Launch Next to 2 Stacked Meter Sticks')}</text>
 
       <!-- Desk -->
-      <line x1="116" y1="300" x2="540" y2="300" stroke="#0f172a" stroke-width="3"/>
-      <rect x="116" y="300" width="424" height="14" fill="#e2e8f0"/>
+      <line x1="116" y1="300" x2="556" y2="300" stroke="#0f172a" stroke-width="3"/>
+      <rect x="116" y="300" width="440" height="14" fill="#e2e8f0"/>
 
       <!-- 2 Stacked Vertical Meter Sticks (0–1.0 m bottom, 1.0–2.0 m top) -->
       <rect x="122" y="${seamY}" width="16" height="${300 - seamY}" rx="2" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>
@@ -3276,29 +3352,30 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       <line x1="119" y1="${seamY}" x2="141" y2="${seamY}" stroke="#0f172a" stroke-width="3"/>
       ${ticks}
 
-      <!-- Launch trajectory arrow -->
-      ${peakY + 84 < 265 ? `<line x1="290" y1="265" x2="290" y2="${peakY + 84}" stroke="#0284c7" stroke-width="3" stroke-dasharray="7 5"/>
-      <polygon points="290,${peakY + 74} 283,${peakY + 88} 297,${peakY + 88}" fill="#0284c7"/>` : ''}
+      <!-- Launch trajectory arrow (only when peak Jumpee is clearly above desk) -->
+      ${peakBottom + 14 < 285 ? `<line x1="285" y1="288" x2="285" y2="${(peakBottom + 10).toFixed(1)}" stroke="#0284c7" stroke-width="2.6" stroke-dasharray="6 4"/>
+      <polygon points="285,${(peakBottom + 3).toFixed(1)} 279,${(peakBottom + 14).toFixed(1)} 291,${(peakBottom + 14).toFixed(1)}" fill="#0284c7"/>` : ''}
 
       <!-- Compressed Jumpee at desk -->
-      ${drawJumpee(220, 300, 48, masses, true)}
-      <text x="220" y="336" text-anchor="middle" class="svg-sub">1. Compressed (PEs)</text>
+      ${drawJumpee(215, 300, compH, masses, true)}
+      <text x="215" y="336" text-anchor="middle" class="svg-sub">1. Compressed (PEs)</text>
 
       <!-- Peak Jumpee (top of foam head aligned to peakY) -->
-      ${drawJumpee(290, peakY + 72, 68, masses, false)}
+      ${drawJumpee(285, peakBottom, peakH, masses, false)}
+
+      <!-- Energy Stage Legend (placed away from peak height) -->
+      <rect x="378" y="${legendY}" width="192" height="72" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+      <text x="392" y="${legendY + 22}" class="svg-sub">1. Pressed: max PEs</text>
+      <text x="392" y="${legendY + 42}" class="svg-accent-cyan">2. Launch: max KE</text>
+      <text x="392" y="${legendY + 62}" class="svg-accent-purple">3. Peak: max PEg = m·g·h</text>
+
       ${h_m > 0 ? `<line x1="138" y1="${peakY}" x2="355" y2="${peakY}" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 4"/>
-        <rect x="360" y="${peakY - 14}" width="210" height="28" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-        <text x="465" y="${peakY + 5}" text-anchor="middle" class="svg-accent-purple">Peak h = ${Math.round(h_m * 100)} cm (${JL.fmt(h_m, 2)} m)</text>` : ''}
+        <rect x="360" y="${peakBadgeY}" width="210" height="28" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="465" y="${peakBadgeY + 19}" text-anchor="middle" class="svg-accent-purple">Peak h = ${Math.round(h_m * 100)} cm (${JL.fmt(h_m, 2)} m)</text>` : ''}
 
       ${predY !== null ? `<line x1="138" y1="${predY}" x2="365" y2="${predY}" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6 4"/>
-        <rect x="370" y="${predY - 14}" width="175" height="28" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-        <text x="457" y="${predY + 5}" text-anchor="middle" class="svg-accent-amber">Predicted h = ${JL.fmt(h_pred, 2)} m</text>` : ''}
-
-      <!-- Energy Stage Legend -->
-      <rect x="378" y="214" width="188" height="72" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-      <text x="392" y="236" class="svg-sub">1. Pressed: max PEs</text>
-      <text x="392" y="256" class="svg-accent-cyan">2. Launch: max KE</text>
-      <text x="392" y="276" class="svg-accent-purple">3. Peak: max PEg = m·g·h</text>
+        <rect x="370" y="${Math.max(52, Math.min(268, predY - 14))}" width="175" height="28" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="457" y="${Math.max(52, Math.min(268, predY - 14)) + 19}" text-anchor="middle" class="svg-accent-amber">Predicted h = ${JL.fmt(h_pred, 2)} m</text>` : ''}
     </svg>`;
   }
 
@@ -3306,15 +3383,15 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   function quizProblem(it) {
     if (it && it.id === 'q_subtract') {
       const b = it.baseG || 12, t = it.totG || 23;
-      return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Diagram showing Jumpee plus screw base mass plus mystery object equals total mass">
+      return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Diagram showing Jumpee plus rivet base mass plus mystery object equals total mass">
+        ${meshDefs()}
         <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
         <text x="300" y="34" text-anchor="middle" class="svg-title">Isolating the Attached Mystery Object Mass</text>
 
-        <!-- Box 1: Jumpee + Screw (Base) -->
+        <!-- Box 1: Jumpee + Rivet (Base) -->
         <rect x="30" y="62" width="146" height="196" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
-        ${drawJumpee(103, 198, 72, 0, false)}
-        <rect x="99" y="106" width="8" height="14" rx="2" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
-        <text x="103" y="222" text-anchor="middle" class="svg-accent-teal">Jumpee + Screw</text>
+        ${drawJumpee(103, 198, 66, 0, false)}
+        <text x="103" y="222" text-anchor="middle" class="svg-accent-teal">Jumpee + Rivet</text>
         <text x="103" y="244" text-anchor="middle" class="svg-title" style="font-size:16px;">${b} g</text>
 
         <!-- Plus -->
@@ -3332,9 +3409,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
         <!-- Box 3: Total from Trendline -->
         <rect x="406" y="62" width="164" height="196" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
-        ${drawJumpee(488, 204, 72, 0, false)}
-        <rect x="470" y="104" width="36" height="22" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-        <text x="488" y="119" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">?</text>
+        ${drawJumpee(488, 200, 66, 0, false)}
+        <rect x="470" y="106" width="36" height="22" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="488" y="121" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">?</text>
         <text x="488" y="224" text-anchor="middle" class="svg-accent-purple">Total (Trendline)</text>
         <text x="488" y="246" text-anchor="middle" class="svg-title" style="font-size:16px;">${t} g</text>
 
@@ -3348,21 +3425,22 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     if (it && it.id === 'q_scale') {
       const mult = it.mult || 2, hB = it.hBase || 1.2;
       return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Comparing jump height for original mass versus heavier mass with the same stored energy">
+        ${meshDefs()}
         <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
         <text x="300" y="34" text-anchor="middle" class="svg-title">Same Stored Energy · ${mult}× More Mass</text>
         <line x1="60" y1="300" x2="540" y2="300" stroke="#0f172a" stroke-width="3"/>
         <rect x="60" y="300" width="480" height="12" fill="#e2e8f0"/>
 
         <!-- Left: 1x Mass -->
-        ${drawJumpee(180, 146, 68, 0, false)}
-        <line x1="120" y1="74" x2="240" y2="74" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="5 4"/>
-        <text x="180" y="64" text-anchor="middle" class="svg-accent-cyan">h = ${JL.fmt(hB, 2)} m</text>
+        ${drawJumpee(180, 146, 56, 0, false)}
+        <line x1="120" y1="90" x2="240" y2="90" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="5 4"/>
+        <text x="180" y="76" text-anchor="middle" class="svg-accent-cyan">h = ${JL.fmt(hB, 2)} m</text>
         <text x="180" y="334" text-anchor="middle" class="svg-sub">Original Mass (1×)</text>
 
         <!-- Right: mult x Mass -->
-        ${drawJumpee(410, 240, 68, Math.min(4, mult), false)}
-        <line x1="350" y1="168" x2="470" y2="168" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="5 4"/>
-        <text x="410" y="${160 - Math.min(4, mult) * 7 - 10}" text-anchor="middle" class="svg-accent-purple">New height = ? m</text>
+        ${drawJumpee(410, 240, 56, Math.min(4, mult), false)}
+        <line x1="350" y1="184" x2="470" y2="184" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="5 4"/>
+        <text x="410" y="${170 - Math.min(4, mult) * 4}" text-anchor="middle" class="svg-accent-purple">New height = ? m</text>
         <text x="410" y="334" text-anchor="middle" class="svg-accent-purple">${mult}× Heavier (Same Spring!)</text>
       </svg>`;
     }
@@ -3370,14 +3448,15 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     if (it && it.id === 'q_energy') {
       const mG = it.mG || 25, h = it.h || 0.6;
       return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Jumpee at peak height showing mass in grams, height in meters, and PEg formula">
+        ${meshDefs()}
         <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
         <text x="300" y="34" text-anchor="middle" class="svg-title">Peak Gravitational Potential Energy (PEg)</text>
         <line x1="70" y1="296" x2="260" y2="296" stroke="#0f172a" stroke-width="3"/>
-        ${drawJumpee(165, 168, 68, 2, false)}
-        <line x1="110" y1="96" x2="220" y2="96" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 4"/>
-        <line x1="115" y1="96" x2="115" y2="296" stroke="#0284c7" stroke-width="2.2"/>
-        <text x="104" y="200" text-anchor="end" class="svg-accent-cyan">h = ${JL.fmt(h, 2)} m</text>
-        <text x="165" y="68" text-anchor="middle" class="svg-accent-teal">m = ${mG} g</text>
+        ${drawJumpee(165, 168, 56, 2, false)}
+        <line x1="110" y1="112" x2="220" y2="112" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 4"/>
+        <line x1="115" y1="112" x2="115" y2="296" stroke="#0284c7" stroke-width="2.2"/>
+        <text x="104" y="206" text-anchor="end" class="svg-accent-cyan">h = ${JL.fmt(h, 2)} m</text>
+        <text x="165" y="84" text-anchor="middle" class="svg-accent-teal">m = ${mG} g</text>
 
         <rect x="285" y="80" width="275" height="205" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
         <text x="305" y="114" class="svg-accent-teal">1. Convert mass to kg:</text>
@@ -3389,15 +3468,16 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     }
 
     return `<svg viewBox="0 0 600 360" class="scene-svg" role="img" aria-label="Comparing ideal predicted jump height versus real measured jump height">
+      ${meshDefs()}
       <rect x="0" y="0" width="600" height="360" rx="14" class="svg-bg"/>
       <text x="300" y="34" text-anchor="middle" class="svg-title">Ideal vs. Real-World Jump Height</text>
       <line x1="70" y1="300" x2="530" y2="300" stroke="#0f172a" stroke-width="3"/>
       <rect x="70" y="300" width="460" height="12" fill="#e2e8f0"/>
       <line x1="110" y1="100" x2="490" y2="100" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6 4"/>
       <text x="485" y="90" text-anchor="end" class="svg-accent-purple">Ideal Predicted: 0.60 m</text>
-      <line x1="110" y1="138" x2="490" y2="138" stroke="#0f766e" stroke-width="2.5"/>
-      <text x="485" y="160" text-anchor="end" class="svg-accent-teal">Actual Measured: 0.54 m</text>
-      ${drawJumpee(240, 210, 68, 2, false)}
+      <line x1="110" y1="142" x2="490" y2="142" stroke="#0f766e" stroke-width="2.5"/>
+      <text x="485" y="164" text-anchor="end" class="svg-accent-teal">Actual Measured: 0.54 m</text>
+      ${drawJumpee(240, 200, 58, 2, false)}
       <text x="300" y="336" text-anchor="middle" class="svg-sub">Where did the missing 0.06 m of energy go?</text>
     </svg>`;
   }
@@ -3611,7 +3691,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     { id: 'setup',   name: 'Setup',            icon: '🔩', weight: 1.0 },
     { id: 'measure', name: 'Calibrate (0–4)',  icon: '📏', weight: 2.0 },
     { id: 'graph',   name: 'Trendline Graph',  icon: '📈', weight: 1.5 },
-    { id: 'predict', name: 'Mystery A·B·C',    icon: '🎯', weight: 1.5 },
+    { id: 'predict', name: 'Mystery Masses',   icon: '🎯', weight: 1.5 },
     { id: 'quiz',    name: 'Mastery Check',    icon: '🏆', weight: 0 }
   ];
 
@@ -3620,7 +3700,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       return [
         { id: 's_team', kind: 'team',     title: 'Team Check-In' },
         { id: 's_safe', kind: 'safety',   title: 'Lab Safety & Hardware Check' },
-        { id: 's_base', kind: 'baseline', title: 'Enter Jumpee, Screw & Washer Masses' },
+        { id: 's_base', kind: 'baseline', title: 'Enter Jumpee, Rivet & Washer Masses' },
         { id: 's_pred', kind: 'pred0',    title: 'Your Prediction' }
       ];
     }
@@ -3647,9 +3727,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     }
     if (partId === 'predict') {
       return [
-        { id: 'mys_A', kind: 'mystery', key: 'A', title: 'Mystery Object A' },
-        { id: 'mys_B', kind: 'mystery', key: 'B', title: 'Mystery Object B' },
-        { id: 'mys_C', kind: 'mystery', key: 'C', title: 'Mystery Object C' }
+        { id: 'mys_A', kind: 'mystery', key: 'A', title: 'Mystery Mass 1' },
+        { id: 'mys_B', kind: 'mystery', key: 'B', title: 'Mystery Mass 2' },
+        { id: 'mys_C', kind: 'mystery', key: 'C', title: 'Mystery Mass 3' }
       ];
     }
     return [];
@@ -3806,7 +3886,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 })();
 
 // === Unit_3/jumpeez_lab/js/integrity.js ===
-// Rubber Band Stretch Lab — integrity checks for the teacher Class Progress monitor.
+// Jumpeez Pop-Up Energy Challenge — integrity checks for the teacher Class Progress monitor.
 (function () {
   const FAST_SECONDS = 45;
 
@@ -3820,25 +3900,26 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   function checkRecord(doc) {
     const flags = [];
-    const st = doc.studioState;
-    const score = doc.score || 0;
+    const st = doc.state || doc.studioState;
+    const score = doc.points !== undefined ? doc.points : (doc.score || 0);
     if (!st || typeof st !== 'object' || !st.parts || !st.quiz) {
       if (score > 0) flags.push('Score on record, but no saved work.');
       return flags;
     }
-    const tier = ['conceptual', 'cp', 'honors'].includes(doc.track) ? doc.track : 'cp';
+    const tier = ['conceptual', 'cp', 'honors'].includes(doc.tier || doc.track) ? (doc.tier || doc.track) : 'cp';
     const supported = window.Lesson.earnedPoints(st, tier);
     if (score > supported + 0.15) flags.push(`Score of ${score} is higher than saved work supports (about ${supported.toFixed(1)}).`);
 
     const attempts = st.quiz.attempts || [];
     const best = st.quiz.best || 0;
-    if (doc.quiz_best !== undefined && doc.quiz_best !== best) flags.push('Mastery Check score on record does not match saved work.');
+    const recBest = doc.quizBest !== undefined ? doc.quizBest : doc.quiz_best;
+    if (recBest !== undefined && recBest !== best) flags.push('Mastery Check score on record does not match saved work.');
     if (best > 0) {
       if (!attempts.length || Math.max(...attempts.map(a => a.pct)) !== best) flags.push('Best Mastery Check score does not match any attempt.');
       const last = st.quiz.last;
       if (!last || !Array.isArray(last.items) || !Array.isArray(last.answers)) flags.push('Mastery Check score, but no saved questions.');
       else {
-        const graded = window.HL.gradeQuiz(last.items, last.answers);
+        const graded = window.JL.gradeQuiz(last.items, last.answers);
         const att = attempts[attempts.length - 1];
         if (att && graded.percent !== att.pct) flags.push(`Latest Mastery Check says ${att.pct}%, but saved answers grade to ${graded.percent}%.`);
         if (att && att.secs !== null && att.secs !== undefined && att.secs < FAST_SECONDS && att.pct >= 75) {
@@ -3847,15 +3928,14 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       }
     }
 
-    const t1 = st.table1 || [], t2 = st.table2 || [];
+    const trials = st.trials || [];
     const graphDone = st.parts.graph && st.parts.graph.done;
-    if (graphDone && (t1.length < 5 || t2.length < 3)) {
-      flags.push(`Graph finished with ${t1.length}/5 (1-band) and ${t2.length}/3 (2-band) trials.`);
+    if (graphDone && trials.length < 5) {
+      flags.push(`Graph finished with ${trials.length}/5 washer calibration trials.`);
     }
-    // Flag suspiciously flat/identical force readings across all 5 trials
-    if (t1.length >= 5) {
-      const uniq = new Set(t1.map(r => Number(r.F).toFixed(2)));
-      if (uniq.size <= 2) flags.push('All 1-band force readings are almost identical.');
+    if (trials.length >= 5) {
+      const uniq = new Set(trials.map(r => Number(r.h_m).toFixed(3)));
+      if (uniq.size <= 2) flags.push('All 5 calibration jump heights are almost identical.');
     }
     return flags;
   }
@@ -3880,6 +3960,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       v: 2,
       tier: null,
       current: 'setup',
+      quizOnly: false,
       setup: { safety: [false, false, false], team: '', groupMembers: [], m_jumpee_g: null, m_screw_g: null, m_washer_g: null, m_base_g: null },
       prediction: null,
       parts,
@@ -3903,12 +3984,17 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const earned = Math.round(Lesson.earnedPoints(st, tier) * 10) / 10;
     st.bestPoints = Math.max(st.bestPoints || 0, earned);
     const req = Lesson.PARTS.filter(p => p.weight > 0);
+    const guidedPoints = Math.round(req.reduce((s, p) => s + p.weight * Lesson.partProgress(st, p.id, tier), 0) * 10) / 10;
+    const quizPoints = Math.round((((st.quiz && st.quiz.best) || 0) / 100 * 4) * 10) / 10;
     const done = req.filter(p => st.parts[p.id] && st.parts[p.id].done).map(p => p.id);
     if ((st.quiz.attempts || []).length) done.push('quiz');
     const last = st.quiz.attempts[st.quiz.attempts.length - 1];
     const tries = Object.values(st.tries || {});
     return {
       points: st.bestPoints,
+      guidedPoints,
+      quizPoints,
+      quizOnly: !!st.quizOnly,
       percentage: Math.round(st.bestPoints * 10),
       progress: Object.fromEntries(req.map(p => [p.id, Math.round(Lesson.partProgress(st, p.id, tier) * 100)])),
       done,
@@ -3968,9 +4054,10 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.kind = () => { const pg = A.page(); return pg ? A.kinds[pg.kind] : null; };
   A.partName = id => Lesson.PARTS.find(p => p.id === id).name;
 
-  const unlockedAll = () => A.profile && (A.profile.teacher || A.profile.preview);
+  const unlockedAll = () => A.profile && ((A.profile.teacher && !A.profile.simStudent) || A.profile.preview);
   A.isUnlocked = id => {
     if (unlockedAll()) return true;
+    if (id === 'quiz' && A.state && A.state.quizOnly) return true;
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
     return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
   };
@@ -4003,6 +4090,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
   A.enter = () => {
     A.fresh();
+    if (A.resetCalcPref) A.resetCalcPref();
     const pg = A.page(), k = A.kind();
     if (pg && k && k.enter) k.enter(pg, A.d());
     if (A.quizEnter) A.quizEnter();
@@ -4131,7 +4219,14 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   A.updateScoreChip = () => {
     const el = $('scoreChip');
-    if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
+    if (el && A.state) {
+      if (A.state.quizOnly) {
+        const qp = (((A.state.quiz && A.state.quiz.best) || 0) / 100 * 4).toFixed(1);
+        el.textContent = `Quiz ${qp} / 4`;
+      } else {
+        el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
+      }
+    }
     if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
   };
 
@@ -4152,8 +4247,10 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const v = get(i);
       return `<td${cls(i)}>${v === undefined || v === null ? '' : esc(typeof v === 'number' ? JL.fmt(v, 3) : v)}</td>`;
     }).join('')}</tr>`).join('')}</tbody>`;
+    const members = (st.setup && Array.isArray(st.setup.groupMembers)) ? st.setup.groupMembers.filter(m => m && m.name) : [];
+    const eNow = JL.avgEnergy(tr) || st.graph.eAvg;
     const baseStrip = st.setup && st.setup.m_base_g
-      ? `<div class="table-strip"><strong>Base (Jumpee + Screw):</strong> ${JL.fmt(st.setup.m_base_g, 1)} g · <strong>1 Washer:</strong> ${JL.fmt(st.setup.m_washer_g, 1)} g${st.graph.eAvg ? ` · <strong>Avg E<sub>total</sub>:</strong> ${JL.fmt(st.graph.eAvg, 3)} J` : ''}</div>`
+      ? `<div class="table-strip"><strong>Base (Jumpee + Rivet):</strong> ${JL.fmt(st.setup.m_base_g, 1)} g · <strong>1 Washer:</strong> ${JL.fmt(st.setup.m_washer_g, 1)} g${eNow ? ` · <strong>Avg E<sub>total</sub>:</strong> ${JL.fmt(eNow, 3)} J` : ''}${members.length > 1 ? ` · <strong>Group:</strong> ${members.length} credited` : ''}</div>`
       : '';
     return `<table class="data-table" aria-label="Your Jumpeez lab data table">${head}${body}</table>${baseStrip}`;
   };
@@ -4255,13 +4352,13 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 })();
 
 // === Unit_3/jumpeez_lab/js/app-setup.js ===
-// Jumpeez Pop-Up Energy Lab — Part 1: Setup (safety check, team name + screw/washer/Jumpee masses, prediction).
+// Jumpeez Pop-Up Energy Lab — Part 1: Setup (safety check, team name + rivet/washer/Jumpee masses, prediction).
 (function () {
   const A = window.JLApp, JL = window.JL, Scene = window.Scene;
 
   const CHECKS = [
     'Place the Jumpee flat on the desk right beside 2 meter sticks stacked vertically end-to-end (0 cm on the desk, up to 200 cm).',
-    'Thread the screw snugly through the washers into the foam head so nothing wobbles off mid-air.',
+    'Slide the washers onto the aluminum pop rivet in the foam head so nothing wobbles off mid-air.',
     'Keep faces and eyes clear above the Jumpee before launching.'
   ];
 
@@ -4295,7 +4392,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       return out;
     };
     const p = A.profile && A.profile.period;
-    const useOwnPeriod = A.profile && !A.profile.teacher && !A.profile.preview && p !== null && p !== undefined && Array.isArray(dir[String(p)]) && dir[String(p)].length > 0;
+    const useOwnPeriod = A.profile && (!A.profile.teacher || A.profile.simStudent) && !A.profile.preview && p !== null && p !== undefined && Array.isArray(dir[String(p)]) && dir[String(p)].length > 0;
     if (useOwnPeriod) return normList(dir[String(p)]);
     const all = [];
     Object.keys(dir).forEach(k => { if (Array.isArray(dir[k])) dir[k].forEach(st => all.push(st)); });
@@ -4336,27 +4433,33 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         const rm = m.isPrimary ? '' : `<button type="button" class="member-rm" data-rm-idx="${idx}" aria-label="Remove ${A.esc(m.name)}">✕</button>`;
         return `<div class="member-chip ${m.isPrimary ? 'member-lead' : ''}"><span>${A.esc(m.name)}</span>${badge}${rm}</div>`;
       }).join('');
+      const MAX_GROUP_SIZE = 6;
+      const fullGroup = members.length >= MAX_GROUP_SIZE;
       const trackNote = A.profile && A.profile.period !== null && A.profile.period !== 'T' ? `Period ${A.profile.period} roster` : 'Class roster';
       return `${A.title('Team Check-In')}
-        <p class="task-sub">Add everyone working at your lab table so all group members are listed on the showdown leaderboard.</p>
+        <p class="task-sub"><strong>One Chromebook per lab group for Parts 1–4 (6 pts shared)!</strong> Add every classmate working at your table from your period’s roster (max ${MAX_GROUP_SIZE} per group). Every member will take the <strong>Mastery Check (4 pts)</strong> individually on their own Chromebook.</p>
         <div class="team-checkin">
           <div class="rec-field">
             <div class="rec-field-head"><label for="rec_team">Team Name (optional)</label><span class="rec-field-sub">Shown on class showdown leaderboard</span></div>
             <div class="rec-field-inp"><input id="rec_team" type="text" maxlength="32" autocomplete="off" data-rec="team" placeholder="e.g. Lab Table 4 / Foam Rockets" value="${A.esc(A.rec.team || '')}"><span>🏷️</span></div>
           </div>
-          <div class="team-members-head"><strong>Group Members</strong><span class="member-count">${members.length} member${members.length === 1 ? '' : 's'}</span></div>
+          <div class="team-members-head"><strong>Group Members</strong><span class="member-count">${members.length} / ${MAX_GROUP_SIZE} max</span></div>
           <div id="groupMembersList" class="member-chips">${chips}</div>
           <div class="add-teammate-row">
             <div class="rec-field" style="margin:0;">
               <div class="rec-field-head"><label for="inputTeammateName">Add Classmate (First &amp; Last Name)</label><span class="rec-field-sub">${trackNote}</span></div>
-              <div class="rec-field-inp"><input id="inputTeammateName" type="text" list="classmateSuggestions" autocomplete="off" placeholder="Start typing classmate's First &amp; Last Name..."></div>
+              <div class="rec-field-inp"><input id="inputTeammateName" type="text" list="classmateSuggestions" autocomplete="off" ${fullGroup ? 'disabled' : ''} placeholder="${fullGroup ? `Group limit (${MAX_GROUP_SIZE}) reached` : 'Start typing classmate\'s First & Last Name...'}"></div>
               <datalist id="classmateSuggestions"></datalist>
             </div>
-            <button type="button" class="btn-secondary" id="btnAddTeammate">+ Add Classmate</button>
+            <button type="button" class="btn-secondary" id="btnAddTeammate" ${fullGroup ? 'disabled' : ''}>+ Add Classmate</button>
           </div>
           <div id="teammateLookupStatus" class="teammate-status" role="status">${A.ui.teamStatus || ''}</div>
         </div>
-        ${A.actions('<button type="button" class="btn-primary" id="btnConfirmTeam">Confirm Team &amp; Continue ▶</button>')}`;
+        ${A.actions('<button type="button" class="btn-primary" id="btnConfirmTeam">Confirm Team &amp; Continue ▶</button>')}
+        <div class="quiz-only-box">
+          <span><strong>Teammate taking only the Mastery Check?</strong> If another teammate already ran Parts 1–4 on your group’s Chromebook, jump straight to your individual 4-pt quiz.</span>
+          <button type="button" class="btn-secondary" id="btnQuizOnly">🎯 Take My Individual Mastery Check (4 pts) ▶</button>
+        </div>`;
     },
     bindTask: (pg, d) => {
       populateSuggestions();
@@ -4377,6 +4480,10 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
           return A.renderTask();
         }
         const members = ensurePrimaryMember();
+        if (members.length >= 6) {
+          A.ui.teamStatus = '<span class="status-warn">Group limit reached (max 6 members per group).</span>';
+          return A.renderTask();
+        }
         const candidates = getRosterCandidates();
         const norm = rawName.toLowerCase();
 
@@ -4423,6 +4530,10 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       document.querySelectorAll('#taskCard [data-rm-idx]').forEach(btn => btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.rmIdx);
         const members = ensurePrimaryMember();
+        if (members.length >= 6) {
+          A.ui.teamStatus = '<span class="status-warn">Group limit reached (max 6 members per group).</span>';
+          return A.renderTask();
+        }
         if (idx > 0 && idx < members.length) {
           if (teamInp) A.state.setup.team = teamInp.value.trim();
           members.splice(idx, 1);
@@ -4435,16 +4546,26 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         ensurePrimaryMember();
         if (teamInp) A.state.setup.team = teamInp.value.trim();
         else A.state.setup.team = (A.rec.team || A.state.setup.team || '').trim();
+        A.state.quizOnly = false;
         d.ok = true;
         A.ui.fb = null;
         A.save(true);
         A.advance();
       });
+      A.on('btnQuizOnly', () => {
+        ensurePrimaryMember();
+        if (teamInp) A.state.setup.team = teamInp.value.trim();
+        else A.state.setup.team = (A.rec.team || A.state.setup.team || '').trim();
+        A.state.quizOnly = true;
+        A.ui.fb = null;
+        A.save(true);
+        A.openPart('quiz');
+      });
     }
   };
 
   A.kinds.safety = {
-    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Lab Setup: Foam Head + Screw + Washers + 2 Meter Sticks' }),
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Lab Setup: Foam Head + Rivet + Washers + 2 Meter Sticks' }),
     task: () => {
       const saf = A.state.setup.safety || [false, false, false];
       const all = saf.every(Boolean);
@@ -4472,22 +4593,22 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         m_base_g:   s.m_base_g   !== null && s.m_base_g   !== undefined ? JL.fmt(s.m_base_g)   : ''
       };
     },
-    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Record Known Masses: Jumpee, Screw & 1 Washer (grams)' }),
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Record Known Masses: Jumpee, Rivet & 1 Washer (grams)' }),
     task: (pg, d) => {
       const done = !!d.ok;
       const fields = `<div class="rec-grid">
         ${A.recInput('m_jumpee_g', 'Bare Jumpee mass', 'g', 'Foam head + mesh only')}
-        ${A.recInput('m_screw_g',  'Screw mass', 'g', 'Wood/drywall screw')}
+        ${A.recInput('m_screw_g',  'Rivet mass', 'g', 'Aluminum pop rivet')}
         ${A.recInput('m_washer_g', '1 Washer mass', 'g', 'Mass of one washer')}
-        ${A.recInput('m_base_g',   'Base mass (Jumpee + Screw)', 'g', '0 washers on head', 'rec-mass')}
+        ${A.recInput('m_base_g',   'Base mass (Jumpee + Rivet)', 'g', '0 washers on head', 'rec-mass')}
       </div>`;
       const teamBadge = A.state.setup.team ? `Team <strong>${A.esc(A.state.setup.team)}</strong> — ` : '';
-      return `${A.title('Record your Jumpee, screw & washer masses')}
-        <p class="task-sub">Enter the given mass (in grams) for your Jumpee, screw, and 1 washer, then add Jumpee + Screw for your base mass. Later, you will subtract this base mass to find your mystery objects!</p>
+      return `${A.title('Record your Jumpee, rivet & washer masses')}
+        <p class="task-sub">Enter the given mass (in grams) for your Jumpee, rivet, and 1 washer, then add Jumpee + Rivet for your base mass. Later, you will subtract this base mass to find your mystery objects!</p>
         ${fields}
-        ${done ? A.okNote(`${teamBadge}Base (Jumpee + Screw) = ${JL.fmt(A.state.setup.m_base_g, 2)} g, 1 Washer = ${JL.fmt(A.state.setup.m_washer_g, 2)} g.`) : A.fbHTML()}
-        ${A.actions(done ? A.nextBtn() : '<button type="button" class="btn-primary" id="btnCheckBase">Save Hardware Masses</button>')}
-        ${done ? '' : A.hintsHTML(['Add your bare Jumpee mass + screw mass to get Base mass (0 washers).'])}`;
+        ${done ? A.okNote(`${teamBadge}Base (Jumpee + Rivet) = ${JL.fmt(A.state.setup.m_base_g, 2)} g, 1 Washer = ${JL.fmt(A.state.setup.m_washer_g, 2)} g.`) : A.fbHTML()}
+        ${A.actions(done ? `<button type="button" class="btn-secondary" id="btnCheckBase">Update Masses</button>${A.nextBtn()}` : '<button type="button" class="btn-primary" id="btnCheckBase">Save Hardware Masses</button>')}
+        ${done ? '' : A.hintsHTML(['Add your bare Jumpee mass + rivet mass to get Base mass (0 washers).'])}`;
     },
     bindTask: (pg, d) => {
       const submit = () => {
@@ -4509,7 +4630,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.kinds.pred0 = {
-    scene: () => Scene.benchScene({ mode: 'jump', masses: 2, label: 'Predict: What happens as you screw on more washers?' }),
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 2, label: 'Predict: What happens as you stack on more washers?' }),
     task: (pg, d) => {
       const picked = A.state.prediction;
       const opts = [
@@ -4518,7 +4639,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         { id: 'lower',  label: 'Lower — the same stored energy must lift more mass' }
       ];
       return `${A.title('Predict before you test (ungraded)')}
-        <p class="task-sub">As you screw 1, 2, 3, and 4 washers onto the Jumpee’s foam head, what will happen to its maximum jump height?</p>
+        <p class="task-sub">As you stack 1, 2, 3, and 4 washers onto the Jumpee’s pop rivet, what will happen to its maximum jump height?</p>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${picked === o.id ? 'opt-picked' : ''}" data-p0="${o.id}">${o.label}</button>`).join('')}</div>
         ${picked ? A.note('fb-ok', '<strong>Prediction locked in!</strong> Now let’s calibrate with 0 to 4 washers to build your trendline.') : ''}
         ${A.actions(picked ? A.nextBtn('Start Calibrating ▶') : '<button type="button" class="btn-primary" disabled>Pick a prediction first</button>')}`;
@@ -4545,7 +4666,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const s = A.state.setup || {};
       const estG = s.m_base_g ? (s.m_base_g + (pg.washers || 0) * (s.m_washer_g || 0)) : null;
       A.rec = {
-        m_g:      row ? JL.fmt(row.m_g) : (idx === 0 && s.m_base_g ? JL.fmt(s.m_base_g) : ''),
+        m_g:      row ? JL.fmt(row.m_g) : '',
         h1_cm:    row ? JL.fmt(row.pops[0]) : '',
         h2_cm:    row ? JL.fmt(row.pops[1]) : '',
         h3_cm:    row ? JL.fmt(row.pops[2]) : '',
@@ -4571,7 +4692,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const row = A.state.trials[idx];
       const done = !!d.ok && !!row;
       const wCount = pg.washers || 0;
-      const estSub = A.ui.estG ? `Expected ≈ ${JL.fmt(A.ui.estG, 1)} g` : (wCount === 0 ? 'Jumpee + Screw' : `Base + ${wCount} washer${wCount > 1 ? 's' : ''}`);
+      const estSub = wCount === 0 ? 'Jumpee + Rivet (base)' : `Base + ${wCount} washer${wCount > 1 ? 's' : ''}`;
       const fields = `<div class="rec-col">
         ${A.recInput('m_g',      'Total mass', 'g', estSub, 'rec-mass')}
         ${A.recInput('h1_cm',    'Pop 1 height', 'cm', 'Top of head on meter stick')}
@@ -4581,10 +4702,10 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         ${A.recInput('h_m',      'Convert to meters (m)', 'm', 'Divide average cm by 100', 'rec-conv')}
       </div>`;
       return `${A.title(`Trial ${pg.n} of 5: ${info.label}`)}
-        <p class="task-sub">Attach <strong>${wCount} washer${wCount === 1 ? '' : 's'}</strong> with the screw, calculate the total mass (base + washers), pop 3 times beside the 2 stacked meter sticks, average, and convert to meters.</p>
+        <p class="task-sub">Slide <strong>${wCount} washer${wCount === 1 ? '' : 's'}</strong> onto the pop rivet, calculate the total mass (base + washers), pop 3 times beside the 2 stacked meter sticks, average, and convert to meters.</p>
         ${fields}
         ${done ? A.okNote(`Saved Trial ${pg.n}: m = ${JL.fmt(row.m_g, 1)} g, h = ${JL.fmt(row.h_m, 3)} m.`) : A.fbHTML()}
-        ${A.actions(done ? A.nextBtn() : '<button type="button" class="btn-primary" id="btnCheckTrial">Check & Save Trial</button>')}
+        ${A.actions(done ? `<button type="button" class="btn-secondary" id="btnCheckTrial">Update Trial</button>${A.nextBtn()}` : '<button type="button" class="btn-primary" id="btnCheckTrial">Check & Save Trial</button>')}
         ${done ? '' : A.hintsHTML(['Average = (Pop 1 + Pop 2 + Pop 3) ÷ 3.', 'Convert average height from cm to meters by dividing by 100.'])}`;
     },
     bindTask: (pg, d) => {
@@ -4599,6 +4720,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
           return A.renderTask();
         }
         A.state.trials[idx] = res.row;
+        A.state.graph.eAvg = JL.avgEnergy(A.state.trials);
         d.ok = true;
         A.ui.fb = null;
         A.save(); A.render();
@@ -4615,7 +4737,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   const A = window.JLApp, JL = window.JL, Scene = window.Scene;
 
   function bare() { return (A.state.trials && A.state.trials[0]) || { m_g: 10, m_kg: 0.01, h_m: 1.2, pe_J: 0.12 }; }
-  function eAvg() { return A.state.graph.eAvg || JL.avgEnergy(A.state.trials) || 0.12; }
+  function eAvg() { return JL.avgEnergy(A.state.trials) || A.state.graph.eAvg || 0.12; }
 
   // Step 1: Calculate Peak PE_g for Trial 1 (0 Washers) using Desmos
   function qPE() {
@@ -4624,17 +4746,18 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const mKg = t.m_kg || mG / 1000;
     const want = JL.peG(mKg, t.h_m);
     return {
-      ask: `Use the calculator to find your 0-Washer Jumpee's peak Gravitational Potential Energy (PE_g) from Trial 1 (m = ${JL.fmt(mG, 1)} g = ${JL.fmt(mKg, 4)} kg, h = ${JL.fmt(t.h_m, 3)} m).`,
+      ask: `Use the calculator to find your 0-Washer Jumpee's peak Gravitational Potential Energy (PE_g) from Trial 1 (m = ${JL.fmt(mG, 1)} g, h = ${JL.fmt(t.h_m, 3)} m).`,
       formula: 'PE_g = (m_g ÷ 1,000) × 10 × h',
       sym: 'PE_g', unit: 'J', want, abs: 0.004, rel: 0.04, calc: true, needs: { op: true },
       hints: [
-        `Convert ${JL.fmt(mG, 1)} g to kg (÷ 1,000 = ${JL.fmt(mKg, 4)} kg), then multiply ${JL.fmt(mKg, 4)} × 10 × ${JL.fmt(t.h_m, 3)}.`,
+        `First convert ${JL.fmt(mG, 1)} g to kg by dividing by 1,000, then multiply by g (10 m/s²) and h (${JL.fmt(t.h_m, 3)} m).`,
         'This stored energy stays nearly constant even when you add washers!'
       ],
       okMsg: `Your Jumpee's launch energy is PE_g = ${JL.fmt(want, 3)} J — and your 5-trial average is ${JL.fmt(JL.avgEnergy(A.state.trials), 3)} J!`
     };
   }
   A.kinds.calcPE = {
+    enter: () => { A.state.graph.eAvg = JL.avgEnergy(A.state.trials) || A.state.graph.eAvg; },
     calc: () => (A.d().ok ? null : qPE()),
     scene: () => Scene.benchScene({ mode: 'jump', masses: 0, h_m: bare().h_m, label: 'Peak Energy: PEg = m · g · h' }),
     task: (pg, d) => A.qHTML(qPE(), d),
@@ -4654,7 +4777,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const opts = [
         { id: 'mh', label: 'Horizontal (x): Total Mass m (g)   |   Vertical (y): Max Jump Height h (m)' },
         { id: 'hm', label: 'Horizontal (x): Max Jump Height h (m)   |   Vertical (y): Total Mass m (g)' },
-        { id: 'tp', label: 'Horizontal (x): Washer Count   |   Vertical (y): Screw Mass (g)' }
+        { id: 'tp', label: 'Horizontal (x): Washer Count   |   Vertical (y): Rivet Mass (g)' }
       ];
       return `${A.title('Set up your Trendline Graph: Which variable goes on each axis?')}
         <p class="task-sub">You changed the <strong>Total Mass (m)</strong> on purpose (independent variable) and measured the resulting <strong>Max Jump Height (h)</strong> (dependent variable).</p>
@@ -4733,8 +4856,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       return `${A.title('Interpret your Trendline: How can it identify mystery objects?')}
         <p class="task-sub">Look at your 5 plotted washer points, your smooth curve, and your <strong>PE_g (J)</strong> row below.</p>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${d.pick === o.id ? 'opt-picked' : ''}" data-pat="${o.id}" ${done ? 'disabled' : ''}>${o.label}</button>`).join('')}</div>
-        ${done ? A.okNote(`Ready for the Showdown! Because E_total ≈ ${JL.fmt(eAvg(), 3)} J stays steady, measuring any mystery Jumpee’s height lets your trendline reveal its total mass!`) : A.fbHTML()}
-        ${A.actions(done ? A.nextBtn('Start Mystery A·B·C Showdown ▶') : '')}`;
+        ${done ? A.okNote(`Ready for the Showdown! Because E_total ≈ ${JL.fmt(eAvg(), 3)} J stays steady, measuring any mystery mass’s jump height lets your trendline reveal its total mass!`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn('Start Mystery Masses Showdown ▶') : '')}`;
     },
     bindTask: (pg, d) => {
       document.querySelectorAll('#taskCard [data-pat]').forEach(b => b.addEventListener('click', () => {
@@ -4749,16 +4872,16 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 })();
 
 // === Unit_3/jumpeez_lab/js/app-predict.js ===
-// Jumpeez Pop-Up Energy Lab — Part 4: Mystery Object A, B & C Showdown!
-// Students launch each mystery-object Jumpee, use their Height vs. Mass trendline to find total mass,
-// and subtract (Jumpee + Screw) base mass to determine the attached object's mass in grams.
+// Jumpeez Pop-Up Energy Lab — Part 4: Mystery Masses 1, 2 & 3 Showdown!
+// Students grab 3 Mystery Masses from the basket, slide each onto the pop rivet of their same calibrated Jumpee,
+// use their Height vs. Mass trendline to find total mass, and subtract (Jumpee + Rivet) base mass.
 (function () {
   const A = window.JLApp, JL = window.JL, Scene = window.Scene;
-  const eAvg = () => A.state.graph.eAvg || JL.avgEnergy(A.state.trials) || 0.12;
+  const eAvg = () => JL.avgEnergy(A.state.trials) || A.state.graph.eAvg || 0.12;
   const baseG = () => (A.state.setup && A.state.setup.m_base_g) || 10.0;
 
   function infoFor(key) {
-    return JL.HW.MYSTERIES.find(m => m.id === key) || { id: key, label: `Mystery Object ${key}`, color: '#d97706' };
+    return JL.HW.MYSTERIES.find(m => m.id === key) || { id: key, label: `Mystery Mass ${key}`, color: '#d97706' };
   }
 
   function getCatalog() {
@@ -4777,6 +4900,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.kinds.mystery = {
     enter: pg => {
       const m = (A.state.mysteries && A.state.mysteries[pg.key]) || {};
+      A.ui.confirmMys = null;
       A.rec = {
         h1_cm:     m.pops ? JL.fmt(m.pops[0]) : '',
         h2_cm:     m.pops ? JL.fmt(m.pops[1]) : '',
@@ -4788,6 +4912,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       };
       if (A.cloud && A.cloud.onCatalogReady) {
         A.cloud.onCatalogReady(() => { if (A.page() && A.page().kind === 'mystery') A.renderTask(); });
+      }
+      if (!getCatalog().length && A.cloud && A.cloud.refreshCatalog) {
+        A.cloud.refreshCatalog();
       }
     },
     scene: pg => {
@@ -4824,23 +4951,24 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const slotNum = key === 'A' ? 1 : key === 'B' ? 2 : 3;
       const hasH = !!m.h_m;
       const done = !!d.ok && !!m.locked;
+      const confirm = A.ui.confirmMys;
 
       const pickerHTML = catalog.length ? `<div class="popper-picker">
-        <label for="selMysteryPopper"><strong>Which Mystery Popper are you testing?</strong></label>
+        <label for="selMysteryPopper"><strong>Which Mystery Mass did you grab from the basket?</strong></label>
         <select id="selMysteryPopper">
-          <option value="">— Select a Mystery Popper —</option>
+          <option value="">— Select a Mystery Mass —</option>
           ${catalog.map(c => {
             const taken = used.has(c.id);
             return `<option value="${A.esc(c.id)}" ${m.popperId === c.id ? 'selected' : ''} ${taken ? 'disabled' : ''}>${A.esc(c.name)}${taken ? ' (already tested)' : ''}</option>`;
           }).join('')}
         </select>
-        ${dispDesc ? `<div class="popper-desc">📝 <strong>Description:</strong> ${A.esc(dispDesc)}</div>` : ''}
+        ${dispDesc ? `<div class="popper-desc">📝 <strong>Shape / Description:</strong> ${A.esc(dispDesc)}</div>` : ''}
       </div>` : '';
 
       if (!hasH) {
-        return `${A.title(`Mystery Popper ${slotNum} of 3 — Step 1: Launch & Measure Height`)}
+        return `${A.title(`Mystery Mass ${slotNum} of 3 — Step 1: Launch & Measure Height`)}
           ${pickerHTML}
-          <p class="task-sub">Pop <strong>${A.esc(dispName)}</strong> 3 times beside your 2 stacked meter sticks. Average the heights and convert to meters.</p>
+          <p class="task-sub">Remove the washers, slide <strong>${A.esc(dispName)}</strong> onto the pop rivet of your <strong>same calibrated Jumpee</strong>, pop it 3 times beside your 2 stacked meter sticks, average, and convert to meters.</p>
           <div class="rec-col">
             ${A.recInput('h1_cm',    'Pop 1 height', 'cm', 'Top of head on meter stick')}
             ${A.recInput('h2_cm',    'Pop 2 height', 'cm', 'Top of head on meter stick')}
@@ -4853,26 +4981,36 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
           ${A.hintsHTML(['Average = (Pop 1 + Pop 2 + Pop 3) ÷ 3, then divide cm by 100 to get meters.'])}`;
       }
 
-      const E = eAvg();
       const base = baseG();
-      const estTotalG = JL.predictTotalMassG(E, m.h_m);
+      let actionButtons;
+      let statusHTML = '';
+      if (confirm) {
+        statusHTML = `<div class="feedback fb-retry" role="status">Are you sure you want to submit <strong>${A.esc(confirm.dispName)} = ${JL.fmt(confirm.mObj, 1)} g</strong> (Total ${JL.fmt(confirm.mTot, 1)} g − Base ${JL.fmt(base, 1)} g) to the class leaderboard?</div>`;
+        actionButtons = '<button type="button" class="btn-secondary" id="btnCancelMysM">Keep Editing</button><button type="button" class="btn-primary" id="btnConfirmMysM">✓ Yes, Submit Mass</button>';
+      } else if (done) {
+        statusHTML = A.okNote(`Locked in <strong>${A.esc(dispName)}</strong> = <strong>${JL.fmt(m.m_obj_g, 1)} g</strong> (Total ${JL.fmt(m.m_total_g, 1)} g − Base ${JL.fmt(base, 1)} g)! Your entry is live on Mr. Mudry's showdown leaderboard.`);
+        actionButtons = `<button type="button" class="btn-secondary" id="btnEditMysH">Edit / Re-test</button>${A.nextBtn(key === 'C' ? 'Finish Mystery Showdown ▶' : `Next: Mystery Mass ${slotNum + 1} ▶`)}`;
+      } else {
+        statusHTML = A.fbHTML();
+        actionButtons = '<button type="button" class="btn-secondary" id="btnEditMysH">Edit Heights</button><button type="button" class="btn-primary" id="btnSaveMysM">Submit Object Mass</button>';
+      }
 
       return `${A.title(`${A.esc(dispName)} — Step 2: Find Attached Object Mass`)}
-        ${dispDesc ? `<div class="popper-desc">📝 <strong>Description:</strong> ${A.esc(dispDesc)}</div>` : ''}
-        <p class="task-sub"><strong>${A.esc(dispName)}</strong> reached <strong>h = ${JL.fmt(m.h_m, 3)} m</strong> (${JL.fmt(m.h_avg_cm, 1)} cm). Follow the dashed line on your trendline to find its <strong>Total Mass (g)</strong>, then subtract your <strong>Jumpee + Screw base (${JL.fmt(base, 1)} g)</strong>.</p>
+        ${dispDesc ? `<div class="popper-desc">📝 <strong>Shape / Description:</strong> ${A.esc(dispDesc)}</div>` : ''}
+        <p class="task-sub"><strong>${A.esc(dispName)}</strong> reached <strong>h = ${JL.fmt(m.h_m, 3)} m</strong> (${JL.fmt(m.h_avg_cm, 1)} cm). Follow the dashed line on your trendline to find its <strong>Total Mass (g)</strong>, then subtract your <strong>Jumpee + Rivet base (${JL.fmt(base, 1)} g)</strong>.</p>
         <div class="formula-box" style="display:flex;flex-direction:column;gap:0.25rem;white-space:normal;">
           <div><strong>1.</strong> Read <strong>m<sub>total</sub> (g)</strong> straight off your trendline at <strong>h = ${JL.fmt(m.h_m, 2)} m</strong></div>
           <div><strong>2.</strong> <strong>m<sub>object</sub> = m<sub>total</sub> − m<sub>base</sub></strong> <span style="font-weight:600;color:var(--text-dim);">(m<sub>base</sub> = ${JL.fmt(base, 1)} g)</span></div>
         </div>
         <div class="rec-grid">
-          ${A.recInput('m_total_g', 'Total mass from trendline', 'g', 'Jumpee + Screw + Object')}
-          ${A.recInput('m_obj_g',   `Attached object mass`, 'g', `m<sub>total</sub> − ${JL.fmt(base, 1)} g`)}
+          ${A.recInput('m_total_g', 'Total mass from trendline', 'g', 'Jumpee + Rivet + Object')}
+          ${A.recInput('m_obj_g',   'Attached object mass', 'g', `m<sub>total</sub> − ${JL.fmt(base, 1)} g`)}
         </div>
-        ${done ? A.okNote(`Locked in <strong>${A.esc(dispName)}</strong> = <strong>${JL.fmt(m.m_obj_g, 1)} g</strong> (Total ${JL.fmt(m.m_total_g, 1)} g − Base ${JL.fmt(base, 1)} g)! Your entry is live on Mr. Mudry's showdown leaderboard.`) : A.fbHTML()}
-        ${A.actions(done ? A.nextBtn(key === 'C' ? 'Finish Mystery Showdown ▶' : `Next: Mystery Popper ${slotNum + 1} ▶`) : '<button type="button" class="btn-secondary" id="btnEditMysH">Edit Heights</button><button type="button" class="btn-primary" id="btnSaveMysM">Submit Object Mass</button>')}
-        ${done ? '' : A.hintsHTML([
-          `Follow the dashed line across from h = ${JL.fmt(m.h_m, 2)} m to your curve and straight down to the Total Mass (g) axis (≈ ${JL.fmt(estTotalG, 1)} g).`,
-          `Subtract your Jumpee + Screw base mass (${JL.fmt(base, 1)} g): m<sub>object</sub> = m<sub>total</sub> − ${JL.fmt(base, 1)} g.`
+        ${statusHTML}
+        ${A.actions(actionButtons)}
+        ${(done || confirm) ? '' : A.hintsHTML([
+          `Follow the dashed line across from h = ${JL.fmt(m.h_m, 2)} m to your curve, then straight down to read Total Mass (g) on the horizontal axis.`,
+          `Subtract your Jumpee + Rivet base mass (${JL.fmt(base, 1)} g): m<sub>object</sub> = m<sub>total</sub> − ${JL.fmt(base, 1)} g.`
         ])}`;
     },
     bindTask: (pg, d) => {
@@ -4890,13 +5028,14 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
             popperDesc: picked ? picked.desc : null
           });
           A.ui.fb = null;
+          A.ui.confirmMys = null;
           A.save(); A.render();
         });
       }
 
       const saveH = () => {
         if (catalog.length && !(A.state.mysteries[key] && A.state.mysteries[key].popperId)) {
-          A.ui.fb = { retry: true, msg: 'Choose which Mystery Popper you are testing from the dropdown first!' };
+          A.ui.fb = { retry: true, msg: 'Choose which Mystery Mass you grabbed from the basket first!' };
           return A.renderTask();
         }
         const res = JL.auditMysteryHeight(A.rec);
@@ -4906,7 +5045,18 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
           A.ui.fb = { retry: true, msg: res.msg };
           return A.renderTask();
         }
+        const bareH = A.state.trials && A.state.trials[0] && A.state.trials[0].h_m;
+        const estTotG = JL.predictTotalMassG(eAvg(), res.data.h_m);
+        if ((bareH && res.data.h_m >= bareH * 0.99) || estTotG <= baseG() + 0.3) {
+          A.recordMistake('h_too_high');
+          A.ui.fb = {
+            retry: true,
+            msg: `That height (${JL.fmt(res.data.h_m, 2)} m) is as high as or higher than your 0-washer Jumpee${bareH ? ' (' + JL.fmt(bareH, 2) + ' m)' : ''}. Adding a mystery mass to the same Jumpee must lower its jump height. Repeat your 3 pops for this mystery mass — or go back to Part 2 to re-check your 0-washer calibration trial.`
+          };
+          return A.renderTask();
+        }
         A.state.mysteries[key] = Object.assign(A.state.mysteries[key] || {}, res.data, { locked: false });
+        A.ui.confirmMys = null;
         d.ok = false;
         A.ui.fb = null;
         A.save(); A.render();
@@ -4928,14 +5078,19 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         }
         if (!JL.close(mTot, wantTotG, 0.16, 2.5)) {
           A.recordMistake('trendline_read');
-          A.ui.fb = { retry: true, msg: `Check your trendline at h = ${JL.fmt(m.h_m, 2)} m — follow the dashed line to the curve and straight down to Total Mass in grams (around ${JL.fmt(wantTotG, 1)} g).` };
+          A.ui.fb = { retry: true, msg: `Check your trendline at h = ${JL.fmt(m.h_m, 2)} m — follow the dashed line across to the curve and straight down to read Total Mass in grams.` };
           return A.renderTask();
         }
         const base = baseG();
         const wantObj = mTot - base;
+        if (wantObj <= 0) {
+          A.recordMistake('h_too_high');
+          A.ui.fb = { retry: true, msg: `Total mass from your height (${JL.fmt(mTot, 1)} g) is not heavier than your base mass (${JL.fmt(base, 1)} g). Click "Edit Heights" to repeat your 3 pops or re-check Part 2.` };
+          return A.renderTask();
+        }
         if (JL.close(mObj, mTot, 0.04, 0.5) && base >= 2) {
           A.recordMistake('forgot_sub_base');
-          A.ui.fb = { retry: true, msg: `Don’t forget to subtract the Jumpee + Screw base mass (${JL.fmt(base, 1)} g) from ${JL.fmt(mTot, 1)} g!` };
+          A.ui.fb = { retry: true, msg: `Don’t forget to subtract the Jumpee + Rivet base mass (${JL.fmt(base, 1)} g) from ${JL.fmt(mTot, 1)} g!` };
           return A.renderTask();
         }
         if (!JL.close(mObj, wantObj, 0.05, 0.6)) {
@@ -4943,12 +5098,28 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
           A.ui.fb = { retry: true, msg: `Check your subtraction: ${JL.fmt(mTot, 1)} g − ${JL.fmt(base, 1)} g.` };
           return A.renderTask();
         }
+        const pickedItem = catalog.find(c => c.id === m.popperId) || null;
+        const dispName = (pickedItem && pickedItem.name) || m.popperName || infoFor(key).label;
+        A.ui.fb = null;
+        A.ui.confirmMys = {
+          mTot: Number(mTot.toFixed(1)),
+          mObj: Number(mObj.toFixed(1)),
+          dispName
+        };
+        A.renderTask();
+      };
+
+      const confirmSaveM = () => {
+        const m = A.state.mysteries[key];
+        const c = A.ui.confirmMys;
+        if (!m || !c) return;
         A.recordTry(`mys_${key}_m`, true);
         A.state.mysteries[key] = Object.assign(m, {
-          m_total_g: Number(mTot.toFixed(1)),
-          m_obj_g: Number(mObj.toFixed(1)),
+          m_total_g: c.mTot,
+          m_obj_g: c.mObj,
           locked: true
         });
+        A.ui.confirmMys = null;
         d.ok = true;
         A.ui.fb = null;
         A.save(true); A.render();
@@ -4956,10 +5127,22 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
       const hasH = !!(A.state.mysteries[key] && A.state.mysteries[key].h_m);
       A.bindRec(hasH ? saveM : saveH);
+      document.querySelectorAll('#taskCard [data-rec]').forEach(el => {
+        el.addEventListener('input', () => { if (A.ui.confirmMys) A.ui.confirmMys = null; });
+      });
       A.on('btnSaveMysH', saveH);
       A.on('btnSaveMysM', saveM);
+      A.on('btnConfirmMysM', confirmSaveM);
+      A.on('btnCancelMysM', () => {
+        A.ui.confirmMys = null;
+        A.renderTask();
+      });
       A.on('btnEditMysH', () => {
-        if (A.state.mysteries[key]) A.state.mysteries[key].h_m = null;
+        if (A.state.mysteries[key]) {
+          A.state.mysteries[key].h_m = null;
+          A.state.mysteries[key].locked = false;
+        }
+        A.ui.confirmMys = null;
         d.ok = false;
         A.ui.fb = null;
         A.save(); A.render();
@@ -4979,7 +5162,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   const isNum = it => it.type === 'calc' || it.type === 'graph';
 
   A.certStatus = () => {
-    const missing = Lesson.PARTS.filter(p => p.weight > 0 && !A.state.parts[p.id].done);
+    const missing = (A.state && A.state.quizOnly) ? [] : Lesson.PARTS.filter(p => p.weight > 0 && !A.state.parts[p.id].done);
     const best = Q().best || 0;
     return { ready: !missing.length && Q().attempts.length > 0 && best >= A.CERT_PERCENT, missing, best };
   };
@@ -5016,7 +5199,17 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.quizScene = () => {
-    if (!cur()) return Scene.heightMassGraph({ trials: A.state.trials, plotted: 5, showCurve: true, eAvg: A.state.graph.eAvg });
+    if (!cur()) {
+      const hasTrials = Array.isArray(A.state.trials) && A.state.trials.length > 0;
+      const sampleTrials = [{ m_g: 5, h_m: 1.8 }, { m_g: 10, h_m: 0.9 }, { m_g: 15, h_m: 0.6 }, { m_g: 20, h_m: 0.45 }, { m_g: 25, h_m: 0.36 }];
+      return Scene.heightMassGraph({
+        trials: hasTrials ? A.state.trials : sampleTrials,
+        plotted: 5,
+        showCurve: true,
+        eAvg: hasTrials ? A.state.graph.eAvg : 0.09,
+        title: hasTrials ? undefined : 'Sample Trendline · Height vs. Mass (E ≈ 0.09 J)'
+      });
+    }
     const it = item();
     if (it.type === 'graph') {
       return Scene.heightMassGraph({
@@ -5053,7 +5246,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     }
   };
   A.quizCalc = () => (A.state.current === 'quiz' && cur() && isNum(item()) ? (q => (q.calc ? q : null))(JL.quizQuestion(item())) : null);
-  A.quizBack = () => { if (cur() && cur().i > 0) { cur().i--; return load(); } A.openPart('predict'); };
+  A.quizBack = () => { if (cur() && cur().i > 0) { cur().i--; return load(); } A.openPart(A.state && A.state.quizOnly ? 'setup' : 'predict'); };
 
   function next() {
     const it = item(), a = ans();
@@ -5094,9 +5287,18 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const g = q.last ? JL.gradeQuiz(q.last.items, q.last.answers) : null;
     const right = g ? g.results.filter(r => r.ok).map(r => JL.QUIZ_SKILLS[r.skill]) : [];
     const misses = g ? g.results.filter(r => !r.ok).map(r => `<li><strong>${JL.QUIZ_SKILLS[r.skill]}.</strong> ${r.msg}</li>`).join('') : '';
+    const members = (A.state.setup && Array.isArray(A.state.setup.groupMembers)) ? A.state.setup.groupMembers.map(m => m && m.name).filter(Boolean) : [];
+    const qPts = ((q.best || 0) / 100 * 4).toFixed(1);
+    const gradeLine = A.state.quizOnly
+      ? `<p class="grade-line">Your Mastery Check score: <strong class="nowrap">${qPts} / 4</strong> <span class="sub">(+ up to 6 pts from your group’s lab Chromebook)</span></p>`
+      : `<p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>`;
+    const groupLine = A.state.quizOnly
+      ? '<p class="sub" style="margin-top:0.25rem;"><strong>Individual Mastery Check mode:</strong> your 0–4 quiz pts automatically combine with your group’s 0–6 lab pts in Classroom.</p>'
+      : (members.length ? `<p class="sub" style="margin-top:0.25rem;"><strong>Shared lab group (6 pts):</strong> ${A.esc(members.join(', '))} <span class="sub">(each teammate takes their own 4-pt Mastery Check)</span></p>` : '');
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      <p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>
+      ${gradeLine}
+      ${groupLine}
       ${certHTML()}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
       ${misses ? `<p><strong>Read these before you try again:</strong></p><ul class="misses">${misses}</ul>` : ''}</div>
@@ -5105,7 +5307,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   const introHTML = () => `${A.top('Mastery Check')}<h2 class="task-title">Mastery Check</h2>
     <div class="task-body" id="readable">
-      <p><strong>5 new situations.</strong> You will read a Height vs. Mass trendline to find total mass, subtract Jumpee + screw base mass, predict washer mass scaling, calculate PE_g, and explain real-world energy losses.</p>
+      <p><strong>5 new situations.</strong> You will read a Height vs. Mass trendline to find total mass, subtract Jumpee + rivet base mass, predict washer mass scaling, calculate PE_g, and explain real-world energy losses.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before you finish.</p>
       <p>You can retake it with new situations. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
@@ -5128,22 +5330,35 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 (function () {
   const A = window.JLApp, { $ } = A, JL = window.JL;
   let desmos = null;
+  let calcOpen = false;
+  let userDragged = false;
 
-  function toggleCalc(open) {
-    $('calcPanel').hidden = !open;
-    document.body.classList.toggle('calc-open', open);
+  A.resetCalcPref = () => {};
+
+  function toggleCalc(open, dockLeft = false) {
+    const panel = $('calcPanel');
+    panel.hidden = !open;
+    document.body.classList.toggle('calc-open', open && !dockLeft);
+    const btn = $('btn-calc-toggle');
+    if (btn) btn.classList.toggle('btn-on', open);
     if (!open || !window.Desmos) return;
     if (!desmos) {
       try {
         desmos = window.Desmos.ScientificCalculator($('calcHost'), {
           degreeMode: true,
-          invertedColors: document.documentElement.classList.contains('theme-dark')
+          invertedColors: document.documentElement.classList.contains('theme-dark'),
+          fontSize: window.Desmos.FontSizes ? window.Desmos.FontSizes.MEDIUM : undefined
         });
       } catch (e) { $('calcHost').innerHTML = '<p class="calc-missing">The calculator did not load.</p>'; }
     }
-    requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
+    if (desmos && desmos.resize) {
+      desmos.resize();
+      requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
+    }
   }
-  window.addEventListener('resize', () => { if (desmos && desmos.resize) desmos.resize(); });
+  window.addEventListener('resize', () => {
+    if (desmos && desmos.resize && !$('calcPanel').hidden) desmos.resize();
+  });
   function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 
@@ -5152,7 +5367,37 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const pg = A.page(), k = A.kind();
     return pg && k && k.calc ? k.calc(pg, A.d()) : null;
   }
-  A.syncCalc = () => toggleCalc(!!(calcQuestion() && window.Desmos));
+
+  function scratchpadStep() {
+    const pg = A.page();
+    if (!pg) return null;
+    if (pg.kind === 'baseline' || pg.kind === 'trial') return 'left';
+    if (pg.kind === 'mystery') {
+      const m = (A.state.mysteries && A.state.mysteries[pg.key]) || {};
+      return m.h_m ? 'right' : 'left';
+    }
+    return null;
+  }
+
+  A.syncCalc = () => {
+    const q = calcQuestion();
+    const scratchDock = q ? 'right' : scratchpadStep();
+    const shouldOpen = !!(window.Desmos && calcOpen);
+    const panel = $('calcPanel');
+    const useLeft = !userDragged && scratchDock === 'left';
+    panel.classList.toggle('calc-left', useLeft);
+    if (!userDragged) {
+      panel.style.left = '';
+      panel.style.top = '';
+      panel.style.right = '';
+      panel.style.bottom = '';
+    }
+    const grabBtn = $('btnUseCalc');
+    if (grabBtn) grabBtn.hidden = !q;
+    const closeBtn = $('btnCloseCalc');
+    if (closeBtn) closeBtn.hidden = false;
+    toggleCalc(shouldOpen, useLeft || userDragged);
+  };
 
   function grabAnswer() {
     const q = calcQuestion();
@@ -5174,15 +5419,19 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const panel = $('calcPanel'), head = $('calcHead');
     let grab = null;
     head.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
       const r = panel.getBoundingClientRect();
       grab = { dx: e.clientX - r.left, dy: e.clientY - r.top };
       head.setPointerCapture(e.pointerId);
     });
     head.addEventListener('pointermove', e => {
       if (!grab) return;
+      userDragged = true;
+      document.body.classList.remove('calc-open');
+      panel.classList.remove('calc-left');
       const r = panel.getBoundingClientRect();
-      panel.style.left = `${Math.max(0, Math.min(innerWidth - r.width, e.clientX - grab.dx))}px`;
-      panel.style.top = `${Math.max(0, Math.min(innerHeight - r.height, e.clientY - grab.dy))}px`;
+      panel.style.left = `${Math.max(8, Math.min(innerWidth - r.width - 8, e.clientX - grab.dx))}px`;
+      panel.style.top = `${Math.max(8, Math.min(innerHeight - r.height - 8, e.clientY - grab.dy))}px`;
       panel.style.right = 'auto';
       panel.style.bottom = 'auto';
     });
@@ -5232,14 +5481,34 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   }
 
   function start(s, c, prof) {
-    A.state = s; A.cloud = c; A.profile = prof; A.tier = prof.tier;
-    if (s.tier !== A.tier) {
-      const keep = s.bestPoints || 0;
-      Object.keys(s).forEach(k => delete s[k]);
-      Object.assign(s, A.newState(), { tier: A.tier, bestPoints: keep });
+    A.state = s; A.cloud = c; A.profile = prof;
+    if (!prof.rosterLoaded && s.tier) {
+      A.tier = s.tier;
+    } else {
+      A.tier = prof.tier;
+      if (s.tier !== A.tier) {
+        const keep = s.bestPoints || 0;
+        Object.keys(s).forEach(k => delete s[k]);
+        Object.assign(s, A.newState(), { tier: A.tier, bestPoints: keep });
+      }
     }
     if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'setup';
     $('btnUseCalc').addEventListener('click', grabAnswer);
+    const calcToggle = $('btn-calc-toggle');
+    if (calcToggle) {
+      calcToggle.addEventListener('click', () => {
+        calcOpen = $('calcPanel').hidden;
+        if (calcOpen) userDragged = false;
+        A.syncCalc();
+      });
+    }
+    const calcClose = $('btnCloseCalc');
+    if (calcClose) {
+      calcClose.addEventListener('click', () => {
+        calcOpen = false;
+        A.syncCalc();
+      });
+    }
     $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
     bindCalcDrag();
     bindTools();
@@ -5319,6 +5588,8 @@ class StudioAuth {
     });
 
     const params = new URLSearchParams(window.location.search);
+    this.asPeriod = params.get('asPeriod');
+    this.freshStart = params.has('fresh') || params.has('reset');
     if (params.has('preview')) {
       this.startPreview(params.get('view') || 'cp');
       return;
@@ -5390,10 +5661,20 @@ class StudioAuth {
 
   sampleMysteryCatalog() {
     return [
-      { id: 'pop_1', name: 'Popper #1 — Hex Nut', desc: 'Green foam head with single steel hex nut' },
-      { id: 'pop_2', name: 'Popper #2 — Brass Bolt', desc: 'Orange foam head with short brass bolt' },
-      { id: 'pop_3', name: 'Popper #3 — Rubber Stopper', desc: 'Blue foam head with small black rubber stopper' },
-      { id: 'pop_4', name: 'Popper #4 — Binder Clip', desc: 'Yellow foam head with medium metal binder clip' }
+      { id: 'top_01', name: '#01 — Mini Star', desc: '5-point star' },
+      { id: 'top_02', name: '#02 — Hex Nut', desc: 'Chunky 6-sided hex nut' },
+      { id: 'top_03', name: '#03 — Royal Crown', desc: '6-point royal crown' },
+      { id: 'top_04', name: '#04 — UFO Saucer', desc: 'Flying saucer disc' },
+      { id: 'top_05', name: '#05 — Cog Gear', desc: '8-tooth gear' },
+      { id: 'top_06', name: '#06 — Stepped Pyramid', desc: '3-tier stepped pyramid' },
+      { id: 'top_07', name: '#07 — Ninja Shuriken', desc: '4-blade ninja shuriken' },
+      { id: 'top_08', name: '#08 — Lucky Clover', desc: '4-leaf clover' },
+      { id: 'top_09', name: '#09 — Lotus Flower', desc: '6-petal lotus flower' },
+      { id: 'top_10', name: '#10 — Volcano Crater', desc: 'Ridged volcano crater' },
+      { id: 'top_11', name: '#11 — Top Hat', desc: "Gentleman's top hat" },
+      { id: 'top_12', name: '#12 — Twisted Vortex', desc: 'Helical 6-fin vortex' },
+      { id: 'top_13', name: '#13 — Cut Diamond', desc: '12-facet cut diamond' },
+      { id: 'top_14', name: '#14 — Castle Rook', desc: 'Medieval castle rook' }
     ];
   }
 
@@ -5446,10 +5727,12 @@ class StudioAuth {
     this.studentId = email.split('@')[0];
 
     let period = null;
+    let rosterLoaded = false;
     let displayName = user.displayName || this.studentId;
     if (!isTeacher) {
       try {
         const snap = await this.db.collection('roster').doc(this.studentId).get();
+        rosterLoaded = true;
         if (snap.exists) {
           const r = snap.data() || {};
           if (r.class_period !== undefined && r.class_period !== null) period = Number(r.class_period);
@@ -5457,40 +5740,63 @@ class StudioAuth {
         }
       } catch (e) { /* fallback to default CP */ }
     }
-    const tier = isTeacher ? 'cp' : tierForPeriod(period);
+    const simStudent = isTeacher && this.asPeriod !== null && /^[0-6]$/.test(this.asPeriod);
+    const simPeriod = simStudent ? Number(this.asPeriod) : null;
+    if (simStudent) period = simPeriod;
+    const tier = simStudent ? tierForPeriod(simPeriod) : (isTeacher ? 'cp' : tierForPeriod(period));
     this.profile = {
       guest: false,
       teacher: isTeacher,
+      simStudent,
+      rosterLoaded: isTeacher ? true : rosterLoaded,
       tier,
-      period: isTeacher ? 'T' : (period !== null ? period : null),
+      period: simStudent ? simPeriod : (isTeacher ? 'T' : (period !== null ? period : null)),
       name: displayName,
       email
     };
 
-    let cloudState = null;
-    try {
-      const doc = await this.docRef().get();
-      if (doc.exists && doc.data() && JumpeezLab.validState(doc.data().state)) {
-        cloudState = doc.data().state;
-      }
-    } catch (e) { /* offline or first visit */ }
-
-    const localState = StudioAuth.readLocal(this.localKey());
-    if (cloudState && localState) {
-      this.state = (cloudState.savedAt || 0) >= (localState.savedAt || 0) ? cloudState : localState;
+    if (isTeacher && this.freshStart) {
+      try { localStorage.removeItem(this.localKey()); } catch (e) { /* ignore */ }
+      this.state = JumpeezLab.newState();
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.delete('fresh');
+        u.searchParams.delete('reset');
+        window.history.replaceState({}, '', u.toString());
+      } catch (e) { /* ignore */ }
     } else {
-      this.state = cloudState || localState || JumpeezLab.newState();
+      let cloudState = null;
+      try {
+        const doc = await this.docRef().get();
+        if (doc.exists && doc.data() && JumpeezLab.validState(doc.data().state)) {
+          cloudState = doc.data().state;
+        }
+      } catch (e) { /* offline or first visit */ }
+
+      const localState = StudioAuth.readLocal(this.localKey());
+      if (cloudState && localState) {
+        this.state = (cloudState.savedAt || 0) >= (localState.savedAt || 0) ? cloudState : localState;
+      } else {
+        this.state = cloudState || localState || JumpeezLab.newState();
+      }
     }
 
     this.started = true;
     this.gate.hidden = true;
-    const trackLabel = isTeacher ? 'Teacher' : (tier === 'honors' ? 'Period 0 · Honors' : (period !== null ? `Period ${period}` : ''));
+    const trackLabel = simStudent
+      ? `Period ${simPeriod} (Test)`
+      : (isTeacher ? 'Teacher' : (tier === 'honors' ? 'Period 0 · Honors' : (period !== null ? `Period ${period}` : '')));
     this.showChip(displayName, trackLabel);
     document.getElementById('btnSignOut').hidden = false;
     document.getElementById('btnChipSignIn').hidden = true;
     this.onReady({ state: this.state, cloud: this, profile: this.profile });
     this.setIndicator('ok', 'Saved');
 
+    await this.refreshCatalog();
+  }
+
+  async refreshCatalog() {
+    if (this.guest || this.preview || !this.db) return this.mysteryCatalog;
     try {
       const cfg = await this.db.collection('student_results').doc(ASSIGNMENT_ID).get();
       if (cfg.exists && cfg.data()) {
@@ -5507,6 +5813,7 @@ class StudioAuth {
         }
       }
     } catch (e) { /* assignment config optional */ }
+    return this.mysteryCatalog;
   }
 
   setIndicator(cls, text) {
@@ -5546,6 +5853,9 @@ class StudioAuth {
         tier: this.profile.tier || 'cp',
         score: score.points,
         points: score.points,
+        guidedPoints: score.guidedPoints,
+        quizPoints: score.quizPoints,
+        quizOnly: !!this.state.quizOnly,
         maxScore: MAX_POINTS,
         maxPoints: MAX_POINTS,
         percentage: score.percentage,
@@ -5560,6 +5870,7 @@ class StudioAuth {
         isCompleted: score.points >= MAX_POINTS,
         teamName: (this.state.setup && this.state.setup.team) || '',
         groupMembers: (this.state.setup && Array.isArray(this.state.setup.groupMembers)) ? this.state.setup.groupMembers : [],
+        isTeacherTest: !!(this.profile && (this.profile.simStudent || this.profile.teacher)),
         state: this.state
       });
       // Attach Firestore serverTimestamp sentinels AFTER JSON sanitization so they stay real Timestamps

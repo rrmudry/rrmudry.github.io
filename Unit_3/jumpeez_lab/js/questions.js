@@ -5,7 +5,7 @@
 
   const QUIZ_SKILLS = {
     trendline: 'Reading total mass from a Height vs. Mass trendline',
-    subtract:  'Subtracting Jumpee + screw mass to isolate attached object mass',
+    subtract:  'Subtracting Jumpee + rivet mass to isolate attached object mass',
     scale:     'Predicting height when mass doubles or triples',
     energy:    'Calculating gravitational potential energy (PE_g = m · g · h)',
     loss:      'Explaining real-world energy losses'
@@ -35,19 +35,19 @@
       explain: `Following the dashed line from h = ${fmt(h1, 2)} m to the curve and down to the horizontal axis gives m_total = ${fmt(mG1, 1)} g.`
     };
 
-    // Q2: Subtract Jumpee + screw base mass to isolate attached mystery object mass
+    // Q2: Subtract Jumpee + rivet base mass to isolate attached mystery object mass
     const baseG2 = pick([9, 10, 12, 14]);
     const objG2 = pick([7, 11, 15, 18, 22]);
     const totG2 = baseG2 + objG2;
     const q2 = {
       id: 'q_subtract', skill: 'subtract', type: 'calc',
       baseG: baseG2, totG: totG2,
-      ask: `A Jumpee + screw alone has a mass of ${baseG2} g. When a mystery object is screwed onto its head, the trendline shows a total mass of ${totG2} g. What is the mass of the attached mystery object alone?`,
+      ask: `A Jumpee + rivet alone has a mass of ${baseG2} g. When a mystery topper is placed on its rivet, the trendline shows a total mass of ${totG2} g. What is the mass of the attached mystery topper alone?`,
       formula: 'm<sub>object</sub> = m<sub>total</sub> − m<sub>base</sub>',
-      note: `Subtract Jumpee + screw (${baseG2} g) from total (${totG2} g)`,
+      note: `Subtract Jumpee + rivet (${baseG2} g) from total (${totG2} g)`,
       sym: 'm<sub>object</sub>', unit: 'g', want: objG2, abs: 0.2, rel: 0.02, calc: true,
       needs: { op: true },
-      explain: `Subtract the Jumpee + screw base mass: ${totG2} g − ${baseG2} g = ${objG2} g.`
+      explain: `Subtract the Jumpee + rivet base mass: ${totG2} g − ${baseG2} g = ${objG2} g.`
     };
 
     // Q3: Mass scaling prediction (doubling / tripling mass)
@@ -58,7 +58,7 @@
       ? {
         id: 'q_scale', skill: 'scale', type: 'choice',
         hBase: hBase3, mult,
-        ask: `A Jumpee jumps ${fmt(hBase3)} m high. You screw on washers until its total mass is ${mult}× heavier (same Jumpee, same push). How high will it jump now?`,
+        ask: `A Jumpee jumps ${fmt(hBase3)} m high. You stack washers onto its rivet until its total mass is ${mult}× heavier (same Jumpee, same push). How high will it jump now?`,
         options: [
           { id: 'same', label: `Still ${fmt(hBase3)} m (mass does not change height)` },
           { id: 'div',  label: `${fmt(wantH3)} m (${mult}× lower because the same energy lifts ${mult}× the mass)` },

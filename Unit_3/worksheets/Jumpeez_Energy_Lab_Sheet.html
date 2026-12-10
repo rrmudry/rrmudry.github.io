@@ -8,22 +8,25 @@
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-variant-numeric: normal; font-feature-settings: "zero" 0;
       color: #0f172a; background: #ffffff; margin: 0; padding: 0; line-height: 1.22; font-size: 8.8pt;
     }
+    svg text { font-variant-numeric: normal; font-feature-settings: "zero" 0; }
     @media screen {
       body { background: #cbd5e1; padding: 18px 0; }
-      .worksheet-page { background: #ffffff; width: 8.5in; height: 10.95in; max-height: 10.95in; margin: 0 auto 20px; padding: 0.32in 0.42in; box-shadow: 0 8px 25px rgba(15,23,42,0.22); }
+      .worksheet-page { background: #ffffff; width: 8.5in; height: 11in; max-height: 11in; margin: 0 auto 20px; padding: 0.32in 0.42in; box-shadow: 0 8px 25px rgba(15,23,42,0.22); }
       .print-toolbar { max-width: 8.5in; margin: 0 auto 12px; display: flex; justify-content: flex-end; }
       .print-btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 800; font-size: 9.5pt; cursor: pointer; }
     }
     @media print {
       .print-toolbar { display: none !important; }
-      .worksheet-page { width: 100%; height: 10.32in; max-height: 10.32in; padding: 0; margin: 0; }
+      .worksheet-page { width: 100%; height: 10.32in; max-height: 10.32in; padding: 0; margin: 0; break-after: page; page-break-after: always; }
+      .worksheet-page:last-of-type { break-after: auto; page-break-after: auto; }
     }
     .worksheet-page { display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
     sub, sup { font-size: 0.74em; line-height: 0; font-weight: 700; }
-    .sheet-header { border-bottom: 2.2px solid #0f172a; padding-bottom: 4px; margin-bottom: 5px; }
-    .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+    .sheet-header { border-bottom: 2.2px solid #0f172a; padding-bottom: 5px; margin-bottom: 6px; }
+    .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px; }
     .header-title { font-size: 13pt; font-weight: 900; margin: 0; }
     .header-sub { font-size: 7.6pt; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: 0.03em; margin-top: 2px; }
     .ngss-pill { font-size: 7.6pt; font-weight: 800; border: 1.5px solid #0f172a; background: #f8fafc; padding: 2px 8px; border-radius: 5px; white-space: nowrap; }
@@ -31,36 +34,53 @@
     .meta-field { display: flex; align-items: baseline; gap: 4px; flex: 1; }
     .meta-field.narrow { flex: 0 0 74px; }
     .meta-line { flex: 1; border-bottom: 1.2px solid #0f172a; height: 12px; }
-    .formula-bar { background: #f1f5f9; border: 1.3px solid #94a3b8; border-radius: 5px; padding: 3.5px 9px; font-size: 8.2pt; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 5px; }
-    .part-box { border: 1.4px solid #334155; border-radius: 6px; padding: 5px 8px; margin-bottom: 5px; }
-    .part-head { font-size: 9.1pt; font-weight: 900; color: #0f172a; border-bottom: 1.2px solid #cbd5e1; padding-bottom: 2.5px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .running-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1.8px solid #0f172a; padding-bottom: 4px; margin-bottom: 6px; font-size: 8.3pt; font-weight: 800; }
+    .running-header .rh-field { display: inline-flex; align-items: baseline; gap: 4px; }
+    .running-header .rh-line { display: inline-block; width: 135px; border-bottom: 1.2px solid #0f172a; height: 11px; }
+    .running-header .rh-line.sm { width: 42px; }
+    .formula-bar { background: #f1f5f9; border: 1.3px solid #94a3b8; border-radius: 5px; padding: 4px 9px; font-size: 8.2pt; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 7px; }
+    .part-box { border: 1.4px solid #334155; border-radius: 6px; padding: 6px 9px; margin-bottom: 7px; }
+    .part-head { font-size: 9.1pt; font-weight: 900; color: #0f172a; border-bottom: 1.2px solid #cbd5e1; padding-bottom: 3px; margin-bottom: 5px; display: flex; justify-content: space-between; }
     .part-tag { font-size: 7.4pt; font-weight: 800; color: #475569; text-transform: uppercase; }
-    .inline-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; font-size: 8.4pt; margin-bottom: 3.5px; }
-    .blank { display: inline-block; min-width: 44px; border-bottom: 1.3px solid #0f172a; height: 12px; margin: 0 2px; }
-    .pill-choice { display: inline-block; border: 1.2px solid #0f172a; border-radius: 12px; padding: 1px 7px; font-weight: 800; font-size: 8pt; margin-left: 3px; }
-    table { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin-top: 2px; }
-    th, td { border: 1.2px solid #334155; padding: 3.5px 4px; text-align: center; }
-    th { background: #f1f5f9; font-weight: 800; font-size: 7.7pt; }
-    td { height: 21px; }
+    .inline-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 8.5pt; margin-bottom: 5px; }
+    .blank { display: inline-block; min-width: 48px; border-bottom: 1.3px solid #0f172a; height: 12px; margin: 0 2px; }
+    .blank.wide { min-width: 96px; }
+    .pill-choice { display: inline-block; border: 1.2px solid #0f172a; border-radius: 12px; padding: 1px 8px; font-weight: 800; font-size: 8pt; margin-left: 3px; }
+    .roster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px 10px; margin-bottom: 5px; font-size: 8.2pt; font-weight: 700; }
+    .roster-item { display: flex; align-items: baseline; gap: 4px; }
+    .roster-item .meta-line { height: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin-top: 3px; }
+    th, td { border: 1.2px solid #334155; padding: 4px 5px; text-align: center; }
+    th { background: #f1f5f9; font-weight: 800; font-size: 7.8pt; }
+    td { height: 27px; }
     td.trial-lbl { font-weight: 800; text-align: left; padding-left: 7px; background: #f8fafc; width: 20%; }
-    .exit-box { border: 1.6px solid #0f172a; border-radius: 6px; padding: 6px 9px; background: #ffffff; }
+    .graph-steps { background: #f8fafc; border: 1.2px solid #94a3b8; border-radius: 5px; padding: 4px 8px; font-size: 7.9pt; margin-bottom: 5px; display: grid; gap: 2px; }
+    .graph-wrap { width: 100%; display: flex; justify-content: center; margin: 2px 0 4px; }
+    .graph-svg { width: 100%; max-height: 418px; height: auto; display: block; }
+    .pred-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+    .pred-card { border: 1.2px solid #475569; border-radius: 5px; padding: 5px 7px; font-size: 7.8pt; background: #ffffff; display: grid; gap: 5px; }
+    .pred-title { font-weight: 900; font-size: 8.2pt; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; display: flex; justify-content: space-between; }
+    .pred-row { display: flex; align-items: baseline; gap: 3px; flex-wrap: nowrap; white-space: nowrap; }
+    .pred-line { flex: 1; min-width: 24px; border-bottom: 1.1px solid #0f172a; height: 11px; }
+    .exit-box { border: 1.6px solid #0f172a; border-radius: 6px; padding: 7px 10px; background: #ffffff; }
     .exit-prompt { font-size: 8.4pt; font-weight: 700; margin: 0 0 4px; }
-    .write-line { border-bottom: 1px solid #64748b; height: 19px; width: 100%; }
-    .sheet-footer { display: flex; justify-content: space-between; font-size: 7.4pt; color: #475569; font-weight: 700; padding-top: 3px; border-top: 1px solid #cbd5e1; }
+    .write-line { border-bottom: 1px solid #64748b; height: 21px; width: 100%; }
+    .sheet-footer { display: flex; justify-content: space-between; font-size: 7.4pt; color: #475569; font-weight: 700; padding-top: 4px; border-top: 1px solid #cbd5e1; }
   </style>
 </head>
 <body>
   <div class="print-toolbar">
-    <button class="print-btn" onclick="window.print()">🖨️ Print / Save 1-Page PDF</button>
+    <button class="print-btn" onclick="window.print()">🖨️ Print / Save 2-Page PDF (Front &amp; Back)</button>
   </div>
 
+  <!-- PAGE 1: DATA COLLECTION -->
   <div class="worksheet-page">
     <div>
       <header class="sheet-header">
         <div class="header-top">
           <div>
             <h1 class="header-title">Jumpeez Pop-Up Energy Challenge — Washer Calibration &amp; Mystery Showdown</h1>
-            <div class="header-sub">Unit 3: Energy · Day 14 · Hands-On Lab &amp; Exit Reflection</div>
+            <div class="header-sub">Unit 3: Energy · Day 14 · Hands-On Lab, Calibration Graph &amp; Exit Reflection</div>
           </div>
           <div class="ngss-pill">HS-PS3-1 · HS-PS3-2 · P314-D</div>
         </div>
@@ -75,27 +95,35 @@
       <div class="formula-bar">
         <span>g = 10 m/s²</span>
         <span>PE<sub>g</sub> = m · g · h</span>
-        <span>m<sub>total</sub> = E<sub>avg</sub> ÷ (10 · h)</span>
-        <span>m<sub>object</sub> = m<sub>total</sub> − m<sub>base</sub></span>
+        <span>m<sub>total</sub> (g) = [E<sub>avg</sub> ÷ (10 · h)] × 1,000</span>
+        <span>m<sub>obj</sub> = m<sub>total</sub> − m<sub>base</sub></span>
         <span>1 kg = 1,000 g · 1 m = 100 cm</span>
       </div>
 
       <!-- PART 1 -->
       <section class="part-box">
-        <div class="part-head"><span>Part 1 — Hardware Masses &amp; Prediction</span><span class="part-tag">Matches App Part 1</span></div>
+        <div class="part-head"><span>Part 1 — Group Roster, Hardware Masses &amp; Prediction</span><span class="part-tag">Matches App Part 1</span></div>
+        <div class="roster-grid">
+          <div class="roster-item"><span>1 (Lead):</span><span class="meta-line"></span></div>
+          <div class="roster-item"><span>2:</span><span class="meta-line"></span></div>
+          <div class="roster-item"><span>3:</span><span class="meta-line"></span></div>
+          <div class="roster-item"><span>4:</span><span class="meta-line"></span></div>
+          <div class="roster-item"><span>5:</span><span class="meta-line"></span></div>
+          <div class="roster-item"><span>6:</span><span class="meta-line"></span></div>
+        </div>
         <div class="inline-row">
           <span>☐ 2 meter sticks stacked vertically (0–200 cm)</span>
-          <span>☐ Screw &amp; washers snug in foam head</span>
+          <span>☐ Rivet &amp; washers snug in foam head</span>
           <span>☐ Eyes clear above launch zone</span>
         </div>
         <div class="inline-row">
           <span>Jumpee = <span class="blank"></span> g</span>
-          <span>Screw = <span class="blank"></span> g</span>
+          <span>Rivet = <span class="blank"></span> g</span>
           <span>1 Washer = <span class="blank"></span> g</span>
-          <span><strong>Base (Jumpee + Screw) m<sub>base</sub> =</strong> <span class="blank"></span> g</span>
+          <span><strong>Base (Jumpee + Rivet) m<sub>base</sub> =</strong> <span class="blank"></span> g</span>
         </div>
         <div class="inline-row" style="margin-bottom:0;">
-          <span><strong>Prediction (screwing on more washers):</strong>
+          <span><strong>Prediction (adding more washers):</strong>
             <span class="pill-choice">Higher</span>
             <span class="pill-choice">Same</span>
             <span class="pill-choice">Lower</span>
@@ -127,19 +155,19 @@
             <tr><td class="trial-lbl">5. 4 Washers</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
           </tbody>
         </table>
-        <div class="inline-row" style="margin-top:4px;margin-bottom:0;">
-          <span><strong>Average Calibration Energy E<sub>avg</sub>:</strong> <span class="blank"></span> J</span>
-          <span style="margin-left:auto;color:#475569;font-weight:700;">Plot all 5 points in the app to generate your Height vs. Mass trendline!</span>
+        <div class="inline-row" style="margin-top:6px;margin-bottom:0;">
+          <span><strong>Average Calibration Energy E<sub>avg</sub>:</strong> <span class="blank wide"></span> J</span>
+          <span style="margin-left:auto;color:#334155;font-weight:700;">Plot all 5 points in the app — or on the Page 2 graph if offline!</span>
         </div>
       </section>
 
       <!-- PART 3 -->
-      <section class="part-box">
-        <div class="part-head"><span>Part 3 — Mystery Object A, B &amp; C Showdown (Use Your Trendline to Find Each Mass!)</span><span class="part-tag">Matches App Part 4</span></div>
+      <section class="part-box" style="margin-bottom:0;">
+        <div class="part-head"><span>Part 3 — Mystery Masses #1, #2 &amp; #3 Showdown (Grab 3 from Basket &amp; Slide onto Your Same Jumpee)</span><span class="part-tag">Matches App Part 4</span></div>
         <table>
           <thead>
             <tr>
-              <th>Mystery Jumpee</th>
+              <th>Mystery Mass<br>(Write Name)</th>
               <th>Pop 1<br>(cm)</th>
               <th>Pop 2<br>(cm)</th>
               <th>Pop 3<br>(cm)</th>
@@ -150,20 +178,277 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td class="trial-lbl">Mystery Object A</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="trial-lbl">Mystery Object B</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="trial-lbl">Mystery Object C</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="trial-lbl">1.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="trial-lbl">2.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="trial-lbl">3.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
           </tbody>
         </table>
+        <div class="inline-row" style="margin-top:6px;margin-bottom:0;color:#334155;font-size:8pt;font-weight:700;">
+          <span>Offline? Use your Page 2 curve (horizontal from Avg h → down to Total Mass) to find m<sub>total</sub> (g), then subtract m<sub>base</sub>.</span>
+        </div>
+      </section>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>Mr. Mudry · Physics of the Universe · Orange High School</span>
+      <span>Online Lab: rrmudry.github.io/Unit_3/jumpeez_lab/ · Page 1 of 2</span>
+    </footer>
+  </div>
+
+  <!-- PAGE 2: CALIBRATION GRAPH, OFFLINE PREDICTIONS & EXIT REFLECTION -->
+  <div class="worksheet-page">
+    <div>
+      <div class="running-header">
+        <span>Jumpeez Pop-Up Energy Challenge · Graph &amp; Predictions</span>
+        <span class="rh-field">Name: <span class="rh-line"></span></span>
+        <span class="rh-field">Per: <span class="rh-line sm"></span></span>
+        <span>Page 2 of 2</span>
+      </div>
+
+      <!-- PART 4: GRAPH & PREDICTIONS -->
+      <section class="part-box">
+        <div class="part-head"><span>Part 4 — Calibration Graph &amp; Mystery Mass Predictions</span><span class="part-tag">Matches App Parts 3–4 · Offline Backup</span></div>
+        <div class="graph-steps">
+          <div><strong>1. Plot Calibration Points (●):</strong> Plot your 5 (Total Mass, Avg h) points from Part 2 and draw a smooth curve through them.</div>
+          <div><strong>2. Read Mystery Masses (- -):</strong> Find each Mystery Mass’s Avg h (m) on the Y-axis, trace right to your curve, then drop down to read Total Mass m<sub>total</sub> (g).</div>
+          <div><strong>3. Subtract Base Mass:</strong> Calculate m<sub>obj</sub> = m<sub>total</sub> − m<sub>base</sub> below and copy your final values back into Part 3.</div>
+        </div>
+
+        <div class="graph-wrap">
+          <svg viewBox="0 0 740 440" class="graph-svg" role="img" aria-label="Grid graph of Max Jump Height in meters versus Total Mass in grams">
+            <rect x="68" y="26" width="640" height="352" fill="#ffffff"/>
+          <line x1="84" y1="26" x2="84" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="100" y1="26" x2="100" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="116" y1="26" x2="116" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="132" y1="26" x2="132" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="164" y1="26" x2="164" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="180" y1="26" x2="180" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="196" y1="26" x2="196" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="212" y1="26" x2="212" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="244" y1="26" x2="244" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="260" y1="26" x2="260" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="276" y1="26" x2="276" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="292" y1="26" x2="292" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="324" y1="26" x2="324" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="340" y1="26" x2="340" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="356" y1="26" x2="356" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="372" y1="26" x2="372" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="404" y1="26" x2="404" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="420" y1="26" x2="420" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="436" y1="26" x2="436" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="452" y1="26" x2="452" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="484" y1="26" x2="484" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="500" y1="26" x2="500" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="516" y1="26" x2="516" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="532" y1="26" x2="532" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="564" y1="26" x2="564" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="580" y1="26" x2="580" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="596" y1="26" x2="596" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="612" y1="26" x2="612" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="644" y1="26" x2="644" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="660" y1="26" x2="660" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="676" y1="26" x2="676" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="692" y1="26" x2="692" y2="378" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="370" x2="708" y2="370" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="362" x2="708" y2="362" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="354" x2="708" y2="354" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="338" x2="708" y2="338" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="330" x2="708" y2="330" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="322" x2="708" y2="322" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="306" x2="708" y2="306" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="298" x2="708" y2="298" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="290" x2="708" y2="290" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="274" x2="708" y2="274" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="266" x2="708" y2="266" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="258" x2="708" y2="258" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="242" x2="708" y2="242" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="234" x2="708" y2="234" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="226" x2="708" y2="226" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="210" x2="708" y2="210" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="202" x2="708" y2="202" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="194" x2="708" y2="194" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="178" x2="708" y2="178" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="170" x2="708" y2="170" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="162" x2="708" y2="162" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="146" x2="708" y2="146" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="138" x2="708" y2="138" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="130" x2="708" y2="130" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="114" x2="708" y2="114" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="106" x2="708" y2="106" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="98" x2="708" y2="98" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="82" x2="708" y2="82" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="74" x2="708" y2="74" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="66" x2="708" y2="66" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="50" x2="708" y2="50" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="42" x2="708" y2="42" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="68" y1="34" x2="708" y2="34" stroke="#cbd5e1" stroke-width="0.65"/>
+          <line x1="148" y1="26" x2="148" y2="378" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="228" y1="26" x2="228" y2="378" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="308" y1="26" x2="308" y2="378" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="388" y1="26" x2="388" y2="378" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="468" y1="26" x2="468" y2="378" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="548" y1="26" x2="548" y2="378" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="628" y1="26" x2="628" y2="378" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="68" y1="346" x2="708" y2="346" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="68" y1="314" x2="708" y2="314" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="68" y1="282" x2="708" y2="282" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="68" y1="250" x2="708" y2="250" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="68" y1="218" x2="708" y2="218" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="68" y1="186" x2="708" y2="186" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="68" y1="154" x2="708" y2="154" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="68" y1="122" x2="708" y2="122" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="68" y1="90" x2="708" y2="90" stroke="#64748b" stroke-width="1.15"/>
+          <line x1="68" y1="58" x2="708" y2="58" stroke="#64748b" stroke-width="1.15"/>
+            <rect x="68" y="26" width="640" height="352" fill="none" stroke="#0f172a" stroke-width="2"/>
+          <line x1="68" y1="378" x2="68" y2="384" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="68" y="398" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">0</text>
+          <line x1="84" y1="378" x2="84" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="100" y1="378" x2="100" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="116" y1="378" x2="116" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="132" y1="378" x2="132" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="148" y1="378" x2="148" y2="384" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="148" y="398" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">5</text>
+          <line x1="164" y1="378" x2="164" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="180" y1="378" x2="180" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="196" y1="378" x2="196" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="212" y1="378" x2="212" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="228" y1="378" x2="228" y2="384" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="228" y="398" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">10</text>
+          <line x1="244" y1="378" x2="244" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="260" y1="378" x2="260" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="276" y1="378" x2="276" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="292" y1="378" x2="292" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="308" y1="378" x2="308" y2="384" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="308" y="398" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">15</text>
+          <line x1="324" y1="378" x2="324" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="340" y1="378" x2="340" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="356" y1="378" x2="356" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="372" y1="378" x2="372" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="388" y1="378" x2="388" y2="384" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="388" y="398" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">20</text>
+          <line x1="404" y1="378" x2="404" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="420" y1="378" x2="420" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="436" y1="378" x2="436" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="452" y1="378" x2="452" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="468" y1="378" x2="468" y2="384" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="468" y="398" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">25</text>
+          <line x1="484" y1="378" x2="484" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="500" y1="378" x2="500" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="516" y1="378" x2="516" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="532" y1="378" x2="532" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="548" y1="378" x2="548" y2="384" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="548" y="398" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">30</text>
+          <line x1="564" y1="378" x2="564" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="580" y1="378" x2="580" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="596" y1="378" x2="596" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="612" y1="378" x2="612" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="628" y1="378" x2="628" y2="384" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="628" y="398" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">35</text>
+          <line x1="644" y1="378" x2="644" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="660" y1="378" x2="660" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="676" y1="378" x2="676" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="692" y1="378" x2="692" y2="381" stroke="#475569" stroke-width="0.9"/>
+          <line x1="708" y1="378" x2="708" y2="384" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="708" y="398" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">40</text>
+          <line x1="62" y1="378" x2="68" y2="378" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="382" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">0.0</text>
+          <line x1="65" y1="370" x2="68" y2="370" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="362" x2="68" y2="362" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="354" x2="68" y2="354" stroke="#475569" stroke-width="0.9"/>
+          <line x1="62" y1="346" x2="68" y2="346" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="350" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">0.2</text>
+          <line x1="65" y1="338" x2="68" y2="338" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="330" x2="68" y2="330" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="322" x2="68" y2="322" stroke="#475569" stroke-width="0.9"/>
+          <line x1="62" y1="314" x2="68" y2="314" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="318" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">0.4</text>
+          <line x1="65" y1="306" x2="68" y2="306" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="298" x2="68" y2="298" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="290" x2="68" y2="290" stroke="#475569" stroke-width="0.9"/>
+          <line x1="62" y1="282" x2="68" y2="282" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="286" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">0.6</text>
+          <line x1="65" y1="274" x2="68" y2="274" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="266" x2="68" y2="266" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="258" x2="68" y2="258" stroke="#475569" stroke-width="0.9"/>
+          <line x1="62" y1="250" x2="68" y2="250" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="254" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">0.8</text>
+          <line x1="65" y1="242" x2="68" y2="242" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="234" x2="68" y2="234" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="226" x2="68" y2="226" stroke="#475569" stroke-width="0.9"/>
+          <line x1="62" y1="218" x2="68" y2="218" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="222" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">1.0</text>
+          <line x1="65" y1="210" x2="68" y2="210" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="202" x2="68" y2="202" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="194" x2="68" y2="194" stroke="#475569" stroke-width="0.9"/>
+          <line x1="62" y1="186" x2="68" y2="186" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="190" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">1.2</text>
+          <line x1="65" y1="178" x2="68" y2="178" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="170" x2="68" y2="170" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="162" x2="68" y2="162" stroke="#475569" stroke-width="0.9"/>
+          <line x1="62" y1="154" x2="68" y2="154" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="158" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">1.4</text>
+          <line x1="65" y1="146" x2="68" y2="146" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="138" x2="68" y2="138" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="130" x2="68" y2="130" stroke="#475569" stroke-width="0.9"/>
+          <line x1="62" y1="122" x2="68" y2="122" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="126" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">1.6</text>
+          <line x1="65" y1="114" x2="68" y2="114" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="106" x2="68" y2="106" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="98" x2="68" y2="98" stroke="#475569" stroke-width="0.9"/>
+          <line x1="62" y1="90" x2="68" y2="90" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="94" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">1.8</text>
+          <line x1="65" y1="82" x2="68" y2="82" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="74" x2="68" y2="74" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="66" x2="68" y2="66" stroke="#475569" stroke-width="0.9"/>
+          <line x1="62" y1="58" x2="68" y2="58" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="62" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">2.0</text>
+          <line x1="65" y1="50" x2="68" y2="50" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="42" x2="68" y2="42" stroke="#475569" stroke-width="0.9"/>
+          <line x1="65" y1="34" x2="68" y2="34" stroke="#475569" stroke-width="0.9"/>
+          <line x1="62" y1="26" x2="68" y2="26" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="58" y="30" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f172a">2.2</text>
+            <text x="388" y="427" text-anchor="middle" font-size="13.5" font-weight="900" fill="#0f172a">Total Mass (g)</text>
+            <text x="19" y="202" text-anchor="middle" transform="rotate(-90 19 202)" font-size="13.5" font-weight="900" fill="#0f172a">Max Jump Height (m)</text>
+
+            <rect x="466" y="36" width="228" height="72" rx="6" fill="#ffffff" fill-opacity="0.95" stroke="#64748b" stroke-width="1.2"/>
+            <circle cx="484" cy="54" r="4" fill="#0f172a"/>
+            <text x="498" y="58" font-size="11.5" font-weight="800" fill="#0f172a">Calibration Trials (Part 2)</text>
+            <line x1="475" y1="73" x2="493" y2="73" stroke="#0f172a" stroke-width="2.2"/>
+            <text x="498" y="77" font-size="11.5" font-weight="800" fill="#0f172a">Smooth Trendline Curve</text>
+            <line x1="475" y1="92" x2="493" y2="92" stroke="#0f172a" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="498" y="96" font-size="11.5" font-weight="800" fill="#0f172a">Mystery Readout (Part 3)</text>
+          </svg>
+        </div>
+
+        <div class="pred-grid">
+          <div class="pred-card">
+            <div class="pred-title"><span>Mystery Mass #1</span><span>m<sub>base</sub> = ____ g</span></div>
+            <div class="pred-row"><span>Name:</span><span class="pred-line"></span></div>
+            <div class="pred-row"><span>Avg h =</span><span class="pred-line"></span><span>m → m<sub>total</sub> =</span><span class="pred-line"></span><span>g</span></div>
+            <div class="pred-row"><span>m<sub>obj</sub> =</span><span class="pred-line"></span><span>−</span><span class="pred-line"></span><span>=</span><span class="pred-line"></span><span>g</span></div>
+          </div>
+          <div class="pred-card">
+            <div class="pred-title"><span>Mystery Mass #2</span><span>m<sub>base</sub> = ____ g</span></div>
+            <div class="pred-row"><span>Name:</span><span class="pred-line"></span></div>
+            <div class="pred-row"><span>Avg h =</span><span class="pred-line"></span><span>m → m<sub>total</sub> =</span><span class="pred-line"></span><span>g</span></div>
+            <div class="pred-row"><span>m<sub>obj</sub> =</span><span class="pred-line"></span><span>−</span><span class="pred-line"></span><span>=</span><span class="pred-line"></span><span>g</span></div>
+          </div>
+          <div class="pred-card">
+            <div class="pred-title"><span>Mystery Mass #3</span><span>m<sub>base</sub> = ____ g</span></div>
+            <div class="pred-row"><span>Name:</span><span class="pred-line"></span></div>
+            <div class="pred-row"><span>Avg h =</span><span class="pred-line"></span><span>m → m<sub>total</sub> =</span><span class="pred-line"></span><span>g</span></div>
+            <div class="pred-row"><span>m<sub>obj</sub> =</span><span class="pred-line"></span><span>−</span><span class="pred-line"></span><span>=</span><span class="pred-line"></span><span>g</span></div>
+          </div>
+        </div>
       </section>
 
-      <!-- PART 4: HANDWRITTEN EXIT QUESTION -->
+      <!-- PART 5: HANDWRITTEN EXIT QUESTION -->
       <section class="exit-box">
-        <div class="part-head" style="border-bottom-color:#0f172a;"><span>Part 4 — Exit Reflection (Use YOUR Own Numbers from Parts 2 &amp; 3)</span><span class="part-tag">Turn In Before Leaving</span></div>
-        <p class="exit-prompt">1. Cite two washer rows from Part 2 to explain what happened to max height (h) and total energy (PE<sub>g</sub>) as you screwed on more washers:</p>
+        <div class="part-head" style="border-bottom-color:#0f172a;"><span>Part 5 — Exit Reflection (Use YOUR Own Numbers from Parts 2–4)</span><span class="part-tag">Turn In Before Leaving</span></div>
+        <p class="exit-prompt">1. Cite two washer rows from Part 2 to explain what happened to max height (h) and total energy (PE<sub>g</sub>) as you added more washers:</p>
         <div class="write-line"></div>
         <div class="write-line"></div>
-        <p class="exit-prompt" style="margin-top:5px;">2. Show how you used your trendline height and base mass (Jumpee + Screw) to isolate the mass of one Mystery Object (A, B, or C):</p>
+        <p class="exit-prompt" style="margin-top:6px;">2. Show how you used your calibration curve (or formula) and base mass (Jumpee + Rivet) to isolate the mass of one Mystery Mass (#1, #2, or #3):</p>
         <div class="write-line"></div>
         <div class="write-line"></div>
       </section>
@@ -171,7 +456,7 @@
 
     <footer class="sheet-footer">
       <span>Mr. Mudry · Physics of the Universe · Orange High School</span>
-      <span>Online Lab: rrmudry.github.io/Unit_3/jumpeez_lab/</span>
+      <span>Use g = 10 m/s² · Page 2 of 2</span>
     </footer>
   </div>
 </body>

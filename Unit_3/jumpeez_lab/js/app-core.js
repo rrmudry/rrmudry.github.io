@@ -14,6 +14,7 @@
       v: 2,
       tier: null,
       current: 'setup',
+      quizOnly: false,
       setup: { safety: [false, false, false], team: '', groupMembers: [], m_jumpee_g: null, m_screw_g: null, m_washer_g: null, m_base_g: null },
       prediction: null,
       parts,
@@ -37,12 +38,17 @@
     const earned = Math.round(Lesson.earnedPoints(st, tier) * 10) / 10;
     st.bestPoints = Math.max(st.bestPoints || 0, earned);
     const req = Lesson.PARTS.filter(p => p.weight > 0);
+    const guidedPoints = Math.round(req.reduce((s, p) => s + p.weight * Lesson.partProgress(st, p.id, tier), 0) * 10) / 10;
+    const quizPoints = Math.round((((st.quiz && st.quiz.best) || 0) / 100 * 4) * 10) / 10;
     const done = req.filter(p => st.parts[p.id] && st.parts[p.id].done).map(p => p.id);
     if ((st.quiz.attempts || []).length) done.push('quiz');
     const last = st.quiz.attempts[st.quiz.attempts.length - 1];
     const tries = Object.values(st.tries || {});
     return {
       points: st.bestPoints,
+      guidedPoints,
+      quizPoints,
+      quizOnly: !!st.quizOnly,
       percentage: Math.round(st.bestPoints * 10),
       progress: Object.fromEntries(req.map(p => [p.id, Math.round(Lesson.partProgress(st, p.id, tier) * 100)])),
       done,
@@ -102,9 +108,10 @@
   A.kind = () => { const pg = A.page(); return pg ? A.kinds[pg.kind] : null; };
   A.partName = id => Lesson.PARTS.find(p => p.id === id).name;
 
-  const unlockedAll = () => A.profile && (A.profile.teacher || A.profile.preview);
+  const unlockedAll = () => A.profile && ((A.profile.teacher && !A.profile.simStudent) || A.profile.preview);
   A.isUnlocked = id => {
     if (unlockedAll()) return true;
+    if (id === 'quiz' && A.state && A.state.quizOnly) return true;
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
     return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
   };
@@ -137,6 +144,7 @@
   };
   A.enter = () => {
     A.fresh();
+    if (A.resetCalcPref) A.resetCalcPref();
     const pg = A.page(), k = A.kind();
     if (pg && k && k.enter) k.enter(pg, A.d());
     if (A.quizEnter) A.quizEnter();

@@ -8,7 +8,7 @@
   const isNum = it => it.type === 'calc' || it.type === 'graph';
 
   A.certStatus = () => {
-    const missing = Lesson.PARTS.filter(p => p.weight > 0 && !A.state.parts[p.id].done);
+    const missing = (A.state && A.state.quizOnly) ? [] : Lesson.PARTS.filter(p => p.weight > 0 && !A.state.parts[p.id].done);
     const best = Q().best || 0;
     return { ready: !missing.length && Q().attempts.length > 0 && best >= A.CERT_PERCENT, missing, best };
   };
@@ -45,7 +45,17 @@
   };
 
   A.quizScene = () => {
-    if (!cur()) return Scene.heightMassGraph({ trials: A.state.trials, plotted: 5, showCurve: true, eAvg: A.state.graph.eAvg });
+    if (!cur()) {
+      const hasTrials = Array.isArray(A.state.trials) && A.state.trials.length > 0;
+      const sampleTrials = [{ m_g: 5, h_m: 1.8 }, { m_g: 10, h_m: 0.9 }, { m_g: 15, h_m: 0.6 }, { m_g: 20, h_m: 0.45 }, { m_g: 25, h_m: 0.36 }];
+      return Scene.heightMassGraph({
+        trials: hasTrials ? A.state.trials : sampleTrials,
+        plotted: 5,
+        showCurve: true,
+        eAvg: hasTrials ? A.state.graph.eAvg : 0.09,
+        title: hasTrials ? undefined : 'Sample Trendline · Height vs. Mass (E ≈ 0.09 J)'
+      });
+    }
     const it = item();
     if (it.type === 'graph') {
       return Scene.heightMassGraph({
@@ -82,7 +92,7 @@
     }
   };
   A.quizCalc = () => (A.state.current === 'quiz' && cur() && isNum(item()) ? (q => (q.calc ? q : null))(JL.quizQuestion(item())) : null);
-  A.quizBack = () => { if (cur() && cur().i > 0) { cur().i--; return load(); } A.openPart('predict'); };
+  A.quizBack = () => { if (cur() && cur().i > 0) { cur().i--; return load(); } A.openPart(A.state && A.state.quizOnly ? 'setup' : 'predict'); };
 
   function next() {
     const it = item(), a = ans();
@@ -123,9 +133,18 @@
     const g = q.last ? JL.gradeQuiz(q.last.items, q.last.answers) : null;
     const right = g ? g.results.filter(r => r.ok).map(r => JL.QUIZ_SKILLS[r.skill]) : [];
     const misses = g ? g.results.filter(r => !r.ok).map(r => `<li><strong>${JL.QUIZ_SKILLS[r.skill]}.</strong> ${r.msg}</li>`).join('') : '';
+    const members = (A.state.setup && Array.isArray(A.state.setup.groupMembers)) ? A.state.setup.groupMembers.map(m => m && m.name).filter(Boolean) : [];
+    const qPts = ((q.best || 0) / 100 * 4).toFixed(1);
+    const gradeLine = A.state.quizOnly
+      ? `<p class="grade-line">Your Mastery Check score: <strong class="nowrap">${qPts} / 4</strong> <span class="sub">(+ up to 6 pts from your group’s lab Chromebook)</span></p>`
+      : `<p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>`;
+    const groupLine = A.state.quizOnly
+      ? '<p class="sub" style="margin-top:0.25rem;"><strong>Individual Mastery Check mode:</strong> your 0–4 quiz pts automatically combine with your group’s 0–6 lab pts in Classroom.</p>'
+      : (members.length ? `<p class="sub" style="margin-top:0.25rem;"><strong>Shared lab group (6 pts):</strong> ${A.esc(members.join(', '))} <span class="sub">(each teammate takes their own 4-pt Mastery Check)</span></p>` : '');
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      <p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>
+      ${gradeLine}
+      ${groupLine}
       ${certHTML()}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
       ${misses ? `<p><strong>Read these before you try again:</strong></p><ul class="misses">${misses}</ul>` : ''}</div>
@@ -134,7 +153,7 @@
 
   const introHTML = () => `${A.top('Mastery Check')}<h2 class="task-title">Mastery Check</h2>
     <div class="task-body" id="readable">
-      <p><strong>5 new situations.</strong> You will read a Height vs. Mass trendline to find total mass, subtract Jumpee + screw base mass, predict washer mass scaling, calculate PE_g, and explain real-world energy losses.</p>
+      <p><strong>5 new situations.</strong> You will read a Height vs. Mass trendline to find total mass, subtract Jumpee + rivet base mass, predict washer mass scaling, calculate PE_g, and explain real-world energy losses.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before you finish.</p>
       <p>You can retake it with new situations. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;

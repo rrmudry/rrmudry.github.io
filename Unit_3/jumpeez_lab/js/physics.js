@@ -1,6 +1,6 @@
 // Jumpeez Pop-Up Energy Lab — pure physics, hardware bounds, data audits, energy calculations, and sample data.
 // Standard classroom gravity: g = 10 m/s².
-// Lab flow: Screw + Washers (0–4) Calibration → Height vs. Mass Trendline → Mystery A, B, C Showdown.
+// Lab flow: Rivet + Washers (0–4) Calibration → Height vs. Mass Trendline → Mystery Masses Showdown.
 (function (root) {
   const G = 10;
 
@@ -17,16 +17,16 @@
     HEIGHT_MIN_CM: 5,
     HEIGHT_MAX_CM: 300,
     TRIALS: [
-      { id: 1, washers: 0, label: '0 Washers (Jumpee + Screw)', short: '0 W' },
+      { id: 1, washers: 0, label: '0 Washers (Jumpee + Rivet)', short: '0 W' },
       { id: 2, washers: 1, label: '1 Washer',  short: '1 W' },
       { id: 3, washers: 2, label: '2 Washers', short: '2 W' },
       { id: 4, washers: 3, label: '3 Washers', short: '3 W' },
       { id: 5, washers: 4, label: '4 Washers', short: '4 W' }
     ],
     MYSTERIES: [
-      { id: 'A', label: 'Mystery Object A', color: '#d97706' },
-      { id: 'B', label: 'Mystery Object B', color: '#7c3aed' },
-      { id: 'C', label: 'Mystery Object C', color: '#0284c7' }
+      { id: 'A', label: 'Mystery Mass #1', color: '#d97706' },
+      { id: 'B', label: 'Mystery Mass #2', color: '#7c3aed' },
+      { id: 'C', label: 'Mystery Mass #3', color: '#0284c7' }
     ]
   };
 
@@ -102,20 +102,20 @@
     const mw = parseNum(inp.m_washer_g);
     const mb = parseNum(inp.m_base_g);
     if ([mj, ms, mw, mb].some(v => v === null)) {
-      return { ok: false, mistake: 'blank', msg: 'Fill in every mass box first (Jumpee, screw, 1 washer, and base total).' };
+      return { ok: false, mistake: 'blank', msg: 'Fill in every mass box first (Jumpee, rivet, 1 washer, and base total).' };
     }
     if (mj < HW.JUMPEE_MIN_G || mj > HW.JUMPEE_MAX_G) {
       return { ok: false, mistake: 'm_range', msg: `Check your bare Jumpee mass (${fmt(mj)} g). It should be between ${HW.JUMPEE_MIN_G} and ${HW.JUMPEE_MAX_G} g.` };
     }
     if (ms < HW.SCREW_MIN_G || ms > HW.SCREW_MAX_G) {
-      return { ok: false, mistake: 'm_range', msg: `Check your screw mass (${fmt(ms)} g). It should be between ${HW.SCREW_MIN_G} and ${HW.SCREW_MAX_G} g.` };
+      return { ok: false, mistake: 'm_range', msg: `Check your rivet mass (${fmt(ms)} g). It should be between ${HW.SCREW_MIN_G} and ${HW.SCREW_MAX_G} g.` };
     }
     if (mw < HW.WASHER_MIN_G || mw > HW.WASHER_MAX_G) {
       return { ok: false, mistake: 'm_range', msg: `Check your single washer mass (${fmt(mw)} g). It should be between ${HW.WASHER_MIN_G} and ${HW.WASHER_MAX_G} g.` };
     }
     const wantBase = mj + ms;
     if (!close(mb, wantBase, 0.03, 0.25)) {
-      return { ok: false, mistake: 'base_add', msg: `Base mass = Jumpee + Screw = ${fmt(mj)} + ${fmt(ms)} = ${fmt(wantBase, 2)} g. Re-check your addition.` };
+      return { ok: false, mistake: 'base_add', msg: `Base mass = Jumpee + Rivet = ${fmt(mj)} + ${fmt(ms)} = ${fmt(wantBase, 2)} g. Re-check your addition.` };
     }
     return {
       ok: true,

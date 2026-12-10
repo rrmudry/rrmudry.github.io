@@ -1,8 +1,9 @@
 const JL = require('../Unit_3/jumpeez_lab/js/physics');
 const Lesson = require('../Unit_3/jumpeez_lab/js/lesson');
 const Q = require('../Unit_3/jumpeez_lab/js/questions');
+const { expandGroupCredit } = require('../sync-classroom/group-credit');
 
-describe('Jumpeez Pop-Up Energy Challenge (Washer Calibration & Mystery A·B·C)', () => {
+describe('Jumpeez Pop-Up Energy Challenge (Washer Calibration & Mystery Masses)', () => {
   test('uses g = 10 m/s² and computes PE_g, trendline predictions, and attached object mass', () => {
     expect(JL.G).toBe(10);
     expect(JL.peG(0.015, 0.8)).toBeCloseTo(0.12, 4);
@@ -139,5 +140,145 @@ describe('Jumpeez Pop-Up Energy Challenge (Washer Calibration & Mystery A·B·C)
       expect(res.percent).toBe(100);
       expect(res.mistakes).toHaveLength(0);
     });
+  });
+
+  test('subHTML converts Jumpeez subscripts (E_total, m_total, m_g, h_new, PE_g) cleanly', () => {
+    global.window = {};
+    require('../Unit_3/jumpeez_lab/js/text');
+    const html = global.window.subHTML('E_total = m_g ÷ 1000 · 10 · h_new; PE_g = m_total − m_base');
+    expect(html).not.toMatch(/_/);
+    expect(html).toContain('E<sub>total</sub>');
+    expect(html).toContain('m<sub>g</sub>');
+    expect(html).toContain('h<sub>new</sub>');
+    expect(html).toContain('PE<sub>g</sub>');
+    expect(html).toContain('m<sub>total</sub>');
+    expect(html).toContain('m<sub>base</sub>');
+  });
+
+  test('expandGroupCredit credits verified same-period teammates and keeps highest score (Rule B)', () => {
+    const rosterMap = new Map([
+      ['lead1', { name: 'Alex Rivera', period: '4', email: 'lead1@orangeusd.org', isTransferBaseline: false }],
+      ['mate1', { name: 'Jordan Kim', period: '4', email: 'mate1@orangeusd.org', isTransferBaseline: false }],
+      ['mate2', { name: 'Maya Patel', period: '4', email: 'mate2@orangeusd.org', isTransferBaseline: false }],
+      ['otherP', { name: 'Sam Torres', period: '5', email: 'otherP@orangeusd.org', isTransferBaseline: false }]
+    ]);
+
+    const rawDocs = [
+      {
+        id: 'lead1',
+        data: {
+          studentId: 'lead1',
+          studentName: 'Alex Rivera',
+          class_period: 4,
+          percentage: 90,
+          groupMembers: [
+            { studentId: 'lead1', name: 'Alex Rivera', isPrimary: true, rosterVerified: true },
+            { name: 'Jordan Kim', isPrimary: false, rosterVerified: true },
+            { name: 'Maya Patel', isPrimary: false, rosterVerified: true },
+            { name: 'Sam Torres', isPrimary: false, rosterVerified: true }, // different period -> ignored
+            { name: 'Unverified Guest', isPrimary: false, rosterVerified: false }
+          ]
+        }
+      },
+      {
+        id: 'mate2',
+        data: {
+          studentId: 'mate2',
+          studentName: 'Maya Patel',
+          class_period: 4,
+          percentage: 95 // Maya also submitted higher score -> Rule B keeps 95
+        }
+      }
+    ];
+
+    const out = expandGroupCredit(rawDocs, rosterMap);
+    const byId = Object.fromEntries(out.map(s => [s.studentId, s]));
+    expect(byId.lead1.rawPercentage).toBe(90);
+    expect(byId.mate1.rawPercentage).toBe(90);
+    expect(byId.mate1.name).toBe('Jordan Kim');
+    expect(byId.mate2.rawPercentage).toBe(95);
+    expect(byId.otherP).toBeUndefined();
+  });
+
+  test('expandGroupCredit ignores teacher test documents (isTeacherTest / rmudry)', () => {
+    const rosterMap = new Map([
+      ['mate1', { name: 'Jordan Kim', period: '4', email: 'mate1@orangeusd.org', isTransferBaseline: false }]
+    ]);
+    const rawDocs = [
+      {
+        id: 'rmudry',
+        data: {
+          studentId: 'rmudry',
+          studentName: 'Ryan Mudry',
+          class_period: 4,
+          percentage: 100,
+          isTeacherTest: true,
+          groupMembers: [
+            { studentId: 'rmudry', name: 'Ryan Mudry', isPrimary: true, rosterVerified: true },
+            { name: 'Jordan Kim', isPrimary: false, rosterVerified: true }
+          ]
+        }
+      }
+    ];
+    const out = expandGroupCredit(rawDocs, rosterMap);
+    expect(out.find(s => s.studentId === 'mate1')).toBeUndefined();
+  });
+
+  test('expandGroupCredit combines shared guidedPoints (0-6) with individual quizPoints (0-4) in Option A split mode', () => {
+    const rosterMap = new Map([
+      ['lead1', { name: 'Alex Rivera', period: '4', email: 'lead1@orangeusd.org', isTransferBaseline: false }],
+      ['mate1', { name: 'Jordan Kim', period: '4', email: 'mate1@orangeusd.org', isTransferBaseline: false }],
+      ['mate2', { name: 'Maya Patel', period: '4', email: 'mate2@orangeusd.org', isTransferBaseline: false }]
+    ]);
+
+    const rawDocs = [
+      {
+        id: 'lead1',
+        data: {
+          studentId: 'lead1',
+          studentName: 'Alex Rivera',
+          class_period: 4,
+          guidedPoints: 6,
+          quizPoints: 4,
+          quizOnly: false,
+          percentage: 100,
+          groupMembers: [
+            { studentId: 'lead1', name: 'Alex Rivera', isPrimary: true, rosterVerified: true },
+            { name: 'Jordan Kim', isPrimary: false, rosterVerified: true },
+            { name: 'Maya Patel', isPrimary: false, rosterVerified: true }
+          ]
+        }
+      },
+      {
+        id: 'mate2',
+        data: {
+          studentId: 'mate2',
+          studentName: 'Maya Patel',
+          class_period: 4,
+          guidedPoints: 0,
+          quizPoints: 3, // 75% on individual Mastery Check -> 3 / 4 pts
+          quizBest: 75,
+          quizOnly: true,
+          percentage: 30
+        }
+      }
+    ];
+
+    const out = expandGroupCredit(rawDocs, rosterMap);
+    const byId = Object.fromEntries(out.map(s => [s.studentId, s]));
+    expect(byId.lead1.rawPercentage).toBe(100); // 6 + 4 = 10/10
+    expect(byId.mate1.rawPercentage).toBe(60);  // 6 lab + 0 quiz = 6/10 until teammate takes quiz
+    expect(byId.mate2.rawPercentage).toBe(90);  // 6 lab + 3 quiz = 9/10
+  });
+
+  test('expandGroupCredit preserves non-group assignment rawPercentage untouched', () => {
+    const rosterMap = new Map([
+      ['stu1', { name: 'Alex Rivera', period: '4', email: 'stu1@orangeusd.org', isTransferBaseline: false }]
+    ]);
+    const rawDocs = [
+      { id: 'stu1', data: { studentId: 'stu1', studentName: 'Alex Rivera', class_period: 4, score: 7, maxScore: 8 } }
+    ];
+    const out = expandGroupCredit(rawDocs, rosterMap);
+    expect(out[0].rawPercentage).toBe(88);
   });
 });

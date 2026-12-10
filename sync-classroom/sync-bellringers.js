@@ -247,7 +247,8 @@ Flags:
     12: { start: '2026-11-02', end: '2026-11-06', target: 3, periodTargets: { 0: 3, 1: 2, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3 } },
     13: { start: '2026-11-09', end: '2026-11-13', target: 3, periodTargets: { 0: 3, 1: 2, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3 } },
     14: { start: '2026-11-16', end: '2026-11-20', target: 5, topic: 'Unit 2: Motion' },
-    15: { start: '2026-11-30', end: '2026-12-04', target: 5, topic: 'Unit 3: Work and Energy' }
+    15: { start: '2026-11-30', end: '2026-12-04', target: 5, topic: 'Unit 3: Work and Energy' },
+    16: { start: '2026-12-07', end: '2026-12-11', target: 5, topic: 'Unit 3: Work and Energy' }
   };
 
   // Set defaults based on mode

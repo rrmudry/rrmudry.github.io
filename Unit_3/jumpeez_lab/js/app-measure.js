@@ -9,7 +9,7 @@
       const s = A.state.setup || {};
       const estG = s.m_base_g ? (s.m_base_g + (pg.washers || 0) * (s.m_washer_g || 0)) : null;
       A.rec = {
-        m_g:      row ? JL.fmt(row.m_g) : (idx === 0 && s.m_base_g ? JL.fmt(s.m_base_g) : ''),
+        m_g:      row ? JL.fmt(row.m_g) : '',
         h1_cm:    row ? JL.fmt(row.pops[0]) : '',
         h2_cm:    row ? JL.fmt(row.pops[1]) : '',
         h3_cm:    row ? JL.fmt(row.pops[2]) : '',
@@ -35,7 +35,7 @@
       const row = A.state.trials[idx];
       const done = !!d.ok && !!row;
       const wCount = pg.washers || 0;
-      const estSub = A.ui.estG ? `Expected ≈ ${JL.fmt(A.ui.estG, 1)} g` : (wCount === 0 ? 'Jumpee + Screw' : `Base + ${wCount} washer${wCount > 1 ? 's' : ''}`);
+      const estSub = wCount === 0 ? 'Jumpee + Rivet (base)' : `Base + ${wCount} washer${wCount > 1 ? 's' : ''}`;
       const fields = `<div class="rec-col">
         ${A.recInput('m_g',      'Total mass', 'g', estSub, 'rec-mass')}
         ${A.recInput('h1_cm',    'Pop 1 height', 'cm', 'Top of head on meter stick')}
@@ -45,10 +45,10 @@
         ${A.recInput('h_m',      'Convert to meters (m)', 'm', 'Divide average cm by 100', 'rec-conv')}
       </div>`;
       return `${A.title(`Trial ${pg.n} of 5: ${info.label}`)}
-        <p class="task-sub">Attach <strong>${wCount} washer${wCount === 1 ? '' : 's'}</strong> with the screw, calculate the total mass (base + washers), pop 3 times beside the 2 stacked meter sticks, average, and convert to meters.</p>
+        <p class="task-sub">Slide <strong>${wCount} washer${wCount === 1 ? '' : 's'}</strong> onto the pop rivet, calculate the total mass (base + washers), pop 3 times beside the 2 stacked meter sticks, average, and convert to meters.</p>
         ${fields}
         ${done ? A.okNote(`Saved Trial ${pg.n}: m = ${JL.fmt(row.m_g, 1)} g, h = ${JL.fmt(row.h_m, 3)} m.`) : A.fbHTML()}
-        ${A.actions(done ? A.nextBtn() : '<button type="button" class="btn-primary" id="btnCheckTrial">Check & Save Trial</button>')}
+        ${A.actions(done ? `<button type="button" class="btn-secondary" id="btnCheckTrial">Update Trial</button>${A.nextBtn()}` : '<button type="button" class="btn-primary" id="btnCheckTrial">Check & Save Trial</button>')}
         ${done ? '' : A.hintsHTML(['Average = (Pop 1 + Pop 2 + Pop 3) ÷ 3.', 'Convert average height from cm to meters by dividing by 100.'])}`;
     },
     bindTask: (pg, d) => {
@@ -63,6 +63,7 @@
           return A.renderTask();
         }
         A.state.trials[idx] = res.row;
+        A.state.graph.eAvg = JL.avgEnergy(A.state.trials);
         d.ok = true;
         A.ui.fb = null;
         A.save(); A.render();

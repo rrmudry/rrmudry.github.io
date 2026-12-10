@@ -1,10 +1,10 @@
-// Jumpeez Pop-Up Energy Lab — Part 1: Setup (safety check, team name + screw/washer/Jumpee masses, prediction).
+// Jumpeez Pop-Up Energy Lab — Part 1: Setup (safety check, team name + rivet/washer/Jumpee masses, prediction).
 (function () {
   const A = window.JLApp, JL = window.JL, Scene = window.Scene;
 
   const CHECKS = [
     'Place the Jumpee flat on the desk right beside 2 meter sticks stacked vertically end-to-end (0 cm on the desk, up to 200 cm).',
-    'Thread the screw snugly through the washers into the foam head so nothing wobbles off mid-air.',
+    'Slide the washers onto the aluminum pop rivet in the foam head so nothing wobbles off mid-air.',
     'Keep faces and eyes clear above the Jumpee before launching.'
   ];
 
@@ -38,7 +38,7 @@
       return out;
     };
     const p = A.profile && A.profile.period;
-    const useOwnPeriod = A.profile && !A.profile.teacher && !A.profile.preview && p !== null && p !== undefined && Array.isArray(dir[String(p)]) && dir[String(p)].length > 0;
+    const useOwnPeriod = A.profile && (!A.profile.teacher || A.profile.simStudent) && !A.profile.preview && p !== null && p !== undefined && Array.isArray(dir[String(p)]) && dir[String(p)].length > 0;
     if (useOwnPeriod) return normList(dir[String(p)]);
     const all = [];
     Object.keys(dir).forEach(k => { if (Array.isArray(dir[k])) dir[k].forEach(st => all.push(st)); });
@@ -79,27 +79,33 @@
         const rm = m.isPrimary ? '' : `<button type="button" class="member-rm" data-rm-idx="${idx}" aria-label="Remove ${A.esc(m.name)}">✕</button>`;
         return `<div class="member-chip ${m.isPrimary ? 'member-lead' : ''}"><span>${A.esc(m.name)}</span>${badge}${rm}</div>`;
       }).join('');
+      const MAX_GROUP_SIZE = 6;
+      const fullGroup = members.length >= MAX_GROUP_SIZE;
       const trackNote = A.profile && A.profile.period !== null && A.profile.period !== 'T' ? `Period ${A.profile.period} roster` : 'Class roster';
       return `${A.title('Team Check-In')}
-        <p class="task-sub">Add everyone working at your lab table so all group members are listed on the showdown leaderboard.</p>
+        <p class="task-sub"><strong>One Chromebook per lab group for Parts 1–4 (6 pts shared)!</strong> Add every classmate working at your table from your period’s roster (max ${MAX_GROUP_SIZE} per group). Every member will take the <strong>Mastery Check (4 pts)</strong> individually on their own Chromebook.</p>
         <div class="team-checkin">
           <div class="rec-field">
             <div class="rec-field-head"><label for="rec_team">Team Name (optional)</label><span class="rec-field-sub">Shown on class showdown leaderboard</span></div>
             <div class="rec-field-inp"><input id="rec_team" type="text" maxlength="32" autocomplete="off" data-rec="team" placeholder="e.g. Lab Table 4 / Foam Rockets" value="${A.esc(A.rec.team || '')}"><span>🏷️</span></div>
           </div>
-          <div class="team-members-head"><strong>Group Members</strong><span class="member-count">${members.length} member${members.length === 1 ? '' : 's'}</span></div>
+          <div class="team-members-head"><strong>Group Members</strong><span class="member-count">${members.length} / ${MAX_GROUP_SIZE} max</span></div>
           <div id="groupMembersList" class="member-chips">${chips}</div>
           <div class="add-teammate-row">
             <div class="rec-field" style="margin:0;">
               <div class="rec-field-head"><label for="inputTeammateName">Add Classmate (First &amp; Last Name)</label><span class="rec-field-sub">${trackNote}</span></div>
-              <div class="rec-field-inp"><input id="inputTeammateName" type="text" list="classmateSuggestions" autocomplete="off" placeholder="Start typing classmate's First &amp; Last Name..."></div>
+              <div class="rec-field-inp"><input id="inputTeammateName" type="text" list="classmateSuggestions" autocomplete="off" ${fullGroup ? 'disabled' : ''} placeholder="${fullGroup ? `Group limit (${MAX_GROUP_SIZE}) reached` : 'Start typing classmate\'s First & Last Name...'}"></div>
               <datalist id="classmateSuggestions"></datalist>
             </div>
-            <button type="button" class="btn-secondary" id="btnAddTeammate">+ Add Classmate</button>
+            <button type="button" class="btn-secondary" id="btnAddTeammate" ${fullGroup ? 'disabled' : ''}>+ Add Classmate</button>
           </div>
           <div id="teammateLookupStatus" class="teammate-status" role="status">${A.ui.teamStatus || ''}</div>
         </div>
-        ${A.actions('<button type="button" class="btn-primary" id="btnConfirmTeam">Confirm Team &amp; Continue ▶</button>')}`;
+        ${A.actions('<button type="button" class="btn-primary" id="btnConfirmTeam">Confirm Team &amp; Continue ▶</button>')}
+        <div class="quiz-only-box">
+          <span><strong>Teammate taking only the Mastery Check?</strong> If another teammate already ran Parts 1–4 on your group’s Chromebook, jump straight to your individual 4-pt quiz.</span>
+          <button type="button" class="btn-secondary" id="btnQuizOnly">🎯 Take My Individual Mastery Check (4 pts) ▶</button>
+        </div>`;
     },
     bindTask: (pg, d) => {
       populateSuggestions();
@@ -120,6 +126,10 @@
           return A.renderTask();
         }
         const members = ensurePrimaryMember();
+        if (members.length >= 6) {
+          A.ui.teamStatus = '<span class="status-warn">Group limit reached (max 6 members per group).</span>';
+          return A.renderTask();
+        }
         const candidates = getRosterCandidates();
         const norm = rawName.toLowerCase();
 
@@ -166,6 +176,10 @@
       document.querySelectorAll('#taskCard [data-rm-idx]').forEach(btn => btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.rmIdx);
         const members = ensurePrimaryMember();
+        if (members.length >= 6) {
+          A.ui.teamStatus = '<span class="status-warn">Group limit reached (max 6 members per group).</span>';
+          return A.renderTask();
+        }
         if (idx > 0 && idx < members.length) {
           if (teamInp) A.state.setup.team = teamInp.value.trim();
           members.splice(idx, 1);
@@ -178,16 +192,26 @@
         ensurePrimaryMember();
         if (teamInp) A.state.setup.team = teamInp.value.trim();
         else A.state.setup.team = (A.rec.team || A.state.setup.team || '').trim();
+        A.state.quizOnly = false;
         d.ok = true;
         A.ui.fb = null;
         A.save(true);
         A.advance();
       });
+      A.on('btnQuizOnly', () => {
+        ensurePrimaryMember();
+        if (teamInp) A.state.setup.team = teamInp.value.trim();
+        else A.state.setup.team = (A.rec.team || A.state.setup.team || '').trim();
+        A.state.quizOnly = true;
+        A.ui.fb = null;
+        A.save(true);
+        A.openPart('quiz');
+      });
     }
   };
 
   A.kinds.safety = {
-    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Lab Setup: Foam Head + Screw + Washers + 2 Meter Sticks' }),
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Lab Setup: Foam Head + Rivet + Washers + 2 Meter Sticks' }),
     task: () => {
       const saf = A.state.setup.safety || [false, false, false];
       const all = saf.every(Boolean);
@@ -215,22 +239,22 @@
         m_base_g:   s.m_base_g   !== null && s.m_base_g   !== undefined ? JL.fmt(s.m_base_g)   : ''
       };
     },
-    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Record Known Masses: Jumpee, Screw & 1 Washer (grams)' }),
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Record Known Masses: Jumpee, Rivet & 1 Washer (grams)' }),
     task: (pg, d) => {
       const done = !!d.ok;
       const fields = `<div class="rec-grid">
         ${A.recInput('m_jumpee_g', 'Bare Jumpee mass', 'g', 'Foam head + mesh only')}
-        ${A.recInput('m_screw_g',  'Screw mass', 'g', 'Wood/drywall screw')}
+        ${A.recInput('m_screw_g',  'Rivet mass', 'g', 'Aluminum pop rivet')}
         ${A.recInput('m_washer_g', '1 Washer mass', 'g', 'Mass of one washer')}
-        ${A.recInput('m_base_g',   'Base mass (Jumpee + Screw)', 'g', '0 washers on head', 'rec-mass')}
+        ${A.recInput('m_base_g',   'Base mass (Jumpee + Rivet)', 'g', '0 washers on head', 'rec-mass')}
       </div>`;
       const teamBadge = A.state.setup.team ? `Team <strong>${A.esc(A.state.setup.team)}</strong> — ` : '';
-      return `${A.title('Record your Jumpee, screw & washer masses')}
-        <p class="task-sub">Enter the given mass (in grams) for your Jumpee, screw, and 1 washer, then add Jumpee + Screw for your base mass. Later, you will subtract this base mass to find your mystery objects!</p>
+      return `${A.title('Record your Jumpee, rivet & washer masses')}
+        <p class="task-sub">Enter the given mass (in grams) for your Jumpee, rivet, and 1 washer, then add Jumpee + Rivet for your base mass. Later, you will subtract this base mass to find your mystery objects!</p>
         ${fields}
-        ${done ? A.okNote(`${teamBadge}Base (Jumpee + Screw) = ${JL.fmt(A.state.setup.m_base_g, 2)} g, 1 Washer = ${JL.fmt(A.state.setup.m_washer_g, 2)} g.`) : A.fbHTML()}
-        ${A.actions(done ? A.nextBtn() : '<button type="button" class="btn-primary" id="btnCheckBase">Save Hardware Masses</button>')}
-        ${done ? '' : A.hintsHTML(['Add your bare Jumpee mass + screw mass to get Base mass (0 washers).'])}`;
+        ${done ? A.okNote(`${teamBadge}Base (Jumpee + Rivet) = ${JL.fmt(A.state.setup.m_base_g, 2)} g, 1 Washer = ${JL.fmt(A.state.setup.m_washer_g, 2)} g.`) : A.fbHTML()}
+        ${A.actions(done ? `<button type="button" class="btn-secondary" id="btnCheckBase">Update Masses</button>${A.nextBtn()}` : '<button type="button" class="btn-primary" id="btnCheckBase">Save Hardware Masses</button>')}
+        ${done ? '' : A.hintsHTML(['Add your bare Jumpee mass + rivet mass to get Base mass (0 washers).'])}`;
     },
     bindTask: (pg, d) => {
       const submit = () => {
@@ -252,7 +276,7 @@
   };
 
   A.kinds.pred0 = {
-    scene: () => Scene.benchScene({ mode: 'jump', masses: 2, label: 'Predict: What happens as you screw on more washers?' }),
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 2, label: 'Predict: What happens as you stack on more washers?' }),
     task: (pg, d) => {
       const picked = A.state.prediction;
       const opts = [
@@ -261,7 +285,7 @@
         { id: 'lower',  label: 'Lower — the same stored energy must lift more mass' }
       ];
       return `${A.title('Predict before you test (ungraded)')}
-        <p class="task-sub">As you screw 1, 2, 3, and 4 washers onto the Jumpee’s foam head, what will happen to its maximum jump height?</p>
+        <p class="task-sub">As you stack 1, 2, 3, and 4 washers onto the Jumpee’s pop rivet, what will happen to its maximum jump height?</p>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${picked === o.id ? 'opt-picked' : ''}" data-p0="${o.id}">${o.label}</button>`).join('')}</div>
         ${picked ? A.note('fb-ok', '<strong>Prediction locked in!</strong> Now let’s calibrate with 0 to 4 washers to build your trendline.') : ''}
         ${A.actions(picked ? A.nextBtn('Start Calibrating ▶') : '<button type="button" class="btn-primary" disabled>Pick a prediction first</button>')}`;

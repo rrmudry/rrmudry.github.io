@@ -250,19 +250,19 @@ Students transition from forces and kinematics into an energy-accounting framewo
 - **Links:** [Kinetic Energy Crash Lab](ke_crash_lab/index.html) · [Roller Coaster Energy Lab](coaster_energy_studio/index.html) · [Jumpeez Lab Prep Sheet (PDF)](worksheets/Jumpeez_Lab_Prep_Sheet.pdf)
 
 #### Day 14 — Thu, Dec 10, 2026
-- **Title:** Braking Distance Lab: Friction Work vs. Speed²
-- **Type:** Lab Investigation / Engineering Safety Analysis
+- **Title:** Jumpeez Pop-Up Energy Challenge: Washer Calibration & Mystery Mass Showdown
+- **Type:** Engineering Investigation / Lab
 - **DOK:** DOK 3
-- **Standards:** HS-PS3-1, HS-ETS1-3
-- **Essential Question:** EQ3
-- **Bell-Ringer:** If a car brakes with a constant friction force `F_f = 5,000 N` (`W_f = -F_f · d`), explain why doubling speed from `10 m/s` to `20 m/s` quadruples skid distance `d`.
-- **Lesson Focus:** Derive stopping distance scaling (`F_f · d = ½ · m · v²` → `d ∝ v²`) purely as negative mechanical work by friction removing mechanical kinetic energy (`W_f = -F_f · d = -ΔKE`). *(Note: Do NOT teach thermal heating here; focus solely on negative mechanical work reducing KE.)*
-- **Activity & Completion Requirement:** *Sliding Block Skid-Distance Investigation* — using a ramp launcher and felt/wood block sliding to a stop along a tabletop meterstick, teams vary release speed (`1×`, `1.5×`, `2×`), measure stopping distance `d`, compute average braking friction `F_f = KE_launch / d`, and pass a safety-design claim check.
+- **Standards:** HS-PS3-1, HS-PS3-2
+- **Essential Question:** EQ2, EQ4
+- **Bell-Ringer:** Inverse Height vs. Mass graph and data table (`10 g → 1.20 m`, `20 g → ?`, `30 g → 0.40 m`, constant `E = 0.12 J`, `g = 10 m/s²`): predict peak height when total mass doubles to `20 g` (`0.60 m`) and explain why.
+- **Lesson Focus:** Apply conservation of mechanical energy (`PE_s → KE → PE_g = m · g · h = E`) to explain why constant stored elastic energy produces an inverse Height vs. Mass curve (`h = E ÷ (m · g)`), calibrate one Jumpee with `0–4` washers, and use the empirical trendline to find unknown masses without a scale.
+- **Activity & Completion Requirement:** *Jumpeez Pop-Up Energy Challenge* (1 Chromebook per lab group — all registered group members receive Classroom credit): (1) Team Check-In & Hardware Setup (`m_base = m_jumpee + m_rivet`), (2) Washer Calibration (`0–4` washers on the same Jumpee, 3 pops each beside 2 stacked meter sticks, average and convert `cm → m`), (3) Peak `PE_g` & Inverse `h` vs. `m` (g) Trendline Graph, (4) Mystery Masses Showdown (grab 3 Mystery Masses from the basket, slide each onto the pop rivet of your same calibrated Jumpee, measure pop heights, read `m_total` from the trendline, and submit `m_object = m_total − m_base`), and (5) 5-question Mastery Check (`10 pts` total) + 1-page Lab Sheet Exit Reflection.
 - **Differentiation:**
-  - *P1–3:* Measure speed vs. slide distance ratio visually (`4×` slide distance when entry speed doubles) and evaluate school-zone speed limit signs.
-  - *P4–6:* Calculate launch `KE`, equate `F_f · d = KE`, and determine average tabletop friction force `F_f`.
-  - *P0:* Linearize `d` vs. `v²` to determine experimental coefficient of kinetic friction `μ_k = v² / (2 · g · d)` (`g = 10 m/s²`).
-- **Links:** None yet
+  - *P1–3:* First hint open by default, qualitative mass-scaling check in Mastery Check, and direct trendline lookup without algebraic rearrangement.
+  - *P4–6:* Quantitative calibration table (`cm → m`, `g → kg`), peak `PE_g = m · g · h`, trendline reading, and `m_object = m_total − m_base`.
+  - *P0:* Same hands-on calibration and Mystery Mass showdown with quantitative scaling calculations and analytical cross-check (`m_total = E ÷ (g · h)`).
+- **Links:** [Jumpeez Pop-Up Energy Challenge](jumpeez_lab/index.html) · [Jumpeez Energy Lab Recording Sheet (PDF)](worksheets/Jumpeez_Energy_Lab_Sheet.pdf) · [Print View (HTML)](worksheets/Jumpeez_Energy_Lab_Sheet.html)
 
 #### Day 15 — Fri, Dec 11, 2026
 - **Title:** Work–Energy Theorem Mastery Check & Catch-Up Lab
@@ -368,5 +368,5 @@ Students transition from forces and kinematics into an energy-accounting framewo
 | **Staircase Mechanical Power Lab** | Day 5 | Digital stopwatch, meterstick / tape measure, classroom stairwell (`3.0 m`) or `0.40 m` sturdy step-up platform, bathroom scale (`lb` / `kg`) |
 | **Spring Calibration & Slingshot** | Days 7–9 | 2 color-coded coiled springs (`k₁ ≈ 20 N/m`, `k₂ ≈ 50 N/m`), ring stand, hooked masses (`100–500 g`), meterstick, pop-up launcher or spring track bumper |
 | **Roller Coaster Energy 3D Lab** | Day 12 | Chromebooks (`coaster_energy_studio/index.html`) |
-| **Braking Skid Distance Lab** | Day 14 | Wooden block with felt base, launch ramp, meterstick, spring scale (to verify friction baseline), masking tape markers |
+| **Jumpeez Pop-Up Energy Challenge** | Day 14 | 1 Jumpee popper + 1 aluminum pop rivet + 4 washers (per group), 2 meter sticks stacked vertically, shared 3D-printed Mystery Masses basket, 1 Chromebook per group (`jumpeez_lab/index.html`), 1-page lab recording sheet |
 | **Foam-Pipe Marble Coaster** | Days 17, 20 | 2 × 6-ft foam pipe insulation halves, glass & steel marbles, digital scale, masking tape, meterstick, target landing cup |
