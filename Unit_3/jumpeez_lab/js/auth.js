@@ -25,6 +25,8 @@ class StudioAuth {
     this._rosterListeners = [];
     this.mysteryCatalog = null;
     this._catalogListeners = [];
+    this.periodGroups = null;
+    this._groupListeners = [];
 
     this.gate = document.getElementById('loginGate');
     this.gateError = document.getElementById('gateError');
@@ -120,6 +122,36 @@ class StudioAuth {
     else this._catalogListeners.push(fn);
   }
 
+  onGroupsReady(fn) {
+    if (this.periodGroups !== null) fn(this.periodGroups);
+    else this._groupListeners.push(fn);
+  }
+
+  samplePeriodGroups() {
+    const s = window.JL ? window.JL.sampleData() : null;
+    if (!s) return [];
+    return [{
+      id: '4_sample_lead',
+      leaderId: 'sample_lead',
+      leaderName: 'Alex Rivera',
+      teamName: 'Foam Rockets',
+      period: 4,
+      memberNames: ['Alex Rivera', 'Jordan Kim', 'Preview Student'],
+      guidedPoints: 4.5,
+      trialsCount: 5,
+      sharedState: {
+        setup: s.setup,
+        prediction: 'lower',
+        parts: { setup: { i: 4, far: 4, done: true }, measure: { i: 5, far: 5, done: true }, graph: { i: 8, far: 8, done: true }, predict: { i: 0, far: 0, done: false } },
+        pg: { s_team: { ok: true }, g_pe: { ok: true }, g_axes: { ok: true }, g_pat: { ok: true } },
+        trials: s.trials,
+        graph: { plotted: 5, eAvg: window.JL.avgEnergy(s.trials) },
+        mysteries: { A: null, B: null, C: null },
+        current: 'predict'
+      }
+    }];
+  }
+
   sampleMysteryCatalog() {
     return [
       { id: 'top_01', name: '#01 — Mini Star', desc: '5-point star' },
@@ -149,6 +181,7 @@ class StudioAuth {
     this.preview = true; this.guest = true;
     this.rosterDirectory = this.sampleRosterDirectory();
     this.mysteryCatalog = this.sampleMysteryCatalog();
+    this.periodGroups = this.samplePeriodGroups();
     this.state = JumpeezLab.newState();
     this.profile = { guest: true, preview: true, previewView: tier, tier, period: null, name: 'Preview Student' };
     this.started = true; this.gate.hidden = true;
@@ -254,6 +287,62 @@ class StudioAuth {
     this.setIndicator('ok', 'Saved');
 
     await this.refreshCatalog();
+    await this.loadPeriodGroups();
+  }
+
+  async loadPeriodGroups() {
+    if (this.guest || this.preview || !this.db) return this.periodGroups || [];
+    const p = this.profile && this.profile.period;
+    const periodNum = (p !== null && p !== undefined && p !== 'T') ? Number(p) : null;
+    try {
+      const col = this.db.collection('jumpeez_groups');
+      const snap = (periodNum !== null && Number.isInteger(periodNum) && periodNum >= 0 && periodNum <= 6)
+        ? await col.where('period', '==', periodNum).get()
+        : await col.get();
+      const list = [];
+      snap.forEach(doc => {
+        const d = doc.data();
+        if (d && d.sharedState) list.push(Object.assign({ id: doc.id }, d));
+      });
+      list.sort((a, b) => (b.guidedPoints || 0) - (a.guidedPoints || 0) || (b.trialsCount || 0) - (a.trialsCount || 0));
+      this.periodGroups = list;
+    } catch (e) {
+      this.periodGroups = [];
+    }
+    this._groupListeners.forEach(fn => { try { fn(this.periodGroups); } catch (e) {} });
+    this._groupListeners = [];
+    return this.periodGroups;
+  }
+
+  buildGroupSnapshot(score) {
+    const p = this.profile && this.profile.period;
+    const period = Number(p);
+    if (!Number.isInteger(period) || period < 0 || period > 6) return null;
+    const st = this.state;
+    const SHARED_KEYS = ['setup', 'prediction', 'parts', 'pg', 'trials', 'graph', 'mysteries', 'current'];
+    const sharedState = {};
+    SHARED_KEYS.forEach(k => { if (st[k] !== undefined) sharedState[k] = st[k]; });
+    const gm = (st.setup && Array.isArray(st.setup.groupMembers)) ? st.setup.groupMembers : [];
+    const leaderName = String((this.profile && this.profile.name) || this.studentId).slice(0, 100);
+    const memberNames = gm.map(m => String((m && m.name) || '').trim()).filter(Boolean).slice(0, 8);
+    if (!memberNames.some(n => n.toLowerCase() === leaderName.toLowerCase()) && memberNames.length < 8) {
+      memberNames.unshift(leaderName);
+    }
+    const trialsCount = Math.min(5, Math.max(0, Array.isArray(st.trials) ? st.trials.filter(Boolean).length : 0));
+    const guidedPoints = Math.min(6, Math.max(0, Math.round(((score && score.guidedPoints) || 0) * 10) / 10));
+    const snap = this.sanitize({
+      leaderId: String(this.studentId).toLowerCase().slice(0, 64),
+      leaderName,
+      teamName: String((st.setup && st.setup.team) || '').slice(0, 64),
+      period,
+      memberNames,
+      sharedState,
+      guidedPoints,
+      trialsCount,
+      updatedAt: Date.now()
+    });
+    snap.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+    return { groupId: `${period}_${String(this.studentId).toLowerCase()}`, data: snap };
   }
 
   async refreshCatalog() {
@@ -338,6 +427,17 @@ class StudioAuth {
       payload.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
       payload.timestamp = firebase.firestore.FieldValue.serverTimestamp();
       await this.docRef().set(payload, { merge: true });
+      // Also publish sanitized Parts 1-4 shared lab data for group leaders so teammates can load it on their own logins
+      if (!this.state.quizOnly && !this.state.importedFrom && !(this.profile && this.profile.teacher && !this.profile.simStudent)) {
+        const gSnap = this.buildGroupSnapshot(score);
+        if (gSnap) {
+          try {
+            await this.db.collection('jumpeez_groups').doc(gSnap.groupId).set(gSnap.data, { merge: true });
+          } catch (gErr) {
+            console.warn('Shared group snapshot sync skipped:', gErr.message || gErr);
+          }
+        }
+      }
       this.setIndicator('ok', '✓ Saved');
     } catch (e) {
       console.error('Firestore save error:', e);

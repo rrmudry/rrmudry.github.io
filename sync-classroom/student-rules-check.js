@@ -44,13 +44,18 @@ async function studentIdToken(admin, studentId) {
   return { uid, idToken: json.idToken };
 }
 
+function toVal(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(toVal) } };
+  if (typeof v === 'object') return { mapValue: toFields(v) };
+  return { stringValue: String(v) };
+}
+
 function toFields(obj) {
   const f = {};
-  for (const [k, v] of Object.entries(obj)) {
-    if (typeof v === 'number') f[k] = Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
-    else if (typeof v === 'boolean') f[k] = { booleanValue: v };
-    else f[k] = { stringValue: String(v) };
-  }
+  for (const [k, v] of Object.entries(obj)) f[k] = toVal(v);
   return { fields: f };
 }
 
@@ -138,6 +143,24 @@ function testsFor(collection, assignmentId, sid) {
       return [{ label: `read   practice_results_archive/{own}_${assignmentId}`, method: 'GET', path: `practice_results_archive/${sid}_${assignmentId}` }];
     case 'bellringers':
       return [{ label: 'create bellringers/{own}_preflight', method: 'PATCH', path: `bellringers/${sid}_preflight`, body: payload, cleanup: true }];
+    case 'jumpeez_groups': {
+      const gPayload = {
+        leaderId: sid,
+        leaderName: 'Preflight Student',
+        teamName: 'Preflight Team',
+        period: 4,
+        memberNames: ['Preflight Student'],
+        sharedState: { setup: { team: 'Preflight Team' }, current: 'setup' },
+        guidedPoints: 1.5,
+        trialsCount: 2,
+        updatedAt: Date.now()
+      };
+      return [
+        { label: `create jumpeez_groups/4_{own}`, method: 'PATCH', path: `jumpeez_groups/4_${sid}`, body: gPayload, cleanup: true },
+        { label: `update jumpeez_groups/4_{own}`, method: 'PATCH', path: `jumpeez_groups/4_${sid}`, body: { ...gPayload, guidedPoints: 3.0, trialsCount: 5 } },
+        { label: `read   jumpeez_groups/4_{own}`, method: 'GET', path: `jumpeez_groups/4_${sid}` },
+      ];
+    }
     case 'system_config':
     case 'assessments':
     case 'questions':

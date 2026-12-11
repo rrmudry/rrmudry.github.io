@@ -68,10 +68,40 @@
       if (A.cloud && A.cloud.onRosterReady) {
         A.cloud.onRosterReady(() => { if (A.page() && A.page().kind === 'team') populateSuggestions(); });
       }
+      if (A.cloud && A.cloud.onGroupsReady) {
+        A.cloud.onGroupsReady(() => { if (A.page() && A.page().kind === 'team') A.renderTask(); });
+      }
     },
     scene: () => Scene.benchScene({ mode: 'jump', masses: 0, label: 'Team Check-In — Add Your Lab Group Members' }),
     task: () => {
       const members = ensurePrimaryMember();
+      const myId = String((A.cloud && A.cloud.studentId) || '').toLowerCase();
+      const myName = String((A.profile && A.profile.name) || '').trim().toLowerCase();
+      const allGroups = (A.cloud && Array.isArray(A.cloud.periodGroups)) ? A.cloud.periodGroups : [];
+      const otherGroups = allGroups.filter(g => g && String(g.leaderId || '').toLowerCase() !== myId);
+      const matchedGroup = otherGroups.find(g => Array.isArray(g.memberNames) && g.memberNames.some(n => String(n || '').trim().toLowerCase() === myName));
+      const fmtGroup = g => {
+        const label = g.teamName ? `${g.teamName} (Lead: ${g.leaderName})` : `Lead: ${g.leaderName}`;
+        return `${label} — ${g.trialsCount || 0}/5 trials · ${Number(g.guidedPoints || 0).toFixed(1)}/6 pts`;
+      };
+      let importBox = '';
+      if (otherGroups.length > 0) {
+        const matchHtml = matchedGroup
+          ? `<div class="group-match-banner">
+              <div><strong>🤝 Your group's lab data was found!</strong><div class="group-match-sub">${A.esc(fmtGroup(matchedGroup))}</div></div>
+              <button type="button" class="btn-primary" id="btnImportMatched">📥 Load My Group's Data &amp; Continue ▶</button>
+            </div>`
+          : '';
+        const opts = otherGroups.map(g => `<option value="${A.esc(g.id)}" ${matchedGroup && matchedGroup.id === g.id ? 'selected' : ''}>${A.esc(fmtGroup(g))}</option>`).join('');
+        importBox = `<div class="group-import-box">
+          ${matchHtml}
+          <div class="group-picker-head"><strong>📥 Continuing from your lab group's Chromebook?</strong> <span>Load your group's measurements &amp; graph into your own account so you can pick up where your team left off and finish the Mastery Check on your own.</span></div>
+          <div class="group-picker-row">
+            <select id="selectPeriodGroup" aria-label="Choose your lab group">${opts}</select>
+            <button type="button" class="btn-secondary" id="btnImportSelected">📥 Load Group Data ▶</button>
+          </div>
+        </div>`;
+      }
       const chips = members.map((m, idx) => {
         const badge = m.isPrimary
           ? '<span class="member-badge lead">Lead</span>'
@@ -83,7 +113,8 @@
       const fullGroup = members.length >= MAX_GROUP_SIZE;
       const trackNote = A.profile && A.profile.period !== null && A.profile.period !== 'T' ? `Period ${A.profile.period} roster` : 'Class roster';
       return `${A.title('Team Check-In')}
-        <p class="task-sub"><strong>One Chromebook per lab group for Parts 1–4 (6 pts shared)!</strong> Add every classmate working at your table from your period’s roster (max ${MAX_GROUP_SIZE} per group). Every member will take the <strong>Mastery Check (4 pts)</strong> individually on their own Chromebook.</p>
+        ${importBox}
+        <p class="task-sub"><strong>Starting a new group?</strong> One Chromebook per lab group for Parts 1–4 (6 pts shared). Add every classmate at your table (max ${MAX_GROUP_SIZE}), and every member takes the <strong>Mastery Check (4 pts)</strong> individually.</p>
         <div class="team-checkin">
           <div class="rec-field">
             <div class="rec-field-head"><label for="rec_team">Team Name (optional)</label><span class="rec-field-sub">Shown on class showdown leaderboard</span></div>
@@ -109,6 +140,16 @@
     },
     bindTask: (pg, d) => {
       populateSuggestions();
+      const allGroups = (A.cloud && Array.isArray(A.cloud.periodGroups)) ? A.cloud.periodGroups : [];
+      const myId = String((A.cloud && A.cloud.studentId) || '').toLowerCase();
+      const myName = String((A.profile && A.profile.name) || '').trim().toLowerCase();
+      const matchedGroup = allGroups.find(g => g && String(g.leaderId || '').toLowerCase() !== myId && Array.isArray(g.memberNames) && g.memberNames.some(n => String(n || '').trim().toLowerCase() === myName));
+      A.on('btnImportMatched', () => { if (matchedGroup) A.importGroupData(matchedGroup); });
+      A.on('btnImportSelected', () => {
+        const sel = document.getElementById('selectPeriodGroup');
+        const chosen = sel && allGroups.find(g => g && g.id === sel.value);
+        if (chosen) A.importGroupData(chosen);
+      });
       const teamInp = document.getElementById('rec_team');
       if (teamInp) {
         teamInp.addEventListener('input', () => {

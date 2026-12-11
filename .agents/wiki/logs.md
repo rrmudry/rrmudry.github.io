@@ -3,6 +3,14 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-10 — Jumpeez Lab Shared Group Data Import (`jumpeez_groups`)
+**Patterns Followed**: `firebase-auth-gotchas.md`, `student-app-standards.md`.
+**Files Updated**: `firestore.rules`, `Unit_3/jumpeez_lab/js/auth.js`, `Unit_3/jumpeez_lab/js/app-core.js`, `Unit_3/jumpeez_lab/js/app-setup.js`, `Unit_3/jumpeez_lab/css/style.css`, `Unit_3/jumpeez_lab/index.html`, `sync-classroom/student-rules-check.js`, `partials/footer.html`.
+**Notes**:
+- Added a hardened `jumpeez_groups/{groupId}` collection (`<period>_<leaderId>`, validated via `isValidJumpeezGroup` authored by `firestore-rules-author`, deployed to Firestore) storing sanitized Parts 1–4 shared lab data only (no individual grades or Mastery Check answers).
+- Backfilled all 50 active Jumpeez lab groups from Dec 10 into `jumpeez_groups`, and added automatic group-match detection plus a period group picker on Team Check-In (`s_team`) so every student (including teammates whose leader forgot to add them) can load their group's measurements and graph on their own login, pick up where the group left off, and finish the Mastery Check individually.
+- Verified with `npx jest tests/jumpeezLab.test.js` (12/12), `audit-firestore-rules-coverage.js`, headless Chrome E2E group-import test, and `npm run verify -- --id unit3_day14_jumpeez_lab --app Unit_3/jumpeez_lab` (all checks green).
+
 ## 2026-12-08 — Fix Desmos "Use calculator answer" Paste Bug in Roller Coaster Energy Lab
 **Patterns Updated**: `coaster-energy-studio.md`.
 **Files Updated**: `Unit_3/coaster_energy_studio/js/physics.js`, `Unit_3/coaster_energy_studio/index.html`, `tests/coasterEnergyStudio.test.js`.

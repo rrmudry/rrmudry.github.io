@@ -377,6 +377,63 @@ service cloud.firestore {
                        request.auth.uid == resource.data.host.uid &&
                        resource.data.status == 'waiting';
     }
+
+    // 17. Jumpeez Pop-Up Energy Lab — Shared Group Data (Unit_3/jumpeez_lab/)
+    // ===============================================================
+    // Assumed Data Model — Collection: jumpeez_groups/{groupId}
+    // ===============================================================
+    // Document ID: "<period>_<leaderId>" (e.g., "4_392765")
+    // Lab groups share one Chromebook during Parts 1-4 (measurements, graphing,
+    // mystery mass predictions). Teammates sign in on their own Chromebooks to
+    // read their group's shared Parts 1-4 data. Never contains individual grades
+    // or Mastery Check data (quiz, score, cert).
+    // Fields (all required):
+    //   - leaderId: string (1..64, immutable, matches creator's email prefix)
+    //   - leaderName: string (0..100)
+    //   - teamName: string (0..64)
+    //   - period: int (0..6, immutable)
+    //   - memberNames: list (0..8 entries)
+    //   - sharedState: map (only Parts 1-4 keys: setup, prediction, parts, pg,
+    //                       trials, graph, mysteries, current)
+    //   - guidedPoints: int | float (0..6)
+    //   - trialsCount: int (0..5)
+    //   - updatedAt: timestamp | int (>= 0)
+    // ===============================================================
+    function isValidJumpeezGroup(data) {
+      let allowedKeys = [
+        'leaderId', 'leaderName', 'teamName', 'period', 'memberNames',
+        'sharedState', 'guidedPoints', 'trialsCount', 'updatedAt'
+      ];
+      return data.keys().hasOnly(allowedKeys) &&
+             data.keys().hasAll(allowedKeys) &&
+             data.leaderId is string && data.leaderId.size() > 0 && data.leaderId.size() <= 64 &&
+             data.leaderName is string && data.leaderName.size() <= 100 &&
+             data.teamName is string && data.teamName.size() <= 64 &&
+             data.period is int && data.period in [0, 1, 2, 3, 4, 5, 6] &&
+             data.memberNames is list && data.memberNames.size() <= 8 &&
+             data.sharedState is map &&
+             data.sharedState.keys().hasOnly([
+               'setup', 'prediction', 'parts', 'pg', 'trials', 'graph', 'mysteries', 'current'
+             ]) &&
+             (data.guidedPoints is int || data.guidedPoints is float) &&
+             data.guidedPoints >= 0 && data.guidedPoints <= 6 &&
+             data.trialsCount is int && data.trialsCount >= 0 && data.trialsCount <= 5 &&
+             (data.updatedAt is timestamp || (data.updatedAt is int && data.updatedAt >= 0));
+    }
+
+    match /jumpeez_groups/{groupId} {
+      allow read: if isSchoolUser();
+      allow create: if isSchoolUser() &&
+                       isValidJumpeezGroup(request.resource.data) &&
+                       request.resource.data.leaderId.lower() == request.auth.token.email.lower().split('@')[0] &&
+                       groupId.lower() == string(request.resource.data.period) + '_' + request.resource.data.leaderId.lower();
+      allow update: if isSchoolUser() &&
+                       isValidJumpeezGroup(request.resource.data) &&
+                       resource.data.leaderId.lower() == request.auth.token.email.lower().split('@')[0] &&
+                       request.resource.data.leaderId == resource.data.leaderId &&
+                       request.resource.data.period == resource.data.period;
+      allow delete: if isAdmin();
+    }
   }
 }
 
