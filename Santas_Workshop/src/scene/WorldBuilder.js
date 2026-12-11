@@ -43,8 +43,8 @@ export class WorldBuilder {
     const moonLight = new THREE.DirectionalLight(0xdbeafe, 1.55);
     moonLight.position.set(-18, 32, 16);
     moonLight.castShadow = true;
-    moonLight.shadow.mapSize.width = 2048;
-    moonLight.shadow.mapSize.height = 2048;
+    moonLight.shadow.mapSize.width = 1024;
+    moonLight.shadow.mapSize.height = 1024;
     moonLight.shadow.camera.near = 5;
     moonLight.shadow.camera.far = 85;
     const d = 28;
@@ -194,6 +194,8 @@ export class WorldBuilder {
     });
 
     const pathWidth = 2.55;
+    const stoneTransforms = [];
+    const curbTransforms = [];
 
     for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
       const a = PATH_WAYPOINTS[i];
@@ -211,7 +213,7 @@ export class WorldBuilder {
       seg.receiveShadow = true;
       this.scene.add(seg);
 
-      // Snow-dusted stone curb accents & stepping cobbles
+      // Collect stepping stones & snow curbs for instanced batching (2 draw calls total)
       const steps = Math.floor(len / 1.45);
       for (let s = 0; s <= steps; s++) {
         const t = steps === 0 ? 0.5 : s / steps;
@@ -220,38 +222,60 @@ export class WorldBuilder {
         const nx = -dz / len;
         const nz = dx / len;
 
-        // Stepping stone
-        const stone = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.45 + (s % 2) * 0.12, 0.52, 0.08, 7),
-          cobbleMat
-        );
-        stone.position.set(
-          px + (s % 2 === 0 ? 0.35 : -0.35) * nx,
-          0.09,
-          pz + (s % 2 === 0 ? 0.35 : -0.35) * nz
-        );
-        stone.receiveShadow = true;
-        this.scene.add(stone);
+        stoneTransforms.push({
+          x: px + (s % 2 === 0 ? 0.35 : -0.35) * nx,
+          y: 0.09,
+          z: pz + (s % 2 === 0 ? 0.35 : -0.35) * nz,
+          sx: 1 + (s % 2) * 0.22
+        });
 
-        // Edge snow curbs every 2nd step
         if (s % 2 === 0) {
           for (const side of [-1, 1]) {
-            const curb = new THREE.Mesh(
-              new THREE.DodecahedronGeometry(0.28, 0),
-              borderMat
-            );
-            curb.scale.set(1.2, 0.55, 1.2);
-            curb.position.set(
-              px + side * (pathWidth * 0.58) * nx,
-              0.12,
-              pz + side * (pathWidth * 0.58) * nz
-            );
-            curb.castShadow = true;
-            curb.receiveShadow = true;
-            this.scene.add(curb);
+            curbTransforms.push({
+              x: px + side * (pathWidth * 0.58) * nx,
+              y: 0.12,
+              z: pz + side * (pathWidth * 0.58) * nz
+            });
           }
         }
       }
+    }
+
+    const dummy = new THREE.Object3D();
+    if (stoneTransforms.length) {
+      const stoneMesh = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.45, 0.52, 0.08, 7),
+        cobbleMat,
+        stoneTransforms.length
+      );
+      stoneMesh.receiveShadow = true;
+      stoneTransforms.forEach((st, idx) => {
+        dummy.position.set(st.x, st.y, st.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(st.sx, 1, st.sx);
+        dummy.updateMatrix();
+        stoneMesh.setMatrixAt(idx, dummy.matrix);
+      });
+      stoneMesh.instanceMatrix.needsUpdate = true;
+      this.scene.add(stoneMesh);
+    }
+
+    if (curbTransforms.length) {
+      const curbMesh = new THREE.InstancedMesh(
+        new THREE.DodecahedronGeometry(0.28, 0),
+        borderMat,
+        curbTransforms.length
+      );
+      curbMesh.receiveShadow = true;
+      curbTransforms.forEach((cb, idx) => {
+        dummy.position.set(cb.x, cb.y, cb.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1.2, 0.55, 1.2);
+        dummy.updateMatrix();
+        curbMesh.setMatrixAt(idx, dummy.matrix);
+      });
+      curbMesh.instanceMatrix.needsUpdate = true;
+      this.scene.add(curbMesh);
     }
   }
 
@@ -474,8 +498,11 @@ export class WorldBuilder {
     }
 
     this.scene.add(ws);
+    ws.updateMatrixWorld(true);
 
-    // Chimney smoke puffs
+    // Chimney smoke puffs aligned to the exact world position of the chimney cap
+    const chimneyTop = new THREE.Vector3();
+    chimneyCap.getWorldPosition(chimneyTop);
     const smokeMat = new THREE.MeshBasicMaterial({
       color: 0xe2e8f0,
       transparent: true,
@@ -485,9 +512,9 @@ export class WorldBuilder {
       const puff = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), smokeMat.clone());
       puff.userData = {
         phase: i / 8,
-        baseX: 21.4 - 0.8,
-        baseY: 7.4,
-        baseZ: 6.0 - 1.8
+        baseX: chimneyTop.x,
+        baseY: chimneyTop.y + 0.15,
+        baseZ: chimneyTop.z
       };
       this.scene.add(puff);
       this.smokePuffs.push(puff);
@@ -701,13 +728,63 @@ export class WorldBuilder {
       [-18, -14], [-11, -15], [13, -12.5], [17, -7.5], [-10, 11.5], [-1, 11.5], [9, 12.2]
     ];
 
+    // Instanced pine trees (3 draw calls total instead of 189!)
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4b2e19, roughness: 0.95 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.85 });
+    const snowMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.78 });
+    const tiers = [
+      { y: 1.55, r: 1.35, h: 1.65 },
+      { y: 2.55, r: 1.05, h: 1.45 },
+      { y: 3.45, r: 0.72, h: 1.2 }
+    ];
+    const trunkInst = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.18, 0.28, 1.1, 6),
+      trunkMat,
+      treePositions.length
+    );
+    const leafInst = new THREE.InstancedMesh(
+      new THREE.ConeGeometry(1, 1, 6),
+      leafMat,
+      treePositions.length * tiers.length
+    );
+    leafInst.castShadow = true;
+    leafInst.receiveShadow = true;
+    const snowInst = new THREE.InstancedMesh(
+      new THREE.ConeGeometry(1, 1, 6),
+      snowMat,
+      treePositions.length * tiers.length
+    );
+
+    const dummy = new THREE.Object3D();
+    let tierIdx = 0;
     treePositions.forEach(([x, z], idx) => {
       const scale = 0.85 + ((idx * 37) % 10) * 0.075;
-      const tree = this.createPineTree(scale);
-      tree.position.set(x, 0, z);
-      tree.rotation.y = idx * 1.1;
-      this.scene.add(tree);
+      const rotY = idx * 1.1;
+
+      dummy.position.set(x, 0.55 * scale, z);
+      dummy.rotation.set(0, rotY, 0);
+      dummy.scale.setScalar(scale);
+      dummy.updateMatrix();
+      trunkInst.setMatrixAt(idx, dummy.matrix);
+
+      for (const tier of tiers) {
+        dummy.position.set(x, tier.y * scale, z);
+        dummy.rotation.set(0, rotY, 0);
+        dummy.scale.set(tier.r * scale, tier.h * scale, tier.r * scale);
+        dummy.updateMatrix();
+        leafInst.setMatrixAt(tierIdx, dummy.matrix);
+
+        dummy.position.set(x, (tier.y + tier.h * 0.24) * scale, z);
+        dummy.scale.set(tier.r * 0.78 * scale, tier.h * 0.55 * scale, tier.r * 0.78 * scale);
+        dummy.updateMatrix();
+        snowInst.setMatrixAt(tierIdx, dummy.matrix);
+        tierIdx++;
+      }
     });
+    trunkInst.instanceMatrix.needsUpdate = true;
+    leafInst.instanceMatrix.needsUpdate = true;
+    snowInst.instanceMatrix.needsUpdate = true;
+    this.scene.add(trunkInst, leafInst, snowInst);
 
     // Glowing North Pole lampposts near key bends
     const lampSpots = [
@@ -798,9 +875,19 @@ export class WorldBuilder {
     lantern.position.y = 2.85;
     group.add(lantern);
 
-    const light = new THREE.PointLight(0xffcf70, 2.2, 8.5, 1.8);
-    light.position.y = 2.85;
-    group.add(light);
+    // Lightweight warm halo instead of expensive per-lamppost PointLight (saves 5 lights across every PBR pixel!)
+    const halo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.65, 8, 8),
+      new THREE.MeshBasicMaterial({
+        color: 0xffcf70,
+        transparent: true,
+        opacity: 0.22,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    halo.position.y = 2.85;
+    group.add(halo);
 
     return group;
   }
@@ -826,7 +913,7 @@ export class WorldBuilder {
   }
 
   buildSnowfall() {
-    const count = 900;
+    const count = 360;
     const geo = new THREE.BufferGeometry();
     const positions = new Float32Array(count * 3);
     const velocities = new Float32Array(count * 3);
@@ -844,7 +931,7 @@ export class WorldBuilder {
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const mat = new THREE.PointsMaterial({
       color: 0xffffff,
-      size: 0.24,
+      size: 0.28,
       transparent: true,
       opacity: 0.85,
       depthWrite: false
@@ -898,31 +985,33 @@ export class WorldBuilder {
     for (const puff of this.smokePuffs) {
       const p = (puff.userData.phase + elapsedTime * 0.18) % 1;
       puff.position.set(
-        puff.userData.baseX + Math.sin(elapsedTime * 1.5 + p * 6) * 0.35 + p * 1.4,
+        puff.userData.baseX + Math.sin(elapsedTime * 1.5 + p * 6) * 0.35 * p + p * 1.4,
         puff.userData.baseY + p * 3.8,
-        puff.userData.baseZ + Math.cos(elapsedTime + p * 5) * 0.25
+        puff.userData.baseZ + Math.cos(elapsedTime + p * 5) * 0.25 * p
       );
       const s = 0.6 + p * 1.9;
       puff.scale.setScalar(s);
       puff.material.opacity = (1 - p) * 0.45;
     }
 
-    // Animate falling snow
+    // Animate falling snow (direct typed-array mutation for low CPU overhead)
     if (this.snowSystem) {
       const pos = this.snowSystem.geometry.attributes.position;
+      const arr = pos.array;
       const vel = this.snowSystem.userData.velocities;
       const count = this.snowSystem.userData.count;
+      const sway = Math.sin(elapsedTime) * 0.22 * dt;
       for (let i = 0; i < count; i++) {
-        let x = pos.getX(i) + (vel[i * 3] + Math.sin(elapsedTime + i) * 0.25) * dt;
-        let y = pos.getY(i) + vel[i * 3 + 1] * dt;
-        let z = pos.getZ(i) + vel[i * 3 + 2] * dt;
+        const i3 = i * 3;
+        arr[i3] += vel[i3] * dt + sway;
+        arr[i3 + 1] += vel[i3 + 1] * dt;
+        arr[i3 + 2] += vel[i3 + 2] * dt;
 
-        if (y < 0.1) {
-          y = 22 + Math.random() * 4;
-          x = (Math.random() - 0.5) * 60;
-          z = (Math.random() - 0.5) * 46;
+        if (arr[i3 + 1] < 0.1) {
+          arr[i3 + 1] = 22 + Math.random() * 4;
+          arr[i3] = (Math.random() - 0.5) * 60;
+          arr[i3 + 2] = (Math.random() - 0.5) * 46;
         }
-        pos.setXYZ(i, x, y, z);
       }
       pos.needsUpdate = true;
     }

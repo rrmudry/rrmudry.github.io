@@ -42,13 +42,13 @@ export class EffectsManager {
     this.flashes = [];
     this.groundDecals = [];
 
-    // Strict caps to guarantee zero WebGL OOM crashes even at Wave 50+ Endless
-    this.maxGroundDecals = 34;
-    this.maxParticles = 240;
-    this.maxProjectiles = 90;
-    this.maxFlashes = 32;
-    this.maxRings = 28;
-    this.maxBoltGroups = 24;
+    // Chromebook-friendly caps to keep framerate smooth even during late waves
+    this.maxGroundDecals = 16;
+    this.maxParticles = 110;
+    this.maxProjectiles = 55;
+    this.maxFlashes = 18;
+    this.maxRings = 16;
+    this.maxBoltGroups = 14;
 
     // Shared reusable unit geometries (never reallocated per particle/projectile/bolt!)
     this.geos = {
@@ -155,13 +155,8 @@ export class EffectsManager {
 
     if (style === 'nutcracker') {
       this.spawnMuzzleFlash(muzzlePos, 0xffaa00, 0.58 + tierIndex * 0.16);
-      this.spawnMuzzleFlash(
-        muzzlePos.clone().addScaledVector(dir, 0.32),
-        0xff4500,
-        0.38 + tierIndex * 0.1
-      );
-      this.spawnDirectionalSparks(muzzlePos, dir, 0xff7b00, 7 + tierIndex * 2, 6.5, 0.45);
-      for (let i = 0; i < 4 + tierIndex; i++) {
+      this.spawnDirectionalSparks(muzzlePos, dir, 0xff7b00, 4 + tierIndex, 6.5, 0.42);
+      for (let i = 0; i < 2 + tierIndex; i++) {
         const pPos = muzzlePos.clone().addScaledVector(dir, 0.2 + Math.random() * 0.5);
         this.spawnSmokePuff(pPos, 0x475569, 0.24 + Math.random() * 0.14, dir, 1.8);
       }
@@ -170,17 +165,17 @@ export class EffectsManager {
         0,
         muzzlePos.z + dir.z * 1.1
       );
-      this.spawnGroundDecal(groundFront, 'soot', 0.85 + tierIndex * 0.15, 5.0);
+      this.spawnGroundDecal(groundFront, 'soot', 0.85 + tierIndex * 0.15, 4.0);
     } else if (style === 'snowball') {
       this.spawnMuzzleFlash(muzzlePos, 0xbae6fd, 0.48 + tierIndex * 0.14);
-      for (let i = 0; i < 4 + tierIndex; i++) {
+      for (let i = 0; i < 2 + tierIndex; i++) {
         const pPos = muzzlePos.clone().addScaledVector(dir, 0.15 + Math.random() * 0.4);
         this.spawnSmokePuff(pPos, 0xe0f2fe, 0.22 + Math.random() * 0.12, dir, 2.2);
       }
-      this.spawnDirectionalSparks(muzzlePos, dir, 0x7dd3fc, 6 + tierIndex * 2, 5.5, 0.4);
+      this.spawnDirectionalSparks(muzzlePos, dir, 0x7dd3fc, 4 + tierIndex, 5.5, 0.36);
     } else if (style === 'candycane') {
       this.spawnMuzzleFlash(muzzlePos, 0xfb7185, 0.28 + tierIndex * 0.06);
-      this.spawnDirectionalSparks(muzzlePos, dir, 0xfef08a, 4 + tierIndex, 5.0, 0.28);
+      this.spawnDirectionalSparks(muzzlePos, dir, 0xfef08a, 3, 5.0, 0.26);
     }
   }
 

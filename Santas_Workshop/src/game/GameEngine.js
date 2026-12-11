@@ -31,11 +31,15 @@ export class GameEngine {
       powerPreference: 'high-performance'
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
+
+    // Adaptive Chromebook performance guard (steps down quality automatically if FPS stays low)
+    this.perfLowFrames = 0;
+    this.perfDegraded = false;
 
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.target.copy(this.defaultCamTarget);
@@ -763,7 +767,21 @@ export class GameEngine {
   animate() {
     requestAnimationFrame(() => this.animate());
 
-    const rawDt = Math.min(this.clock.getDelta(), 0.05);
+    const frameDt = this.clock.getDelta();
+    if (!this.perfDegraded && this.started && !this.paused && !document.hidden) {
+      if (frameDt > 0.042) { // < ~24 FPS
+        this.perfLowFrames++;
+        if (this.perfLowFrames >= 45) {
+          this.perfDegraded = true;
+          this.renderer.setPixelRatio(0.85);
+          this.renderer.shadowMap.enabled = false;
+          this.renderer.shadowMap.autoUpdate = false;
+        }
+      } else if (this.perfLowFrames > 0) {
+        this.perfLowFrames = Math.max(0, this.perfLowFrames - 2);
+      }
+    }
+    const rawDt = Math.min(frameDt, 0.05);
     this.controls.update();
 
     const simDt = this.started && !this.paused && !this.gameOver ? rawDt * this.gameSpeed : 0;
