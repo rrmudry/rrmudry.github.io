@@ -1,0 +1,833 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GAME_CONFIG, TOWER_TYPES, TOWER_ORDER } from './Config.js';
+import { WorldBuilder } from '../scene/WorldBuilder.js';
+import { Tower } from '../entities/Tower.js';
+import { Enemy } from '../entities/Enemy.js';
+import { WaveManager } from './WaveManager.js';
+import { EffectsManager } from './Effects.js';
+import { SoundManager } from '../audio/SoundManager.js';
+import { UIManager } from '../ui/UIManager.js';
+import { ModelPreviewer } from '../ui/ModelPreviewer.js';
+
+export class GameEngine {
+  constructor() {
+    this.canvas = document.getElementById('game-canvas');
+    this.scene = new THREE.Scene();
+
+    this.camera = new THREE.PerspectiveCamera(
+      46,
+      window.innerWidth / window.innerHeight,
+      0.5,
+      180
+    );
+    this.defaultCamPos = new THREE.Vector3(0, 26, 27);
+    this.defaultCamTarget = new THREE.Vector3(0, 0, -1);
+    this.camera.position.copy(this.defaultCamPos);
+
+    this.renderer = new THREE.WebGLRenderer({
+      canvas: this.canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.08;
+
+    this.controls = new OrbitControls(this.camera, this.canvas);
+    this.controls.target.copy(this.defaultCamTarget);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.08;
+    this.controls.maxPolarAngle = Math.PI * 0.43;
+    this.controls.minPolarAngle = 0.35;
+    this.controls.minDistance = 12;
+    this.controls.maxDistance = 46;
+    this.controls.update();
+
+    this.world = new WorldBuilder(this.scene);
+    const { padMeshes } = this.world.build();
+    this.padMeshes = padMeshes;
+    this.padOccupied = new Map(); // padId -> Tower
+
+    this.effects = new EffectsManager(this.scene);
+    this.waveManager = new WaveManager();
+    this.sound = new SoundManager();
+
+    // Game state
+    this.started = false;
+    this.paused = false;
+    this.gameOver = false;
+    this.victoryShown = false;
+    this.gameSpeed = 1;
+    this.health = GAME_CONFIG.startingHealth;
+    this.gold = GAME_CONFIG.startingGold;
+    this.score = 0;
+
+    this.towers = [];
+    this.enemies = [];
+    this.selectedBuildId = null;
+    this.inspectedTower = null;
+    this.hoveredPad = null;
+
+    // 3D Range preview ring
+    this.rangeRing = this.createRangeRing();
+    this.scene.add(this.rangeRing);
+
+    // Raycasting
+    this.raycaster = new THREE.Raycaster();
+    this.pointer = new THREE.Vector2();
+    this.pointerDownPos = { x: 0, y: 0 };
+
+    this.ui = new UIManager({
+      onStartGame: () => this.startGame(),
+      onStartWave: () => this.triggerNextWave(),
+      onSelectBuildTower: (id) => this.selectBuildTower(id),
+      onToggleSpeed: () => this.toggleSpeed(),
+      onTogglePause: () => this.togglePause(),
+      onResetCamera: () => this.resetCamera(),
+      onToggleMute: () => this.toggleMute(),
+      onCloseInspector: () => this.clearInspection(),
+      onUpgradeTower: () => this.upgradeInspectedTower(),
+      onSellTower: () => this.sellInspectedTower(),
+      onChangeTargetMode: (mode) => this.changeTargetMode(mode),
+      onContinueEndless: () => this.enterEndlessMode(),
+      onRestart: () => this.restartGame()
+    });
+
+    this.pausedByPreview = false;
+    this.previewer = new ModelPreviewer((isOpen) => {
+      if (isOpen) {
+        this.pausedByPreview = !this.paused;
+        this.paused = true;
+      } else if (this.pausedByPreview) {
+        this.paused = false;
+        this.pausedByPreview = false;
+      }
+      this.ui.setPauseButton(this.paused);
+    });
+
+    const openArmory = () => {
+      const initialId = this.inspectedTower ? this.inspectedTower.typeId : null;
+      this.previewer.open(initialId);
+    };
+    document.getElementById('btn-preview-start')?.addEventListener('click', openArmory);
+    document.getElementById('btn-preview-hud')?.addEventListener('click', openArmory);
+
+    this.bindInputEvents();
+    this.clock = new THREE.Clock();
+    this.elapsedTime = 0;
+    this.animate();
+  }
+
+  createRangeRing() {
+    const group = new THREE.Group();
+    const fillGeo = new THREE.CircleGeometry(1, 48);
+    fillGeo.rotateX(-Math.PI / 2);
+    const fillMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false
+    });
+    group.add(new THREE.Mesh(fillGeo, fillMat));
+
+    const borderGeo = new THREE.RingGeometry(0.96, 1.0, 48);
+    borderGeo.rotateX(-Math.PI / 2);
+    const borderMat = new THREE.MeshBasicMaterial({
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false
+    });
+    group.add(new THREE.Mesh(borderGeo, borderMat));
+
+    group.visible = false;
+    return group;
+  }
+
+  showRangeRing(x, z, radius) {
+    this.rangeRing.position.set(x, 0.2, z);
+    this.rangeRing.scale.set(radius, 1, radius);
+    this.rangeRing.visible = true;
+  }
+
+  hideRangeRing() {
+    this.rangeRing.visible = false;
+  }
+
+  bindInputEvents() {
+    window.addEventListener('resize', () => {
+      this.camera.aspect = window.innerWidth / window.innerHeight;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+    this.canvas.addEventListener('pointerdown', (e) => {
+      this.pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+    this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
+    this.canvas.addEventListener('contextmenu', (e) => {
+      if (this.selectedBuildId) {
+        e.preventDefault();
+        this.selectedBuildId = null;
+        this.hideRangeRing();
+        this.refreshHUD();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.previewer.isOpen) {
+        this.previewer.close();
+        return;
+      }
+      if (e.key.toLowerCase() === 'p') {
+        if (this.previewer.isOpen) this.previewer.close();
+        else this.previewer.open(this.inspectedTower ? this.inspectedTower.typeId : null);
+        return;
+      }
+      if (!this.started || this.gameOver || this.previewer.isOpen) return;
+      const idx = ['1', '2', '3', '4', '5'].indexOf(e.key);
+      if (idx !== -1) {
+        this.selectBuildTower(TOWER_ORDER[idx]);
+      } else if (e.key === 'Escape') {
+        this.selectedBuildId = null;
+        this.clearInspection();
+        this.refreshHUD();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        this.togglePause();
+      } else if (e.key.toLowerCase() === 'r') {
+        this.resetCamera();
+      } else if (e.key.toLowerCase() === 'm') {
+        this.toggleMute();
+      }
+    });
+  }
+
+  updatePointer(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  }
+
+  onPointerMove(e) {
+    if (!this.started) return;
+    this.updatePointer(e);
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+
+    // Reset previous hovered pad highlight
+    if (this.hoveredPad) {
+      const occupied = this.padOccupied.has(this.hoveredPad.userData.padId);
+      this.hoveredPad.userData.ringMat.color.setHex(occupied ? 0xfbbf24 : 0x38bdf8);
+      this.hoveredPad.userData.ringMat.emissiveIntensity = occupied ? 0.25 : 0.55;
+      this.hoveredPad = null;
+    }
+
+    const padHits = this.raycaster.intersectObjects(this.padMeshes, false);
+    if (padHits.length > 0) {
+      const hit = padHits[0].object;
+      const padId = hit.userData.padId;
+      const occupied = this.padOccupied.has(padId);
+      this.hoveredPad = hit;
+
+      if (this.selectedBuildId && !occupied) {
+        hit.userData.ringMat.color.setHex(0x4ade80);
+        hit.userData.ringMat.emissiveIntensity = 1.4;
+        const cfg = TOWER_TYPES[this.selectedBuildId];
+        this.showRangeRing(hit.userData.padData.x, hit.userData.padData.z, cfg.tiers[0].range);
+        this.canvas.style.cursor = 'pointer';
+        return;
+      }
+      this.canvas.style.cursor = occupied ? 'pointer' : 'default';
+    } else {
+      this.canvas.style.cursor = 'default';
+    }
+
+    if (this.selectedBuildId && !this.inspectedTower) {
+      this.hideRangeRing();
+    }
+  }
+
+  onPointerUp(e) {
+    if (!this.started || e.button !== 0) return;
+    // Ignore camera orbit drags
+    const moved = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
+    if (moved > 6) return;
+
+    this.updatePointer(e);
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+
+    // 1. Check build pads first
+    const padHits = this.raycaster.intersectObjects(this.padMeshes, false);
+    if (padHits.length > 0) {
+      const padObj = padHits[0].object;
+      const padId = padObj.userData.padId;
+      const existingTower = this.padOccupied.get(padId);
+
+      if (existingTower) {
+        this.selectedBuildId = null;
+        this.inspectTower(existingTower);
+        this.refreshHUD();
+        return;
+      }
+
+      if (this.selectedBuildId) {
+        this.tryBuildTower(this.selectedBuildId, padObj.userData.padData);
+        return;
+      }
+    }
+
+    // 2. Check clicking directly on a tower mesh
+    const towerRoots = this.towers.map((t) => t.group);
+    const towerHits = this.raycaster.intersectObjects(towerRoots, true);
+    if (towerHits.length > 0) {
+      const tower = towerHits[0].object.userData.tower;
+      if (tower) {
+        this.selectedBuildId = null;
+        this.inspectTower(tower);
+        this.refreshHUD();
+        return;
+      }
+    }
+
+    // Clicked empty snow — clear inspection
+    this.clearInspection();
+  }
+
+  startGame() {
+    this.started = true;
+    this.sound.init();
+    this.sound.startAmbience();
+    this.ui.updateWaveIntel(this.waveManager.getNextWavePreview());
+    this.refreshHUD();
+    this.ui.showBanner(
+      'DEFEND THE WORKSHOP!',
+      'Place festive towers on glowing pads, then press Start Wave 1.'
+    );
+  }
+
+  selectBuildTower(typeId) {
+    if (this.gold < TOWER_TYPES[typeId].baseCost) return;
+    this.clearInspection();
+    this.selectedBuildId = this.selectedBuildId === typeId ? null : typeId;
+    if (!this.selectedBuildId) this.hideRangeRing();
+    this.refreshHUD();
+  }
+
+  tryBuildTower(typeId, padData) {
+    const cfg = TOWER_TYPES[typeId];
+    if (this.gold < cfg.baseCost) return;
+
+    this.gold -= cfg.baseCost;
+    const tower = new Tower(typeId, padData, this.scene);
+    this.towers.push(tower);
+    this.padOccupied.set(padData.id, tower);
+
+    const padHit = this.padMeshes.find((p) => p.userData.padId === padData.id);
+    if (padHit) {
+      padHit.userData.ringMat.color.setHex(0xfbbf24);
+      padHit.userData.ringMat.emissiveIntensity = 0.25;
+    }
+
+    this.effects.spawnBurst(
+      new THREE.Vector3(padData.x, 1.0, padData.z),
+      0xfef08a,
+      14,
+      3.5
+    );
+    this.sound.playBuild();
+    this.selectedBuildId = null;
+    this.inspectTower(tower);
+    this.refreshHUD();
+  }
+
+  inspectTower(tower) {
+    this.inspectedTower = tower;
+    this.showRangeRing(tower.position.x, tower.position.z, tower.stats.range);
+    this.ui.showInspector(tower, this.gold);
+  }
+
+  clearInspection() {
+    this.inspectedTower = null;
+    this.ui.hideInspector();
+    if (!this.selectedBuildId) this.hideRangeRing();
+  }
+
+  upgradeInspectedTower() {
+    if (!this.inspectedTower || !this.inspectedTower.nextTier) return;
+    const cost = this.inspectedTower.nextTier.upgradeCost;
+    if (this.gold < cost) return;
+
+    this.gold -= cost;
+    this.inspectedTower.upgrade();
+    this.sound.playUpgrade();
+    this.effects.spawnBurst(
+      this.inspectedTower.position.clone().add(new THREE.Vector3(0, 1.5, 0)),
+      0xfbbf24,
+      20,
+      4.8
+    );
+    this.effects.spawnShockwave(this.inspectedTower.position, 2.2, 0xfef08a);
+    this.showRangeRing(
+      this.inspectedTower.position.x,
+      this.inspectedTower.position.z,
+      this.inspectedTower.stats.range
+    );
+    this.refreshHUD();
+    this.ui.showInspector(this.inspectedTower, this.gold);
+  }
+
+  sellInspectedTower() {
+    if (!this.inspectedTower) return;
+    const tower = this.inspectedTower;
+    const refund = tower.sellValue;
+    this.gold += refund;
+    this.padOccupied.delete(tower.padId);
+
+    const padHit = this.padMeshes.find((p) => p.userData.padId === tower.padId);
+    if (padHit) {
+      padHit.userData.ringMat.color.setHex(0x38bdf8);
+      padHit.userData.ringMat.emissiveIntensity = 0.55;
+    }
+
+    this.spawnWorldPopup(tower.position, `+${refund} 🍬`, '#fef08a');
+    tower.destroy();
+    this.towers = this.towers.filter((t) => t !== tower);
+    this.sound.playSell();
+    this.clearInspection();
+    this.refreshHUD();
+  }
+
+  changeTargetMode(mode) {
+    if (!this.inspectedTower) return;
+    this.inspectedTower.targetMode = mode;
+    this.ui.showInspector(this.inspectedTower, this.gold);
+  }
+
+  triggerNextWave() {
+    if (this.waveManager.active || this.gameOver) return;
+    const waveInfo = this.waveManager.startNextWave();
+    this.sound.setBossMode(waveInfo.isBossWave);
+    this.sound.playWaveStart(waveInfo.isBossWave);
+    this.ui.showBanner(
+      `WAVE ${waveInfo.waveNumber}`,
+      waveInfo.title,
+      waveInfo.isBossWave
+    );
+    this.refreshHUD();
+  }
+
+  onTowerFire(tower, target, enemies) {
+    const muzzle = tower.getMuzzleWorldPos();
+    const forwardDir = tower.getForwardDir();
+    const stats = tower.stats;
+    this.sound.playShoot(tower.typeId, tower.tierIndex);
+
+    if (tower.typeId === 'snowball') {
+      this.effects.spawnCannonFiringFX(muzzle, forwardDir, 'snowball', tower.tierIndex);
+      this.effects.spawnProjectile({
+        startPos: muzzle,
+        target,
+        tower,
+        speed: 14,
+        arcHeight: 2.8,
+        style: 'snowball',
+        onImpact: (impactPos) => {
+          this.sound.playImpact('snowball');
+          this.effects.spawnSnowballImpact(impactPos, stats.splashRadius, tower.tierIndex);
+          for (const enemy of enemies) {
+            if (enemy.dead || enemy.reachedEnd || enemy.isFlying) continue;
+            const d = Math.hypot(
+              enemy.position.x - impactPos.x,
+              enemy.position.z - impactPos.z
+            );
+            if (d <= stats.splashRadius) {
+              const falloff = 1 - (d / stats.splashRadius) * 0.35;
+              this.damageEnemy(enemy, stats.damage * falloff, 0, tower);
+              enemy.applySlow(stats.slowFactor, stats.slowDuration);
+            }
+          }
+        }
+      });
+    } else if (tower.typeId === 'candycane') {
+      this.effects.spawnCannonFiringFX(muzzle, forwardDir, 'candycane', tower.tierIndex);
+      this.effects.spawnProjectile({
+        startPos: muzzle,
+        target,
+        tower,
+        speed: 28,
+        arcHeight: 0.3,
+        style: 'candycane',
+        onImpact: (impactPos) => {
+          const isCrit = Math.random() < stats.critChance;
+          const airMult = target.isFlying && tower.config.antiAirBonus ? tower.config.antiAirBonus : 1.0;
+          const dmg = (isCrit ? stats.damage * stats.critMult : stats.damage) * airMult;
+          this.effects.spawnCandyImpact(impactPos, isCrit);
+          if (isCrit) {
+            this.spawnWorldPopup(impactPos, `CRIT ${Math.round(dmg)}!`, '#fef08a');
+          }
+          if (!target.dead && !target.reachedEnd) {
+            this.damageEnemy(target, dmg, 0.15, tower);
+          }
+        }
+      });
+    } else if (tower.typeId === 'tinsel') {
+      // Chain lightning across up to stats.chainCount enemies (arcs up into the sky for flyers!)
+      const hitSet = new Set([target]);
+      const chainPoints = [muzzle, target.getHitPoint()];
+      let current = target;
+
+      for (let c = 1; c < stats.chainCount; c++) {
+        let nextEnemy = null;
+        let bestDist = stats.chainRange;
+        for (const e of enemies) {
+          if (e.dead || e.reachedEnd || hitSet.has(e)) continue;
+          const d = e.position.distanceTo(current.position);
+          if (d < bestDist) {
+            bestDist = d;
+            nextEnemy = e;
+          }
+        }
+        if (!nextEnemy) break;
+        hitSet.add(nextEnemy);
+        chainPoints.push(nextEnemy.getHitPoint());
+        current = nextEnemy;
+      }
+
+      this.effects.spawnLightningChain(chainPoints, tower.tierIndex);
+      const sparkColor =
+        tower.tierIndex === 0 ? 0xfacc15 : tower.tierIndex === 1 ? 0x38bdf8 : 0xc084fc;
+      for (const e of hitSet) {
+        this.effects.spawnBurst(
+          e.getHitPoint(),
+          sparkColor,
+          5 + tower.tierIndex * 3,
+          3.2
+        );
+      }
+      let idx = 0;
+      for (const e of hitSet) {
+        const mult = Math.pow(0.88, idx++);
+        this.damageEnemy(e, stats.damage * mult, 0.25, tower);
+      }
+    } else if (tower.typeId === 'snowglobe') {
+      // AoE Frost Pulse + Frozen Ground Glaze around the Snowglobe
+      this.effects.spawnFrostGlobePulse(tower.position, stats.range, tower.tierIndex);
+      for (const enemy of enemies) {
+        if (enemy.dead || enemy.reachedEnd) continue;
+        const d = Math.hypot(
+          enemy.position.x - tower.position.x,
+          enemy.position.z - tower.position.z
+        );
+        if (d <= stats.range) {
+          const alreadyChilled = enemy.slowTimer > 0;
+          const bonus = alreadyChilled && stats.shatterBonus ? stats.shatterBonus : 1.0;
+          this.damageEnemy(enemy, stats.damage * bonus, 0.2, tower);
+          enemy.applySlow(stats.slowFactor, stats.slowDuration);
+        }
+      }
+    } else if (tower.typeId === 'nutcracker') {
+      this.effects.spawnCannonFiringFX(muzzle, forwardDir, 'nutcracker', tower.tierIndex);
+      this.effects.spawnProjectile({
+        startPos: muzzle,
+        target,
+        tower,
+        speed: 22,
+        arcHeight: 1.5,
+        style: 'nutcracker',
+        onImpact: (impactPos) => {
+          this.sound.playImpact('nutcracker');
+          this.effects.spawnNutcrackerImpact(impactPos, stats.splashRadius, tower.tierIndex);
+          for (const enemy of enemies) {
+            if (enemy.dead || enemy.reachedEnd) continue;
+            const d = Math.hypot(
+              enemy.position.x - impactPos.x,
+              enemy.position.z - impactPos.z
+            );
+            if (d <= stats.splashRadius) {
+              const falloff = enemy === target ? 1.0 : 0.65;
+              this.damageEnemy(enemy, stats.damage * falloff, stats.armorPierce, tower);
+              if (stats.burnDps > 0) {
+                enemy.applyBurn(stats.burnDps, stats.burnDuration);
+              }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  damageEnemy(enemy, rawDmg, armorPierce, tower) {
+    const wasDead = enemy.dead;
+    enemy.takeDamage(rawDmg, armorPierce, tower);
+    if (!wasDead && enemy.dead) {
+      this.onEnemyKilled(enemy);
+    }
+  }
+
+  onEnemyKilled(enemy) {
+    this.gold += enemy.reward;
+    this.score += enemy.scoreValue;
+    this.sound.playKill();
+
+    if (enemy.shouldSplit && enemy.splitType && enemy.splitCount > 0) {
+      this.sound.playSplit();
+      // Coal Golem fractures in a fiery burst into nimble Mini Coal Golems!
+      this.effects.spawnBurst(
+        enemy.position.clone().add(new THREE.Vector3(0, 0.9, 0)),
+        0xff6b00,
+        22,
+        5.5
+      );
+      this.effects.spawnDebrisBurst(
+        enemy.position.clone().add(new THREE.Vector3(0, 0.8, 0)),
+        0x3b4252,
+        10,
+        4.5,
+        false
+      );
+      this.effects.spawnShockwave(enemy.position, 1.8, 0xff7b00);
+      this.spawnWorldPopup(enemy.position, 'SPLIT! 🔥', '#fb923c');
+
+      for (let i = 0; i < enemy.splitCount; i++) {
+        const angle = (i / enemy.splitCount) * Math.PI * 2 + Math.random() * 0.8;
+        const spawnPos = enemy.position.clone().add(
+          new THREE.Vector3(Math.cos(angle) * 0.65, 0, Math.sin(angle) * 0.65)
+        );
+        const mini = new Enemy(enemy.splitType, enemy.waveMultiplier, this.scene);
+        mini.setPathState(spawnPos, enemy.waypointIndex, enemy.pathProgress);
+        this.enemies.push(mini);
+      }
+    } else {
+      this.effects.spawnBurst(
+        enemy.position.clone().add(new THREE.Vector3(0, 0.8, 0)),
+        enemy.isBoss ? 0xfbbf24 : 0xef4444,
+        enemy.isBoss ? 32 : 12,
+        enemy.isBoss ? 6.5 : 4.0
+      );
+      this.spawnWorldPopup(enemy.position, `+${enemy.reward} 🍬`, '#fef08a');
+    }
+
+    enemy.destroy();
+    this.refreshHUD();
+  }
+
+  spawnWorldPopup(worldPos, text, color) {
+    const v = worldPos.clone();
+    v.y += 1.8;
+    v.project(this.camera);
+    if (v.z > 1) return;
+    const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
+    this.ui.spawnFloatingText(x, y, text, color);
+  }
+
+  checkWaveCompletion() {
+    if (!this.waveManager.active) return;
+    if (!this.waveManager.isSpawningDone()) return;
+    if (this.enemies.length > 0) return;
+
+    // Wave cleared!
+    this.waveManager.active = false;
+    this.sound.setBossMode(false);
+    const waveBonus = 30 + this.waveManager.waveNumber * 12;
+    this.gold += waveBonus;
+    this.score += 100 * this.waveManager.waveNumber;
+    this.saveBestRecord();
+
+    if (
+      this.waveManager.waveNumber === GAME_CONFIG.maxStandardWaves &&
+      !this.victoryShown
+    ) {
+      this.victoryShown = true;
+      this.ui.showVictory({
+        score: this.score,
+        health: this.health,
+        towersBuilt: this.towers.length
+      });
+    } else {
+      this.ui.showBanner(
+        `WAVE ${this.waveManager.waveNumber} CLEARED!`,
+        `Workshop Bonus: +${waveBonus} Candy Gold`
+      );
+    }
+
+    this.ui.updateWaveIntel(this.waveManager.getNextWavePreview());
+    this.refreshHUD();
+  }
+
+  enterEndlessMode() {
+    this.waveManager.endlessMode = true;
+    this.ui.updateWaveIntel(this.waveManager.getNextWavePreview());
+    this.refreshHUD();
+    this.ui.showBanner(
+      'ENDLESS WINTER SIEGE',
+      'How many waves can Santa\'s Workshop survive?'
+    );
+  }
+
+  triggerGameOver() {
+    this.gameOver = true;
+    this.waveManager.active = false;
+    this.saveBestRecord();
+    const bestWave = Number(localStorage.getItem('sw_best_wave') || this.waveManager.waveNumber);
+    this.ui.showGameOver({
+      wave: this.waveManager.waveNumber,
+      score: this.score,
+      bestWave
+    });
+  }
+
+  saveBestRecord() {
+    const prevWave = Number(localStorage.getItem('sw_best_wave') || 0);
+    const prevScore = Number(localStorage.getItem('sw_best_score') || 0);
+    if (this.waveManager.waveNumber > prevWave) {
+      localStorage.setItem('sw_best_wave', String(this.waveManager.waveNumber));
+    }
+    if (this.score > prevScore) {
+      localStorage.setItem('sw_best_score', String(this.score));
+    }
+  }
+
+  restartGame() {
+    this.towers.forEach((t) => t.destroy());
+    this.enemies.forEach((e) => e.destroy());
+    this.effects.clear();
+
+    this.towers = [];
+    this.enemies = [];
+    this.padOccupied.clear();
+    this.padMeshes.forEach((p) => {
+      p.userData.ringMat.color.setHex(0x38bdf8);
+      p.userData.ringMat.emissiveIntensity = 0.55;
+    });
+
+    this.waveManager.reset();
+    this.health = GAME_CONFIG.startingHealth;
+    this.gold = GAME_CONFIG.startingGold;
+    this.score = 0;
+    this.gameOver = false;
+    this.victoryShown = false;
+    this.paused = false;
+    this.gameSpeed = 1;
+    this.selectedBuildId = null;
+    this.clearInspection();
+
+    this.ui.setSpeedButton(1);
+    this.ui.setPauseButton(false);
+    this.ui.updateWaveIntel(this.waveManager.getNextWavePreview());
+    this.refreshHUD();
+  }
+
+  toggleSpeed() {
+    this.gameSpeed = this.gameSpeed === 1 ? 2 : 1;
+    this.ui.setSpeedButton(this.gameSpeed);
+  }
+
+  togglePause() {
+    this.paused = !this.paused;
+    this.ui.setPauseButton(this.paused);
+  }
+
+  resetCamera() {
+    this.camera.position.copy(this.defaultCamPos);
+    this.controls.target.copy(this.defaultCamTarget);
+    this.controls.update();
+  }
+
+  toggleMute() {
+    const muted = this.sound.toggleMute();
+    this.ui.setMuteButton(muted);
+  }
+
+  refreshHUD() {
+    this.ui.updateHUD({
+      health: this.health,
+      maxHealth: GAME_CONFIG.startingHealth,
+      gold: this.gold,
+      wave: this.waveManager.waveNumber,
+      endlessMode: this.waveManager.endlessMode,
+      score: this.score,
+      waveActive: this.waveManager.active,
+      selectedBuildId: this.selectedBuildId
+    });
+    if (this.inspectedTower) {
+      this.ui.showInspector(this.inspectedTower, this.gold);
+    }
+  }
+
+  animate() {
+    requestAnimationFrame(() => this.animate());
+
+    const rawDt = Math.min(this.clock.getDelta(), 0.05);
+    this.controls.update();
+
+    const simDt = this.started && !this.paused && !this.gameOver ? rawDt * this.gameSpeed : 0;
+    this.elapsedTime += rawDt;
+
+    // Ambient winter world always animates softly (snow, aurora, smoke)
+    this.world.update(rawDt, this.elapsedTime);
+
+    if (simDt > 0) {
+      // Spawn enemies from active wave
+      this.waveManager.update(simDt, (enemyType, mults) => {
+        const enemy = new Enemy(enemyType, mults, this.scene);
+        this.enemies.push(enemy);
+      });
+
+      // Update enemies
+      for (let i = this.enemies.length - 1; i >= 0; i--) {
+        const enemy = this.enemies[i];
+        const wasDead = enemy.dead;
+        enemy.update(simDt, this.elapsedTime, this.camera, this.enemies);
+
+        if (!wasDead && enemy.dead) {
+          this.onEnemyKilled(enemy);
+          this.enemies.splice(i, 1);
+          continue;
+        }
+        if (enemy.dead) {
+          this.enemies.splice(i, 1);
+          continue;
+        }
+
+        if (enemy.reachedEnd) {
+          this.health = Math.max(0, this.health - enemy.workshopDamage);
+          this.sound.playWorkshopHit();
+          this.spawnWorldPopup(
+            enemy.position,
+            `-${enemy.workshopDamage} 🏠`,
+            '#f87171'
+          );
+          enemy.destroy();
+          this.enemies.splice(i, 1);
+          this.refreshHUD();
+
+          if (this.health <= 0) {
+            this.triggerGameOver();
+            break;
+          }
+        }
+      }
+
+      // Update towers
+      for (const tower of this.towers) {
+        tower.update(simDt, this.elapsedTime, this.enemies, {
+          onTowerFire: (t, target, all) => this.onTowerFire(t, target, all)
+        });
+      }
+
+      // Update projectiles, lightning, particles
+      this.effects.update(simDt);
+
+      // Check wave clear
+      this.checkWaveCompletion();
+    }
+
+    this.renderer.render(this.scene, this.camera);
+  }
+}

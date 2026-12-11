@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santa's Workshop: Siege of Krampus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-PwkE8uIB.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DnOA26_0.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Floating World Labels / Damage Popups Layer -->
+    <div id="floating-layer"></div>
+
+    <!-- Top HUD Bar -->
+    <header id="top-hud" class="hud-panel hidden">
+      <div class="hud-stats">
+        <div class="stat-pill stat-health" title="Workshop Integrity">
+          <span class="stat-icon">🏠</span>
+          <div class="stat-text">
+            <span class="stat-label">WORKSHOP</span>
+            <span id="hud-health" class="stat-value">20 / 20</span>
+          </div>
+        </div>
+        <div class="stat-pill stat-gold" title="Candy Coins">
+          <span class="stat-icon">🍬</span>
+          <div class="stat-text">
+            <span class="stat-label">CANDY GOLD</span>
+            <span id="hud-gold" class="stat-value">240</span>
+          </div>
+        </div>
+        <div class="stat-pill stat-wave" title="Current Wave">
+          <span class="stat-icon">❄️</span>
+          <div class="stat-text">
+            <span class="stat-label" id="hud-wave-label">WAVE</span>
+            <span id="hud-wave" class="stat-value">0 / 10</span>
+          </div>
+        </div>
+        <div class="stat-pill stat-score" title="Score">
+          <span class="stat-icon">⭐</span>
+          <div class="stat-text">
+            <span class="stat-label">SCORE</span>
+            <span id="hud-score" class="stat-value">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-next-wave" class="btn-festive btn-primary">
+          <span class="btn-icon">🔔</span>
+          <span id="btn-wave-text">Start Wave 1</span>
+        </button>
+        <button id="btn-speed" class="btn-festive btn-icon-only" title="Toggle Game Speed (1x / 2x)">1x</button>
+        <button id="btn-pause" class="btn-festive btn-icon-only" title="Pause / Resume (Space)">⏸</button>
+        <button id="btn-camera" class="btn-festive btn-icon-only" title="Reset Camera (R)">🎥</button>
+        <button id="btn-preview-hud" class="btn-festive" title="3D Model Armory (P)">🔍 Armory</button>
+        <button id="btn-mute" class="btn-festive btn-icon-only" title="Toggle Sound (M)">🔊</button>
+      </div>
+    </header>
+
+    <!-- Wave / Boss Announcement Banner -->
+    <div id="banner-toast" class="banner-toast hidden">
+      <div id="banner-title" class="banner-title">WAVE 1</div>
+      <div id="banner-sub" class="banner-sub">Naughty Imps approach!</div>
+    </div>
+
+    <!-- Enemy Preview Pill (next wave intel) -->
+    <div id="wave-intel" class="hud-panel wave-intel hidden">
+      <div class="intel-title">Next Wave Intel</div>
+      <div id="wave-intel-list" class="intel-list"></div>
+    </div>
+
+    <!-- Tower Inspector Panel (Right Side) -->
+    <aside id="inspector-panel" class="hud-panel inspector-panel hidden">
+      <div class="inspector-header">
+        <div>
+          <div id="insp-tier-stars" class="tier-stars">★☆☆</div>
+          <h3 id="insp-name" class="insp-name">Snowball Mortar</h3>
+          <div id="insp-role" class="insp-role">Splash AoE Defense</div>
+        </div>
+        <button id="btn-close-insp" class="btn-close" title="Close">✕</button>
+      </div>
+
+      <div class="insp-stats-grid">
+        <div class="insp-stat">
+          <span class="insp-stat-lbl">Damage</span>
+          <span id="insp-dmg" class="insp-stat-val">28</span>
+        </div>
+        <div class="insp-stat">
+          <span class="insp-stat-lbl">Range</span>
+          <span id="insp-range" class="insp-stat-val">7.5</span>
+        </div>
+        <div class="insp-stat">
+          <span class="insp-stat-lbl">Fire Rate</span>
+          <span id="insp-rate" class="insp-stat-val">0.8/s</span>
+        </div>
+        <div class="insp-stat">
+          <span class="insp-stat-lbl">Special</span>
+          <span id="insp-special" class="insp-stat-val">Frost Splash</span>
+        </div>
+      </div>
+
+      <div class="insp-targeting">
+        <span class="insp-stat-lbl">Target Priority:</span>
+        <div class="target-pills">
+          <button class="target-btn active" data-target="first">First</button>
+          <button class="target-btn" data-target="strong">Strong</button>
+          <button class="target-btn" data-target="close">Closest</button>
+        </div>
+      </div>
+
+      <div id="insp-upgrade-box" class="insp-upgrade-box">
+        <div class="upgrade-preview-title">Next: <span id="insp-next-name">Snow General</span></div>
+        <div id="insp-next-desc" class="upgrade-preview-desc">+Damage, +Splash Radius, Brass Ice Cannon</div>
+        <button id="btn-upgrade" class="btn-festive btn-upgrade">
+          <span>⬆ Upgrade</span>
+          <span id="insp-upgrade-cost" class="cost-badge">🍬 110</span>
+        </button>
+      </div>
+
+      <div id="insp-maxed-box" class="insp-maxed-box hidden">
+        ✨ MAX TIER FESTIVE MASTERPIECE ✨
+      </div>
+
+      <div class="insp-footer">
+        <span class="kills-badge">Eliminations: <strong id="insp-kills">0</strong></span>
+        <button id="btn-sell" class="btn-festive btn-sell">
+          Sell (<span id="insp-sell-val">60</span> 🍬)
+        </button>
+      </div>
+    </aside>
+
+    <!-- Bottom Tower Build Dock -->
+    <nav id="build-dock" class="hud-panel build-dock hidden">
+      <div class="dock-top-row">
+        <div class="dock-hint" id="dock-hint">Pick a defense (1–5) &amp; click a snow pad</div>
+        <button id="btn-toggle-dock" class="btn-dock-min" title="Minimize / Expand Dock">▾</button>
+      </div>
+      <div class="tower-cards" id="tower-cards"></div>
+    </nav>
+
+    <!-- Start Screen Modal -->
+    <div id="start-overlay" class="modal-overlay">
+      <div class="modal-card start-card">
+        <div class="modal-badge">NORTH POLE DEFENSE</div>
+        <h1 class="game-title">Santa's Workshop</h1>
+        <h2 class="game-subtitle">Siege of Krampus</h2>
+        <p class="modal-desc">
+          Krampus and his holiday-hating minions are marching through the Whispering Pines toward Santa's Workshop!
+          Command the Elves' enchanted Christmas decorations, upgrade them into festive super-weapons, and survive the winter siege.
+        </p>
+        <div class="controls-grid">
+          <div class="control-item"><strong>Build:</strong> Pick a tower (1–5) &amp; click a glowing pad</div>
+          <div class="control-item"><strong>Upgrade:</strong> Click any placed tower to evolve its form &amp; stats</div>
+          <div class="control-item"><strong>Camera:</strong> Left-drag rotate · Right-drag pan · Scroll zoom</div>
+          <div class="control-item"><strong>Endless:</strong> Beat Wave 10 to unlock Endless Winter Siege</div>
+        </div>
+        <div id="best-record" class="best-record hidden"></div>
+        <div class="modal-btn-row">
+          <button id="btn-play" class="btn-festive btn-play">🎄 Defend the Workshop</button>
+          <button id="btn-preview-start" class="btn-festive btn-secondary">🔍 Preview 3D Models</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D Model Previewer / Armory Modal -->
+    <div id="preview-overlay" class="modal-overlay hidden">
+      <div class="preview-modal">
+        <div class="preview-header">
+          <div class="preview-header-left">
+            <span class="modal-badge">3D ARMORY STUDIO</span>
+            <div class="preview-cat-group">
+              <button class="btn-festive preview-cat-btn active-toggle" data-cat="towers">🏰 Towers</button>
+              <button class="btn-festive preview-cat-btn" data-cat="enemies">👹 Enemies</button>
+            </div>
+          </div>
+          <button id="btn-close-preview" class="btn-close" title="Close (Esc)">✕</button>
+        </div>
+
+        <div id="preview-entity-tabs" class="preview-entity-tabs"></div>
+
+        <div class="preview-toolbar">
+          <div id="preview-tier-row" class="preview-tier-row">
+            <button class="btn-festive preview-tier-btn active-toggle" data-tier="0">★ Tier 1</button>
+            <button class="btn-festive preview-tier-btn" data-tier="1">★★ Tier 2</button>
+            <button class="btn-festive preview-tier-btn" data-tier="2">★★★ Tier 3</button>
+          </div>
+          <div class="preview-tool-actions">
+            <button id="btn-preview-compare" class="btn-festive">📊 Compare All 3</button>
+            <button id="btn-preview-fire" class="btn-festive btn-primary">⚡ Test Fire</button>
+            <button id="btn-preview-spin" class="btn-festive">🔄 Auto-Spin</button>
+          </div>
+        </div>
+
+        <div id="preview-canvas-wrap" class="preview-canvas-wrap">
+          <div class="preview-drag-hint">Drag to rotate 360° · Scroll to zoom</div>
+        </div>
+
+        <div class="preview-footer">
+          <div class="preview-info-text">
+            <h3 id="preview-info-title">Snowball Mortar</h3>
+            <p id="preview-info-sub">Splash AoE Defense</p>
+          </div>
+          <div id="preview-info-stats" class="preview-info-stats"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory / Endless Choice Modal -->
+    <div id="victory-overlay" class="modal-overlay hidden">
+      <div class="modal-card victory-card">
+        <div class="modal-badge">CHRISTMAS IS SAVED!</div>
+        <h2 class="modal-heading">Krampus Repelled!</h2>
+        <p class="modal-desc">
+          You survived all 10 waves and defended Santa's Workshop! Ready to test your festive fortress against the
+          <strong>Endless Winter Siege</strong>?
+        </p>
+        <div class="summary-stats">
+          <div><span>Score</span><strong id="vic-score">0</strong></div>
+          <div><span>Workshop HP</span><strong id="vic-hp">20</strong></div>
+          <div><span>Towers Built</span><strong id="vic-towers">0</strong></div>
+        </div>
+        <div class="modal-btn-row">
+          <button id="btn-endless" class="btn-festive btn-play">❄️ Continue Endless Mode</button>
+          <button id="btn-restart-vic" class="btn-festive btn-secondary">🔄 Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-overlay" class="modal-overlay hidden">
+      <div class="modal-card gameover-card">
+        <div class="modal-badge badge-danger">THE WORKSHOP HAS FALLEN</div>
+        <h2 class="modal-heading">Krampus Claims the Toys</h2>
+        <p class="modal-desc">
+          The naughty horde breached the workshop doors. Regroup the Elves and fortify the snow path!
+        </p>
+        <div class="summary-stats">
+          <div><span>Wave Reached</span><strong id="go-wave">1</strong></div>
+          <div><span>Final Score</span><strong id="go-score">0</strong></div>
+          <div><span>Best Wave</span><strong id="go-best">1</strong></div>
+        </div>
+        <button id="btn-restart" class="btn-festive btn-play">🎄 Try Again</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
