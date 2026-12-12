@@ -9,23 +9,24 @@
   <link rel="apple-touch-icon" href="head.png" />
   <link rel="stylesheet" href="assets/theme.css" />
   <style>
+    /* ---------- Today in Class ---------- */
     .today-card {
-      /* background: rgba(255, 255, 255, 0.02); */
-      /* Removed to match Quick Actions */
-      /* border: 1px solid rgba(0, 243, 255, 0.15); */
-      /* Removed to match Quick Actions */
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
       position: relative;
+    }
+
+    .today-card.has-video {
+      border: 2px solid rgba(239, 68, 68, 0.4);
+      box-shadow: 0 0 35px rgba(239, 68, 68, 0.15);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(220, 38, 38, 0.06));
     }
 
     .today-tag {
       font-family: var(--font-tech);
       font-size: 0.7rem;
       background: rgba(0, 243, 255, 0.15);
-      /* Darker, transparent cyan */
       border: 1px solid var(--accent-neon);
       color: var(--accent-neon);
-      /* Neon text */
       padding: 2px 8px;
       border-radius: 4px;
       margin-bottom: 0.5rem;
@@ -34,72 +35,111 @@
       font-weight: bold;
     }
 
-    /* Fully clear the section container */
     #today-section {
       padding-top: 1rem;
-      /* Tighter integration */
-    }
-  </style>
-  <style>
-    @keyframes glow-nature {
-      from {
-        box-shadow: 0 0 20px rgba(85, 107, 47, 0.2);
-      }
-
-      to {
-        box-shadow: 0 0 50px rgba(85, 107, 47, 0.4);
-      }
     }
 
-    @keyframes moon-orbit {
-      0% {
-        transform: rotate(0deg) translateX(60px) rotate(0deg);
-      }
-
-      100% {
-        transform: rotate(360deg) translateX(60px) rotate(-360deg);
-      }
+    .today-meta {
+      display: block;
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.35rem;
     }
 
-    .live-card {
-      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    .today-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
-    .live-card:hover {
-      transform: translateY(-8px);
+    .today-video-hero {
+      position: relative;
+      display: block;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(239, 68, 68, 0.5);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+      margin: 1rem 0;
+      background: #000;
+      text-decoration: none;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
 
-    @keyframes pulse-orange {
-      0% {
-        box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7);
-      }
-
-      70% {
-        box-shadow: 0 0 0 15px rgba(249, 115, 22, 0);
-      }
-
-      100% {
-        box-shadow: 0 0 0 0 rgba(249, 115, 22, 0);
-      }
+    .today-video-frame {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      max-height: 440px;
+      overflow: hidden;
     }
 
-    .portal-btn-highlight {
-      background: linear-gradient(135deg, #f97316, #ea580c) !important;
-      color: #fff !important;
-      border: 2px solid #fdba74 !important;
-      font-weight: 900 !important;
-      letter-spacing: 1px;
-      transform: scale(1.05);
-      animation: pulse-orange 2s infinite;
-      text-transform: uppercase;
-      transition: all 0.3s ease !important;
+    .today-video-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease, filter 0.4s ease;
     }
 
-    .portal-btn-highlight:hover {
-      transform: scale(1.1);
-      box-shadow: 0 0 30px rgba(249, 115, 22, 0.8);
+    .today-video-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.1) 45%, rgba(0, 0, 0, 0.85) 100%);
     }
 
+    .video-play-disc {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 70px;
+      height: 70px;
+      margin: -35px 0 0 -35px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 35px rgba(239, 68, 68, 0.85), 0 0 0 8px rgba(239, 68, 68, 0.25);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .today-video-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 16px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      line-height: 1.3;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    .today-video-hero:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 45px rgba(220, 38, 38, 0.35);
+    }
+
+    .today-video-hero:hover .today-video-img {
+      transform: scale(1.04);
+      filter: brightness(1.08);
+    }
+
+    .today-video-hero:hover .video-play-disc {
+      transform: scale(1.15);
+      background: #ef4444;
+    }
+
+    .btn-video {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #fff;
+      font-weight: 700;
+      border: none;
+    }
+
+    /* ---------- Banners (Bell-Ringer, Santa's Workshop) ---------- */
     @keyframes pulse-amber {
       0% {
         box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
@@ -114,338 +154,271 @@
       }
     }
 
-    .bellringer-btn-highlight {
-      background: linear-gradient(135deg, #f59e0b, #d97706) !important;
-      color: #fff !important;
-      border: 2px solid #fde68a !important;
-      font-weight: 900 !important;
-      letter-spacing: 1px;
-      transform: scale(1.05);
-      animation: pulse-amber 2s infinite;
-      text-transform: uppercase;
-      transition: all 0.3s ease !important;
-      text-decoration: none;
-    }
-
-    .bellringer-btn-highlight:hover {
-      transform: scale(1.1);
-      box-shadow: 0 0 35px rgba(245, 158, 11, 0.9);
-      color: #fff !important;
-    }
-
-    .bellringer-hero-banner {
+    .home-banner {
+      --banner: #f59e0b;
+      --banner-glow: rgba(245, 158, 11, 0.3);
+      --banner-tint: rgba(245, 158, 11, 0.2);
+      --banner-tag-text: #fef08a;
       width: 100%;
       max-width: 820px;
-      margin: 0.5rem 0 1.25rem 0;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(245, 158, 11, 0.2));
-      border: 2px solid #f59e0b;
+      margin: 0.5rem auto 0;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), var(--banner-tint));
+      border: 2px solid var(--banner);
       border-radius: 16px;
       padding: 1rem 1.5rem;
-      box-shadow: 0 0 30px rgba(245, 158, 11, 0.3);
+      box-shadow: 0 0 30px var(--banner-glow);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
       text-align: left;
-      backdrop-filter: blur(12px);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
 
-    .bellringer-hero-banner:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 40px rgba(245, 158, 11, 0.5);
+    .home-banner.holiday {
+      --banner: #dc2626;
+      --banner-glow: rgba(220, 38, 38, 0.28);
+      --banner-tint: rgba(220, 38, 38, 0.22);
+      --banner-tag-text: #fecaca;
+      max-width: none;
+    }
+
+    .home-banner-body {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .home-banner-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .home-banner-tag {
+      display: inline-block;
+      background: var(--banner-tint);
+      border: 1px solid var(--banner);
+      color: var(--banner-tag-text);
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+
+    .home-banner h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      font-family: var(--font-tech);
+    }
+
+    .home-banner p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .home-banner .btn {
+      white-space: nowrap;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .btn-bellringer {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: 2px solid #fde68a;
+      animation: pulse-amber 2s infinite;
+    }
+
+    .btn-bellringer:hover {
+      color: #fff;
+      box-shadow: 0 0 35px rgba(245, 158, 11, 0.9);
+    }
+
+    .btn-holiday {
+      background: linear-gradient(135deg, #dc2626, #15803d);
+      border: 2px solid #fde047;
     }
 
     @media (max-width: 640px) {
-      .bellringer-hero-banner {
+      .home-banner {
         flex-direction: column;
         text-align: center;
         padding: 1.25rem 1rem;
       }
+
+      .home-banner-body {
+        flex-direction: column;
+      }
     }
 
+    /* ---------- Catch-up cards (absent + grade booster) ---------- */
+    .catchup-card {
+      --catchup: #14b8a6;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(17, 94, 89, 0.7));
+      border: 1px solid rgba(20, 184, 166, 0.35);
+    }
 
+    .catchup-card.booster {
+      --catchup: #22c55e;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(22, 101, 52, 0.6));
+      border-color: rgba(34, 197, 94, 0.35);
+    }
 
-    /* Sub Support Protocol Modal - Red Alert */
-    .sub-modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.8);
-      backdrop-filter: blur(8px);
-      z-index: 10000;
+    .catchup-card .today-tag {
+      background: var(--catchup);
+      border-color: var(--catchup);
+      color: #000;
+      align-self: flex-start;
+    }
+
+    .catchup-card p {
+      color: #cbd5e1;
+    }
+
+    .catchup-card .btn {
+      margin-top: auto;
+      background: var(--catchup);
+      color: #000;
+      border: none;
+      font-weight: 800;
+    }
+
+    /* ---------- Feature cards (rockets, heavy fall) ---------- */
+    .feature-card {
+      --feature: #f97316;
+      --feature-soft: rgba(249, 115, 22, 0.25);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), var(--feature-soft));
+      border: 2px solid var(--feature);
+      overflow: hidden;
+    }
+
+    .feature-card.sky {
+      --feature: #38bdf8;
+      --feature-soft: rgba(14, 165, 233, 0.25);
+    }
+
+    .feature-kicker {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .sub-modal-overlay.active {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .sub-modal {
-      background: radial-gradient(circle at top right, rgba(220, 38, 38, 0.2), transparent), rgba(15, 23, 42, 0.99);
-      border: 2px solid #dc2626;
-      border-radius: 24px;
-      max-width: 850px;
-      width: 100%;
-      padding: 3rem;
-      position: relative;
-      box-shadow: 0 0 100px rgba(220, 38, 38, 0.25);
-      transform: scale(0.9) translateY(20px);
-      transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .sub-modal-overlay.active .sub-modal {
-      transform: scale(1) translateY(0);
-    }
-
-    .sub-priority-card {
-      background: rgba(220, 38, 38, 0.05);
-      border: 1px solid rgba(220, 38, 38, 0.2);
-      border-radius: 16px;
-      padding: 1.5rem;
-      transition: all 0.3s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .sub-priority-card.alpha {
-      border-color: #dc2626;
-      background: rgba(220, 38, 38, 0.08);
-    }
-
-    .sub-priority-card:hover {
-      border-color: #dc2626;
-      box-shadow: 0 0 20px rgba(220, 38, 38, 0.1);
-    }
-
-    .scanline {
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.1), transparent);
-      animation: scan 3s linear infinite;
-      pointer-events: none;
-    }
-
-    @keyframes scan {
-      100% {
-        left: 100%;
-      }
-    }
-
-    .exit-btn {
-      position: absolute;
-      top: 1.5rem;
-      right: 1.5rem;
-      font-family: var(--font-mono);
+    .feature-badge {
+      background: var(--feature);
+      color: #000;
+      font-family: var(--font-tech);
       font-size: 0.65rem;
-      color: #dc2626;
-      padding: 0.5rem 1rem;
-      border: 1px solid rgba(220, 38, 38, 0.4);
-      border-radius: 6px;
       text-transform: uppercase;
-      letter-spacing: 0.2rem;
-      transition: all 0.3s ease;
-      background: rgba(220, 38, 38, 0.05);
-      font-weight: 800;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      padding: 2px 8px;
+      border-radius: 4px;
     }
 
-    .exit-btn:hover {
+    .feature-kicker small {
+      color: #f8fafc;
+      font-size: 0.75rem;
+      font-weight: 600;
+      opacity: 0.75;
+    }
+
+    .feature-card h3 {
       color: #fff;
-      border-color: #dc2626;
-      background: rgba(220, 38, 38, 0.2);
-      box-shadow: 0 0 15px rgba(220, 38, 38, 0.2);
+      font-size: 1.7rem;
+      font-family: var(--font-tech);
+      line-height: 1.1;
     }
 
-    .no-scroll {
-      overflow: hidden;
+    .feature-card h3 span {
+      color: var(--feature);
     }
 
-    /* Shifting AI Portal Button */
-    .ai-portal-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.8rem 1rem;
+    .feature-card p {
+      color: #cbd5f5;
+      line-height: 1.5;
+    }
+
+    .feature-note {
+      font-size: 0.85rem;
+      line-height: 1.4;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--feature-soft);
+      padding: 6px 10px;
       border-radius: 8px;
+      color: #e2e8f0;
+    }
+
+    .feature-actions {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .feature-actions .btn {
+      font-size: 0.85rem;
+      padding: 0.65rem 1rem;
       font-weight: 800;
-      font-size: 0.9rem;
-      text-decoration: none;
-      transition: all 0.3s ease;
-      animation: ai-shift 10s infinite;
-      border: 2px solid transparent;
-      min-width: 220px;
-      white-space: nowrap;
-      height: 48px;
+    }
+
+    .feature-actions .btn.lead {
+      background: var(--feature);
+      color: #000;
+      border: none;
+    }
+
+    .feature-photo {
+      position: relative;
+      border-radius: 12px;
       overflow: hidden;
-      box-sizing: border-box;
+      border: 1px solid var(--feature);
+      margin-top: auto;
     }
 
-    .ai-portal-btn::before {
-      content: "Our Future with AI 🤖";
-      animation: ai-text-shift 10s infinite;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
+    .feature-photo img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
     }
 
-    @keyframes ai-shift {
-
-      /* Utopian */
-      0%,
-      40% {
-        background: rgba(0, 243, 255, 0.1);
-        color: #00f3ff;
-        border-color: #00f3ff;
-        box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
-        font-family: var(--font-main);
-        transform: skewX(0deg);
-      }
-
-      /* Glitch In */
-      41% {
-        transform: skewX(-20deg) scale(1.1);
-        background: white;
-        color: black;
-      }
-
-      42% {
-        transform: skewX(20deg) scale(0.9);
-        background: black;
-        color: white;
-      }
-
-      /* Dystopian */
-      43%,
-      85% {
-        background: rgba(255, 0, 60, 0.1);
-        color: #ff003c;
-        border-color: #ff003c;
-        box-shadow: 0 0 20px rgba(255, 0, 60, 0.6);
-        font-family: var(--font-mono);
-        transform: skewX(0deg);
-      }
-
-      56% {
-        transform: skewX(-15deg) translate(-5px, 2px);
-        background: #ff003c;
-        color: #fff;
-      }
-
-      57% {
-        transform: skewX(0deg) translate(0, 0);
-        background: rgba(255, 0, 60, 0.1);
-        color: #ff003c;
-      }
-
-      71% {
-        transform: skewX(10deg) translate(5px, -2px);
-        filter: invert(1);
-      }
-
-      72% {
-        transform: skewX(0deg) translate(0, 0);
-        filter: none;
-      }
-
-      /* Glitch Out */
-      86% {
-        transform: skewX(20deg) scale(1.1);
-        background: white;
-        color: black;
-      }
-
-      87% {
-        transform: skewX(-20deg) scale(0.9);
-        background: black;
-        color: white;
-      }
-
-      /* Back to Utopian */
-      88%,
-      100% {
-        background: rgba(0, 243, 255, 0.1);
-        color: #00f3ff;
-        border-color: #00f3ff;
-        box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
-        font-family: var(--font-main);
-        transform: skewX(0deg);
-      }
+    .feature-photo figcaption {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #f1f5f9;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
     }
 
-    @keyframes ai-text-shift {
-
-      0%,
-      60% {
-        content: "Our Future with AI 🤖";
-      }
-
-      61%,
-      65% {
-        content: "H4CK1NG...";
-      }
-
-      66%,
-      70% {
-        content: "SYSTEM_BREACH ☠️";
-      }
-
-      71% {
-        content: "[ F A T A L _ E R R ]";
-      }
-
-      72% {
-        content: "SYSTEM_BREACH ☠️";
-      }
-
-      76% {
-        content: "O B S O L E T E";
-      }
-
-      77% {
-        content: "SYSTEM_BREACH ☠️";
-      }
-
-      81%,
-      94% {
-        content: "R3C0V3R1NG...";
-      }
-
-      95%,
-      100% {
-        content: "Our Future with AI 🤖";
-      }
+    /* ---------- Tool groups ---------- */
+    .tool-group+.tool-group {
+      margin-top: 2.5rem;
     }
 
-    /* Prominent Video Thumbnail for Today's Lesson Card */
-    .today-video-hero {
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    .tool-group h3.group-title {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0 0 1rem;
     }
 
-    .today-video-hero:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 20px 45px rgba(220, 38, 38, 0.35) !important;
-    }
-
-    .today-video-hero:hover .today-video-img {
-      transform: scale(1.04);
-      filter: brightness(1.08);
-    }
-
-    .today-video-hero:hover .video-play-disc {
-      transform: scale(1.15);
-      background: #ef4444 !important;
-      box-shadow: 0 0 45px rgba(239, 68, 68, 1), 0 0 0 12px rgba(239, 68, 68, 0.35) !important;
+    .two-up {
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     }
   </style>
 </head>
@@ -458,460 +431,241 @@
       <div class="container">
         <h1>Let's GO Physics HEROES!</h1>
         <div class="energy-bar" aria-hidden="true"></div>
-        <p class="subtitle">Currently exploring Linear Motion &amp; Kinematics: Position, Velocity, Acceleration, and
-          Graphs.</p>
+        <p class="subtitle">Currently exploring Unit 3: Energy, Work &amp; Conservation.</p>
 
-        <!-- Prominent Bell-Ringer Hero Launcher Banner -->
-        <div class="bellringer-hero-banner">
-          <div style="display: flex; align-items: center; gap: 1rem;">
-            <div style="font-size: 2.2rem; line-height: 1; filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.6));">🔔
-            </div>
+        <div class="home-banner">
+          <div class="home-banner-body">
+            <div class="home-banner-icon" aria-hidden="true">🔔</div>
             <div>
-              <div
-                style="display: inline-block; background: rgba(245, 158, 11, 0.2); border: 1px solid #f59e0b; color: #fef08a; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; padding: 2px 8px; border-radius: 4px; margin-bottom: 4px;">
-                ⚡ Daily Student Check-In
-              </div>
-              <h2
-                style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #ffffff; font-family: var(--font-tech);">
-                STUDENT BELL-RINGER PORTAL
-              </h2>
-              <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: #cbd5e1; font-weight: 500;">
-                Sign in with your Google account to complete today's live warm-up challenge.
-              </p>
+              <div class="home-banner-tag">⚡ Daily Check-In</div>
+              <h2>Student Bell-Ringer</h2>
+              <p>Sign in with your Google account to do today's warm-up.</p>
             </div>
           </div>
-          <a class="btn bellringer-btn-highlight" href="Bell-Ringer/index.html"
-            style="white-space: nowrap; padding: 0.75rem 1.5rem; font-size: 0.95rem;">
-            Start Bell-Ringer 🔔
-          </a>
-        </div>
-
-        <!-- Prominent Thanksgiving Break Grade Booster Banner -->
-        <div class="bellringer-hero-banner" style="border-color: #22c55e; background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(34, 197, 94, 0.18)); box-shadow: 0 0 30px rgba(34, 197, 94, 0.25);">
-          <div style="display: flex; align-items: center; gap: 1rem;">
-            <div style="font-size: 2.2rem; line-height: 1; filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.6));">🚀
-            </div>
-            <div>
-              <div
-                style="display: inline-block; background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #bbf7d0; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; padding: 2px 8px; border-radius: 4px; margin-bottom: 4px;">
-                🎯 Thanksgiving Break Make-Up Planner
-              </div>
-              <h2
-                style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #ffffff; font-family: var(--font-tech);">
-                GRADE BOOSTER &amp; MISSING WORK FINDER
-              </h2>
-              <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: #cbd5e1; font-weight: 500;">
-                Sign in with Google to see which missing or low-score assignments raise your grade fastest.
-              </p>
-            </div>
-          </div>
-          <a class="btn" href="grade-booster.html"
-            style="white-space: nowrap; padding: 0.75rem 1.5rem; font-size: 0.95rem; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 2px solid #86efac; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">
-            Boost My Grade 🚀
-          </a>
-        </div>
-
-        <!-- Santa's Workshop: Winter holiday game banner -->
-        <div class="bellringer-hero-banner" style="border-color: #dc2626; background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(220, 38, 38, 0.22), rgba(22, 163, 74, 0.18)); box-shadow: 0 0 30px rgba(220, 38, 38, 0.28);">
-          <div style="display: flex; align-items: center; gap: 1rem;">
-            <div style="font-size: 2.4rem; line-height: 1; filter: drop-shadow(0 0 10px rgba(248, 113, 113, 0.6));">🎄</div>
-            <div>
-              <div
-                style="display: inline-block; background: rgba(220, 38, 38, 0.35); border: 1px solid #f87171; color: #fecaca; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; padding: 2px 8px; border-radius: 4px; margin-bottom: 4px;">
-                ❄️ New Winter Holiday 3D Game
-              </div>
-              <h2
-                style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #ffffff; font-family: var(--font-tech);">
-                SANTA'S WORKSHOP: SIEGE OF KRAMPUS
-              </h2>
-              <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: #cbd5e1; font-weight: 500;">
-                Build &amp; upgrade festive 3D defense towers to protect Santa's Workshop from waves of Krampus and Naughty Imps!
-              </p>
-            </div>
-          </div>
-          <a class="btn" href="Santas_Workshop/dist/index.html"
-            style="white-space: nowrap; padding: 0.75rem 1.5rem; font-size: 0.95rem; background: linear-gradient(135deg, #dc2626, #15803d); color: #ffffff; border: 2px solid #fde047; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">
-            Play Now 🎄
-          </a>
-        </div>
-
-        <div class="cta-row">
-          <a class="btn btn-entropy bellringer-btn-highlight" href="Bell-Ringer/index.html">Bell-Ringer 🔔</a>
-          <a class="btn btn-entropy" href="Santas_Workshop/dist/index.html"
-            style="border-color:#ef4444; color:#ffffff; font-weight: 800; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">Santa's Workshop 🎄</a>
-          <a class="btn btn-entropy" href="grade-booster.html"
-            style="border-color:#4ade80; color:#4ade80; font-weight: 800;">Grade Booster 🚀</a>
-          <a class="btn btn-entropy" href="cast-data-practice/index.html"
-            style="border-color:#38bdf8; color:#38bdf8;">CAST Data Practice 📈</a>
-          <a class="btn btn-entropy" href="DIY_Photogate/index.html">Photogate Lab ⏱️</a>
-          <a class="btn btn-entropy" href="Data_Analysis/index.html">CAST Data Studio 📊</a>
-          <a class="btn btn-entropy" href="ngss-explorer/index.html">NGSS Standards 📚</a>
-          <a class="btn btn-entropy" href="lessons.html">Today's Lesson</a>
-          <a class="btn btn-entropy" href="unit2-dashboard.html">Unit 2 Dashboard</a>
-          <a class="btn btn-entropy mystic" href="Rotation_Oracle/index.html">Rotation Oracle</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live Stream Gallery (Side-by-Side) -->
-    <section class="container" style="margin-top: -2rem; margin-bottom: 2rem;">
-      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
-
-        <!-- Rocket Launches & SoCal Skywatch Card -->
-        <div class="card live-card"
-          style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(249, 115, 22, 0.25)); border: 2px solid #f97316; box-shadow: 0 0 30px rgba(249, 115, 22, 0.2); overflow: hidden; position: relative; height: 100%; display: flex; flex-direction: column;">
-          <div style="padding: 1.5rem; flex: 1;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem;">
-              <div
-                style="background: #f97316; color: #fff; font-family: var(--font-tech); font-size: 0.6rem; text-transform: uppercase; font-weight: 900; letter-spacing: 0.1em; padding: 2px 8px; border-radius: 4px;">
-                🚀 Space Flight</div>
-              <div style="color: #f8fafc; font-size: 0.7rem; font-weight: 600; opacity: 0.7;">SoCal Skywatch • 2026-27
-              </div>
-            </div>
-            <h2
-              style="margin: 0 0 0.75rem 0; color: #fff; font-size: 1.8rem; font-family: var(--font-tech); line-height: 1.1; letter-spacing: -0.5px;">
-              ROCKET LAUNCHES: <span style="color: #f97316;">VANDENBERG &amp; SPACE</span></h2>
-            <p style="margin: 0 0 1rem 0; color: #cbd5f5; font-size: 0.92rem; line-height: 1.5; font-weight: 400;">
-              Track upcoming missions from <strong>Vandenberg Space Force Base (CA)</strong>, <strong>SpaceX
-                Starship</strong>, and <strong>NASA Artemis</strong>. Dusk and dawn launches from California create
-              breathtaking illuminated twilight plumes easily visible from <strong>Orange, CA</strong>!
-            </p>
-
-            <!-- Launch Focus Pills -->
-            <div style="display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.25rem; font-size: 0.8rem;">
-              <div
-                style="display: flex; align-items: center; gap: 0.5rem; color: #fed7aa; background: rgba(249, 115, 22, 0.12); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(249, 115, 22, 0.25);">
-                <span>📍</span> <strong>Vandenberg (CA):</strong> Look West / NW 2–5 min after liftoff!
-              </div>
-              <div
-                style="display: flex; align-items: center; gap: 0.5rem; color: #cbd5f5; background: rgba(255, 255, 255, 0.05); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.08);">
-                <span>🚀</span> <strong>Starship &amp; NASA:</strong> Next-gen heavy-lift &amp; Lunar exploration
-              </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div style="display: flex; gap: 0.6rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
-              <a href="https://nextspaceflight.com/launches/" target="_blank" rel="noopener noreferrer"
-                class="btn primary"
-                style="background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; font-size: 0.85rem; padding: 0.65rem 1.15rem; text-transform: uppercase; font-weight: 800; border: none; box-shadow: 0 10px 20px rgba(249, 115, 22, 0.25); border-radius: 8px; text-decoration: none;">
-                Launch Schedule 📅
-              </a>
-              <a href="https://spaceflightnow.com/launch-schedule/" target="_blank" rel="noopener noreferrer"
-                class="btn"
-                style="background: rgba(255, 255, 255, 0.08); hover:background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 0.85rem; padding: 0.65rem 1rem; text-transform: uppercase; font-weight: 800; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; text-decoration: none;">
-                Spaceflight Now 📡
-              </a>
-              <a href="https://www.youtube.com/@NASA" target="_blank" rel="noopener noreferrer" class="btn"
-                style="background: rgba(59, 130, 246, 0.15); color: #93c5fd; font-size: 0.85rem; padding: 0.65rem 1rem; text-transform: uppercase; font-weight: 800; border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; text-decoration: none;">
-                NASA TV 🛰️
-              </a>
-            </div>
-
-            <!-- Image with Overlay Badge -->
-            <div style="position: relative; border-radius: 12px; overflow: hidden; border: 1px solid #f97316;">
-              <img src="assets/images/vandenberg_rocket_launch.jpg"
-                alt="Vandenberg California twilight rocket launch plume over the horizon"
-                style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center; display: block;">
-              <div
-                style="position: absolute; bottom: 8px; left: 8px; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px); color: #fdba74; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(249, 115, 22, 0.4);">
-                🔭 Look West / NW from Orange, CA
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Misconception Buster Card (Free Fall & Vacuum Drop) -->
-        <div class="card live-card"
-          style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(14, 165, 233, 0.25)); border: 2px solid #38bdf8; box-shadow: 0 0 30px rgba(56, 189, 248, 0.2); overflow: hidden; position: relative; height: 100%; display: flex; flex-direction: column;">
-          <div style="padding: 1.5rem; flex: 1;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem;">
-              <div
-                style="background: #0284c7; color: #fff; font-family: var(--font-tech); font-size: 0.6rem; text-transform: uppercase; font-weight: 900; letter-spacing: 0.1em; padding: 2px 8px; border-radius: 4px;">
-                🔬 MISCONCEPTION BUSTER</div>
-              <div style="color: #f8fafc; font-size: 0.7rem; font-weight: 600; opacity: 0.7;">Gravity &amp; Free Fall
-              </div>
-            </div>
-            <h2
-              style="margin: 0 0 0.75rem 0; color: #fff; font-size: 1.8rem; font-family: var(--font-tech); line-height: 1.1; letter-spacing: -0.5px;">
-              THE <span style="color: #38bdf8;">HEAVY FALL</span> MYTH</h2>
-            <p style="margin: 0 0 0.85rem 0; color: #cbd5f5; font-size: 0.9rem; line-height: 1.5; font-weight: 400;">
-              Do heavy objects fall faster? <strong>No!</strong> While gravity pulls on a heavy object with greater
-              force, its greater mass also gives it proportionally more inertia resisting motion (<strong>a</strong> =
-              <strong>F</strong> / m). The extra force and extra mass cancel out completely!
-            </p>
-            <div
-              style="margin: 0 0 1rem 0; color: #7dd3fc; font-size: 0.82rem; line-height: 1.4; background: rgba(2, 132, 199, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); padding: 6px 10px; border-radius: 8px;">
-              💡 <strong>Physics Fact:</strong> Heavy &amp; light items experience the <em>exact same acceleration</em>
-              (<strong>g</strong> = 10 m/s² on Earth). Air resistance is the only thing fooling your eyes!
-            </div>
-
-            <!-- Action Buttons -->
-            <div style="display: flex; gap: 0.6rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
-              <a href="free-fall-virtual-lab/index.html" class="btn primary"
-                style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; font-size: 0.85rem; padding: 0.65rem 1.15rem; text-transform: uppercase; font-weight: 800; border: none; box-shadow: 0 10px 20px rgba(2, 132, 199, 0.25); border-radius: 8px; text-decoration: none;">
-                DROP IN A VACUUM 🪶
-              </a>
-              <a href="https://www.youtube.com/watch?v=KDp1tiUsZw8" target="_blank" rel="noopener noreferrer"
-                class="btn"
-                style="background: rgba(255, 255, 255, 0.08); hover:background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 0.85rem; padding: 0.65rem 1rem; text-transform: uppercase; font-weight: 800; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; text-decoration: none;">
-                Apollo 15 Moon Drop 🌙
-              </a>
-            </div>
-
-            <!-- Image with Overlay Badge -->
-            <div style="position: relative; border-radius: 12px; overflow: hidden; border: 1px solid #38bdf8;">
-              <img src="assets/images/apollo15_feather_hammer_drop.png"
-                alt="Apollo 15 astronaut dropping hammer and feather simultaneously in the lunar vacuum"
-                style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center; display: block;">
-              <div
-                style="position: absolute; bottom: 8px; left: 8px; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(6px); color: #7dd3fc; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.4);">
-                🌙 Apollo 15: Hammer &amp; Feather Fall at Same Rate
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-
-
-    <!-- Missing Work Tool Banner -->
-    <section class="container" style="margin-bottom: 2rem;">
-      <div class="card"
-        style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(17, 94, 89, 0.8)); border: 1px solid rgba(20, 184, 166, 0.3); box-shadow: 0 0 30px rgba(20, 184, 166, 0.15);">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
-          <div style="flex: 1; min-width: 250px;">
-            <div
-              style="display: inline-block; margin-bottom: 0.5rem; padding: 2px 8px; border-radius: 4px; background: rgba(20, 184, 166, 0.1); border: 1px solid rgba(20, 184, 166, 0.2); color: #2dd4bf; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em;">
-              Catch Up Module</div>
-            <h3
-              style="margin: 0 0 0.5rem 0; font-size: 1.5rem; background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-              Were You Absent?</h3>
-            <p style="margin: 0; color: #cbd5e1; font-size: 1.05rem;">Select the dates you were not in class to generate
-              a custom list of the activities and assignments you missed.
-            </p>
-          </div>
-          <a href="missing-work.html" class="btn"
-            style="background: linear-gradient(to right, #14b8a6, #2563eb); border: none; color: white; font-weight: bold; font-size: 1.1rem; padding: 1rem 2rem; white-space: nowrap; box-shadow: 0 4px 15px rgba(20, 184, 166, 0.3);">
-            Generate Missing Work ↗
-          </a>
+          <a class="btn btn-bellringer" href="Bell-Ringer/index.html">Start Bell-Ringer 🔔</a>
         </div>
       </div>
     </section>
 
     <section class="container section" id="today-section" aria-labelledby="today-title">
       <h2 id="today-title">Today in Class</h2>
-      <div id="today-widget-container" class="grid" style="grid-template-columns: 1fr; gap: 2rem;">
-        <!-- Dynamically filled -->
+      <div id="today-widget-container">
+        <!-- Filled from assets/lessons-data.js -->
       </div>
     </section>
 
-    <section class="container section angle-bottom" id="events-section" aria-labelledby="whats-happening">
-      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <section class="container section" aria-labelledby="catchup-title">
+      <h2 id="catchup-title">Catch Up</h2>
+      <div class="two-up">
+        <article class="card catchup-card">
+          <div class="today-tag">Were You Absent?</div>
+          <h3>📅 Missing Work Finder</h3>
+          <p>Pick the days you missed. You get a list of the activities and assignments from those days.</p>
+          <a class="btn" href="missing-work.html">Find What I Missed ↗</a>
+        </article>
+        <article class="card catchup-card booster">
+          <div class="today-tag">Make-Up Planner</div>
+          <h3>🚀 Grade Booster</h3>
+          <p>Sign in with Google to see which missing or low-score assignments raise your grade the most.</p>
+          <a class="btn" href="grade-booster.html">Boost My Grade 🚀</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="container section angle-bottom" id="events-section" aria-label="Upcoming and recent lessons">
+      <div class="two-up">
         <div>
-          <h2 id="whats-happening">Upcoming Events</h2>
+          <h2 id="whats-happening">Upcoming</h2>
           <ul class="announcements" id="upcoming-list">
-            <!-- Dynamically filled -->
+            <!-- Filled from assets/lessons-data.js -->
           </ul>
         </div>
         <div>
           <h2 id="recent-lessons-title">Recent Lessons</h2>
           <ul class="announcements" id="recent-list">
-            <!-- Dynamically filled -->
+            <!-- Filled from assets/lessons-data.js -->
           </ul>
         </div>
       </div>
     </section>
 
-    <section class="container section" aria-labelledby="quick-action">
-      <h2 id="quick-action">Quick Action</h2>
-      <div class="grid">
-        <article class="card"
-          style="border: 2px solid #38bdf8; box-shadow: 0 0 20px rgba(56, 189, 248, 0.2); background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(56, 189, 248, 0.15));">
-          <div class="today-tag" style="background: #38bdf8; color: #000;">Parent Info</div>
-          <h3>🛡️ AI & Student Privacy</h3>
-          <p>Key information for Back-to-School Night: how student privacy, data protection, and guardrails work.</p>
-          <a class="btn primary" href="ai-privacy-faq.html"
-            style="margin-top: 15px; width: 100%; background: linear-gradient(135deg, #0284c7, #0369a1); border: none;">View
-            Privacy Safeguards ↗</a>
-        </article>
-        <article class="card"
-          style="border: 2px solid #22c55e; box-shadow: 0 0 20px rgba(34, 197, 94, 0.25); background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(34, 197, 94, 0.15));">
-          <div class="today-tag" style="background: #22c55e; color: #000;">Thanksgiving Break</div>
-          <h3>🚀 Grade Booster</h3>
-          <p>Pull your Google Classroom grades to find missing work, simulate your grade boost, and launch make-up apps.</p>
-          <a class="btn" href="grade-booster.html"
-            style="margin-top: 15px; width: 100%; justify-content: center; display: inline-flex; background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border: none; font-weight: 800;">Open Grade Booster 🚀</a>
-        </article>
-        <article class="card"
-          style="border: 2px solid #f59e0b; box-shadow: 0 0 20px rgba(245, 158, 11, 0.25); background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(245, 158, 11, 0.15));">
-          <div class="today-tag" style="background: #f59e0b; color: #000;">Daily Warm-Up</div>
-          <h3>🔔 Student Bell-Ringer</h3>
-          <p>Sign in with your Google account for live daily physics warm-up questions and instant feedback.</p>
-          <a class="btn bellringer-btn-highlight" href="Bell-Ringer/index.html"
-            style="margin-top: 15px; width: 100%; justify-content: center; display: inline-flex;">Open Bell-Ringer
-            🔔</a>
-        </article>
-        <article class="card"
-          style="border: 2px solid var(--accent-neon); box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);">
-          <div class="today-tag" style="background: var(--accent-neon); color: #000;">Lab Tool</div>
-          <h3>⏱️ Photogate Telemetry Lab</h3>
-          <p>Microsecond-precision dual laser photogate web dashboard & serial telemetry with ESP32-C3.</p>
-          <a class="btn primary" href="DIY_Photogate/index.html" style="margin-top: 15px; width: 100%;">Launch Photogate
-            ↗</a>
-        </article>
-        <article class="card"
-          style="border: 2px solid var(--accent-neon); box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);">
-          <div class="today-tag" style="background: var(--accent-neon); color: #000;">New Tool</div>
-          <h3>📚 NGSS Standards Explorer</h3>
-          <p>Interactive 9-12 Science Performance Expectations, SEPs, DCIs, and CCCs reference guide.</p>
-          <a class="btn primary" href="ngss-explorer/index.html" style="margin-top: 15px; width: 100%;">Explore
-            Standards ↗</a>
+    <section class="container section" aria-labelledby="featured-title">
+      <h2 id="featured-title">Featured</h2>
+
+      <div class="home-banner holiday">
+        <div class="home-banner-body">
+          <div class="home-banner-icon" aria-hidden="true">🎄</div>
+          <div>
+            <div class="home-banner-tag">❄️ New Winter Holiday 3D Game</div>
+            <h2>Santa's Workshop: Siege of Krampus</h2>
+            <p>Build and upgrade 3D defense towers to protect Santa's Workshop from waves of Krampus and Naughty Imps!</p>
+          </div>
+        </div>
+        <a class="btn btn-holiday" href="Santas_Workshop/dist/index.html">Play Now 🎄</a>
+      </div>
+
+      <div class="two-up" style="margin-top: 1.5rem;">
+        <article class="card feature-card">
+          <div class="feature-kicker">
+            <span class="feature-badge">🚀 Space Flight</span>
+            <small>SoCal Skywatch</small>
+          </div>
+          <h3>Rocket Launches: <span>Vandenberg &amp; Beyond</span></h3>
+          <p>Track upcoming missions from <strong>Vandenberg Space Force Base (CA)</strong>, <strong>SpaceX
+              Starship</strong>, and <strong>NASA Artemis</strong>. Launches at dusk and dawn light up the sky with
+            glowing plumes you can see from <strong>Orange, CA</strong>!</p>
+          <div class="feature-note">📍 <strong>Vandenberg launches:</strong> look West / Northwest 2–5 minutes after
+            liftoff.</div>
+          <div class="feature-actions">
+            <a class="btn lead" href="https://nextspaceflight.com/launches/" target="_blank"
+              rel="noopener noreferrer">Launch Schedule 📅</a>
+            <a class="btn" href="https://spaceflightnow.com/launch-schedule/" target="_blank"
+              rel="noopener noreferrer">Spaceflight Now 📡</a>
+            <a class="btn" href="https://www.youtube.com/@NASA" target="_blank" rel="noopener noreferrer">NASA TV 🛰️</a>
+          </div>
+          <figure class="feature-photo" style="margin-bottom: 0;">
+            <img src="assets/images/vandenberg_rocket_launch.jpg"
+              alt="Vandenberg California twilight rocket launch plume over the horizon" loading="lazy">
+            <figcaption>🔭 Look West / NW from Orange, CA</figcaption>
+          </figure>
         </article>
 
-        <article class="card">
-          <h3>Lesson Archive</h3>
-          <p>Missed a day? Catch up on Semester 2 materials here.</p>
-          <a class="btn primary" href="lessons.html">Open Archive</a>
+        <article class="card feature-card sky">
+          <div class="feature-kicker">
+            <span class="feature-badge">🔬 Misconception Buster</span>
+            <small>Gravity &amp; Free Fall</small>
+          </div>
+          <h3>The <span>Heavy Fall</span> Myth</h3>
+          <p>Do heavy objects fall faster? <strong>No!</strong> Gravity pulls harder on a heavy object, but its bigger
+            mass also resists speeding up more (<strong>a</strong> = <strong>F</strong> / m). The extra force and
+            the extra mass cancel out!</p>
+          <div class="feature-note">💡 <strong>Physics Fact:</strong> Heavy and light objects have the <em>same
+              acceleration</em> (<strong>g</strong> = 10 m/s² on Earth). Air resistance is what fools your eyes!</div>
+          <div class="feature-actions">
+            <a class="btn lead" href="free-fall-virtual-lab/index.html">Drop in a Vacuum 🪶</a>
+            <a class="btn" href="https://www.youtube.com/watch?v=KDp1tiUsZw8" target="_blank"
+              rel="noopener noreferrer">Apollo 15 Moon Drop 🌙</a>
+          </div>
+          <figure class="feature-photo" style="margin-bottom: 0;">
+            <img src="assets/images/apollo15_feather_hammer_drop.png"
+              alt="Apollo 15 astronaut dropping hammer and feather simultaneously in the lunar vacuum" loading="lazy">
+            <figcaption>🌙 Apollo 15: Hammer &amp; Feather Fall at Same Rate</figcaption>
+          </figure>
         </article>
-        <article class="card">
-          <h3>⚡ Circuit Game</h3>
-          <p>Test your knowledge in our electrifying quiz.</p>
-          <a class="btn" href="circuit-game.html">Play Now</a>
-        </article>
-        <article class="card">
-          <h3>🚀 Speed Calculator</h3>
-          <p>Drag and drop values to solve velocity, distance, and time puzzles.</p>
-          <a class="btn" href="physics_speed_calculator/dist/index.html">Launch App</a>
-        </article>
-        <article class="card">
-          <h3>Extra Resources</h3>
-          <p>News, videos, and classroom-ready links.</p>
-          <a class="btn" href="resources.html">Explore</a>
-        </article>
+      </div>
+    </section>
 
-        <article class="card">
-          <h3>🎵 Sound Wave Studio</h3>
-          <p>Capture tuning fork sound waves with Chromebook mics, measure with calipers, and export data tables to
-            Desmos.</p>
-          <a class="btn" href="https://physicshero.net/sound-wave-lab/">Launch Studio</a>
-        </article>
+    <section class="container section" aria-labelledby="tools-title">
+      <h2 id="tools-title">Labs, Practice &amp; Class Info</h2>
 
-        <article class="card">
-          <h3>🔊 Wave Beats</h3>
-          <p>Explore interference patterns and binaural beat frequencies in real-time.</p>
-          <a class="btn" href="Unit_6_Waves_Radiation/Wave_Beat_Generator/Wave_Beat_Generator.html">Launch App</a>
-        </article>
-        <article class="card">
-          <h3>🔥 First Law Explorer</h3>
-          <p>Interact with a thermodynamic piston to see how work and heat change internal energy.</p>
-          <a class="btn" href="First_Law_Sim/index.html">Open Simulation</a>
-        </article>
+      <div class="tool-group">
+        <h3 class="group-title">Labs &amp; Simulations</h3>
+        <div class="grid">
+          <article class="card">
+            <h3>⏱️ Photogate Lab</h3>
+            <p>Time objects to the microsecond with the class laser photogates.</p>
+            <a class="btn primary" href="DIY_Photogate/index.html">Launch Photogate ↗</a>
+          </article>
+          <article class="card">
+            <h3>🎵 Sound Wave Studio</h3>
+            <p>Capture tuning fork sound waves with Chromebook mics, measure with calipers, and export data tables to
+              Desmos.</p>
+            <a class="btn" href="https://physicshero.net/sound-wave-lab/">Launch Studio</a>
+          </article>
+          <article class="card">
+            <h3>🔊 Wave Beats</h3>
+            <p>Explore interference patterns and beat frequencies in real time.</p>
+            <a class="btn" href="Unit_6_Waves_Radiation/Wave_Beat_Generator/Wave_Beat_Generator.html">Launch App</a>
+          </article>
+          <article class="card">
+            <h3>🔥 First Law Explorer</h3>
+            <p>Push and heat a piston to see how work and heat change internal energy.</p>
+            <a class="btn" href="First_Law_Sim/index.html">Open Simulation</a>
+          </article>
+          <article class="card">
+            <h3>🚀 Speed Calculator</h3>
+            <p>Drag and drop values to solve velocity, distance, and time puzzles.</p>
+            <a class="btn" href="physics_speed_calculator/dist/index.html">Launch App</a>
+          </article>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <h3 class="group-title">Practice &amp; Games</h3>
+        <div class="grid">
+          <article class="card">
+            <h3>📈 CAST Data Practice</h3>
+            <p>Practice reading graphs, spotting trends, and writing Claim-Evidence-Reasoning answers.</p>
+            <a class="btn" href="cast-data-practice/index.html">Start Practice</a>
+          </article>
+          <article class="card">
+            <h3>📊 CAST Data Studio</h3>
+            <p>Build your own graphs, add trendlines, and find the relationship in a data set.</p>
+            <a class="btn" href="Data_Analysis/index.html">Open Studio</a>
+          </article>
+          <article class="card">
+            <h3>⚡ Circuit Game</h3>
+            <p>Test your knowledge in our electrifying quiz.</p>
+            <a class="btn" href="circuit-game.html">Play Now</a>
+          </article>
+          <article class="card">
+            <h3>🎲 Rotation Oracle</h3>
+            <p>Let the Oracle pick who goes first in your group.</p>
+            <a class="btn" href="Rotation_Oracle/index.html">Ask the Oracle</a>
+          </article>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <h3 class="group-title">Class Info</h3>
+        <div class="grid">
+          <article class="card">
+            <h3>🗂️ Lesson Archive</h3>
+            <p>Missed a day? Every lesson from this year is here.</p>
+            <a class="btn primary" href="lessons.html">Open Archive</a>
+          </article>
+          <article class="card">
+            <h3>🔗 Extra Resources</h3>
+            <p>News, videos, and classroom-ready links.</p>
+            <a class="btn" href="resources.html">Explore</a>
+          </article>
+          <article class="card">
+            <h3>🛡️ AI &amp; Student Privacy</h3>
+            <p>For families: how student privacy, data protection, and AI guardrails work in this class.</p>
+            <a class="btn" href="ai-privacy-faq.html">View Privacy Safeguards ↗</a>
+          </article>
+          <article class="card">
+            <h3>📚 NGSS Standards Explorer</h3>
+            <p>Interactive guide to the 9–12 science Performance Expectations, SEPs, DCIs, and CCCs.</p>
+            <a class="btn" href="ngss-explorer/index.html">Explore Standards ↗</a>
+          </article>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- Sub Support Protocol Modal -->
-  <div id="sub-protocol-modal" class="sub-modal-overlay">
-    <div class="sub-modal">
-      <button onclick="closeSubModal()" class="exit-btn">[ EXIT_PROTOCOL ]</button>
-
-      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
-        <div
-          style="width: 60px; height: 60px; background: rgba(220, 38, 38, 0.2); border: 1px solid #dc2626; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2rem; box-shadow: 0 0 20px rgba(220, 38, 38, 0.3); animation: pulse 2s infinite;">
-          🚨</div>
-        <div>
-          <h2
-            style="margin: 0; color: #ef4444; font-size: 2.2rem; font-family: var(--font-tech); letter-spacing: -1px; line-height: 1; text-shadow: 0 0 20px rgba(239, 68, 68, 0.3);">
-            SUBSTITUTE TEACHER ALERT</h2>
-          <p
-            style="margin: 4px 0 0 0; color: #f87171; font-family: var(--font-tech); font-size: 0.75rem; text-transform: uppercase; font-weight: 900; letter-spacing: 0.3em; opacity: 1;">
-            May 5–6, 2026 // Classroom Mission Override</p>
-        </div>
-      </div>
-
-      <div style="grid-template-columns: 1fr; gap: 1.5rem; margin-bottom: 2.5rem; display: grid;">
-        <div
-          style="background: rgba(255,255,255,0.02); padding: 2rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);">
-          <h3 style="color: #fff; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;"><span
-              style="color: #dc2626;">🌊</span> Expected Behavior Protocol</h3>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
-            <div
-              style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 12px; border-left: 3px solid #dc2626;">
-              <p
-                style="color: #fff; font-weight: 800; font-size: 0.8rem; margin-bottom: 4px; text-transform: uppercase;">
-                Low Amplitude</p>
-              <p style="color: #94a3b8; font-size: 0.85rem; line-height: 1.3;">Maintain an appropriate volume; keep the
-                classroom energy steady.</p>
-            </div>
-            <div
-              style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 12px; border-left: 3px solid #dc2626;">
-              <p
-                style="color: #fff; font-weight: 800; font-size: 0.8rem; margin-bottom: 4px; text-transform: uppercase;">
-                Zero Interference</p>
-              <p style="color: #94a3b8; font-size: 0.85rem; line-height: 1.3;">Do not destructively interfere with the
-                learning flow or substitute instructions.</p>
-            </div>
-            <div
-              style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 12px; border-left: 3px solid #dc2626;">
-              <p
-                style="color: #fff; font-weight: 800; font-size: 0.8rem; margin-bottom: 4px; text-transform: uppercase;">
-                Stealth Mode</p>
-              <p style="color: #94a3b8; font-size: 0.85rem; line-height: 1.3;">Stay off the radar by remaining focused
-                on your specific mission parameters.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div
-        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-        <div class="sub-priority-card alpha">
-          <div class="scanline"></div>
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-            <span
-              style="background: #dc2626; color: #fff; font-weight: 900; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.1em;">PRIORITY_ALPHA</span>
-            <span style="color: #dc2626; font-size: 1.2rem;">💡</span>
-          </div>
-          <h4 style="color: #fff; font-size: 1.2rem; margin-bottom: 0.5rem;">Virtual Lab: Lighting a Bulb</h4>
-          <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem;">Can you light the bulb using only a wire
-            and a battery? <strong>CRITICAL THINKING CHALLENGE.</strong> Master the loop and understand energy flow.</p>
-          <a href="Unit_7_Electricity_and_Magnetism/Lighting_Light_Bulbs/Lighting_Light_Bulbs.html" class="btn"
-            style="width: 100%; text-align: center; border-color: #dc2626; color: #dc2626; font-weight: 800; background: rgba(220, 38, 38, 0.1);">EXECUTE
-            MISSION ↗</a>
-        </div>
-        <div class="sub-priority-card alpha">
-          <div class="scanline"></div>
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-            <span
-              style="background: #f59e0b; color: #000; font-weight: 900; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.1em;">PRIORITY_BRAVO</span>
-            <span style="color: #f59e0b; font-size: 1.2rem;">🌙</span>
-          </div>
-          <h4 style="color: #fff; font-size: 1.2rem; margin-bottom: 0.5rem;">Artemis Moon Base Blueprint</h4>
-          <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem;">Design and draw your own lunar outpost.
-            Include all 4 Must-Haves. <strong>CREATIVITY COUNTS.</strong> Watch the briefing video and grab some paper!
-          </p>
-          <a href="2-Liter_Bottle_Rockets/Artemis_Mission_Terminal/Moonbase_Blueprint.html" class="btn"
-            style="width: 100%; text-align: center; border-color: #f59e0b; color: #f59e0b; font-weight: 800; background: rgba(245, 158, 11, 0.1);">LAUNCH
-            BLUEPRINT ↗</a>
-        </div>
-      </div>
-
-      <div style="text-align: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
-        <div
-          style="display: inline-flex; align-items: center; gap: 10px; color: #f1f5f9; font-weight: 700; font-style: italic;">
-          <img src="OrangeHS_PantherMark.png" style="height: 30px; opacity: 0.8; filter: grayscale(1) brightness(2);"
-            alt="OHS Logo">
-          "Be a Prideful Panther. Maintain high frequency standards."
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div data-include="footer"></div>
   <script>
-    // 1. Define the initialization function
+    function escapeAttr(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    // Works out a lesson's video link, if it has one. Returns null when there is no video.
+    function lessonVideo(lesson) {
+      const v = lesson.video || {};
+      const ytEmbed = lesson.embed && lesson.embed.match(/youtube\.com\/embed\/([\w-]+)/);
+      const id = v.videoId || (ytEmbed && ytEmbed[1]);
+      const url = v.url || (id ? `https://www.youtube.com/watch?v=${id}` : null);
+      if (!url) return null;
+      const ytThumb = id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : '';
+      return {
+        url,
+        title: v.title || 'Lesson Video',
+        thumb: v.thumbnail || lesson.videoThumbnail || ytThumb,
+        fallback: v.fallbackThumbnail || ytThumb
+      };
+    }
+
     function renderLessons() {
       const todayContainer = document.getElementById('today-widget-container');
       const upcomingList = document.getElementById('upcoming-list');
@@ -919,18 +673,15 @@
 
       if (!todayContainer || !upcomingList || !recentList) return;
       if (typeof lessonsData === 'undefined' || !lessonsData.length) {
-        todayContainer.innerHTML = `<p>No lessons posted yet for Semester 2.</p>`;
-        upcomingList.innerHTML = `<li>No upcoming events.</li>`;
+        todayContainer.innerHTML = `<p>No lessons posted yet.</p>`;
+        upcomingList.innerHTML = `<li>Nothing scheduled yet.</li>`;
         recentList.innerHTML = `<li>No recent lessons.</li>`;
         return;
       }
 
       // Use local date for "today" comparison
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      const todayStr = `${y}-${m}-${d}`;
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
       // Find today's lesson, or default to Day 1 of Semester 1 if before the school year starts
       const sortedLessons = [...lessonsData].sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -941,164 +692,69 @@
         todayLesson = firstDayOfSchool;
       }
 
-      let upcomingLessons = sortedLessons.filter(l => l.date > todayStr).reverse();
-      let pastLessons = sortedLessons.filter(l => l.date < (todayLesson ? todayLesson.date : todayStr));
+      const upcomingLessons = sortedLessons.filter(l => l.date > todayStr).reverse();
+      const pastLessons = sortedLessons.filter(l => l.date < (todayLesson ? todayLesson.date : todayStr));
 
-      // 1. Render Today's Lesson
+      // 1. Today's lesson
       if (todayLesson) {
+        const unit = todayLesson.unit || 1;
         const tagText = todayLesson.date === todayStr ? "Today's Lesson" : (todayStr < todayLesson.date ? "Upcoming Lesson" : "Latest Lesson");
-        const hasVideo = !!(todayLesson.video || todayLesson.imageType === 'video' || (todayLesson.embed && todayLesson.embed.includes('youtube')));
-        const videoTitle = (todayLesson.video && todayLesson.video.title) || "Better Paper Rockets Construction Video Tutorial";
-        const videoUrl = (todayLesson.video && todayLesson.video.url) || "https://www.youtube.com/watch?v=357tMdb2O5A";
-        const videoThumb = (todayLesson.video && todayLesson.video.thumbnail) || todayLesson.image || "assets/images/better_paper_rockets_thumb.jpg";
-        const fallbackThumb = (todayLesson.video && todayLesson.video.fallbackThumbnail) || "https://img.youtube.com/vi/357tMdb2O5A/hqdefault.jpg";
+        const video = lessonVideo(todayLesson);
 
-        let videoPreviewHtml = '';
-        let videoBtnHtml = '';
-        if (hasVideo) {
-          videoPreviewHtml = `
-            <div class="today-video-hero" style="position: relative; border-radius: 14px; overflow: hidden; border: 2px solid rgba(239, 68, 68, 0.5); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6); margin: 1rem 0; background: #000;">
-              <a href="${videoUrl}" target="_blank" rel="noopener noreferrer" style="display: block; position: relative; text-decoration: none;">
-                <div style="position: relative; aspect-ratio: 16 / 9; max-height: 440px; overflow: hidden; background: #0a0a0f;">
-                  <img src="${videoThumb}" 
-                       onerror="this.onerror=null; this.src='${fallbackThumb}';"
-                       alt="${videoTitle}" 
-                       class="today-video-img"
-                       style="width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease, filter 0.4s ease;">
-                  <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.1) 40%, rgba(0,0,0,0.85) 100%);"></div>
-                  
-                  <!-- Top Badges -->
-                  <div style="position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; align-items: center; z-index: 2; flex-wrap: wrap;">
-                    <span style="background: #ef4444; color: #ffffff; font-size: 0.75rem; font-weight: 800; padding: 4px 12px; border-radius: 6px; letter-spacing: 0.05em; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.5);">
-                      <svg style="width: 12px; height: 12px; fill: currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                      YOUTUBE TUTORIAL
-                    </span>
-                    <span style="background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px); color: #fde047; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(250, 204, 21, 0.3);">
-                      ⭐ Cardstock Fabrication Guide
-                    </span>
-                  </div>
-
-                  <!-- Centered Glowing Play Button -->
-                  <div class="video-play-center" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2;">
-                    <div class="video-play-disc" style="width: 70px; height: 70px; border-radius: 50%; background: rgba(220, 38, 38, 0.95); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 35px rgba(239, 68, 68, 0.85), 0 0 0 8px rgba(239, 68, 68, 0.25); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;">
-                      <svg style="width: 32px; height: 32px; fill: #ffffff; margin-left: 4px;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                    </div>
-                  </div>
-
-                  <!-- Bottom Bar Overlay -->
-                  <div style="position: absolute; bottom: 0; inset-x: 0; padding: 12px 16px; background: linear-gradient(180deg, transparent, rgba(15, 23, 42, 0.95) 40%, rgba(15, 23, 42, 0.98) 100%); z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem;">
-                    <div>
-                      <div style="color: #ffffff; font-weight: 800; font-size: 1.05rem; line-height: 1.3; text-shadow: 0 2px 8px rgba(0,0,0,0.8);">${videoTitle}</div>
-                      <div style="color: #94a3b8; font-size: 0.8rem; margin-top: 3px; display: flex; align-items: center; gap: 8px;">
-                        <span>Precision PVC body tube rolling & fin attachment</span>
-                        <span>•</span>
-                        <span style="color: #cbd5e1;">Click to watch tutorial</span>
-                      </div>
-                    </div>
-                    <div style="background: rgba(239, 68, 68, 0.25); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; font-size: 0.8rem; font-weight: 700; padding: 6px 14px; border-radius: 8px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
-                      <span>Watch Tutorial</span> ↗
-                    </div>
-                  </div>
-                </div>
-              </a>
+        const videoPreviewHtml = video ? `
+          <a class="today-video-hero" href="${escapeAttr(video.url)}" target="_blank" rel="noopener noreferrer">
+            <div class="today-video-frame">
+              <img class="today-video-img" src="${escapeAttr(video.thumb)}" alt="${escapeAttr(video.title)}"
+                   onerror="this.onerror=null; this.src='${escapeAttr(video.fallback)}';">
+              <div class="today-video-shade"></div>
+              <div class="video-play-disc" aria-hidden="true">
+                <svg style="width: 32px; height: 32px; fill: #fff; margin-left: 4px;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+              <div class="today-video-caption">${video.title}</div>
             </div>
-          `;
-          videoBtnHtml = `
-            <a class="btn" href="${videoUrl}" target="_blank" rel="noopener noreferrer" style="background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; font-weight: 700; border: none; box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);">
-              🎬 Watch Construction Video ↗
-            </a>
-          `;
-        }
+          </a>` : '';
+
+        const videoBtnHtml = video ? `
+          <a class="btn btn-video" href="${escapeAttr(video.url)}" target="_blank" rel="noopener noreferrer">🎬 Watch Video ↗</a>` : '';
 
         todayContainer.innerHTML = `
-          <article class="card today-card animate-in fade-in duration-500" style="${hasVideo ? 'border: 2px solid rgba(239, 68, 68, 0.4); box-shadow: 0 0 35px rgba(239, 68, 68, 0.15); background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(220, 38, 38, 0.06));' : ''}">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
-              <div>
-                <span class="today-tag" style="${hasVideo ? 'background: #ef4444; color: #fff;' : ''}">${tagText}</span>
-                <span style="display:block; font-size: 0.8rem; opacity: 0.7; margin-top: 0.35rem;">Day ${todayLesson.day} • ${todayLesson.date} • Unit ${todayLesson.unit || 1}</span>
-              </div>
-              ${hasVideo ? `
-                <span style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.05em;">
-                  🎬 VIDEO TUTORIAL INCLUDED
-                </span>
-              ` : ''}
+          <article class="card today-card${video ? ' has-video' : ''}">
+            <div>
+              <span class="today-tag">${tagText}</span>
+              <span class="today-meta">Day ${todayLesson.day} • ${todayLesson.date} • Unit ${unit}</span>
             </div>
-            <h3 style="margin-top: 0.4rem; font-size: 1.45rem; line-height: 1.25;">${todayLesson.title}</h3>
-            <p style="margin: 0; color: #cbd5e1; line-height: 1.5;">${todayLesson.summary}</p>
+            <h3 style="font-size: 1.45rem; line-height: 1.25;">${todayLesson.title}</h3>
+            <p style="color: #cbd5e1; line-height: 1.5;">${todayLesson.summary}</p>
             ${videoPreviewHtml}
-            <div style="display: flex; gap: 0.75rem; margin-top: 0.75rem; flex-wrap: wrap; align-items: center;">
+            <div class="today-actions">
               ${videoBtnHtml}
               <a class="btn primary" href="lessons.html">Full Details</a>
-              <a class="btn" href="unit${todayLesson.unit || 1}-dashboard.html">Unit ${todayLesson.unit || 1} Dashboard</a>
+              <a class="btn" href="unit${unit}-dashboard.html">Unit ${unit} Dashboard</a>
             </div>
           </article>
         `;
       }
 
-      // 2. Render Upcoming Events
-      if (upcomingLessons.length > 0) {
-        upcomingList.innerHTML = upcomingLessons.map(l => `
-          <li class="animate-in slide-in-from-left-2 duration-300"><time datetime="${l.date}">${l.date.split('-').slice(1).join('/')}</time> ${l.title}</li>
-        `).join('');
-      } else {
-        upcomingList.innerHTML = `<li>No upcoming events scheduled.</li>`;
-      }
+      // 2. Upcoming
+      const shortDate = d => d.split('-').slice(1).join('/');
+      upcomingList.innerHTML = upcomingLessons.length
+        ? upcomingLessons.slice(0, 5).map(l => `<li><time datetime="${l.date}">${shortDate(l.date)}</time> ${l.title}</li>`).join('')
+        : `<li>Nothing scheduled yet.</li>`;
 
-      // 3. Render Recent Lessons
-      if (pastLessons.length > 0) {
-        recentList.innerHTML = pastLessons.slice(0, 3).map(l => `
-          <li class="animate-in slide-in-from-left-2 duration-300"><time datetime="${l.date}">${l.date.split('-').slice(1).join('/')}</time> <a href="lessons.html" style="color: inherit; text-decoration: none; border-bottom: 1px dashed var(--accent-neon);">${l.title}</a></li>
-        `).join('');
-      } else {
-        recentList.innerHTML = `<li>No recent lessons found.</li>`;
-      }
+      // 3. Recent
+      recentList.innerHTML = pastLessons.length
+        ? pastLessons.slice(0, 3).map(l => `<li><time datetime="${l.date}">${shortDate(l.date)}</time> <a href="lessons.html" style="color: inherit; text-decoration: none; border-bottom: 1px dashed var(--accent-neon);">${l.title}</a></li>`).join('')
+        : `<li>No recent lessons found.</li>`;
     }
 
-    // 2. Load the script with a cache-buster
+    // Load the lesson data with a cache-buster, then render once both it and the page are ready
     const lessonScript = document.createElement('script');
     lessonScript.src = 'assets/lessons-data.js?v=' + Date.now();
-    // Run render when script is loaded OR when DOM is ready, whichever is later
     lessonScript.onload = () => {
-      if (document.readyState === 'complete' || document.readyState === 'interactive') {
-        renderLessons();
-      }
+      if (document.readyState !== 'loading') renderLessons();
     };
     document.head.appendChild(lessonScript);
-
-    // Also try on DOMContentLoaded in case script loads instantly (cache)
-    document.addEventListener('DOMContentLoaded', () => {
-      renderLessons();
-    });
-
-
-    // Sub Protocol Modal Logic
-    function closeSubModal() {
-      const modal = document.getElementById('sub-protocol-modal');
-      modal.classList.remove('active');
-      document.body.classList.remove('no-scroll');
-    }
-
-    function checkSubProtocol() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      const todayStr = `${y}-${m}-${d}`;
-
-      // Target dates: May 5-6, 2026
-      if (todayStr === '2026-05-05' || todayStr === '2026-05-06') {
-        const modal = document.getElementById('sub-protocol-modal');
-        if (modal) {
-          setTimeout(() => {
-            modal.classList.add('active');
-            document.body.classList.add('no-scroll');
-          }, 1000);
-        }
-      }
-    }
-
-    // Call check on load
-    window.addEventListener('load', checkSubProtocol);
+    document.addEventListener('DOMContentLoaded', renderLessons);
   </script>
   <script src="assets/partials.js"></script>
 </body>
