@@ -95,6 +95,7 @@ Classes come from `roster/{id}.class_period`:
 - **Save the time spent on each page and the tries on each question.** The teacher monitor shows first-try accuracy next to the score.
 - **Certificate:** a PDF for finishing every part and scoring 75% or higher on the Mastery Check. Signed-in students only. Reference: `Unit_2/projectile_range_studio/js/certificate.js`.
 - **Teacher monitor:** progress is visible only to teacher accounts, enforced by `firestore.rules`.
+- **Shared device check:** every studio loads `assets/device-id.js` right after the Firestore script (in `src.html`, separated from the Firebase scripts by a comment line so `inline-studio.js` inlines it). It adds the device to each student save and shows a one-line notice on the sign-in screen. The teacher view is `admin/device_monitor.html`.
 
 ## Lesson links on dashboards and outlines
 - **Only link materials that exist and were made for that lesson.** If a day's worksheet, slides or app isn't built yet, leave `links` and `resources` empty in `assets/lessons-data.js` and write "None yet" in the outline. Never fill the gap with a loosely related app or an older deck.

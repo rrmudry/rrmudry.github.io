@@ -3,6 +3,14 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-12 — Shared Device Check for Student Studios
+**Patterns Updated**: `student-app-standards.md`, `.agents/skills/create-student-webapp/SKILL.md`.
+**Files Added**: `assets/device-id.js`, `admin/device_monitor.html`, `tests/deviceId.test.js`.
+**Files Updated**: 41 student studio pages (Unit 2, Unit 3 and the calculator apps; inlined studios rebuilt), `admin/index.html`.
+**Notes**:
+- Each browser gets a random device ID kept in that browser. The script adds the device ID, device type, screen size and time zone to every student save in `student_results`, `practice_results` and `physics_labs`, and never touches other collections. A one-line notice on the sign-in screen tells students the page records which device they use.
+- Verified with `tests/deviceId.test.js` and a live save as a synthetic student against the deployed rules.
+
 ## 2026-12-10 — Jumpeez Lab Shared Group Data Import (`jumpeez_groups`)
 **Patterns Followed**: `firebase-auth-gotchas.md`, `student-app-standards.md`.
 **Files Updated**: `firestore.rules`, `Unit_3/jumpeez_lab/js/auth.js`, `Unit_3/jumpeez_lab/js/app-core.js`, `Unit_3/jumpeez_lab/js/app-setup.js`, `Unit_3/jumpeez_lab/css/style.css`, `Unit_3/jumpeez_lab/index.html`, `sync-classroom/student-rules-check.js`, `partials/footer.html`.

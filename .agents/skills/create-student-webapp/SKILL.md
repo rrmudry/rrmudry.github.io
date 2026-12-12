@@ -68,6 +68,7 @@ Go through this before showing the teacher a new studio or calling it ready. Ski
 - [ ] The app's real save data passes Firestore's validation, with no `undefined` values or arrays inside arrays.
 - [ ] A certificate is earned by finishing every part and scoring 75% or higher, if the assignment has one.
 - [ ] A teacher-only monitor shows live progress, added to `admin/index.html`, and sample data runs only on localhost.
+- [ ] The page loads the shared device check (`assets/device-id.js`) right after the Firestore script, on its own line after a comment so the inline build picks it up.
 
 **Before students see it**
 - [ ] The tests pass, and `node scripts/audit-firestore-rules-coverage.js` and `node scripts/audit-web-filter-cdn.js` are clean.

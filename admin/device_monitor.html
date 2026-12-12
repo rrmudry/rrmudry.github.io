@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Device Check — Teacher Only</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/unit3-favicon.svg">
+  <!-- firestore-audit: teacher-only -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f1f5f9; --card: #ffffff; --line: #cbd5e1; --soft: #e2e8f0;
+      --text: #0f172a; --muted: #334155; --accent: #0284c7; --good: #15803d; --warn: #b45309; --bad: #be123c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #070d19; --card: #0f172a; --line: #334155; --soft: #1e293b; --text: #f8fafc; --muted: #cbd5e1; --accent: #38bdf8; --good: #34d399; --warn: #fbbf24; --bad: #fb7185; }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; line-height: 1.4; }
+    header { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: var(--card); border-bottom: 1px solid var(--line); }
+    h1 { margin: 0; font-size: 1.2rem; }
+    h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .sub { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.85rem; }
+    main { padding: 1rem; max-width: 92rem; margin: 0 auto; display: grid; gap: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 0.8rem; padding: 0.9rem; }
+    select, button, label { font: inherit; font-weight: 700; color: var(--text); }
+    select, button { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.35rem 0.65rem; cursor: pointer; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; }
+    .tile strong { display: block; font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+    .tile span { color: var(--muted); font-size: 0.85rem; }
+    .table-wrap { overflow: auto; max-block-size: 70vh; }
+    table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.86rem; }
+    thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--card); text-align: left; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); padding: 0.4rem 0.55rem; border-bottom: 2px solid var(--line); white-space: nowrap; }
+    td, tbody th { padding: 0.45rem 0.55rem; border-bottom: 1px solid var(--soft); vertical-align: top; text-align: left; }
+    tbody th { font-weight: 700; white-space: nowrap; }
+    .dev { display: inline-block; margin: 0 0.25rem 0.25rem 0; padding: 0.12rem 0.45rem; border: 1px solid var(--line); border-radius: 0.4rem; font-size: 0.78rem; white-space: nowrap; }
+    .flag { display: inline-block; margin: 0 0.25rem 0.25rem 0; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; border: 1px solid currentColor; white-space: nowrap; }
+    .f-bad { color: var(--bad); } .f-warn { color: var(--warn); } .f-ok { color: var(--good); }
+    .note { font-size: 0.82rem; color: var(--muted); margin: 0 0 0.6rem; }
+    .gate { text-align: center; padding: 3rem 1rem; }
+    .err { color: var(--bad); font-weight: 700; }
+    code { font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🔒 Device Check — Student Work</h1>
+      <p class="sub">Which devices saved each student's work in the studios. Teacher only.</p>
+    </div>
+    <div style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;" id="controls" hidden>
+      <select id="periodFilter" aria-label="Filter by period"><option value="all">All periods</option></select>
+      <label><input type="checkbox" id="onlyFlagged"> Only flagged</label>
+      <button type="button" id="btnReload">↻ Reload</button>
+      <button type="button" id="btnSignOut">Sign out</button>
+    </div>
+  </header>
+
+  <section id="gate" class="gate">
+    <p id="gateMsg">Checking sign-in…</p>
+    <button type="button" id="btnSignIn" hidden>Sign in with Google</button>
+    <p id="gateErr" class="err"></p>
+  </section>
+
+  <main id="main" hidden>
+    <section class="tiles" id="tiles"></section>
+
+    <section class="card">
+      <h2>Devices used by more than one student</h2>
+      <p class="note">During class this is normal (lab groups and shared carts). It matters when the same device saves work for different students in the evening, late at night, or on weekends.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Shared devices">
+        <table>
+          <thead><tr><th scope="col">Device</th><th scope="col">Type</th><th scope="col">Students</th><th scope="col">Outside school hours</th><th scope="col">Last used</th></tr></thead>
+          <tbody id="sharedRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Students</h2>
+      <p class="note">A flag is a reason to look closer, not proof. A quick in-person check (redo one problem from the studio) settles it.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Student devices">
+        <table>
+          <thead><tr><th scope="col">Student</th><th scope="col">Per.</th><th scope="col">Devices</th><th scope="col">Flags</th><th scope="col">Saves tracked</th><th scope="col">Last save</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // firestore-audit: teacher-only
+    const TEACHER_EMAILS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth(), db = firebase.firestore();
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    const TZ = 'America/Los_Angeles';
+    const BREAKS = [['2026-11-23', '2026-11-27'], ['2026-12-21', '2027-01-08']];
+    const fmtParts = new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hour12: false });
+    function when(ms) {
+      const p = Object.fromEntries(fmtParts.formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+      const hm = (Number(p.hour) % 24) + Number(p.minute) / 60;
+      const date = `${p.year}-${p.month}-${p.day}`;
+      const weekend = p.weekday === 'Sat' || p.weekday === 'Sun' || BREAKS.some(([a, b]) => date >= a && date <= b);
+      if (hm >= 22 || hm < 5) return 'late';
+      if (weekend) return 'weekend';
+      return hm >= 8.25 && hm <= 15.75 ? 'school' : 'evening';
+    }
+    const toMs = v => (v && v.toMillis ? v.toMillis() : typeof v === 'number' ? v : null);
+    const ago = ms => ms ? new Date(ms).toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+    const devLabel = d => `${d.os || '?'} · ${d.browser || '?'}${d.screen ? ' · ' + d.screen : ''}`;
+
+    let roster = {}, students = {}, devices = {};
+
+    async function load() {
+      $('rows').innerHTML = '<tr><td colspan="6">Loading…</td></tr>';
+      roster = {}; students = {}; devices = {};
+      (await db.collection('roster').get()).forEach(d => {
+        const x = d.data();
+        const p = x.class_period ?? x.period;
+        if (p === undefined || p === null) return;
+        roster[d.id] = { name: x.full_name || `${x.first_name || ''} ${x.last_name || ''}`.trim() || d.id, period: String(p) };
+      });
+
+      const parents = [];
+      for (const col of ['student_results', 'practice_results']) {
+        try { (await db.collection(col).get()).forEach(d => parents.push(d.ref)); } catch (e) { /* skip */ }
+      }
+      await Promise.all(parents.map(async ref => {
+        let snap;
+        try { snap = await ref.collection('students').where('device.lastSeen', '>', 0).get(); } catch (e) { return; }
+        snap.forEach(doc => {
+          const sid = doc.id, x = doc.data();
+          if (!roster[sid]) return;
+          const s = students[sid] || (students[sid] = { sid, devices: {}, saves: 0, last: 0 });
+          const seen = Object.assign({}, x.deviceSeen || {});
+          if (x.device && x.device.id && !seen[x.device.id]) seen[x.device.id] = Object.assign({}, x.device, { last: x.device.lastSeen });
+          Object.entries(seen).forEach(([did, info]) => {
+            const ms = toMs(info.last) || toMs(x.device && x.device.lastSeen) || 0;
+            const cls = ms ? when(ms) : 'school';
+            const sd = s.devices[did] || (s.devices[did] = { id: did, os: info.os, browser: info.browser, screen: info.screen, tz: info.tz, mobile: info.mobile, first: ms || Infinity, last: 0, uses: 0, offHours: 0 });
+            sd.first = Math.min(sd.first, ms || Infinity); sd.last = Math.max(sd.last, ms); sd.uses++;
+            if (cls !== 'school') sd.offHours++;
+            const D = devices[did] || (devices[did] = { id: did, os: info.os, browser: info.browser, screen: info.screen, students: {}, offStudents: new Set(), last: 0 });
+            D.students[sid] = (D.students[sid] || 0) + 1;
+            if (cls !== 'school') D.offStudents.add(sid);
+            D.last = Math.max(D.last, ms);
+            s.saves++; s.last = Math.max(s.last, ms);
+          });
+        });
+      }));
+
+      const periods = [...new Set(Object.values(roster).map(r => r.period))].filter(p => p !== 'T').sort((a, b) => Number(a) - Number(b));
+      const sel = $('periodFilter'), cur = sel.value;
+      sel.innerHTML = '<option value="all">All periods</option>' + periods.map(p => `<option value="${esc(p)}">Period ${esc(p)}</option>`).join('');
+      if (periods.includes(cur)) sel.value = cur;
+      render();
+    }
+
+    function flagsFor(s) {
+      const out = [];
+      const list = Object.values(s.devices).sort((a, b) => a.first - b.first);
+      const shared = list.filter(d => devices[d.id] && devices[d.id].offStudents.size > 1 && devices[d.id].offStudents.has(s.sid));
+      if (shared.length) out.push(['bad', `Shares a device after hours with ${shared.reduce((n, d) => n + devices[d.id].offStudents.size - 1, 0)} other student(s)`]);
+      if (list.length > 1) {
+        const newest = list[list.length - 1];
+        out.push([newest.offHours ? 'warn' : 'ok', `${list.length} devices · newest first seen ${ago(newest.first)}`]);
+      }
+      if (list.some(d => d.os && d.os !== 'ChromeOS' && d.offHours)) out.push(['warn', 'Non-Chromebook used outside school']);
+      if (list.some(d => d.tz && d.tz !== TZ)) out.push(['warn', 'Device set to another time zone']);
+      return out;
+    }
+
+    function render() {
+      const per = $('periodFilter').value, only = $('onlyFlagged').checked;
+      const rows = Object.values(students).filter(s => per === 'all' || roster[s.sid].period === per)
+        .map(s => Object.assign(s, { flags: flagsFor(s) }))
+        .filter(s => !only || s.flags.some(f => f[0] !== 'ok'))
+        .sort((a, b) => b.flags.filter(f => f[0] === 'bad').length - a.flags.filter(f => f[0] === 'bad').length || b.flags.length - a.flags.length || roster[a.sid].name.localeCompare(roster[b.sid].name));
+
+      const shared = Object.values(devices).filter(d => d.offStudents.size > 1 && (per === 'all' || Object.keys(d.students).some(sid => roster[sid] && roster[sid].period === per)));
+      $('tiles').innerHTML = [
+        ['Students with device data', Object.keys(students).length],
+        ['Devices seen', Object.keys(devices).length],
+        ['Shared after hours', shared.length],
+        ['Students flagged', Object.values(students).filter(s => flagsFor(s).some(f => f[0] !== 'ok')).length]
+      ].map(([l, v]) => `<div class="card tile"><strong>${v}</strong><span>${l}</span></div>`).join('');
+
+      $('sharedRows').innerHTML = shared.length ? shared.sort((a, b) => b.offStudents.size - a.offStudents.size).map(d => `<tr>
+        <th scope="row"><code>${esc(d.id.slice(0, 9))}…</code></th>
+        <td>${esc(devLabel(d))}</td>
+        <td>${Object.keys(d.students).map(sid => `${esc(roster[sid].name)} (P${esc(roster[sid].period)})`).join('<br>')}</td>
+        <td>${[...d.offStudents].map(sid => esc(roster[sid].name)).join(', ')}</td>
+        <td>${ago(d.last)}</td></tr>`).join('') : '<tr><td colspan="5">None yet.</td></tr>';
+
+      $('rows').innerHTML = rows.length ? rows.map(s => {
+        const devs = Object.values(s.devices).sort((a, b) => a.first - b.first).map(d => `<span class="dev" title="${esc(d.id)} · first ${ago(d.first)} · ${d.offHours}/${d.uses} outside school">${esc(devLabel(d))}${d.offHours ? ' 🌙' : ''}</span>`).join('');
+        const fl = s.flags.map(([lvl, t]) => `<span class="flag f-${lvl}">${esc(t)}</span>`).join('') || '<span class="flag f-ok">No flags</span>';
+        return `<tr><th scope="row">${esc(roster[s.sid].name)}</th><td>${esc(roster[s.sid].period)}</td><td>${devs}</td><td>${fl}</td><td>${s.saves}</td><td>${ago(s.last)}</td></tr>`;
+      }).join('') : '<tr><td colspan="6">No device data yet. It starts collecting the next time students save work in a studio.</td></tr>';
+    }
+
+    $('periodFilter').addEventListener('change', render);
+    $('onlyFlagged').addEventListener('change', render);
+    $('btnReload').addEventListener('click', load);
+    $('btnSignIn').addEventListener('click', () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()));
+    $('btnSignOut').addEventListener('click', () => auth.signOut().then(() => location.reload()));
+    auth.onAuthStateChanged(user => {
+      if (!user) { $('gateMsg').textContent = 'Teacher sign-in required.'; $('btnSignIn').hidden = false; return; }
+      if (!TEACHER_EMAILS.includes(String(user.email || '').toLowerCase())) { $('gateErr').textContent = 'This page is for the teacher only.'; return; }
+      $('gate').hidden = true; $('controls').hidden = false; $('main').hidden = false;
+      load().catch(e => { $('rows').innerHTML = `<tr><td colspan="6" class="err">${esc(e.message)}</td></tr>`; });
+    });
+  </script>
+</body>
+</html>
