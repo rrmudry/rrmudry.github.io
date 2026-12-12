@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cel shading 3D shader demo</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #cfe6ee; font-family: system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+  #panel {
+    position: fixed; top: 12px; left: 12px; background: #fffdf6; border: 2px solid #1b1b1b;
+    padding: 10px 14px; font-size: 14px; color: #1b1b1b; display: grid; gap: 8px; min-width: 220px;
+  }
+  #panel h1 { font-size: 16px; margin: 0; }
+  #panel label { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  #panel a { color: #2f6db3; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>Cel shading</h1>
+  <label>Line width <input id="width" type="range" min="1" max="5" step="0.5" value="2"></label>
+  <label>Crease lines <input id="crease" type="checkbox"></label>
+  <label>Tones <input id="tones" type="range" min="2" max="5" step="1" value="3"></label>
+  <label>Step softness <input id="soft" type="range" min="0" max="0.4" step="0.02" value="0.04"></label>
+  <label>Highlight <input id="spec" type="checkbox" checked></label>
+  <label>Rim light <input id="rim" type="checkbox"></label>
+  <label>Cool shadows <input id="cool" type="checkbox" checked></label>
+  <label>Auto-rotate <input id="spin" type="checkbox" checked></label>
+  <label>View
+    <select id="view">
+      <option value="0">Final</option>
+      <option value="1">Fills only</option>
+      <option value="2">Lines only</option>
+      <option value="3">Normals</option>
+      <option value="4">Object IDs</option>
+      <option value="5">Depth</option>
+    </select>
+  </label>
+  <span>Drag to orbit · <a href="README.md">notes</a></span>
+</div>
+
+<script src="../../assets/vendor/three.min.js"></script>
+<script>
+// Hex colours pass straight through: no sRGB conversion, no tone mapping.
+THREE.ColorManagement.enabled = false;
+
+const INK = new THREE.Color('#1b1b1b');
+const SKY = new THREE.Color('#cfe6ee');
+
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 600);
+
+// ---------- Materials ----------
+const LIGHT = new THREE.Vector3(0.5, 1.0, 0.35).normalize();
+const fillUniforms = {
+  uLight: { value: LIGHT }, uTones: { value: 3 }, uSoft: { value: 0.04 },
+  uSpec: { value: 1 }, uRim: { value: 0 }, uCool: { value: 1 },
+};
+let nextId = 1;
+const gMaterials = new Map();   // fill material -> g-buffer material (one ID per material)
+
+function fillMat(hex, gloss = 0) {
+  const m = new THREE.ShaderMaterial({
+    uniforms: Object.assign({ uColor: { value: new THREE.Color(hex) }, uGloss: { value: gloss } }, fillUniforms),
+    vertexShader: `
+      varying vec3 vWN; varying vec3 vWP;
+      void main() {
+        vWN = normalize(mat3(modelMatrix) * normal);
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWP = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor, uLight;
+      uniform float uTones, uSoft, uSpec, uRim, uCool, uGloss;
+      varying vec3 vWN; varying vec3 vWP;
+
+      // Stair-step a 0..1 value into n tones. Like ZBrush's diffuse curve:
+      // vertical steps when soft = 0, slanted steps as soft grows.
+      float steps(float x, float n, float soft) {
+        float y = clamp(x, 0.0, 0.9999) * n;
+        float f = floor(y);
+        float t = smoothstep(1.0 - max(soft, 0.001), 1.0, fract(y));
+        return min(f + t, n - 1.0) / (n - 1.0);
+      }
+
+      void main() {
+        vec3 N = normalize(vWN);
+        vec3 V = normalize(cameraPosition - vWP);
+        float ndl = dot(N, uLight) * 0.5 + 0.5;          // half-Lambert keeps the dark side readable
+        float lv = steps(ndl, uTones, uSoft);
+
+        // Shadow tone: darker, and shifted toward blue-violet instead of plain grey.
+        vec3 shadow = uColor * mix(vec3(0.55), vec3(0.50, 0.55, 0.78), uCool);
+        vec3 col = mix(shadow, uColor, lv);
+
+        // Hard specular spot (one step, no gradient).
+        vec3 H = normalize(uLight + V);
+        float spec = step(0.985 - 0.04 * (1.0 - uGloss), max(dot(N, H), 0.0)) * uSpec * uGloss;
+        col = mix(col, vec3(1.0), spec * 0.85);
+
+        // Optional hard rim on the lit side.
+        float rim = step(0.72, 1.0 - max(dot(N, V), 0.0)) * step(0.45, ndl) * uRim;
+        col = mix(col, vec3(1.0, 0.97, 0.9), rim * 0.6);
+
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  });
+  const id = nextId++;
+  gMaterials.set(m, new THREE.ShaderMaterial({
+    uniforms: { uId: { value: id / 255 } },
+    vertexShader: `
+      varying vec3 vN;
+      void main() {
+        vN = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform float uId; varying vec3 vN;
+      void main() { gl_FragColor = vec4(normalize(vN) * 0.5 + 0.5, uId); }`
+  }));
+  return m;
+}
+
+const C = {
+  ground: fillMat('#a8d07a'), road: fillMat('#9c9aa6'), wall: fillMat('#f4e7cf'),
+  roof: fillMat('#e0523a'), door: fillMat('#3a74c9'), window: fillMat('#9fd8f0', 1),
+  leaf: fillMat('#5cb85c'), trunk: fillMat('#9a6238'), car: fillMat('#ffc928', 1),
+  tyre: fillMat('#3a3a44'), glass: fillMat('#bfe8f7', 1), chimney: fillMat('#b25a3e'),
+  ball: fillMat('#ff6f91', 1),
+};
+
+function add(geo, mat, x, y, z, ry = 0) {
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x, y, z); mesh.rotation.y = ry;
+  scene.add(mesh); return mesh;
+}
+
+// ---------- Scene ----------
+const ground = add(new THREE.PlaneGeometry(600, 600), C.ground, 0, 0, 0);
+ground.rotation.x = -Math.PI / 2;
+const road = add(new THREE.PlaneGeometry(4, 600), C.road, 4.5, 0.01, 0);
+road.rotation.x = -Math.PI / 2;
+
+// House
+add(new THREE.BoxGeometry(5, 3, 4), C.wall, -2, 1.5, 0);
+const roof = add(new THREE.ConeGeometry(4.0, 2.2, 4, 1), C.roof, -2, 4.1, 0, Math.PI / 4);
+roof.scale.set(1, 1, 0.8);
+add(new THREE.BoxGeometry(0.6, 1.4, 0.6), C.chimney, -3.2, 4.4, 0.4);
+add(new THREE.BoxGeometry(1.0, 1.8, 0.1), C.door, -2, 0.9, 2.02);
+add(new THREE.BoxGeometry(0.9, 0.8, 0.1), C.window, -3.6, 1.9, 2.02);
+add(new THREE.BoxGeometry(0.9, 0.8, 0.1), C.window, -0.4, 1.9, 2.02);
+add(new THREE.BoxGeometry(0.1, 0.8, 1.0), C.window, 0.52, 1.9, 0);
+
+// Trees (smooth spheres, so only the silhouette is inked)
+function tree(x, z, s) {
+  add(new THREE.CylinderGeometry(0.2 * s, 0.25 * s, 1.6 * s, 12), C.trunk, x, 0.8 * s, z);
+  add(new THREE.SphereGeometry(1.1 * s, 32, 16), C.leaf, x, 2.2 * s, z);
+}
+tree(-7, -3, 1.2); tree(-6, 3.5, 0.9); tree(1.5, -4, 1.0);
+
+// Smooth shapes show the tone bands best
+add(new THREE.SphereGeometry(1, 48, 24), C.ball, 1.5, 1, 4);
+add(new THREE.TorusKnotGeometry(0.7, 0.25, 160, 24), C.door, -1.5, 1.4, 7);
+
+// Car
+const car = new THREE.Group();
+const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.7, 3.4), C.car); body.position.y = 0.75;
+const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.6, 1.7), C.car); cabin.position.set(0, 1.4, -0.2);
+const screen = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.45, 0.05), C.glass); screen.position.set(0, 1.4, 0.66);
+car.add(body, cabin, screen);
+for (const [wx, wz] of [[-0.9, 1.1], [0.9, 1.1], [-0.9, -1.1], [0.9, -1.1]]) {
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.3, 24), C.tyre);
+  w.rotation.z = Math.PI / 2; w.position.set(wx, 0.4, wz); car.add(w);
+}
+car.position.set(4.5, 0, 1); scene.add(car);
+
+// ---------- Render targets ----------
+const rtColor = new THREE.WebGLRenderTarget(1, 1);
+const rtG = new THREE.WebGLRenderTarget(1, 1);
+rtG.depthTexture = new THREE.DepthTexture(1, 1);
+
+// ---------- Composite ----------
+const composite = new THREE.ShaderMaterial({
+  uniforms: {
+    tColor: { value: rtColor.texture }, tG: { value: rtG.texture }, tDepth: { value: rtG.depthTexture },
+    uRes: { value: new THREE.Vector2() }, uWidth: { value: 2 }, uNear: { value: camera.near }, uFar: { value: camera.far },
+    uInk: { value: INK }, uCrease: { value: 0 }, uNormalT: { value: 0.25 }, uDepthT: { value: 0.04 }, uView: { value: 0 },
+  },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: `
+    #include <packing>
+    uniform sampler2D tColor, tG, tDepth;
+    uniform vec2 uRes; uniform float uWidth, uNear, uFar, uCrease, uNormalT, uDepthT;
+    uniform vec3 uInk; uniform int uView;
+    varying vec2 vUv;
+
+    float linDepth(vec2 uv) {
+      return -perspectiveDepthToViewZ(texture2D(tDepth, uv).x, uNear, uFar);
+    }
+
+    void main() {
+      vec4 g0 = texture2D(tG, vUv);
+      vec3 n0 = g0.rgb * 2.0 - 1.0;
+      float d0 = linDepth(vUv);
+      // Grazing surfaces change depth fast between pixels: loosen the threshold there.
+      float dT = uDepthT / max(abs(n0.z), 0.15);
+
+      vec2 px = 0.5 * uWidth / uRes;
+      vec2 offs[8];
+      offs[0] = vec2( 1, 0); offs[1] = vec2(-1, 0); offs[2] = vec2(0,  1); offs[3] = vec2(0, -1);
+      offs[4] = vec2( .7071, .7071); offs[5] = vec2(-.7071, .7071);
+      offs[6] = vec2( .7071,-.7071); offs[7] = vec2(-.7071,-.7071);
+
+      float ink = 0.0;
+      for (int i = 0; i < 8; i++) {
+        vec2 uv = vUv + offs[i] * px;
+        vec4 g = texture2D(tG, uv);
+        float idEdge = step(0.5 / 255.0, abs(g.a - g0.a));
+        float nEdge  = uCrease * smoothstep(uNormalT, uNormalT * 1.6, 1.0 - dot(n0, g.rgb * 2.0 - 1.0)) * step(0.5 / 255.0, g0.a);
+        float d = linDepth(uv);
+        float dEdge  = smoothstep(dT, dT * 1.6, abs(d - d0) / d0) * step(0.5 / 255.0, g0.a + g.a);
+        ink = max(ink, max(idEdge, max(nEdge, dEdge)) * (i < 4 ? 1.0 : 0.85));
+      }
+
+      vec3 fill = texture2D(tColor, vUv).rgb;
+      vec3 outC;
+      if      (uView == 1) outC = fill;
+      else if (uView == 2) outC = mix(vec3(1.0), uInk, ink);
+      else if (uView == 3) outC = g0.rgb;
+      else if (uView == 4) outC = vec3(fract(g0.a * 255.0 * 0.37), fract(g0.a * 255.0 * 0.61), fract(g0.a * 255.0 * 0.83));
+      else if (uView == 5) outC = vec3(1.0 - clamp(d0 / 60.0, 0.0, 1.0));
+      else outC = mix(fill, uInk, ink);
+      gl_FragColor = vec4(outC, 1.0);
+    }`
+});
+const quadScene = new THREE.Scene();
+const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), composite));
+
+// ---------- Resize ----------
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight, pr = renderer.getPixelRatio();
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  rtColor.setSize(w * pr, h * pr); rtG.setSize(w * pr, h * pr);
+  composite.uniforms.uRes.value.set(w * pr, h * pr);
+}
+window.addEventListener('resize', resize); resize();
+
+// ---------- Controls ----------
+const $ = id => document.getElementById(id);
+$('width').oninput = e => composite.uniforms.uWidth.value = +e.target.value * renderer.getPixelRatio();
+$('crease').onchange = e => composite.uniforms.uCrease.value = e.target.checked ? 1 : 0;
+$('tones').oninput = e => fillUniforms.uTones.value = +e.target.value;
+$('soft').oninput = e => fillUniforms.uSoft.value = +e.target.value;
+$('spec').onchange = e => fillUniforms.uSpec.value = e.target.checked ? 1 : 0;
+$('rim').onchange = e => fillUniforms.uRim.value = e.target.checked ? 1 : 0;
+$('cool').onchange = e => fillUniforms.uCool.value = e.target.checked ? 1 : 0;
+$('view').onchange = e => composite.uniforms.uView.value = +e.target.value;
+composite.uniforms.uWidth.value = 2 * renderer.getPixelRatio();
+
+let yaw = 0.7, pitch = 0.34, dist = 22, drag = null;
+renderer.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; renderer.domElement.setPointerCapture(e.pointerId); });
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!drag) return;
+  yaw -= (e.clientX - drag.x) * 0.006;
+  pitch = Math.min(1.3, Math.max(0.08, pitch + (e.clientY - drag.y) * 0.006));
+  drag = { x: e.clientX, y: e.clientY };
+});
+renderer.domElement.addEventListener('pointerup', () => drag = null);
+renderer.domElement.addEventListener('wheel', e => { dist = Math.min(60, Math.max(8, dist * (1 + e.deltaY * 0.001))); e.preventDefault(); }, { passive: false });
+
+// ---------- Render ----------
+function swapToG(on) {
+  scene.traverse(o => {
+    if (!o.isMesh) return;
+    if (on) { o.userData.fill = o.material; o.material = gMaterials.get(o.material); }
+    else o.material = o.userData.fill;
+  });
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if ($('spin').checked && !drag) yaw += dt * 0.15;
+  camera.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
+  camera.lookAt(0, 1.2, 0);
+
+  renderer.setRenderTarget(rtColor);
+  renderer.setClearColor(SKY, 1); renderer.clear();
+  renderer.render(scene, camera);
+
+  swapToG(true);
+  renderer.setRenderTarget(rtG);
+  renderer.setClearColor(new THREE.Color(0.5, 0.5, 1.0), 0); renderer.clear();
+  renderer.render(scene, camera);
+  swapToG(false);
+
+  renderer.setRenderTarget(null);
+  renderer.render(quadScene, quadCam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
