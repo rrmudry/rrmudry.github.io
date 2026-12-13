@@ -14,7 +14,7 @@
   const seen = new Set();
   const game = { phase: 'gate', levels: [], idx: -1, timer: 20, scores: {}, results: {}, prevRank: {}, kicked: [], roundId: 0, endsAt: 0, L: null, shots: [] };
   const SHOTS = 3;                  // shots at the same target per level, so players can adjust and improve
-  let tick = null, raf = null, closing = false, autoNext = null;
+  let tick = null, raf = null, closing = false, autoNext = null, heartbeat = null;
 
   // ---------- canvas + sound ----------
   const canvas = $('scene'), ctx = canvas.getContext('2d');
@@ -98,7 +98,7 @@
         const ref = db.collection(ROOMS).doc(c), s = await ref.get();
         if (s.exists && s.data().status === 'open' && Date.now() - (s.data().created || 0) < 12 * 3600e3) continue;
         roomCreated = Date.now();
-        await ref.set({ status: 'open', phase: 'lobby', created: roomCreated, host: user.uid, round: 0, total: 0, roundId: 0, level: null, endsAt: 0, results: {}, scores: {}, kicked: [] });
+        await ref.set({ status: 'open', phase: 'lobby', created: roomCreated, alive: Date.now(), host: user.uid, round: 0, total: 0, roundId: 0, level: null, endsAt: 0, results: {}, scores: {}, kicked: [] });
         code = c; roomRef = ref;
       }
     } catch (e) {
@@ -108,6 +108,13 @@
     }
     if (!code) { $('gateErr').textContent = 'Could not make a room. Reload and try again.'; return; }
     sessionStorage.setItem('launchHost', JSON.stringify({ code }));
+    // Close any older room this teacher left open (closed tab, reload in a new tab) so phones aren't stuck in it.
+    db.collection(ROOMS).where('host', '==', user.uid).where('status', '==', 'open').get().then((q) => {
+      q.docs.forEach((d) => { if (d.id !== code) d.ref.update({ status: 'closed', phase: 'ended' }).catch(console.error); });
+    }).catch(console.error);
+    // Heartbeat: phones treat a room as abandoned when this stops (projector page closed without "Close the room").
+    update({ alive: Date.now() });
+    heartbeat = setInterval(() => update({ alive: Date.now() }), 30e3);
     $('code').textContent = code; $('codeSmall').textContent = code; $('joinHint').classList.remove('hidden');
     unsubPlayers = roomRef.collection('players').onSnapshot((snap) => {
       const next = {};
@@ -324,7 +331,7 @@
     footer('', { label: 'Play again', onClick: () => { game.scores = {}; update({ scores: {} }); toLobby(); } }, { label: 'Close the room', onClick: endGame });
   }
   function endGame() {
-    stopTimers(); game.phase = 'ended';
+    stopTimers(); game.phase = 'ended'; clearInterval(heartbeat);
     update({ status: 'closed', phase: 'ended' });
     if (unsubPlayers) unsubPlayers();
     sessionStorage.removeItem('launchHost');

@@ -26,7 +26,7 @@
   let unsubRoom = null, unsubMe = null, shownKey = '', aim = { a: 45, p: 0.6 }, locked = false, history = { round: 0, shots: [] }, timerInt = null, joined = false;
 
   // ---------- join form ----------
-  $('code').value = (params.get('code') || saved.code || '').toUpperCase();
+  $('code').value = (params.get('code') || '').toUpperCase();   // never pre-fill an old game's code
   $('name').value = saved.name || '';
   $('avatars').innerHTML = AVATARS.map((a) => `<button type="button" data-a="${a}" class="${a === avatar ? 'on' : ''}" aria-label="picture ${a}">${a}</button>`).join('');
   $('avatars').onclick = (e) => {
@@ -35,6 +35,7 @@
   };
   $('code').oninput = () => { $('code').value = $('code').value.toUpperCase().replace(/[^A-Z]/g, ''); };
   $('btnJoin').onclick = join;
+  $('btnLeave').onclick = () => { if (confirm('Leave this game?')) { const ref = meRef; leave(''); if (ref) ref.delete().catch(() => {}); } };
   $('name').onkeydown = (e) => { if (e.key === 'Enter') join(); };
 
   async function ensureUser() {
@@ -68,12 +69,22 @@
     try {
       const ref = db.collection(ROOMS).doc(saved.code);
       const [r, p] = await Promise.all([ref.get(), ref.collection('players').doc(u.uid).get()]);
-      if (r.exists && r.data().status === 'open' && p.exists) { uid = u.uid; enter(saved.code); }
+      if (r.exists && r.data().status === 'open' && p.exists && Date.now() - (r.data().alive || 0) < 5 * 60e3) { uid = u.uid; enter(saved.code); }
+      else forget();
     } catch (e) { /* stay on the join form */ }
   });
 
+  // Drop the saved room (keep the nickname and picture) so a finished game never traps this phone.
+  function forget() {
+    const keep = JSON.parse(localStorage.getItem('launchPlayer') || '{}');
+    delete keep.code; localStorage.setItem('launchPlayer', JSON.stringify(keep));
+  }
+  // The projector updates "alive" every 30 s. If no update arrives for 100 s, the game screen was closed.
+  let aliveSeen = 0, aliveAt = 0, staleInt = null;
   function enter(c) {
-    joined = true; code = c; roomRef = db.collection(ROOMS).doc(c); meRef = roomRef.collection('players').doc(uid);
+    joined = true; aliveSeen = 0; aliveAt = Date.now();
+    clearInterval(staleInt);
+    staleInt = setInterval(() => { if (joined && room && room.status === 'open' && Date.now() - aliveAt > 100e3) leave('The game on the big screen stopped. Type the new code to join again.'); }, 10e3); code = c; roomRef = db.collection(ROOMS).doc(c); meRef = roomRef.collection('players').doc(uid);
     $('vJoin').classList.add('hidden'); $('vIn').classList.remove('hidden');
     unsubMe = meRef.onSnapshot((s) => {
       if (!s.exists) { leave('The teacher removed you from the game.'); return; }
@@ -83,12 +94,14 @@
     unsubRoom = roomRef.onSnapshot((s) => {
       if (!s.exists) { leave('That game is over.'); return; }
       room = s.data();
+      if (room.alive !== aliveSeen) { aliveSeen = room.alive; aliveAt = Date.now(); }
       if ((room.kicked || []).includes(uid)) { leave('The teacher removed you from the game.'); return; }
       render();
     });
   }
   function leave(msg) {
     if (unsubRoom) unsubRoom(); if (unsubMe) unsubMe(); unsubRoom = unsubMe = null; joined = false; shownKey = '';
+    clearInterval(staleInt); forget(); $('code').value = ''; room = null; history = { round: 0, shots: [] };
     clearInterval(timerInt); $('timerbar').classList.add('hidden');
     $('vIn').classList.add('hidden'); $('vJoin').classList.remove('hidden'); $('joinErr').textContent = msg;
   }
@@ -100,7 +113,12 @@
     if (key === shownKey && room.phase !== 'leaderboard' && room.phase !== 'final') return;   // keep the aim pad steady
     shownKey = key;
     clearInterval(timerInt); $('timerbar').classList.add('hidden');
-    if (room.status === 'closed' || room.phase === 'ended') { screen('<div class="card"><h2>Thanks for playing!</h2><p class="status">The game is over.</p></div>'); return; }
+    if (room.status === 'closed' || room.phase === 'ended') {
+      forget();
+      screen('<div class="card"><h2>Thanks for playing!</h2><p class="status">The game is over.</p><button class="btn" id="btnNew">Join a new game</button></div>');
+      $('btnNew').onclick = () => leave('');
+      return;
+    }
     if (room.phase === 'lobby') { screen('<div class="card"><h2>You\'re in!</h2><p class="qtext">Look at the big screen. The game starts soon.</p></div>'); return; }
     if (room.phase === 'aim') {
       locked = !!(me && me.shotRound === room.roundId);
