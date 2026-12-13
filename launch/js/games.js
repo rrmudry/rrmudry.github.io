@@ -412,7 +412,165 @@
     },
   };
 
-  const TYPES = { launch, shuffle: shuffle_, wreck };
+  // =====================================================================================
+  // 🎱 SINK IT! (collisions) — top-down table. Slide your puck into the target puck and knock the
+  // target into the hole. a = aim direction (0 = straight up … 45 = right … 90 = straight down), p = power.
+  // Every player gets their own copy of the table, so shots don't interfere.
+  // =====================================================================================
+  const PT = { TL: 10, TW: 5, r: 0.25, hole: 0.5, VMAX: 6.2, S0: [1.2, 2.5], e: 0.95, cushion: 0.8 };
+  const ptDir = (a) => ((a / 90) * 180 - 90) * Math.PI / 180;     // radians, y down
+  const ptAim = (dx, dy) => clamp(Math.round((Math.atan2(dy, dx) * 180 / Math.PI + 90) / 2 * 10) / 10, 0, 90);
+  function ptView(W, H) {
+    const ppm = Math.min((W * 0.92) / PT.TL, (H * 0.9) / PT.TW), ox = (W - PT.TL * ppm) / 2, oy = (H - PT.TW * ppm) / 2;
+    return { ppm, X: (x) => ox + x * ppm, Y: (y) => oy + y * ppm };
+  }
+  function ptSim(L, shot) {
+    const th = ptDir(shot.a), v0 = shot.p * PT.VMAX, mu = L.mu * 10, dt = 1 / 240;
+    const S = { x: PT.S0[0], y: PT.S0[1], vx: Math.cos(th) * v0, vy: Math.sin(th) * v0, in: false };
+    const T = { x: L.target.x, y: L.target.y, vx: 0, vy: 0, in: false };
+    const frames = [], ev = [];
+    let t = 0, step = 0, touched = false, best = Infinity, bestY = T.y, moved = false;
+    while (t < 20) {
+      for (const p of [S, T]) {
+        if (p.in) continue;
+        const s = Math.hypot(p.vx, p.vy);
+        if (s > 0) { const ns = Math.max(0, s - mu * dt); p.vx *= ns / s; p.vy *= ns / s; }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        let bonk = false;
+        if (p.x < PT.r) { p.x = PT.r; p.vx = Math.abs(p.vx) * PT.cushion; bonk = true; }
+        if (p.x > PT.TL - PT.r) { p.x = PT.TL - PT.r; p.vx = -Math.abs(p.vx) * PT.cushion; bonk = true; }
+        if (p.y < PT.r) { p.y = PT.r; p.vy = Math.abs(p.vy) * PT.cushion; bonk = true; }
+        if (p.y > PT.TW - PT.r) { p.y = PT.TW - PT.r; p.vy = -Math.abs(p.vy) * PT.cushion; bonk = true; }
+        if (bonk && s > 0.6) ev.push({ t, type: 'thud' });
+        if (Math.hypot(p.x - L.hole.x, p.y - L.hole.y) < PT.hole) { p.in = true; p.vx = p.vy = 0; p.x = L.hole.x; p.y = L.hole.y; ev.push({ t, type: p === T ? 'hit' : 'bonk' }); }
+      }
+      if (!S.in && !T.in) {
+        const dx = T.x - S.x, dy = T.y - S.y, d = Math.hypot(dx, dy);
+        if (d < 2 * PT.r && d > 0) {
+          const nx = dx / d, ny = dy / d, rel = (S.vx - T.vx) * nx + (S.vy - T.vy) * ny;
+          if (rel > 0) { const J = rel * (1 + PT.e) / 2; S.vx -= J * nx; S.vy -= J * ny; T.vx += J * nx; T.vy += J * ny; if (!touched) ev.push({ t, type: 'bonk' }); touched = true; }
+          const o = (2 * PT.r - d) / 2; S.x -= nx * o; S.y -= ny * o; T.x += nx * o; T.y += ny * o;
+        }
+      }
+      if (touched && !T.in) { const d = Math.hypot(T.x - L.hole.x, T.y - L.hole.y); if (d < best) { best = d; bestY = T.y; } moved = true; }
+      if (step++ % 4 === 0) frames.push([S.x, S.y, S.in ? 1 : 0, T.x, T.y, T.in ? 1 : 0]);
+      t += dt;
+      if ((S.in || Math.hypot(S.vx, S.vy) < 1e-3) && (T.in || Math.hypot(T.vx, T.vy) < 1e-3)) break;
+    }
+    frames.push([S.x, S.y, S.in ? 1 : 0, T.x, T.y, T.in ? 1 : 0]);
+    return { S, T, frames, ev, touched, best: T.in ? 0 : best, bestY, t };
+  }
+  const ptHole = (c, v, L, small) => {
+    disc(c, v.X(L.hole.x), v.Y(L.hole.y), PT.hole * v.ppm, '#111', small ? 1 : 3);
+    if (!small) { c.save(); c.strokeStyle = '#f2c230'; c.lineWidth = 3; c.setLineDash([6, 6]); c.beginPath(); c.arc(v.X(L.hole.x), v.Y(L.hole.y), PT.hole * v.ppm + 10, 0, 7); c.stroke(); c.restore(); }
+  };
+  const pool = {
+    name: 'Sink It!', icon: '🎱',
+    defaultAim: () => ({ a: 45, p: 0.5 }),
+    drawBoard(c, L, W, H, t, small) {
+      const v = ptView(W, H), w = PT.TL * v.ppm, h = PT.TW * v.ppm, rail = small ? 6 : 16;
+      c.fillStyle = '#3a2a22'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#8a5a35'; c.fillRect(v.X(0) - rail, v.Y(0) - rail, w + 2 * rail, h + 2 * rail);
+      c.fillStyle = L.mu < 0.07 ? '#bfe3f2' : '#2f8f6a'; c.fillRect(v.X(0), v.Y(0), w, h);
+      c.lineWidth = small ? 1.5 : 3; c.strokeStyle = INK; c.strokeRect(v.X(0), v.Y(0), w, h); c.strokeRect(v.X(0) - rail, v.Y(0) - rail, w + 2 * rail, h + 2 * rail);
+      ptHole(c, v, L, small);
+      c.save(); c.setLineDash([4, 5]); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = small ? 1 : 2;
+      c.beginPath(); c.arc(v.X(PT.S0[0]), v.Y(PT.S0[1]), PT.r * v.ppm + 4, 0, 7); c.stroke(); c.restore();
+      if (!small) { c.fillStyle = '#fff'; c.font = '800 16px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L.mu < 0.07 ? 'AIR HOCKEY: slippery!' : 'Knock the gray puck into the hole', W / 2, H - 12); }
+      return v;
+    },
+    drawTarget(c, v, x, y, small) { disc(c, v.X(x), v.Y(y), PT.r * v.ppm, '#c9c4b8', small ? 1.5 : 2); disc(c, v.X(x), v.Y(y), PT.r * v.ppm * 0.45, '#8a8478', 0); },
+    run(L, entries) {
+      const sims = entries.map((e) => ({ e, s: ptSim(L, e.shot) }));
+      const results = {};
+      for (const { e, s } of sims) {
+        if (s.T.in) results[e.uid] = base({ pts: 1000, hit: true, landed: true, end: s.S.in ? 'both' : 'sunk', miss: 0, x: L.hole.x, y: L.hole.y });
+        else {
+          const d = Math.hypot(s.T.x - L.hole.x, s.T.y - L.hole.y);
+          const pts = s.touched ? Math.round(500 * Math.max(0, 1 - d / 3)) : 0;
+          const side = !s.touched ? 'none' : s.best > 0.9 && s.T.x < L.hole.x - 0.6 && d > 0.9 && Math.hypot(s.T.vx, s.T.vy) < 1e-3 && s.bestY === s.T.y ? 'short' : s.bestY < L.hole.y ? 'above' : 'below';
+          results[e.uid] = base({ pts, landed: s.touched, end: s.S.in ? 'scratch' : side, miss: r1(d), x: r1(s.T.x), y: r1(s.T.y) });
+        }
+      }
+      closestBonus(results);
+      const v = ptView(960, 480), tMax = Math.max(0.5, ...sims.map((x) => x.s.frames.length / 60));
+      const events = [{ t: 0, type: 'slide' }, ...sims.flatMap((x) => x.s.ev)];
+      return {
+        tMax, results, events, trail: [],
+        marks: sims.map(({ e, s }) => ({ avatar: e.avatar, x: s.T.x, y: s.T.y, in: s.T.in })),
+        frame(c, simT, v) {
+          const k = Math.floor(simT * 60);
+          // Targets first (each player's own copy), then the shooters on top.
+          for (const { e, s } of sims) {
+            const f = s.frames[Math.min(s.frames.length - 1, k)];
+            if (!f[5]) { pool.drawTarget(c, v, f[3], f[4], false); if (Math.hypot(f[3] - L.target.x, f[4] - L.target.y) > 0.05) emoji(c, e.avatar, v.X(f[3]), v.Y(f[4]) + 1, 13); }
+          }
+          for (const { e, s } of sims) {
+            const f = s.frames[Math.min(s.frames.length - 1, k)];
+            if (!f[2]) { disc(c, v.X(f[0]), v.Y(f[1]), PT.r * v.ppm, '#fff', 2); emoji(c, e.avatar, v.X(f[0]), v.Y(f[1]) + 1, PT.r * v.ppm * 1.4); }
+            if (f[5] && s.frames.length - 1 <= k) emoji(c, '⭐', v.X(L.hole.x) + 20, v.Y(L.hole.y) - 24, 22);
+          }
+        },
+        labelAt: (uid) => { const x = sims.find((q) => q.e.uid === uid); return [v.X(x.s.T.x), v.Y(x.s.T.y) - 34]; },
+      };
+    },
+    drawMarks(c, L, v, marks) {
+      c.save(); c.globalAlpha = 0.3;
+      for (const m of marks) if (!m.in) { pool.drawTarget(c, v, m.x, m.y, false); emoji(c, m.avatar, v.X(m.x), v.Y(m.y) + 1, 12); }
+      c.restore();
+      // the target's starting spot stays solid
+      pool.drawTarget(c, v, L.target.x, L.target.y, false);
+    },
+    pad: {
+      rows: [{ key: 'a', label: 'Aim', min: 0, max: 90, step: 0.5, fmt: (v) => `${Math.round(v * 2 - 90)}°` },
+             { key: 'p', label: 'Power', min: 0.05, max: 1, step: 0.01, fmt: (v) => `${Math.round(v * 100)}%` }],
+      hint: 'Drag from your puck to aim. Longer arrow = harder hit. Knock the gray puck into the hole!',
+      input(L, x, y, W, H, aim) {
+        const v = ptView(W, H), dx = x - v.X(PT.S0[0]), dy = y - v.Y(PT.S0[1]);
+        aim.a = ptAim(dx, dy);
+        aim.p = Math.round(clamp(Math.hypot(dx, dy) / (W * 0.6), 0.05, 1) * 100) / 100;
+      },
+      draw(c, L, W, H, o) {
+        const v = pool.drawBoard(c, L, W, H, 0, true), x0 = v.X(PT.S0[0]), y0 = v.Y(PT.S0[1]);
+        const tip = (s) => { const th = ptDir(s.a), len = s.p * W * 0.6; return [x0 + Math.cos(th) * len, y0 + Math.sin(th) * len]; };
+        for (const h of o.history) {
+          const [x1, y1] = tip(h); arrow(c, x0, y0, x1, y1, 'rgba(255,255,255,.35)', 3, 9);
+          if (!h.hit) tag(c, h.n, clamp(v.X(h.x), 8, W - 8), clamp(v.Y(h.y), 8, H - 8), '#d4472c');   // where that shot's target stopped
+        }
+        pool.drawTarget(c, v, L.target.x, L.target.y, true);
+        if (o.guide) {   // straight aim line, about as far as the target, so the cut angle is up to you
+          const th = ptDir(o.aim.a), reach = Math.hypot(L.target.x - PT.S0[0], L.target.y - PT.S0[1]) * v.ppm;
+          c.save(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.5; c.setLineDash([3, 4]);
+          c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + Math.cos(th) * reach, y0 + Math.sin(th) * reach); c.stroke(); c.restore();
+        }
+        const [x1, y1] = tip(o.aim); arrow(c, x0, y0, x1, y1, '#f2c230', 4, 10);
+        disc(c, x0, y0, PT.r * v.ppm + 1, '#fff', 1.5); emoji(c, o.avatar, x0, y0 + 1, PT.r * v.ppm * 1.5);
+      },
+    },
+    feedback(L, r) {
+      if (!r) return "You didn't shoot this round.";
+      if (r.hit) return r.end === 'both' ? 'Sunk it! (Your puck fell in too, but it still counts.)' : 'SUNK IT! 🕳️';
+      if (r.end === 'scratch') return 'Scratch! Your puck fell in the hole instead of the target.';
+      if (r.end === 'none') return 'You missed the gray puck. Aim right at it first.';
+      if (r.end === 'short') return 'Good aim! The target stopped short. Hit it harder.';
+      if (r.end === 'above') return 'The target went above the hole. To send it lower, hit it on its upper side: aim a little higher.';
+      return 'The target went below the hole. To send it higher, hit it on its lower side: aim a little lower.';
+    },
+  };
+  // The hole is always to the right of the target, so "above / below" advice makes sense.
+  const POOL_LEVELS = {
+    pocket: () => ({ game: 'pool', id: 'pocket', title: 'Sink it!', goal: 'Slide your puck into the gray puck. Knock it into the hole!', mu: 0.1,
+      target: { x: r1(rnd(4.5, 5.8)), y: r1(rnd(1.8, 3.2)) }, hole: { x: r1(rnd(8.6, 9.3)), y: r1(rnd(1.2, 3.8)) },
+      tip: 'The target puck moves along the line from where you hit it through its center.' }),
+    cut: () => { const top = Math.random() < 0.5; return { game: 'pool', id: 'cut', title: 'Cut shot!', goal: 'The hole is on the edge. Hit the gray puck on its side!', mu: 0.1,
+      target: { x: r1(rnd(4.6, 5.6)), y: r1(rnd(2.1, 2.9)) }, hole: { x: r1(rnd(7.4, 8.4)), y: top ? 0.45 : 4.55 },
+      tip: 'To send the target off to the side, hit it on the opposite side. Hitting it dead center sends it straight ahead.' }; },
+    air: () => ({ game: 'pool', id: 'air', title: 'Air hockey table!', goal: 'Super slippery. Sink the gray puck without blasting it!', mu: 0.04,
+      target: { x: r1(rnd(5.5, 6.8)), y: r1(rnd(1.6, 3.4)) }, hole: { x: r1(rnd(8.8, 9.4)), y: r1(rnd(1.0, 4.0)) },
+      tip: 'With almost no friction, pucks keep sliding and bounce off the walls. Use a gentle hit.' }),
+  };
+
+  const TYPES = { launch, shuffle: shuffle_, wreck, pool };
 
   const SHUFFLE_LEVELS = {
     wood: () => ({ game: 'shuffle', id: 'wood', title: 'Shuffleboard!', goal: 'Slide into the 1000 zone. Too hard and you fall off the end!', surface: 'wood', mu: 0.1,
@@ -433,10 +591,11 @@
   const POOLS = {
     launch: () => LV.ids.map((id) => () => LV.make(id)),
     shuffle: () => Object.values(SHUFFLE_LEVELS),
+    pool: () => Object.values(POOL_LEVELS),
     wreck: () => Object.values(WRECK_LEVELS),
   };
 
-  // Random game order: every block of three rounds has one of each game, never the same game twice in a row.
+  // Random game order: every block of four rounds has one of each game, never the same game twice in a row.
   function plan(n) {
     const bags = {}, out = [];
     const take = (g) => { if (!bags[g] || !bags[g].length) bags[g] = shuffle(POOLS[g]()); return bags[g].pop()(); };

@@ -286,6 +286,10 @@
       const out = rs.filter((x) => x.r.end === 'out').length, mid = hits;
       head = `💥 ${out} knocked off · ${rs.length - out} survived`;
       extra = mid.length ? `Survived in the middle: ${who(mid)}` : 'Nobody survived in the middle!';
+    } else if (L.game === 'pool') {
+      const scratch = rs.filter((x) => x.r.end === 'scratch').length;
+      head = hits.length ? `🕳️ ${hits.length} sank it! ${who(hits)}` : 'Nobody sank it. Closest target gets the bonus!';
+      extra = scratch ? `😬 ${scratch} scratched (their own puck fell in)` : '';
     } else if (L.game === 'shuffle') {
       const off = rs.filter((x) => x.r.end === 'off' || x.r.end === 'gutter').length;
       head = hits.length ? `${hits.length} in the 1000 zone! ${who(hits)}` : 'Nobody in the 1000 zone. Closest gets the bonus!';
