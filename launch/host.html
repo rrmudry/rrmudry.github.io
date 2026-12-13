@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launch Party (big screen)</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    // ?mock=1&user=rmudry swaps in a local stand-in for Firebase so the game can be tested across tabs.
+    if (new URLSearchParams(location.search).has('mock')) document.write('<script src="js/mock-firebase.js"><\/script>');
+  </script>
+</head>
+<body>
+<div class="host">
+  <header>
+    <div class="logo">Launch <span>Party!</span></div>
+    <span class="chip hidden" id="roundChip"></span>
+    <span class="chip hidden" id="topicChip" style="background:#fff"></span>
+    <div class="grow"></div>
+    <div class="joinhint hidden" id="joinHint">Join at <u>rrmudry.github.io/launch</u> · code <b id="codeSmall"></b></div>
+    <button class="chip" id="btnSound" title="Sound on/off" style="cursor:pointer;background:#fff">🔊</button>
+    <div class="timer hidden" id="timer"></div>
+  </header>
+
+  <main>
+    <!-- Sign in -->
+    <section class="center" id="vGate">
+      <div class="logo" style="font-size:5rem">Launch <span>Party!</span></div>
+      <p style="font-size:1.4rem;max-width:42ch">Everyone aims a launcher on their phone. Then every shot flies at once on the big screen. Closest to the target wins!</p>
+      <button class="btn blue" id="btnSignIn">Sign in with the teacher Google account</button>
+      <div class="err" id="gateErr"></div>
+    </section>
+
+    <!-- Lobby -->
+    <section class="center hidden" id="vLobby">
+      <div class="url">On your phone or laptop, go to <u>rrmudry.github.io/launch</u></div>
+      <div class="bigcode" id="code">····</div>
+      <div class="players" id="lobbyPlayers"></div>
+      <div class="counter" id="lobbyCount">Waiting for players…</div>
+      <div class="settings">
+        <label>Rounds <select id="setRounds"><option>5</option><option selected>8</option><option>12</option></select></label>
+        <label>Time to answer <select id="setTimer"><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option><option value="45">45 s</option></select></label>
+      </div>
+    </section>
+
+    <!-- Aim + launch -->
+    <section class="hidden" id="vPlay" style="display:flex;flex-direction:column;gap:.6rem;flex:1;min-height:0">
+      <div class="prompt" id="prompt"></div>
+      <div class="canvaswrap" style="flex:1;min-height:0"><canvas id="scene" width="960" height="480"></canvas></div>
+      <div id="below"></div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section class="center hidden" id="vBoard">
+      <h2 style="font-size:2.4rem;margin:0" id="boardTitle">Leaderboard</h2>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- Final -->
+    <section class="center hidden" id="vFinal">
+      <h2 style="font-size:3rem;margin:0">Final results</h2>
+      <div class="podium" id="podium"></div>
+      <div class="board" id="finalRest"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="grow" id="status"></div>
+    <button class="btn ghost hidden" id="btnAlt"></button>
+    <button class="btn hidden" id="btnMain"></button>
+  </footer>
+</div>
+<script src="js/levels.js"></script>
+<script src="js/host.js"></script>
+</body>
+</html>

@@ -6565,70 +6565,79 @@ const lessonsData = [
     "day": 19,
     "date": "2026-12-17",
     "unit": 3,
-    "title": "Unit 3 Summative Assessment: Energy, Work & Conservation",
-    "topic": "Semester 1 Capstone Exam — Work, Power, PE<sub>g</sub>, PE<sub>s</sub>, KE & Coasters",
-    "dok": 4,
-    "type": "Summative Assessment",
+    "title": "Finals Schedule: Launch Party! Class Game",
+    "topic": "Projectile Motion Party Game (No Exam)",
+    "dok": 2,
+    "type": "Class Game",
     "semester": 1,
     "isFeatured": true,
-    "summary": "High School Minimum Day (End of Q2 / Semester 1). Today's streamlined summative assessment measures individual mastery of mechanical work, power, gravitational and elastic potential energy, kinetic energy, the Work–Energy Theorem, and roller coaster energy conservation using g = 10 m/s².",
-    "activity": "Unit 3 Summative Exam (Minimum-Day Paced): Complete the individual assessment covering energy conservation accounting, F–d and F–x graph reading, Work/Power calculations, PE<sub>g</sub>/PE<sub>s</sub>/KE problems, braking distance ratios, and coaster energy conservation.",
-    "essentialQuestion": "How can energy accounting equations and visual bar charts explain and predict mechanical motion across real-world systems?",
+    "summary": "Finals schedule (minimum day). No exam today! We play Launch Party, a class game. Join on your phone or laptop with the room code on the big screen, aim your launcher, and watch everyone's shots fly at once.",
+    "activity": "Launch Party: go to rrmudry.github.io/launch, type the room code and a nickname, then drag to aim each round. Land in the pool, clear the wall, hit the moving cart, and try a Moon shot. Closest to the target scores the most. Nothing is graded.",
+    "essentialQuestion": "How do angle, power, wind and gravity change where a launched object lands?",
     "standards": [
+      "HS-PS2-1",
       "HS-PS3-1",
-      "HS-PS3-2",
-      "HS-ETS1-2",
-      "HS-ETS1-3"
+      "HS-PS3-2"
     ],
     "wicor": {
-      "Writing": "Defending predictions about stopping distance and coaster loop clearance with energy reasoning.",
-      "Inquiry": "Synthesizing Work–Energy and Conservation models to analyze multi-stage motion.",
-      "Collaboration": "Brief pre-test 2-minute formula verification check followed by individual testing.",
-      "Organization": "Showing clean given values, formulas, stacked substitutions, and SI units.",
-      "Reading": "Interpreting Force–Stretch graphs, track schematics, and energy bar charts accurately."
+      "Writing": "No writing today.",
+      "Inquiry": "Adjust your aim after every shot based on where you landed.",
+      "Collaboration": "Share aiming tips with your table.",
+      "Organization": "Keep track of what angle and power worked.",
+      "Reading": "Read each round's goal and watch for wind, walls and moving targets."
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "Final pre-exam unit check: Name the SI unit for Work, Energy, Power, and Spring Constant k.",
-      "explanation": "Work and all forms of Energy are measured in Joules (J); Power is in Watts (W = J/s); Spring Constant k is in Newtons per meter (N/m).",
+      "promptQuestion": "A ball is thrown straight up at 10 m/s. Does it go higher on Earth or on the Moon? Why?",
+      "explanation": "On the Moon. Gravity there is weaker (1.6 m/s² instead of 10 m/s²), so it slows the ball down more slowly and the ball rises much higher.",
       "defaultDuration": 2
     },
-    "links": {},
+    "links": {
+      "Launch Party! (join on your phone)": "launch/"
+    },
     "assignments": [
       {
-        "title": "Unit 3 Summative Exam (Work, PE, KE & Conservation)",
-        "typeLabel": "Summative Exam",
-        "submission": "Submitted in Class (Minimum-Day Schedule)",
-        "actionLabel": "Planned Assessment",
-        "description": "Streamlined Semester 1 capstone exam covering Work, Power, PE<sub>g</sub>, PE<sub>s</sub>, KE, Work–Energy Theorem, and Coasters.",
+        "title": "Launch Party! Class Game",
+        "typeLabel": "Class Game",
+        "submission": "Not collected (just for fun)",
+        "actionLabel": "Planned Activity",
+        "description": "Join with the room code on the big screen and aim your launcher. Everyone's shots fly at once.",
         "status": "planned"
       }
     ],
-    "resources": []
+    "resources": [
+      {
+        "title": "Launch Party!",
+        "url": "launch/",
+        "typeLabel": "Class Game",
+        "description": "Join with the room code on the big screen. No sign-in needed."
+      }
+    ]
   },
   {
     "day": 20,
     "date": "2026-12-18",
     "unit": 3,
-    "title": "Semester 1 Energy Portfolio Wrap-Up & Coaster Showdown",
-    "topic": "Grade Sign-Off, Exam Corrections & Coaster Prediction Finale",
-    "dok": 3,
-    "type": "Capstone & Closure",
+    "title": "Finals Schedule: Launch Party Rematch & Semester Wrap-Up",
+    "topic": "Launch Party Rematch & Missing Work Check",
+    "dok": 2,
+    "type": "Class Game",
     "semester": 1,
     "isFeatured": false,
-    "summary": "Final High School Minimum Day before Winter Break! Lock in Semester 1 grades by verifying every Unit 3 lab and assignment in the Missing Work Portal, polishing quick exam error corrections, and competing in one last celebratory Marble Coaster Target Showdown.",
-    "activity": "Coaster Prediction Showdown & Semester 1 Sign-Off: Check missing-work.html to ensure zero unsubmitted Q2/Unit 3 assignments before Semester 1 locks, complete quick exam feedback corrections, and run one team marble track drop predicting exact cup landing or rebound height.",
-    "essentialQuestion": "How well do your mechanical energy predictions hold up in one final live track test before Winter Break?",
+    "summary": "Last finals-schedule day before Winter Break. First, check the Missing Work Portal before Semester 1 grades lock. Then it's a Launch Party rematch with new targets.",
+    "activity": "Check missing-work.html for any open Unit 3 or Q2 work, then join the Launch Party rematch at rrmudry.github.io/launch with the room code on the big screen.",
+    "essentialQuestion": "What did you learn about aiming that you can use in the rematch?",
     "standards": [
+      "HS-PS2-1",
       "HS-PS3-1",
-      "HS-ETS1-3"
+      "HS-PS3-2"
     ],
     "wicor": {
-      "Writing": "Reflecting on one key correction from yesterday's summative assessment.",
-      "Inquiry": "Testing final height-to-speed accuracy in a live marble coaster cup challenge.",
-      "Collaboration": "Teams calibrate and run one official prediction shot before break.",
-      "Organization": "Verifying all Unit 3 and Q2 work is logged in the Missing Work & Grade Portal.",
-      "Reading": "Reviewing personal grade audit status and Semester 1 rubric feedback."
+      "Writing": "No writing today.",
+      "Inquiry": "Adjust your aim after every shot based on where you landed.",
+      "Collaboration": "Share aiming tips with your table.",
+      "Organization": "Make sure all Unit 3 and Q2 work is logged in the Missing Work Portal.",
+      "Reading": "Read each round's goal and watch for wind, walls and moving targets."
     },
     "bellRinger": {
       "type": "free_response",
@@ -6637,19 +6646,26 @@ const lessonsData = [
       "defaultDuration": 3
     },
     "links": {
+      "Launch Party! (join on your phone)": "launch/",
       "Missing Work & Grade Portal": "missing-work.html"
     },
     "assignments": [
       {
-        "title": "Coaster Target Showdown & Exam Audit",
-        "typeLabel": "Semester Wrap-Up",
-        "submission": "Check missing-work.html + Quick Exam Correction",
+        "title": "Launch Party Rematch",
+        "typeLabel": "Class Game",
+        "submission": "Not collected (just for fun)",
         "actionLabel": "Planned Activity",
-        "description": "Verify all Semester 1 work is submitted, review exam feedback, and compete in a live marble prediction trial.",
+        "description": "Check for missing Semester 1 work, then play the Launch Party rematch.",
         "status": "planned"
       }
     ],
     "resources": [
+      {
+        "title": "Launch Party!",
+        "url": "launch/",
+        "typeLabel": "Class Game",
+        "description": "Join with the room code on the big screen. No sign-in needed."
+      },
       {
         "title": "Missing Work & Grade Portal",
         "url": "missing-work.html",

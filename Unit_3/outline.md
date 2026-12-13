@@ -328,35 +328,24 @@ Students transition from forces and kinematics into an energy-accounting framewo
   - *P0:* Coupled spring-launch + inclined friction ramp + vertical coaster drop synthesis problems (`PE_s + W_f → PE_g + KE`).
 - **Links:** None yet
 
-#### Day 19 — Thu, Dec 17, 2026 *(HS Minimum Day — End of Q2 / Semester 1)*
-- **Title:** Unit 3 Summative Assessment: Energy, Work & Conservation
-- **Type:** Summative Assessment (Short Minimum-Day Schedule)
-- **DOK:** DOK 1–4
-- **Standards:** HS-PS3-1, HS-PS3-2, HS-ETS1-2, HS-ETS1-3
-- **Essential Question:** EQ1, EQ2, EQ3, EQ4
-- **Bell-Ringer:** 2-minute formula & unit check (`W`, `P`, `PE_g`, `PE_s`, `KE`, `g = 10 m/s²`) before testing begins.
-- **Lesson Focus:** Evaluate full Unit 3 mastery scaled cleanly to fit the Semester 1 HS Minimum Day schedule (35-minute core testing block).
-- **Activity & Completion Requirement:** *Unit 3 Summative Exam* — streamlined, high-signal assessment covering energy conservation accounting, `F–x` / `F–d` graph interpretation, Work/Power, `PE_g`/`PE_s`/`KE`, Work–Energy Theorem, and Coaster Conservation.
-- **Differentiation:**
-  - *P1–3:* Visual bar matching, proportional scaling tables, and provided formula sheet with `g = 10 m/s²` (`12` streamlined items).
-  - *P4–6:* Mixed conceptual and quantitative 1–2 step problems (`14` streamlined items).
-  - *P0:* Multi-stage systems including angled work, Hooke's Law linearization, speed derivations, and negative friction work (`12` rigorous items + 1 synthesis FRQ).
-- **Links:** None yet
+#### Day 19 — Thu, Dec 17, 2026 *(Finals schedule — minimum day)*
+- **Title:** Finals Schedule: Launch Party! Class Game
+- **Type:** Class Game (no exam)
+- **Standards:** HS-PS2-1, HS-PS3-1, HS-PS3-2
+- **Essential Question:** How do angle, power, wind and gravity change where a launched object lands?
+- **Bell-Ringer:** A ball is thrown straight up at 10 m/s. Does it go higher on Earth or on the Moon? Why?
+- **Lesson Focus:** A fun, low-stakes chill day. Projectile motion is felt, not calculated.
+- **Activity:** *Launch Party* — students join at `rrmudry.github.io/launch` with the room code on the projector and a nickname (no sign-in), drag to aim each round, and every shot flies at once on the big screen. Rounds: bullseye, pool splash, over the wall, land on the roof, windy day, moving cart, ring of fire, Moon shot. The teacher hosts from `launch/host.html` signed in with the teacher account. Nothing is graded.
+- **Links:** [Launch Party!](launch/)
 
-#### Day 20 — Fri, Dec 18, 2026 *(HS Minimum Day — End of Q2 / Semester 1)*
-- **Title:** Semester 1 Energy Portfolio Wrap-Up & Coaster Showdown
-- **Type:** Capstone Review / Grade Check & Closure
-- **DOK:** DOK 2–3
-- **Standards:** HS-PS3-1, HS-ETS1-3
-- **Essential Question:** EQ4
-- **Bell-Ringer:** Check the Missing Work Portal and confirm zero unsubmitted Unit 3 labs before Semester 1 grades lock.
-- **Lesson Focus:** Run quick exam feedback/retake conference stations alongside a fast, celebratory Marble/Coaster Accuracy Showdown on the Minimum Day schedule before Winter Break.
-- **Activity & Completion Requirement:** *Coaster Prediction Showdown & Semester 1 Missing-Work Sign-Off* — every student checks `missing-work.html` to verify all Q2/Unit 3 assignments are submitted, completes quick exam error fixes, and enters one team marble coaster prediction trial (`Δh` vs. target cup).
-- **Differentiation:**
-  - *P1–3:* Structured error-correction checklist + visual target challenge.
-  - *P4–6:* Exam self-audit + coaster friction-loss reflection check.
-  - *P0:* Extension challenge calculating horizontal table-edge launch landing distance (`d_x = v · √(2H/g)`) directly from coaster drop height (`h₀`).
-- **Links:** [Missing Work & Grade Portal](missing-work.html)
+#### Day 20 — Fri, Dec 18, 2026 *(Finals schedule — minimum day, last day before Winter Break)*
+- **Title:** Finals Schedule: Launch Party Rematch & Semester Wrap-Up
+- **Type:** Class Game + Missing Work Check
+- **Standards:** HS-PS2-1, HS-PS3-1, HS-PS3-2
+- **Essential Question:** What did you learn about aiming that you can use in the rematch?
+- **Bell-Ringer:** Check the Missing Work Portal and list any open Unit 3 work before Semester 1 grades lock.
+- **Activity:** Missing-work check first, then a *Launch Party* rematch (targets change every game).
+- **Links:** [Launch Party!](launch/), [Missing Work & Grade Portal](missing-work.html)
 
 ---
 

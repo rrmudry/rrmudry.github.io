@@ -434,6 +434,34 @@ service cloud.firestore {
                        request.resource.data.period == resource.data.period;
       allow delete: if isAdmin();
     }
+
+    // Launch Party game (launch/). The teacher's host screen is the only writer of a room
+    // (covered by the admin rule above). Phones sign in anonymously with a nickname and can only
+    // create or change their own player doc, and only while the room is open and they aren't removed.
+    function launchRoom(code) {
+      return get(/databases/$(database)/documents/launch_rooms/$(code)).data;
+    }
+    function isValidLaunchPlayer(data) {
+      return data.keys().hasOnly(['name', 'avatar', 'joinedAt', 'shot', 'shotRound', 'shotAt']) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 14 &&
+             data.avatar is string && data.avatar.size() <= 16 &&
+             data.joinedAt is int && data.shotRound is int && data.shotAt is int &&
+             (data.shot == null ||
+              (data.shot is map && data.shot.keys().hasOnly(['a', 'p']) &&
+               data.shot.a is number && data.shot.a >= 0 && data.shot.a <= 90 &&
+               data.shot.p is number && data.shot.p >= 0 && data.shot.p <= 1));
+    }
+    match /launch_rooms/{code} {
+      allow get: if request.auth != null;
+    }
+    match /launch_rooms/{code}/players/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid &&
+                               isValidLaunchPlayer(request.resource.data) &&
+                               launchRoom(code).status == 'open' &&
+                               !(uid in launchRoom(code).kicked);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
   }
 }
 
