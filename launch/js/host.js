@@ -13,7 +13,8 @@
   let players = {};                 // uid -> { name, avatar, joinedAt, shot:{a,p}, shotRound, shotAt }
   const seen = new Set();
   const game = { phase: 'gate', levels: [], idx: -1, timer: 20, scores: {}, results: {}, prevRank: {}, kicked: [], roundId: 0, endsAt: 0, L: null, shots: [] };
-  let tick = null, raf = null, closing = false;
+  const SHOTS = 3;                  // shots at the same target per level, so players can adjust and improve
+  let tick = null, raf = null, closing = false, autoNext = null;
 
   // ---------- canvas + sound ----------
   const canvas = $('scene'), ctx = canvas.getContext('2d');
@@ -54,7 +55,7 @@
     $('topicChip').classList.toggle('hidden', !topic); $('topicChip').textContent = topic || '';
   };
   const timerText = (s) => { $('timer').classList.toggle('hidden', s === null); $('timer').textContent = s === null ? '' : s; $('timer').classList.toggle('low', s !== null && s <= 5); };
-  const stopTimers = () => { clearInterval(tick); tick = null; cancelAnimationFrame(raf); raf = null; };
+  const stopTimers = () => { clearInterval(tick); tick = null; cancelAnimationFrame(raf); raf = null; clearInterval(autoNext); autoNext = null; };
   const update = (data) => roomRef.update(data).catch((e) => { console.error(e); $('status').textContent = 'Connection problem: phones may be out of date.'; });
 
   const playerList = () => Object.entries(players).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
@@ -157,24 +158,39 @@
 
   // ---------- aim ----------
   function nextRound() {
-    stopTimers(); closing = false;
     game.idx++;
-    const L = game.levels[game.idx];
-    Object.assign(game, { L, roundId: Date.now(), phase: 'aim', shots: [] });
+    Object.assign(game, { L: game.levels[game.idx], shotNo: 0, marks: [], levelGain: {} });
+    game.prevRank = ranks(game.scores);
+    nextShot();
+  }
+  function nextShot() {
+    stopTimers(); closing = false;
+    game.shotNo++;
+    const L = game.L;
+    Object.assign(game, { roundId: Date.now(), phase: 'aim', shots: [], marked: false });
     game.endsAt = Date.now() + game.timer * 1000;
     show('vPlay');
     $('prompt').innerHTML = `${esc(L.title)} <span style="font-weight:600;color:#6b6457">${esc(L.goal)}</span>`;
-    chips(`Round ${game.idx + 1} of ${game.levels.length}`);
-    LV.drawLevel(ctx, L, 960, 480, 0);
+    chips(`Round ${game.idx + 1} of ${game.levels.length}`, `Shot ${game.shotNo} of ${SHOTS}`);
+    drawScene(0);
     renderAimed();
-    update({ phase: 'aim', round: game.idx + 1, total: game.levels.length, roundId: game.roundId, endsAt: game.endsAt, level: L, results: {} });
+    update({ phase: 'aim', round: game.idx + 1, total: game.levels.length, shot: game.shotNo, shots: SHOTS, roundId: game.roundId, endsAt: game.endsAt, level: L, results: {} });
     const step = () => {
       const left = Math.max(0, Math.ceil((game.endsAt - Date.now()) / 1000));
       timerText(left);
       if (left <= 0 && !closing) { closing = true; launch(); }
     };
     step(); tick = setInterval(step, 250);
-    footer('Aim on your phone, then lock in. Everyone launches together!', { label: 'Launch now', onClick: () => { closing = true; launch(); } });
+    footer(game.shotNo === 1 ? 'Aim on your phone, then lock in. Everyone launches together!' : 'Same target. Use your last shot to adjust your aim!',
+      { label: 'Launch now', onClick: () => { closing = true; launch(); } });
+  }
+  // The level plus faded markers where everyone's earlier shots at this target landed.
+  function drawScene(t) {
+    const v = LV.drawLevel(ctx, game.L, 960, 480, t);
+    ctx.save(); ctx.globalAlpha = 0.35;
+    for (const m of game.marks) LV.emoji(ctx, m.avatar, v.X(m.x), v.Y(m.y) - 12, 22);
+    ctx.restore();
+    return v;
   }
   function renderAimed() {
     const list = playerList(), n = list.filter(([, p]) => aimed(p)).length;
@@ -187,7 +203,6 @@
     if (game.phase !== 'aim') return;
     stopTimers(); timerText(null); game.phase = 'launch';
     const L = game.L;
-    game.prevRank = ranks(game.scores);
     game.shots = playerList().filter(([, p]) => aimed(p)).map(([uid, p]) => {
       const res = LV.simulate(L, p.shot);
       return { uid, p, res, s: LV.score(L, res) };
@@ -200,7 +215,10 @@
     }
     game.results = {};
     for (const [uid] of playerList()) game.results[uid] = null;
-    for (const sh of game.shots) { game.results[sh.uid] = sh.s; game.scores[sh.uid] = (game.scores[sh.uid] || 0) + sh.s.pts; }
+    for (const sh of game.shots) {
+      game.results[sh.uid] = sh.s; game.scores[sh.uid] = (game.scores[sh.uid] || 0) + sh.s.pts;
+      game.levelGain[sh.uid] = (game.levelGain[sh.uid] || 0) + sh.s.pts;
+    }
     update({ phase: 'launch' });
     $('below').innerHTML = '<div class="counter">🚀 Launch!</div>';
     footer('');
@@ -217,10 +235,10 @@
     const landedSound = new Set();
     sfx.launch();
     const frame = (now) => {
-      const real = (now - t0) / 1000, simT = Math.min(tMax, real * rate);
-      const v = LV.drawLevel(ctx, L, 960, 480, simT);
+      const real = Math.max(0, (now - t0) / 1000), simT = Math.min(tMax, real * rate);   // a frame's timestamp can be a little before t0
+      const v = drawScene(simT);
       for (const sh of game.shots) {
-        const { path, t } = sh.res, k = Math.min(path.length - 1, Math.floor((Math.min(simT, t) / t) * (path.length - 1)));
+        const { path, t } = sh.res, k = Math.max(0, Math.min(path.length - 1, Math.floor((Math.min(simT, t) / Math.max(t, 1e-6)) * (path.length - 1)) || 0));
         ctx.save(); ctx.strokeStyle = 'rgba(27,27,27,.28)'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]); ctx.beginPath();
         for (let i = 0; i <= k; i++) ctx.lineTo(v.X(path[i][0]), v.Y(path[i][1]));
         ctx.stroke(); ctx.restore();
@@ -244,6 +262,7 @@
   function showResults() {
     game.phase = 'results';
     const L = game.L, v = LV.view(L, 960, 480);
+    if (!game.marked) { game.marked = true; for (const sh of game.shots) game.marks.push({ avatar: sh.p.avatar, x: sh.res.x, y: sh.res.y }); }
     // Tag the top three on the canvas.
     const top = game.shots.filter((s) => s.s.pts > 0).sort((a, b) => b.s.pts - a.s.pts).slice(0, 3);
     for (const sh of top) {
@@ -259,7 +278,15 @@
     const extra = [walls ? `💥 ${walls} bonked into ${L.house ? 'the house' : 'the wall'}` : '', L.ring ? `🔥 ${rings} through the ring` : ''].filter(Boolean).join(' · ');
     $('below').innerHTML = `<div class="counter">${head}</div>${extra ? `<div class="status">${extra}</div>` : ''}
       <div class="status" style="font-size:1.2rem;color:#1b1b1b">💡 ${esc(L.tip)}</div>`;
-    footer('', { label: 'Leaderboard', onClick: toBoard }, { label: 'Replay', onClick: () => { $('below').innerHTML = ''; animate(showResults); } });
+    const replay = { label: 'Replay', onClick: () => { clearInterval(autoNext); $('below').innerHTML = ''; animate(showResults); } };
+    if (game.shotNo < SHOTS) {
+      // Keep the game moving: the next shot starts by itself unless the teacher clicks first.
+      let left = 8;
+      const label = () => `Shot ${game.shotNo + 1} (${left})`;
+      footer('Phones show how far off each shot was.', { label: label(), onClick: nextShot }, replay);
+      clearInterval(autoNext);
+      autoNext = setInterval(() => { left--; if (left <= 0) nextShot(); else $('btnMain').textContent = label(); }, 1000);
+    } else footer('', { label: 'Leaderboard', onClick: toBoard }, replay);
   }
 
   // ---------- leaderboard ----------
@@ -267,9 +294,9 @@
     return ids.map((id) => {
       const p = players[id]; if (!p) return '';
       const mv = game.idx > 0 && game.prevRank[id] ? game.prevRank[id] - now[id] : 0;   // no arrows after round 1
-      const g = game.results[id];
+      const g = game.levelGain ? game.levelGain[id] : 0;
       return `<div class="row ${now[id] === 1 ? 'first' : ''}"><span>${now[id]}</span><span class="av">${esc(p.avatar)}</span><span>${esc(p.name)}</span>
-        <span class="gain">${showGain && g && g.pts ? '+' + g.pts : ''}</span>
+        <span class="gain">${showGain && g ? '+' + g : ''}</span>
         <span>${game.scores[id] || 0} <span class="move">${mv > 0 ? '▲' + mv : mv < 0 ? '▼' + -mv : ''}</span></span></div>`;
     }).join('');
   }

@@ -82,7 +82,7 @@
       pts = hit ? 1000 : onRoofTarget ? Math.round(700 * Math.max(0, 1 - Math.abs(miss) / (L.moon ? 60 : 15))) : 0;
     }
     if (L.ring && res.ring) pts += 300;
-    return { pts, hit, miss: Math.round(miss * 10) / 10, end: res.end, ring: !!res.ring };
+    return { pts, hit, miss: Math.round(miss * 10) / 10, end: res.end, ring: !!res.ring, x: r1(res.x), y: r1(res.y) };
   }
 
   // Plain-words feedback for the phone after each shot.

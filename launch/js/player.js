@@ -23,7 +23,7 @@
   const params = new URLSearchParams(location.search);
   let avatar = saved.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)];
   let uid = null, code = null, roomRef = null, meRef = null, room = null, me = null;
-  let unsubRoom = null, unsubMe = null, shownKey = '', aim = { a: 45, p: 0.6 }, locked = false, timerInt = null, joined = false;
+  let unsubRoom = null, unsubMe = null, shownKey = '', aim = { a: 45, p: 0.6 }, locked = false, history = { round: 0, shots: [] }, timerInt = null, joined = false;
 
   // ---------- join form ----------
   $('code').value = (params.get('code') || saved.code || '').toUpperCase();
@@ -105,16 +105,24 @@
     if (room.phase === 'aim') {
       locked = !!(me && me.shotRound === room.roundId);
       if (locked && me.shot) aim = { ...me.shot };
+      if (history.round !== room.round) history = { round: room.round, shots: [] };
       startTimer(); aimScreen(); return;
     }
     if (room.phase === 'launch') { screen('<div class="card"><div class="readout">🚀</div><h2>Look up at the big screen!</h2></div>'); return; }
     if (room.phase === 'results') {
       const r = (room.results || {})[uid], L = room.level;
+      if (history.round !== room.round) history = { round: room.round, shots: [] };
+      if (r && me && me.shot && me.shotRound === room.roundId && !history.shots.some((h) => h.id === room.roundId)) {
+        history.shots.push({ id: room.roundId, n: room.shot || history.shots.length + 1, a: me.shot.a, p: me.shot.p, x: r.x, y: r.y, hit: r.hit });
+      }
+      const more = room.shot && room.shot < room.shots;
       screen(`<div class="card">
+        ${room.shots ? `<p class="status" style="margin:0">Shot ${room.shot} of ${room.shots}</p>` : ''}
         <div class="points ${r && r.pts ? '' : 'zero'}">${r && r.pts ? '+' + r.pts : '+0'}</div>
         <p class="qtext">${esc(LV.feedback(L, r))}${r && r.closest ? ' 🏅 Closest shot!' : ''}${r && r.ring ? ' 🔥 Through the ring!' : ''}</p>
-        ${r ? `<p class="status">Your shot: ${Math.round(aim.a)}° at ${Math.round(aim.p * 100)}% power</p>` : ''}
-        <p class="status">💡 ${esc(L.tip)}</p></div>`);
+        ${r ? `<canvas id="pad" style="width:100%"></canvas><p class="status">Your shot: ${Math.round(aim.a)}° at ${Math.round(aim.p * 100)}% power</p>` : ''}
+        <p class="status">${more ? 'Same target next shot. Fix your aim!' : '💡 ' + esc(L.tip)}</p></div>`);
+      if (r) drawPad(false);
       return;
     }
     if (room.phase === 'leaderboard' || room.phase === 'final') {
@@ -137,7 +145,7 @@
   function aimScreen() {
     const L = room.level;
     const head = `<div class="card" style="text-align:left;padding:.7rem 1rem">
-      <p class="status" style="text-align:left;margin:0">Round ${room.round} of ${room.total}</p>
+      <p class="status" style="text-align:left;margin:0">Round ${room.round} of ${room.total}${room.shots ? ` · <b>Shot ${room.shot} of ${room.shots}</b>` : ''}</p>
       <div class="qtext" style="font-size:1.35rem;font-weight:900">${esc(L.title)}</div>
       <div class="qtext">${esc(L.goal)} <button class="readaloud" id="btnRead">🔊</button></div></div>`;
     if (locked) {
@@ -149,7 +157,7 @@
     } else {
       screen(`${head}<div class="card" style="padding:.6rem">
         <canvas id="pad" style="width:100%;touch-action:none;cursor:crosshair"></canvas>
-        <p class="status" style="margin:.3rem 0">Drag on the picture to aim. Longer arrow = more power.</p>
+        <p class="status" style="margin:.3rem 0">${history.shots.length ? 'Your earlier shots are shown in gray. Adjust and try again!' : 'Drag on the picture to aim. Longer arrow = more power.'}</p>
         <div class="aimrow"><span>Angle</span><button data-d="a-">−</button><b id="aVal"></b><button data-d="a+">+</button></div>
         <div class="aimrow"><span>Power</span><button data-d="p-">−</button><b id="pVal"></b><button data-d="p+">+</button></div>
         <button class="btn" id="btnLock" style="margin-top:.6rem">Lock it in</button></div>`);
@@ -183,7 +191,9 @@
     };
   }
 
-  function drawPad() {
+  // Small level map: earlier shots at this target (gray arrow + numbered landing spot), the
+  // start of the current aim's path as a dotted guide, and the aim arrow.
+  function drawPad(guide = true) {
     const pad = $('pad'); if (!pad) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     pad.width = PAD_W * dpr; pad.height = PAD_H * dpr; pad.style.aspectRatio = `${PAD_W} / ${PAD_H}`;
@@ -195,10 +205,28 @@
       c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = width; c.lineCap = 'round';
       c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
       c.beginPath(); c.moveTo(x1, y1);
-      c.lineTo(x1 - Math.cos(rad - 0.5) * 14, y1 + Math.sin(rad - 0.5) * 14); c.lineTo(x1 - Math.cos(rad + 0.5) * 14, y1 + Math.sin(rad + 0.5) * 14);
+      c.lineTo(x1 - Math.cos(rad - 0.5) * 12, y1 + Math.sin(rad - 0.5) * 12); c.lineTo(x1 - Math.cos(rad + 0.5) * 12, y1 + Math.sin(rad + 0.5) * 12);
       c.closePath(); c.fill(); c.restore();
+      return [x1, y1];
     };
-    arrow(aim, '#d4472c', 6);
+    const tag = (n, x, y, fill) => {
+      c.save(); c.beginPath(); c.arc(x, y, 8, 0, 7); c.fillStyle = fill; c.fill(); c.lineWidth = 2; c.strokeStyle = '#1b1b1b'; c.stroke();
+      c.fillStyle = '#fff'; c.font = '800 11px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y + 0.5); c.restore();
+    };
+    for (const h of history.shots) {
+      const [ax, ay] = arrow(h, 'rgba(27,27,27,.22)', 3);
+      tag(h.n, ax, ay, '#8a8478');
+      const lx = Math.min(PAD_W - 8, Math.max(8, v.X(h.x))), ly = Math.max(8, v.Y(h.y) - 9);
+      tag(h.n, lx, ly, h.hit ? '#2e9b4f' : '#d4472c');
+    }
+    if (guide) {
+      // Only the first part of the path: enough to see the curve start, not where it lands.
+      const path = LV.simulate(L, aim).path, n = Math.max(6, Math.floor(path.length * 0.4)), step = Math.max(2, Math.floor(n / 9));
+      c.save(); c.fillStyle = '#fff'; c.strokeStyle = '#1b1b1b'; c.lineWidth = 1.5;
+      for (let i = step; i < n; i += step) { c.beginPath(); c.arc(v.X(path[i][0]), v.Y(path[i][1]), 3.2, 0, 7); c.fill(); c.stroke(); }
+      c.restore();
+    }
+    arrow(aim, '#d4472c', 5);
     LV.emoji(c, me ? me.avatar : '🙂', v.X(0), v.gy - 16, 20);
     if ($('aVal')) { $('aVal').textContent = `${Math.round(aim.a)}°`; $('pVal').textContent = `${Math.round(aim.p * 100)}%`; }
   }
