@@ -7,6 +7,19 @@
 
 3D models lit like a cartoon: light falls off in a few hard-edged tone bands instead of a smooth gradient, usually with an ink outline.
 
+## Preferred look: hard two-tone (the demo's default preset)
+
+Reference: a ZBrush before/after of a mech sculpt. Smooth, gradual Lambert shading on the left becomes **one hard step** on the right. That was done by turning the Diffuse curve into a single vertical step.
+
+- **Exactly two tones:** lit and shadow, with no mid-tone.
+- **Razor-sharp terminator** (step softness 0). The hard edge between light and shadow is what makes the forms read as crisp and machined.
+- **The shadow edge sits a bit past the halfway point** (threshold about 0.55), so slightly more of each form falls into shadow. This gives bold, graphic shapes.
+- **Shadow value about 0.55 of the lit colour,** neutral (no tint), so the base colour still reads in shadow.
+- **No outlines and no highlight needed.** The hard terminator alone gives sharp edges.
+- **Use a side key light** so about half of each form is in shadow. With a front light everything is lit and the effect disappears.
+
+Pick **"Classic 3-tone + ink"** in the demo to compare it with the softer anime/game variant.
+
 ## Rules (what makes it read as cel shading)
 
 1. **2–3 tones per colour**: lit, shadow, and sometimes a deep shadow. Four or more starts to look like smooth shading again.
@@ -57,14 +70,17 @@ The demo reuses the ligne claire pipeline. It has three parts:
 
 ## Tuning (the demo exposes these)
 
-| Setting | Start at | Notes |
-|---|---|---|
-| Tones | 3 | 2 = punchy comic, 3 = classic anime/game |
-| Step softness | 0.04 | 0 = razor edge (aliases), 0.3+ = soft toon |
-| Shadow tint | base × (0.50, 0.55, 0.78) | "Cool shadows" off = plain 0.55 grey |
-| Highlight | on, glossy materials only | |
-| Rim | off | Turn on for characters |
-| Line width | 2 px | Silhouettes only by default |
+| Setting | Hard two-tone (preferred) | Classic 3-tone + ink | Notes |
+|---|---|---|---|
+| Tones | 2 | 3 | |
+| Shadow edge | 0.55 | 0.5 | Half-Lambert value where shadow starts; higher = more shadow |
+| Shadow value | 0.55 | 0.55 | Shadow brightness as a fraction of the lit colour |
+| Step softness | 0 | 0.04 | 0 = razor edge, 0.3+ = soft toon |
+| Cool shadows | off | on | On tints shadows × (0.91, 1.0, 1.42) |
+| Highlight | off | on, glossy materials only | |
+| Rim | off | off | Turn on for anime characters |
+| Line width | 0 | 2 px | Silhouettes only |
+| Key light | from the side | any | |
 
 ## Off-the-shelf options
 

@@ -7,7 +7,7 @@ Art styles to consider for future studios, games and simulations. Each style has
 
 | Style | Medium | Demo |
 |---|---|---|
-| [Cel shading (3D shader)](cel-shading-3d/README.md) ★ favourite | Three.js, material + post-process | [demo](cel-shading-3d/index.html) |
+| [Cel shading (3D shader)](cel-shading-3d/README.md) ★ favourite (hard two-tone) | Three.js, material + post-process | [demo](cel-shading-3d/index.html) |
 | [Illustrative / painterly, TF2-style (3D shader)](illustrative-3d/README.md) ★ | Three.js, material | [demo](illustrative-3d/index.html) |
 | [Ligne claire (3D shader)](ligne-claire-3d/README.md) | Three.js, post-process | [demo](ligne-claire-3d/index.html) |
 
