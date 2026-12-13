@@ -11,6 +11,14 @@ Art styles to consider for future studios, games and simulations. Each style has
 | [Illustrative / painterly, TF2-style (3D shader)](illustrative-3d/README.md) ★ | Three.js, material | [demo](illustrative-3d/index.html) |
 | [Ligne claire (3D shader)](ligne-claire-3d/README.md) | Three.js, post-process | [demo](ligne-claire-3d/index.html) |
 
+## Demo scenes
+
+Every demo has a **Scene** menu with two options:
+- **Mech:** a detailed walker built from primitives in [`shared/mech.js`](shared/mech.js). It has a chamfered hull, fuel tanks, pistons, hoses and toes, and it shows off hard edges and curved terminators.
+- **Town:** a house, trees and a car.
+
+To use the mech in a new style demo, load `../shared/mech.js` and call `buildMech(THREE, { hull, accent, dark, metal, glass })` with that style's materials.
+
 ## Adding a style
 
 1. Copy an existing folder and rename it in kebab-case (`watercolour-3d`, `risograph-2d`).

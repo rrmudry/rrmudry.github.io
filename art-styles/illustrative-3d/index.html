@@ -19,6 +19,12 @@
 <body>
 <div id="panel">
   <h1>Illustrative (painterly)</h1>
+  <label>Scene
+    <select id="scene">
+      <option value="mech">Mech</option>
+      <option value="town">Town</option>
+    </select>
+  </label>
   <label>Line width <input id="width" type="range" min="0" max="4" step="0.5" value="0"></label>
   <label>Crease lines <input id="crease" type="checkbox"></label>
   <label>Warped diffuse <input id="warp" type="checkbox" checked></label>
@@ -40,6 +46,7 @@
 </div>
 
 <script src="../../assets/vendor/three.min.js"></script>
+<script src="../shared/mech.js"></script>
 <script>
 // Hex colours pass straight through: no sRGB conversion, no tone mapping.
 THREE.ColorManagement.enabled = false;
@@ -136,6 +143,8 @@ function fillMat(hex, gloss = 0, rim = 1) {
 }
 
 const C = {
+  mHull: fillMat('#c9c2b2', 0.2), mAccent: fillMat('#c8463a', 0.5), mDark: fillMat('#454a52', 0.3),
+  mMetal: fillMat('#9aa3ad', 0.9), mGlass: fillMat('#7fb8cc', 1),
   // Environment muted and desaturated; the 'hero' objects saturated.
   ground: fillMat('#b3b693', 0, 0), road: fillMat('#8f8b86', 0, 0), wall: fillMat('#d8cdb8'),
   roof: fillMat('#a7543f', 0, 0.35), door: fillMat('#5b6f86'), window: fillMat('#a9c3cf', 1),
@@ -188,6 +197,23 @@ for (const [wx, wz] of [[-0.9, 1.1], [0.9, 1.1], [-0.9, -1.1], [0.9, -1.1]]) {
   w.rotation.z = Math.PI / 2; w.position.set(wx, 0.4, wz); car.add(w);
 }
 car.position.set(4.5, 0, 1); scene.add(car);
+
+// Everything except the ground is the town; the mech is the other scene.
+const town = new THREE.Group();
+[...scene.children].filter(o => o !== ground).forEach(o => town.add(o));
+scene.add(town);
+const mech = buildMech(THREE, { hull: C.mHull, accent: C.mAccent, dark: C.mDark, metal: C.mMetal, glass: C.mGlass });
+scene.add(mech.group);
+
+const VIEWS = {
+  town: { target: new THREE.Vector3(0, 1.2, 0), dist: 22 },
+  mech: { target: new THREE.Vector3(-0.6, 2.7, 0), dist: 13 },
+};
+let view = VIEWS.mech;
+function setScene(name) {
+  view = VIEWS[name]; dist = view.dist;
+  town.visible = name === 'town'; mech.group.visible = name === 'mech';
+}
 
 // ---------- Render targets ----------
 const rtColor = new THREE.WebGLRenderTarget(1, 1);
@@ -273,6 +299,9 @@ $('view').onchange = e => composite.uniforms.uView.value = +e.target.value;
 composite.uniforms.uWidth.value = 0;
 
 let yaw = 0.7, pitch = 0.34, dist = 22, drag = null;
+$('scene').onchange = e => setScene(e.target.value);
+setScene('mech');
+
 renderer.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; renderer.domElement.setPointerCapture(e.pointerId); });
 renderer.domElement.addEventListener('pointermove', e => {
   if (!drag) return;
@@ -297,7 +326,8 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if ($('spin').checked && !drag) yaw += dt * 0.15;
   camera.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
-  camera.lookAt(0, 1.2, 0);
+  camera.lookAt(view.target);
+  mech.update(now / 1000);
 
   renderer.setRenderTarget(rtColor);
   renderer.setClearColor(SKY, 1); renderer.clear();
