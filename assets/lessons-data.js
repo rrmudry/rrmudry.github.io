@@ -6571,8 +6571,8 @@ const lessonsData = [
     "type": "Class Game",
     "semester": 1,
     "isFeatured": true,
-    "summary": "Finals schedule (minimum day). No exam today! We play Launch Party, a class game. Join on your phone or laptop with the room code on the big screen, aim your launcher, and watch everyone's shots fly at once.",
-    "activity": "Launch Party: go to rrmudry.github.io/launch, type the room code and a nickname, then drag to aim each round. Land in the pool, clear the wall, hit the moving cart, and try a Moon shot. Closest to the target scores the most. Nothing is graded.",
+    "summary": "Finals schedule (minimum day). No exam today! We play Launch Party, a class game. Join on your phone or laptop with the room code on the big screen, play a surprise mini-game each round with the whole class at once.",
+    "activity": "Launch Party: go to rrmudry.github.io/launch, type the room code and a nickname, then play a surprise mini-game each round: launch at targets, slide shuffleboard pucks on wood, ice and sandpaper, or survive the wrecking ball. Three tries per round to get better. Nothing is graded.",
     "essentialQuestion": "How do angle, power, wind and gravity change where a launched object lands?",
     "standards": [
       "HS-PS2-1",

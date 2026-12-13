@@ -1,0 +1,453 @@
+// Launch Party mini-games. Each game type gives the projector and the phones the same interface:
+//   drawBoard(ctx, L, W, H, t, small) -> view       the level itself
+//   run(L, entries) -> play                           simulates everyone's shots together (projector only)
+//     play = { tMax, results:{uid:{pts,hit,...}}, marks:[...], trail:[...], events:[{t,type}], frame(ctx,t,v), labelAt(uid) }
+//   drawMarks(ctx, L, v, marks)                       faded leftovers of earlier shots at this level
+//   pad: { rows, hint, input(L,x,y,W,H,aim), draw(c,L,W,H,o) }   the phone's aiming map
+//   feedback(L, r)                                    one plain-words line for the phone after a shot
+// A shot is always { a: 0..90, p: 0..1 } (that's all the database accepts); each game decides what a and p mean.
+(function () {
+  'use strict';
+  const LV = window.LaunchLevels, emoji = LV.emoji, INK = '#1b1b1b';
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  function disc(c, x, y, r, fill, lw = 2) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); if (lw) { c.lineWidth = lw; c.strokeStyle = INK; c.stroke(); } }
+  function tag(c, n, x, y, fill) {
+    disc(c, x, y, 8, fill, 2);
+    c.fillStyle = '#fff'; c.font = '800 11px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y + 0.5);
+  }
+  function arrow(c, x0, y0, x1, y1, color, width, head = 12) {
+    const ang = Math.atan2(y1 - y0, x1 - x0);
+    c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = width; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    c.beginPath(); c.moveTo(x1, y1);
+    c.lineTo(x1 - Math.cos(ang - 0.5) * head, y1 - Math.sin(ang - 0.5) * head); c.lineTo(x1 - Math.cos(ang + 0.5) * head, y1 - Math.sin(ang + 0.5) * head);
+    c.closePath(); c.fill(); c.restore();
+  }
+  function label(c, text, x, y) {
+    c.font = '800 18px system-ui'; const w = c.measureText(text).width + 16;
+    x = clamp(x, w / 2 + 4, 956 - w / 2); y = clamp(y, 18, 462);
+    c.fillStyle = '#fff8e7'; c.fillRect(x - w / 2, y - 14, w, 28); c.lineWidth = 2; c.strokeStyle = INK; c.strokeRect(x - w / 2, y - 14, w, 28);
+    c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y);
+  }
+  // Closest-to-the-goal bonus, shared by the aiming games.
+  function closestBonus(results) {
+    const landed = Object.values(results).filter((r) => r.landed);
+    if (!landed.length) return;
+    const best = landed.reduce((a, b) => (Math.abs(b.miss) < Math.abs(a.miss) ? b : a));
+    best.closest = true; best.pts += 200;
+  }
+  const base = (o) => Object.assign({ pts: 0, hit: false, landed: false, closest: false, ring: false, miss: 0, end: 'none', by: null, x: 0, y: 0 }, o);
+
+  // =====================================================================================
+  // 🚀 LAUNCH (projectile motion) — wraps levels.js
+  // =====================================================================================
+  const launch = {
+    name: 'Launch', icon: '🚀', defaultAim: () => ({ a: 45, p: 0.6 }),
+    drawBoard: (c, L, W, H, t, small) => LV.drawLevel(c, L, W, H, t, small),
+    run(L, entries) {
+      const shots = entries.map((e) => { const res = LV.simulate(L, e.shot); const s = LV.score(L, res); return { e, res, s }; });
+      const results = {};
+      for (const sh of shots) {
+        const onGoal = L.target.kind === 'roof' ? sh.res.end === 'roof' : sh.res.end === 'ground';
+        results[sh.e.uid] = base({ ...sh.s, landed: onGoal });
+      }
+      closestBonus(results);
+      const tMax = Math.max(0.5, ...shots.map((s) => s.res.t));
+      const v = LV.view(L, 960, 480);
+      const events = [{ t: 0, type: 'launch' }, ...shots.map((sh) => {
+        const r = results[sh.e.uid];
+        return { t: sh.res.t, type: r.end === 'wall' ? 'bonk' : r.hit ? (L.target.kind === 'pool' ? 'splash' : 'hit') : 'thud' };
+      })];
+      return {
+        tMax, results, events, trail: [],
+        marks: shots.map((sh) => ({ avatar: sh.e.avatar, x: sh.res.x, y: sh.res.y })),
+        frame(c, simT, v) {
+          for (const sh of shots) {
+            const { path, t } = sh.res, r = results[sh.e.uid];
+            const k = Math.max(0, Math.min(path.length - 1, Math.floor((Math.min(simT, t) / Math.max(t, 1e-6)) * (path.length - 1)) || 0));
+            c.save(); c.strokeStyle = 'rgba(27,27,27,.28)'; c.lineWidth = 2; c.setLineDash([4, 6]); c.beginPath();
+            for (let i = 0; i <= k; i++) c.lineTo(v.X(path[i][0]), v.Y(path[i][1]));
+            c.stroke(); c.restore();
+            const [x, y] = path[k], px = v.X(x), py = v.Y(y), down = simT >= t;
+            if (py < 0) { emoji(c, sh.e.avatar, px, 16, 22); emoji(c, '↑', px + 16, 16, 16); }
+            else emoji(c, sh.e.avatar, px, py - (down ? 14 : 0), down ? 26 : 30);
+            if (down) {
+              const e = r.end === 'wall' ? '💥' : r.hit ? (L.target.kind === 'pool' ? '💦' : '⭐') : r.end === 'out' ? '' : '💨';
+              if (e) emoji(c, e, px + 14, py - 30, 20);
+            }
+          }
+        },
+        labelAt: (uid) => { const sh = shots.find((s) => s.e.uid === uid); return [v.X(sh.res.x), v.Y(sh.res.y) - 64]; },
+      };
+    },
+    drawMarks(c, L, v, marks) {
+      c.save(); c.globalAlpha = 0.35;
+      for (const m of marks) emoji(c, m.avatar, v.X(m.x), v.Y(m.y) - 12, 22);
+      c.restore();
+    },
+    pad: {
+      rows: [{ key: 'a', label: 'Angle', min: 5, max: 85, step: 1, fmt: (v) => `${Math.round(v)}°` },
+             { key: 'p', label: 'Power', min: 0.1, max: 1, step: 0.01, fmt: (v) => `${Math.round(v * 100)}%` }],
+      hint: 'Drag on the picture to aim. Longer arrow = more power.',
+      input(L, x, y, W, H, aim) {
+        const v = LV.view(L, W, H), dx = x - v.X(0), dy = v.gy - y;
+        aim.a = Math.round(clamp(Math.atan2(dy, Math.max(dx, 0.01)) * 180 / Math.PI, 5, 85));
+        aim.p = Math.round(clamp(Math.hypot(dx, dy) / (W * 0.8), 0.1, 1) * 100) / 100;
+      },
+      draw(c, L, W, H, o) {
+        const v = LV.drawLevel(c, L, W, H, 0, true);
+        const tip = (s) => { const len = s.p * W * 0.8, rad = s.a * Math.PI / 180, x0 = v.X(0), y0 = v.gy - 6; return [x0, y0, x0 + Math.cos(rad) * len, y0 - Math.sin(rad) * len]; };
+        for (const h of o.history) {
+          const [x0, y0, x1, y1] = tip(h); arrow(c, x0, y0, x1, y1, 'rgba(27,27,27,.22)', 3);
+          tag(c, h.n, x1, y1, '#8a8478');
+          tag(c, h.n, clamp(v.X(h.x), 8, W - 8), Math.max(8, v.Y(h.y) - 9), h.hit ? '#2e9b4f' : '#d4472c');
+        }
+        if (o.guide) {   // only the first part of the path: enough to see the curve start, not where it lands
+          const path = LV.simulate(L, o.aim).path, n = Math.max(6, Math.floor(path.length * 0.4)), step = Math.max(2, Math.floor(n / 9));
+          c.save(); c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 1.5;
+          for (let i = step; i < n; i += step) { c.beginPath(); c.arc(v.X(path[i][0]), v.Y(path[i][1]), 3.2, 0, 7); c.fill(); c.stroke(); }
+          c.restore();
+        }
+        const [x0, y0, x1, y1] = tip(o.aim); arrow(c, x0, y0, x1, y1, '#d4472c', 5);
+        emoji(c, o.avatar, v.X(0), v.gy - 16, 20);
+      },
+    },
+    feedback: (L, r) => LV.feedback(L, r),
+  };
+
+  // =====================================================================================
+  // 🥌 SHUFFLEBOARD (friction) — top-down court. a = lane (0 top … 90 bottom), p = push strength.
+  // Pucks are released one after another, so later pucks can knock earlier ones away.
+  // =====================================================================================
+  const SH = { CL: 12, CW: 3, R: 0.22, VMAX: 7.9, X0: 0.6, Z: [[9, 300], [10, 600], [11, 1000]] };
+  const shLaneY = (a) => SH.R + 0.05 + (a / 90) * (SH.CW - 2 * (SH.R + 0.05));
+  function shView(W, H) {
+    const ppm = (W * 0.92) / SH.CL, ox = W * 0.04, oy = H / 2 - (SH.CW * ppm) / 2;
+    return { ppm, X: (x) => ox + x * ppm, Y: (y) => oy + y * ppm };
+  }
+  const SURF = { wood: ['#e8c68f', '#d9b57c'], ice: ['#e3f5fc', '#c9e8f5'], sand: ['#dcc79a', '#c9b07b'] };
+  const shuffle_ = {
+    name: 'Shuffleboard', icon: '🥌', defaultAim: () => ({ a: 45, p: 0.5 }),
+    drawBoard(c, L, W, H, t, small) {
+      const v = shView(W, H), [f1, f2] = SURF[L.surface];
+      c.fillStyle = '#5b6b7a'; c.fillRect(0, 0, W, H);
+      const x0 = v.X(0), y0 = v.Y(0), cw = SH.CL * v.ppm, ch = SH.CW * v.ppm;
+      c.fillStyle = f1; c.fillRect(x0, y0, cw, ch);
+      c.fillStyle = f2;
+      if (L.surface === 'wood') for (let i = 1; i < 6; i++) c.fillRect(x0, y0 + (ch * i) / 6, cw, 1);
+      if (L.surface === 'sand') for (let i = 0; i < (small ? 60 : 260); i++) c.fillRect(x0 + ((i * 97) % cw), y0 + ((i * 53) % ch), 2, 2);
+      if (L.surface === 'ice') { c.strokeStyle = '#fff'; c.lineWidth = 2; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(x0 + cw * (0.1 + i * 0.15), y0 + ch * 0.2); c.lineTo(x0 + cw * (0.16 + i * 0.15), y0 + ch * 0.45); c.stroke(); } }
+      const zc = ['#f6d98a', '#f2b45a', '#e2702a'];
+      SH.Z.forEach(([zx, pts], i) => {
+        const zx2 = i < 2 ? SH.Z[i + 1][0] : SH.CL;
+        c.fillStyle = zc[i]; c.globalAlpha = 0.8; c.fillRect(v.X(zx), y0, (zx2 - zx) * v.ppm, ch); c.globalAlpha = 1;
+        c.strokeStyle = INK; c.lineWidth = small ? 1 : 2; c.beginPath(); c.moveTo(v.X(zx), y0); c.lineTo(v.X(zx), y0 + ch); c.stroke();
+        c.fillStyle = INK; c.font = `900 ${small ? 9 : 22}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(small ? pts : `${pts}`, v.X((zx + zx2) / 2), y0 + ch / 2);
+      });
+      c.lineWidth = small ? 2 : 4; c.strokeStyle = INK; c.strokeRect(x0, y0, cw, ch);
+      c.save(); c.setLineDash([6, 6]); c.lineWidth = small ? 1 : 2; c.beginPath(); c.moveTo(v.X(SH.X0), y0); c.lineTo(v.X(SH.X0), y0 + ch); c.stroke(); c.restore();
+      if (!small) {
+        c.fillStyle = '#fff'; c.font = '800 18px system-ui'; c.textAlign = 'center';
+        c.fillText('START', v.X(SH.X0), y0 - 14); c.fillText('↓ fall off the end = 0', v.X(SH.CL) - 80, y0 + ch + 22);
+        c.fillText({ wood: 'Wood floor', ice: 'ICE: almost no friction', sand: 'SANDPAPER: lots of friction' }[L.surface], v.X(3.5), y0 + ch + 22);
+      }
+      return v;
+    },
+    run(L, entries) {
+      const mu = L.mu * 10, n = entries.length, gap = Math.min(0.45, 4 / Math.max(1, n));
+      const order = shuffle(entries.map((_, i) => i));
+      const P = entries.map((e, i) => ({ e, x: SH.X0, y: shLaneY(e.shot.a), vx: 0, vy: 0, v0: e.shot.p * SH.VMAX, rel: order.indexOf(i) * gap, on: false, out: null, by: null }));
+      const dt = 1 / 240, frames = [], events = [];
+      let t = 0, step = 0, lastBonk = -1;
+      while (t < 30) {
+        for (const p of P) if (!p.on && t >= p.rel) { p.on = true; p.vx = p.v0; events.push({ t, type: 'slide' }); }
+        for (const p of P) {
+          if (!p.on || p.out) continue;
+          const s = Math.hypot(p.vx, p.vy);
+          if (s > 0) { const ns = Math.max(0, s - mu * dt); p.vx *= ns / s; p.vy *= ns / s; }
+          p.x += p.vx * dt; p.y += p.vy * dt;
+        }
+        for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+          const a = P[i], b = P[j];
+          if (!a.on || !b.on || a.out || b.out) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+          if (d >= 2 * SH.R || d === 0) continue;
+          const nx = dx / d, ny = dy / d, rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+          if (rel > 0) {
+            const J = rel * 0.95;   // equal masses, restitution 0.9
+            const sa = Math.hypot(a.vx, a.vy), sb = Math.hypot(b.vx, b.vy);
+            a.vx -= J * nx; a.vy -= J * ny; b.vx += J * nx; b.vy += J * ny;
+            if (sa > sb) b.by = a.e; else a.by = b.e;
+            if (t - lastBonk > 0.08) { events.push({ t, type: 'bonk' }); lastBonk = t; }
+          }
+          const o = (2 * SH.R - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+        }
+        for (const p of P) {
+          if (!p.on || p.out) continue;
+          if (p.x - SH.R > SH.CL) { p.out = 'off'; events.push({ t, type: 'thud' }); }
+          else if (p.y - SH.R < 0 || p.y + SH.R > SH.CW) { p.out = 'gutter'; p.y = clamp(p.y, -SH.R, SH.CW + SH.R); events.push({ t, type: 'thud' }); }
+        }
+        if (step++ % 4 === 0) frames.push(P.map((p) => [p.x, p.y, p.on ? 1 : 0, p.out ? 1 : 0]));
+        t += dt;
+        if (P.every((p) => p.on && (p.out || Math.hypot(p.vx, p.vy) < 1e-3))) break;
+      }
+      frames.push(P.map((p) => [p.x, p.y, 1, p.out ? 1 : 0]));
+      const results = {};
+      for (const p of P) {
+        const by = p.by ? `${p.by.avatar} ${p.by.name}` : null;
+        if (p.out) { results[p.e.uid] = base({ end: p.out, by, miss: p.out === 'off' ? 5 : 0, x: r1(p.x), y: r1(p.y) }); continue; }
+        let pts = 0; for (const [zx, zp] of SH.Z) if (p.x >= zx) pts = zp;
+        results[p.e.uid] = base({ pts, hit: pts === 1000, landed: true, end: 'stop', by, miss: r1(p.x - 11.5), x: r1(p.x), y: r1(p.y) });
+      }
+      closestBonus(results);
+      const v = shView(960, 480), tMax = frames.length / 60;
+      return {
+        tMax, results, events, trail: [],
+        marks: P.filter((p) => !p.out).map((p) => ({ avatar: p.e.avatar, x: p.x, y: p.y })),
+        frame(c, simT, v) {
+          const f = frames[Math.min(frames.length - 1, Math.floor(simT * 60))];
+          P.forEach((p, i) => {
+            const [x, y, on, out] = f[i]; if (!on) return;
+            c.save(); if (out) c.globalAlpha = 0.3;
+            disc(c, v.X(x), v.Y(y), SH.R * v.ppm, '#fff', 2);
+            emoji(c, p.e.avatar, v.X(x), v.Y(y) + 1, SH.R * v.ppm * 1.4);
+            c.restore();
+          });
+        },
+        labelAt: (uid) => { const p = P.find((q) => q.e.uid === uid); return [v.X(p.x), v.Y(p.y) - 36]; },
+      };
+    },
+    drawMarks(c, L, v, marks) {
+      c.save(); c.globalAlpha = 0.3;
+      for (const m of marks) { disc(c, v.X(m.x), v.Y(m.y), SH.R * v.ppm, '#fff', 1); emoji(c, m.avatar, v.X(m.x), v.Y(m.y) + 1, SH.R * v.ppm * 1.2); }
+      c.restore();
+    },
+    pad: {
+      rows: [{ key: 'a', label: 'Lane', min: 0, max: 90, step: 9, fmt: (v) => `${Math.round(v / 9) + 1} of 11` },
+             { key: 'p', label: 'Push', min: 0.05, max: 1, step: 0.01, fmt: (v) => `${Math.round(v * 100)}%` }],
+      hint: 'Touch the court to pick your lane. Drag right for a harder push.',
+      input(L, x, y, W, H, aim) {
+        const v = shView(W, H), top = v.Y(shLaneY(0)), bot = v.Y(shLaneY(90));
+        aim.a = Math.round(clamp((y - top) / (bot - top), 0, 1) * 10) * 9;
+        aim.p = Math.round(clamp((x - v.X(SH.X0)) / (v.X(SH.CL) - v.X(SH.X0)), 0.05, 1) * 100) / 100;
+      },
+      draw(c, L, W, H, o) {
+        const v = shuffle_.drawBoard(c, L, W, H, 0, true), len = v.X(SH.CL) - v.X(SH.X0);
+        for (const h of o.history) {
+          const y = v.Y(shLaneY(h.a)); arrow(c, v.X(SH.X0), y, v.X(SH.X0) + h.p * len, y, 'rgba(27,27,27,.25)', 3, 9);
+          tag(c, h.n, clamp(v.X(h.x), 8, W - 8), clamp(v.Y(h.y), 8, H - 8), h.hit ? '#2e9b4f' : '#d4472c');
+        }
+        const y = v.Y(shLaneY(o.aim.a));
+        arrow(c, v.X(SH.X0), y, v.X(SH.X0) + Math.max(10, o.aim.p * len), y, '#d4472c', 4, 10);
+        disc(c, v.X(SH.X0), y, SH.R * v.ppm + 1, '#fff', 1.5); emoji(c, o.avatar, v.X(SH.X0), y + 1, SH.R * v.ppm * 1.5);
+      },
+    },
+    feedback(L, r) {
+      if (!r) return "You didn't push this round.";
+      if (r.end === 'off') return r.by ? `Knocked off the end by ${r.by}!` : 'Too hard! You slid off the end. Use less push.';
+      if (r.end === 'gutter') return r.by ? `Knocked into the gutter by ${r.by}!` : 'Into the gutter!';
+      if (r.hit) return 'In the 1000 zone!';
+      if (r.pts) return `In the ${r.pts} zone. Try a little ${r.miss < 0 ? 'more' : 'less'} push.`;
+      return -r.miss > 4 ? 'Way short. Push a lot harder!' : 'Short. Push a little harder!';
+    },
+  };
+
+  // =====================================================================================
+  // 🏗️ WRECKING BALL (collisions & momentum) — top-down board. a = across (0 … 90), p = down (0 … 1).
+  // Players place a piece, then the ball sweeps through on a random line. Survivors score by ring.
+  // =====================================================================================
+  const WB = { B: 8, r: 0.3, mu: 6, speed: 9, rings: [[1.3, 1000], [2.6, 600]] };
+  function wbView(W, H) {
+    const side = H * 0.92, ppm = side / WB.B, ox = (W - side) / 2, oy = (H - side) / 2;
+    return { ppm, side, X: (x) => ox + x * ppm, Y: (y) => oy + y * ppm };
+  }
+  const wbPlace = (s) => [WB.r + (s.a / 90) * (WB.B - 2 * WB.r), WB.r + s.p * (WB.B - 2 * WB.r)];
+  const wbZone = (x, y) => { const d = Math.hypot(x - WB.B / 2, y - WB.B / 2); for (const [rr, pts] of WB.rings) if (d < rr) return pts; return 300; };
+  function wbBall(c, x, y, R, chainTo) {
+    if (chainTo) { c.save(); c.strokeStyle = '#555'; c.lineWidth = 3; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, y); c.lineTo(chainTo[0], chainTo[1]); c.stroke(); c.restore(); }
+    disc(c, x, y, R, '#3a3a44', 3);
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(x - R * 0.3, y - R * 0.3, R * 0.3, 0, 7); c.fill();
+  }
+  const wreck = {
+    name: 'Wrecking Ball', icon: '🏗️', defaultAim: () => ({ a: 45, p: 0.5 }),
+    drawBoard(c, L, W, H, t, small) {
+      const v = wbView(W, H), C = WB.B / 2;
+      c.fillStyle = '#7d5a3c'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#f4ead2'; c.fillRect(v.X(0), v.Y(0), v.side, v.side);
+      disc(c, v.X(C), v.Y(C), WB.rings[1][0] * v.ppm, '#bfe3c6', small ? 1 : 2);
+      disc(c, v.X(C), v.Y(C), WB.rings[0][0] * v.ppm, '#f2c230', small ? 1 : 2);
+      c.lineWidth = small ? 2 : 4; c.strokeStyle = INK; c.strokeRect(v.X(0), v.Y(0), v.side, v.side);
+      c.fillStyle = INK; c.font = `900 ${small ? 9 : 20}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('1000', v.X(C), v.Y(C)); c.fillText('600', v.X(C), v.Y(C - 1.95)); c.fillText('300', v.X(C), v.Y(0.45));
+      if (!small) {
+        c.fillStyle = '#fff'; c.font = '800 18px system-ui';
+        c.fillText(L.balls > 1 ? 'TWO balls!' : L.R > 1.2 ? 'GIANT ball!' : 'One ball', v.X(0) / 2, H / 2 - 12);
+        c.fillText('Survive to score', v.X(0) / 2, H / 2 + 14);
+      }
+      return v;
+    },
+    run(L, entries) {
+      const P = entries.map((e) => { const [x, y] = wbPlace(e.shot); return { e, x, y, x0: x, y0: y, vx: 0, vy: 0, out: false, by: null }; });
+      for (let it = 0; it < 40; it++) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {   // spread stacked pieces
+        const a = P[i], b = P[j]; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        if (d >= 2 * WB.r) continue; if (d < 1e-6) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d = Math.hypot(dx, dy); }
+        const o = (2 * WB.r - d) / 2 + 0.001; a.x -= (dx / d) * o; a.y -= (dy / d) * o; b.x += (dx / d) * o; b.y += (dy / d) * o;
+      }
+      P.forEach((p) => { p.x = clamp(p.x, WB.r, WB.B - WB.r); p.y = clamp(p.y, WB.r, WB.B - WB.r); p.x0 = p.x; p.y0 = p.y; });
+      const C = WB.B / 2, balls = [];
+      for (let k = 0; k < L.balls; k++) {
+        const th = Math.random() * Math.PI * 2, off = rnd(-2.6, 2.6), dx = Math.cos(th), dy = Math.sin(th);
+        const back = 4 + L.R + 2.5, len = 2 * back;
+        const sx = C - dy * off - dx * back, sy = C + dx * off - dy * back;
+        balls.push({ sx, sy, dx, dy, len, t0: 1 + k * 1.6, x: sx, y: sy, on: false });
+      }
+      const dt = 1 / 240, frames = [], events = [];
+      let t = 0, step = 0, lastBonk = -1;
+      while (t < 20) {
+        for (const b of balls) {
+          const s = (t - b.t0) * WB.speed;
+          b.on = s >= 0 && s <= b.len; b.x = b.sx + b.dx * clamp(s, 0, b.len); b.y = b.sy + b.dy * clamp(s, 0, b.len);
+          if (b.on && !b.whoosh) { b.whoosh = true; events.push({ t, type: 'launch' }); }
+          if (!b.on) continue;
+          for (const p of P) {
+            if (p.out) continue;
+            const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy);
+            if (d >= L.R + WB.r || d === 0) continue;
+            const nx = dx / d, ny = dy / d, rel = (p.vx - b.dx * WB.speed) * nx + (p.vy - b.dy * WB.speed) * ny;
+            if (rel < 0) { p.vx -= 1.5 * rel * nx; p.vy -= 1.5 * rel * ny; p.by = 'ball'; if (t - lastBonk > 0.06) { events.push({ t, type: 'bonk' }); lastBonk = t; } }
+            p.x = b.x + nx * (L.R + WB.r); p.y = b.y + ny * (L.R + WB.r);
+          }
+        }
+        for (const p of P) {
+          if (p.out) continue;
+          const s = Math.hypot(p.vx, p.vy);
+          if (s > 0) { const ns = Math.max(0, s - WB.mu * dt); p.vx *= ns / s; p.vy *= ns / s; }
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.x < 0 || p.y < 0 || p.x > WB.B || p.y > WB.B) { p.out = true; events.push({ t, type: 'thud' }); }
+        }
+        for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+          const a = P[i], b = P[j]; if (a.out || b.out) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+          if (d >= 2 * WB.r || d === 0) continue;
+          const nx = dx / d, ny = dy / d, rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+          if (rel > 0) {
+            const sa = Math.hypot(a.vx, a.vy), sb = Math.hypot(b.vx, b.vy), J = rel * 0.95;
+            a.vx -= J * nx; a.vy -= J * ny; b.vx += J * nx; b.vy += J * ny;
+            if (sa > sb) b.by = a.e; else a.by = b.e;
+          }
+          const o = (2 * WB.r - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+        }
+        if (step++ % 4 === 0) frames.push([P.map((p) => [p.x, p.y, p.out ? 1 : 0]), balls.map((b) => [b.x, b.y, b.on ? 1 : 0])]);
+        t += dt;
+        if (t > balls[balls.length - 1].t0 + balls[balls.length - 1].len / WB.speed && P.every((p) => p.out || Math.hypot(p.vx, p.vy) < 1e-3)) break;
+      }
+      frames.push([P.map((p) => [p.x, p.y, p.out ? 1 : 0]), balls.map((b) => [b.x, b.y, 0])]);
+      const results = {};
+      for (const p of P) {
+        const by = p.by === 'ball' ? 'the wrecking ball' : p.by ? `${p.by.avatar} ${p.by.name}` : null;
+        const bumped = Math.hypot(p.x - p.x0, p.y - p.y0) > 0.15;
+        if (p.out) results[p.e.uid] = base({ end: 'out', by, x: r1(p.x), y: r1(p.y) });
+        else { const pts = wbZone(p.x, p.y); results[p.e.uid] = base({ pts, hit: pts === 1000, landed: true, end: bumped ? 'bumped' : 'safe', by, x: r1(p.x), y: r1(p.y) }); }
+      }
+      const v = wbView(960, 480), tMax = frames.length / 60;
+      const trail = balls.map((b) => ({ x1: r1(b.sx), y1: r1(b.sy), x2: r1(b.sx + b.dx * b.len), y2: r1(b.sy + b.dy * b.len), R: L.R }));
+      return {
+        tMax, results, events, trail, marks: trail,
+        frame(c, simT, v) {
+          const [ps, bs] = frames[Math.min(frames.length - 1, Math.floor(simT * 60))];
+          // Warning arrows show where each ball comes in, just before it arrives.
+          balls.forEach((b, i) => {
+            if (simT > b.t0 - 0.9 && simT < b.t0 + 0.25) {
+              const ex = clamp(b.sx + b.dx * (b.len / 2 - 4.4), -0.2, WB.B + 0.2), ey = clamp(b.sy + b.dy * (b.len / 2 - 4.4), -0.2, WB.B + 0.2);
+              if (Math.floor(simT * 6) % 2 === 0) arrow(c, v.X(ex - b.dx * 1.4), v.Y(ey - b.dy * 1.4), v.X(ex), v.Y(ey), '#d4472c', 8, 22);
+            }
+          });
+          P.forEach((p, i) => {
+            const [x, y, out] = ps[i];
+            c.save(); if (out) c.globalAlpha = 0.3;
+            disc(c, v.X(x), v.Y(y), WB.r * v.ppm, '#fff', 2); emoji(c, p.e.avatar, v.X(x), v.Y(y) + 1, WB.r * v.ppm * 1.5);
+            c.restore();
+          });
+          bs.forEach(([x, y, on]) => { if (on) wbBall(c, v.X(x), v.Y(y), L.R * v.ppm); });
+        },
+        labelAt: (uid) => { const p = P.find((q) => q.e.uid === uid); return [v.X(p.x), v.Y(p.y) - 34]; },
+      };
+    },
+    drawMarks(c, L, v, marks) {
+      c.save(); c.beginPath(); c.rect(v.X(0), v.Y(0), v.side, v.side); c.clip(); c.lineCap = 'round';
+      for (const m of marks) {
+        c.strokeStyle = 'rgba(58,58,68,.12)'; c.lineWidth = m.R * 2 * v.ppm;
+        c.beginPath(); c.moveTo(v.X(m.x1), v.Y(m.y1)); c.lineTo(v.X(m.x2), v.Y(m.y2)); c.stroke();
+      }
+      c.restore();
+    },
+    pad: {
+      rows: [],
+      hint: 'Tap the board to place your piece. The middle scores most, but the ball hits it most!',
+      input(L, x, y, W, H, aim) {
+        const v = wbView(W, H), bx = (x - v.X(0)) / v.ppm, by = (y - v.Y(0)) / v.ppm;
+        aim.a = Math.round(clamp((bx - WB.r) / (WB.B - 2 * WB.r), 0, 1) * 900) / 10;
+        aim.p = Math.round(clamp((by - WB.r) / (WB.B - 2 * WB.r), 0, 1) * 100) / 100;
+      },
+      draw(c, L, W, H, o) {
+        const v = wreck.drawBoard(c, L, W, H, 0, true);
+        wreck.drawMarks(c, L, v, o.trails || []);
+        for (const h of o.history) { const [x, y] = wbPlace(h); tag(c, h.n, v.X(x), v.Y(y), h.landed ? '#2e9b4f' : '#d4472c'); }
+        const [x, y] = wbPlace(o.aim);
+        disc(c, v.X(x), v.Y(y), WB.r * v.ppm + 3, '#fff', 2); emoji(c, o.avatar, v.X(x), v.Y(y) + 1, 16);
+      },
+    },
+    feedback(L, r) {
+      if (!r) return "You didn't place a piece this round.";
+      if (r.end === 'out') return r.by === 'the wrecking ball' ? 'SMASH! The wrecking ball knocked you off the board.' : r.by ? `Knocked off by ${r.by}!` : 'You fell off the board!';
+      const bump = r.end === 'bumped' ? ' You got bumped, but you stayed on!' : '';
+      if (r.pts === 1000) return `You survived in the middle! Big points!${bump}`;
+      if (r.pts === 600) return `You survived in the green ring.${bump}`;
+      return `Safe on the outside: safer, but fewer points.${bump}`;
+    },
+  };
+
+  const TYPES = { launch, shuffle: shuffle_, wreck };
+
+  const SHUFFLE_LEVELS = {
+    wood: () => ({ game: 'shuffle', id: 'wood', title: 'Shuffleboard!', goal: 'Slide into the 1000 zone. Too hard and you fall off the end!', surface: 'wood', mu: 0.1,
+      tip: 'Twice the push slides about four times as far, so small changes matter.' }),
+    ice: () => ({ game: 'shuffle', id: 'ice', title: 'Ice rink shuffle!', goal: 'Almost no friction. Slide into the 1000 zone!', surface: 'ice', mu: 0.05,
+      tip: 'Less friction means the puck keeps sliding. A gentle push goes a long way.' }),
+    sand: () => ({ game: 'shuffle', id: 'sand', title: 'Sandpaper shuffle!', goal: 'Lots of friction. Slide into the 1000 zone!', surface: 'sand', mu: 0.2,
+      tip: 'More friction stops the puck sooner, so you need a harder push.' }),
+  };
+  const WRECK_LEVELS = {
+    wreck: () => ({ game: 'wreck', id: 'wreck', title: 'Wrecking ball!', goal: 'Place your piece. Survive the ball to score!', balls: 1, R: 1.0,
+      tip: 'The ball is heavy and fast, so light pieces go flying when it hits them.' }),
+    giant: () => ({ game: 'wreck', id: 'giant', title: 'GIANT wrecking ball!', goal: 'A bigger ball. Where is safe?', balls: 1, R: 1.6,
+      tip: 'A wider ball sweeps a wider path. The middle gets hit the most.' }),
+    double: () => ({ game: 'wreck', id: 'double', title: 'Double trouble!', goal: 'TWO balls this time. Survive both!', balls: 2, R: 1.0,
+      tip: 'A knocked piece can knock others too. That is a chain reaction!' }),
+  };
+  const POOLS = {
+    launch: () => LV.ids.map((id) => () => LV.make(id)),
+    shuffle: () => Object.values(SHUFFLE_LEVELS),
+    wreck: () => Object.values(WRECK_LEVELS),
+  };
+
+  // Random game order: every block of three rounds has one of each game, never the same game twice in a row.
+  function plan(n) {
+    const bags = {}, out = [];
+    const take = (g) => { if (!bags[g] || !bags[g].length) bags[g] = shuffle(POOLS[g]()); return bags[g].pop()(); };
+    let last = null;
+    while (out.length < n) {
+      const block = shuffle(Object.keys(TYPES));
+      if (block[0] === last) [block[0], block[1]] = [block[1], block[0]];
+      for (const g of block) if (out.length < n) { out.push(take(g)); last = g; }
+    }
+    return out;
+  }
+
+  window.LaunchGames = { TYPES, type: (L) => TYPES[(L && L.game) || 'launch'], plan, label };
+})();

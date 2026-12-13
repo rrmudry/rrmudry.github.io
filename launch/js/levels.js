@@ -157,5 +157,6 @@
     return v;
   }
 
-  window.LaunchLevels = { plan, simulate, score, feedback, drawLevel, view, emoji, targetX, VMAX, Y0 };
+  const make = (id) => Object.assign(LEVELS[id](), { game: 'launch' });
+  window.LaunchLevels = { plan, make, ids: Object.keys(LEVELS), simulate, score, feedback, drawLevel, view, emoji, targetX, VMAX, Y0 };
 })();

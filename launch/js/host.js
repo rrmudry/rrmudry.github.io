@@ -3,8 +3,9 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const LV = window.LaunchLevels;
+  const LV = window.LaunchLevels, GAMES = window.LaunchGames;
   const db = firebase.firestore(), auth = firebase.auth();
+  try { if (db.settings) db.settings({ ignoreUndefinedProperties: true, merge: true }); } catch (e) { /* already set */ }
   const ROOMS = 'launch_rooms';
   const LETTERS = 'ACDEFHJKMNPRTUVWXY';   // no look-alikes (B/8, I/1, O/0, S/5, G/6, L, Q, Z)
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,6 +36,8 @@
   }
   const sfx = {
     launch: () => beep(180, 0.5, 'sawtooth', 0.08, 500),
+    slide: () => beep(220, 0.18, 'triangle', 0.04, -80),
+    tick: () => beep(900, 0.04, 'square', 0.05),
     thud: () => beep(110, 0.15, 'triangle', 0.1, -60),
     splash: () => beep(700, 0.25, 'sine', 0.08, -500),
     bonk: () => beep(160, 0.2, 'square', 0.07, -80),
@@ -158,7 +161,7 @@
   }
 
   function startGame() {
-    game.levels = LV.plan(Number($('setRounds').value)); game.timer = Number($('setTimer').value);
+    game.levels = GAMES.plan(Number($('setRounds').value)); game.timer = Number($('setTimer').value);
     game.idx = -1; game.scores = {}; game.results = {};
     nextRound();
   }
@@ -168,7 +171,31 @@
     game.idx++;
     Object.assign(game, { L: game.levels[game.idx], shotNo: 0, marks: [], levelGain: {} });
     game.prevRank = ranks(game.scores);
-    nextShot();
+    intro();
+  }
+  // Slot-machine spinner that lands on this round's game, so nobody knows what's coming.
+  function intro() {
+    stopTimers(); game.phase = 'intro'; show('vPlay'); timerText(null);
+    const L = game.L, G = GAMES.type(L), names = Object.values(GAMES.TYPES);
+    chips(`Round ${game.idx + 1} of ${game.levels.length}`);
+    $('prompt').innerHTML = 'Next game…'; $('below').innerHTML = ''; footer('');
+    update({ phase: 'intro', round: game.idx + 1, total: game.levels.length, level: null, results: {} });
+    const t0 = performance.now(), SPIN = 2.4;
+    let lastIdx = -1;
+    const frame = (now) => {
+      const t = Math.max(0, (now - t0) / 1000);
+      const k = t < SPIN ? Math.floor(28 * (1 - Math.pow(1 - t / SPIN, 2.2))) : -1;   // slows down as it lands
+      const g = t < SPIN ? names[(names.indexOf(G) + k - 27 + 300) % names.length] : G;
+      if (k !== lastIdx && t < SPIN) { sfx.tick(); lastIdx = k; }
+      ctx.fillStyle = '#2b2d42'; ctx.fillRect(0, 0, 960, 480);
+      ctx.fillStyle = '#f2c230'; ctx.fillRect(230, 120, 500, 240); ctx.lineWidth = 6; ctx.strokeStyle = '#1b1b1b'; ctx.strokeRect(230, 120, 500, 240);
+      LV.emoji(ctx, g.icon, 480, 205, 90);
+      ctx.fillStyle = '#1b1b1b'; ctx.font = '900 46px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g.name, 480, 305);
+      if (t >= SPIN) { ctx.fillStyle = '#fff'; ctx.font = '800 30px system-ui'; ctx.fillText(L.title, 480, 420); }
+      if (t < SPIN + 1.6) raf = requestAnimationFrame(frame); else { raf = null; nextShot(); }
+      if (t >= SPIN && lastIdx !== -2) { lastIdx = -2; sfx.hit(); }
+    };
+    raf = requestAnimationFrame(frame);
   }
   function nextShot() {
     stopTimers(); closing = false;
@@ -177,7 +204,7 @@
     Object.assign(game, { roundId: Date.now(), phase: 'aim', shots: [], marked: false });
     game.endsAt = Date.now() + game.timer * 1000;
     show('vPlay');
-    $('prompt').innerHTML = `${esc(L.title)} <span style="font-weight:600;color:#6b6457">${esc(L.goal)}</span>`;
+    $('prompt').innerHTML = `${GAMES.type(L).icon} ${esc(L.title)} <span style="font-weight:600;color:#6b6457">${esc(L.goal)}</span>`;
     chips(`Round ${game.idx + 1} of ${game.levels.length}`, `Shot ${game.shotNo} of ${SHOTS}`);
     drawScene(0);
     renderAimed();
@@ -188,15 +215,13 @@
       if (left <= 0 && !closing) { closing = true; launch(); }
     };
     step(); tick = setInterval(step, 250);
-    footer(game.shotNo === 1 ? 'Aim on your phone, then lock in. Everyone launches together!' : 'Same target. Use your last shot to adjust your aim!',
-      { label: 'Launch now', onClick: () => { closing = true; launch(); } });
+    footer(game.shotNo === 1 ? 'Aim on your phone, then lock in. Everyone goes together!' : 'Same level. Use your last shot to adjust!',
+      { label: 'Go now', onClick: () => { closing = true; launch(); } });
   }
   // The level plus faded markers where everyone's earlier shots at this target landed.
   function drawScene(t) {
-    const v = LV.drawLevel(ctx, game.L, 960, 480, t);
-    ctx.save(); ctx.globalAlpha = 0.35;
-    for (const m of game.marks) LV.emoji(ctx, m.avatar, v.X(m.x), v.Y(m.y) - 12, 22);
-    ctx.restore();
+    const G = GAMES.type(game.L), v = G.drawBoard(ctx, game.L, 960, 480, t, false);
+    G.drawMarks(ctx, game.L, v, game.marks);
     return v;
   }
   function renderAimed() {
@@ -209,58 +234,37 @@
   function launch() {
     if (game.phase !== 'aim') return;
     stopTimers(); timerText(null); game.phase = 'launch';
-    const L = game.L;
-    game.shots = playerList().filter(([, p]) => aimed(p)).map(([uid, p]) => {
-      const res = LV.simulate(L, p.shot);
-      return { uid, p, res, s: LV.score(L, res) };
-    });
-    // Closest landing on the right surface gets a +200 bonus.
-    const landed = game.shots.filter((s) => (L.target.kind === 'roof' ? s.res.end === 'roof' : s.res.end === 'ground'));
-    if (landed.length) {
-      const best = landed.reduce((a, b) => (Math.abs(b.s.miss) < Math.abs(a.s.miss) ? b : a));
-      best.s.closest = true; best.s.pts += 200;
-    }
+    const L = game.L, G = GAMES.type(L);
+    const entries = playerList().filter(([, p]) => aimed(p)).map(([uid, p]) => ({ uid, name: p.name, avatar: p.avatar, shot: p.shot }));
+    game.shots = entries;
+    game.play = G.run(L, entries);
     game.results = {};
     for (const [uid] of playerList()) game.results[uid] = null;
-    for (const sh of game.shots) {
-      game.results[sh.uid] = sh.s; game.scores[sh.uid] = (game.scores[sh.uid] || 0) + sh.s.pts;
-      game.levelGain[sh.uid] = (game.levelGain[sh.uid] || 0) + sh.s.pts;
+    for (const e of entries) {
+      const r = game.play.results[e.uid];
+      game.results[e.uid] = r; game.scores[e.uid] = (game.scores[e.uid] || 0) + r.pts;
+      game.levelGain[e.uid] = (game.levelGain[e.uid] || 0) + r.pts;
     }
     update({ phase: 'launch' });
-    $('below').innerHTML = '<div class="counter">🚀 Launch!</div>';
+    $('below').innerHTML = `<div class="counter">${G.icon} Go!</div>`;
     footer('');
     animate(() => {
-      update({ phase: 'results', results: game.results, scores: game.scores });
+      update({ phase: 'results', results: game.results, scores: game.scores, trail: game.play.trail || [] });
       showResults();
     });
   }
 
-  // Plays every flight at once. Long flights (the Moon) are sped up so a launch lasts about 4.5 s.
+  // Plays everyone's shots together. Long ones (the Moon, ice) are sped up to about 5 s.
   function animate(done) {
-    const L = game.L, tMax = Math.max(0.5, ...game.shots.map((s) => s.res.t));
-    const rate = Math.max(1, tMax / 4.5), dur = tMax / rate + 0.4, t0 = performance.now();
-    const landedSound = new Set();
-    sfx.launch();
+    const play = game.play, tMax = Math.max(0.5, play.tMax);
+    const rate = Math.max(1, tMax / 5), dur = tMax / rate + 0.4, t0 = performance.now();
+    const events = [...play.events].sort((a, b) => a.t - b.t);
+    let ei = 0, played = 0;
     const frame = (now) => {
       const real = Math.max(0, (now - t0) / 1000), simT = Math.min(tMax, real * rate);   // a frame's timestamp can be a little before t0
       const v = drawScene(simT);
-      for (const sh of game.shots) {
-        const { path, t } = sh.res, k = Math.max(0, Math.min(path.length - 1, Math.floor((Math.min(simT, t) / Math.max(t, 1e-6)) * (path.length - 1)) || 0));
-        ctx.save(); ctx.strokeStyle = 'rgba(27,27,27,.28)'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]); ctx.beginPath();
-        for (let i = 0; i <= k; i++) ctx.lineTo(v.X(path[i][0]), v.Y(path[i][1]));
-        ctx.stroke(); ctx.restore();
-        const [x, y] = path[k], px = v.X(x), py = v.Y(y), down = simT >= t;
-        if (py < 0) { LV.emoji(ctx, sh.p.avatar, px, 16, 22); LV.emoji(ctx, '↑', px + 16, 16, 16); }
-        else LV.emoji(ctx, sh.p.avatar, px, py - (down ? 14 : 0), down ? 26 : 30);
-        if (down) {
-          const e = sh.s.end === 'wall' ? '💥' : sh.s.hit ? (L.target.kind === 'pool' ? '💦' : '⭐') : sh.s.end === 'out' ? '' : '💨';
-          if (e) LV.emoji(ctx, e, px + 14, py - 30, 20);
-          if (!landedSound.has(sh.uid)) {
-            landedSound.add(sh.uid);
-            if (landedSound.size < 12) (sh.s.end === 'wall' ? sfx.bonk : sh.s.hit ? (L.target.kind === 'pool' ? sfx.splash : sfx.hit) : sfx.thud)();
-          }
-        }
-      }
+      play.frame(ctx, simT, v);
+      while (ei < events.length && events[ei].t <= simT) { if (played++ < 14 && sfx[events[ei].type]) sfx[events[ei].type](); ei++; }
       if (real < dur) raf = requestAnimationFrame(frame); else { raf = null; done(); }
     };
     raf = requestAnimationFrame(frame);
@@ -268,21 +272,29 @@
 
   function showResults() {
     game.phase = 'results';
-    const L = game.L, v = LV.view(L, 960, 480);
-    if (!game.marked) { game.marked = true; for (const sh of game.shots) game.marks.push({ avatar: sh.p.avatar, x: sh.res.x, y: sh.res.y }); }
+    const L = game.L, G = GAMES.type(L), play = game.play;
+    if (!game.marked) { game.marked = true; game.marks.push(...play.marks); }
+    const rs = game.shots.map((e) => ({ e, r: play.results[e.uid] }));
     // Tag the top three on the canvas.
-    const top = game.shots.filter((s) => s.s.pts > 0).sort((a, b) => b.s.pts - a.s.pts).slice(0, 3);
-    for (const sh of top) {
-      const px = v.X(sh.res.x), py = v.Y(sh.res.y) - 64;
-      ctx.font = '800 18px system-ui'; const label = `${sh.p.name} +${sh.s.pts}`, w = ctx.measureText(label).width + 16;
-      ctx.fillStyle = '#fff8e7'; ctx.fillRect(px - w / 2, py - 14, w, 28); ctx.lineWidth = 2; ctx.strokeStyle = '#1b1b1b'; ctx.strokeRect(px - w / 2, py - 14, w, 28);
-      ctx.fillStyle = '#1b1b1b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, px, py);
+    for (const { e, r } of rs.filter((x) => x.r.pts > 0).sort((a, b) => b.r.pts - a.r.pts).slice(0, 3)) {
+      const [x, y] = play.labelAt(e.uid); GAMES.label(ctx, `${e.name} +${r.pts}`, x, y);
     }
-    const hits = game.shots.filter((s) => s.s.hit), walls = game.shots.filter((s) => s.s.end === 'wall').length;
-    const rings = game.shots.filter((s) => s.s.ring).length;
-    const head = hits.length ? `${hits.length === 1 ? '1 direct hit' : `${hits.length} direct hits`}! ${hits.slice(0, 6).map((s) => esc(s.p.avatar) + ' ' + esc(s.p.name)).join(', ')}${hits.length > 6 ? '…' : ''}`
-      : 'No direct hits. Closest shot gets the bonus!';
-    const extra = [walls ? `💥 ${walls} bonked into ${L.house ? 'the house' : 'the wall'}` : '', L.ring ? `🔥 ${rings} through the ring` : ''].filter(Boolean).join(' · ');
+    const who = (list) => list.slice(0, 6).map((x) => esc(x.e.avatar) + ' ' + esc(x.e.name)).join(', ') + (list.length > 6 ? '…' : '');
+    const hits = rs.filter((x) => x.r.hit);
+    let head, extra = '';
+    if (L.game === 'wreck') {
+      const out = rs.filter((x) => x.r.end === 'out').length, mid = hits;
+      head = `💥 ${out} knocked off · ${rs.length - out} survived`;
+      extra = mid.length ? `Survived in the middle: ${who(mid)}` : 'Nobody survived in the middle!';
+    } else if (L.game === 'shuffle') {
+      const off = rs.filter((x) => x.r.end === 'off' || x.r.end === 'gutter').length;
+      head = hits.length ? `${hits.length} in the 1000 zone! ${who(hits)}` : 'Nobody in the 1000 zone. Closest gets the bonus!';
+      extra = off ? `💨 ${off} fell off or into the gutter` : '';
+    } else {
+      const walls = rs.filter((x) => x.r.end === 'wall').length, rings = rs.filter((x) => x.r.ring).length;
+      head = hits.length ? `${hits.length === 1 ? '1 direct hit' : `${hits.length} direct hits`}! ${who(hits)}` : 'No direct hits. Closest shot gets the bonus!';
+      extra = [walls ? `💥 ${walls} bonked into ${L.house ? 'the house' : 'the wall'}` : '', L.ring ? `🔥 ${rings} through the ring` : ''].filter(Boolean).join(' · ');
+    }
     $('below').innerHTML = `<div class="counter">${head}</div>${extra ? `<div class="status">${extra}</div>` : ''}
       <div class="status" style="font-size:1.2rem;color:#1b1b1b">💡 ${esc(L.tip)}</div>`;
     const replay = { label: 'Replay', onClick: () => { clearInterval(autoNext); $('below').innerHTML = ''; animate(showResults); } };

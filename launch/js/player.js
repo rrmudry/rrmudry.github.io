@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const db = firebase.firestore(), auth = firebase.auth();
   const ROOMS = 'launch_rooms';
-  const LV = window.LaunchLevels;
+  const GAMES = window.LaunchGames;
   const AVATARS = ['🚀', '🍎', '⚽', '🎢', '🧲', '🔋', '🌙', '⚡', '🛹', '🏀', '🎯', '🪐', '🦖', '🐙', '🦊', '🐢', '🌋', '🎸'];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const strip = (h) => h.replace(/<[^>]+>/g, '');
@@ -23,7 +23,7 @@
   const params = new URLSearchParams(location.search);
   let avatar = saved.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)];
   let uid = null, code = null, roomRef = null, meRef = null, room = null, me = null;
-  let unsubRoom = null, unsubMe = null, shownKey = '', aim = { a: 45, p: 0.6 }, locked = false, history = { round: 0, shots: [] }, timerInt = null, joined = false;
+  let unsubRoom = null, unsubMe = null, shownKey = '', aim = { a: 45, p: 0.6 }, locked = false, history = { round: 0, shots: [], trails: [] }, timerInt = null, joined = false;
 
   // ---------- join form ----------
   $('code').value = (params.get('code') || '').toUpperCase();   // never pre-fill an old game's code
@@ -101,7 +101,7 @@
   }
   function leave(msg) {
     if (unsubRoom) unsubRoom(); if (unsubMe) unsubMe(); unsubRoom = unsubMe = null; joined = false; shownKey = '';
-    clearInterval(staleInt); forget(); $('code').value = ''; room = null; history = { round: 0, shots: [] };
+    clearInterval(staleInt); forget(); $('code').value = ''; room = null; history = { round: 0, shots: [], trails: [] };
     clearInterval(timerInt); $('timerbar').classList.add('hidden');
     $('vIn').classList.add('hidden'); $('vJoin').classList.remove('hidden'); $('joinErr').textContent = msg;
   }
@@ -109,7 +109,7 @@
   // ---------- screens ----------
   const screen = (html) => { $('screen').innerHTML = html; };
   function render() {
-    const key = `${room.status}|${room.phase}|${room.roundId}`;
+    const key = `${room.status}|${room.phase}|${room.roundId}|${room.round}`;
     if (key === shownKey && room.phase !== 'leaderboard' && room.phase !== 'final') return;   // keep the aim pad steady
     shownKey = key;
     clearInterval(timerInt); $('timerbar').classList.add('hidden');
@@ -120,26 +120,28 @@
       return;
     }
     if (room.phase === 'lobby') { screen('<div class="card"><h2>You\'re in!</h2><p class="qtext">Look at the big screen. The game starts soon.</p></div>'); return; }
+    if (room.phase === 'intro') { screen('<div class="card"><div class="readout">🎰</div><h2>Next game…</h2><p class="qtext">Look up at the big screen!</p></div>'); return; }
     if (room.phase === 'aim') {
+      newLevel();
       locked = !!(me && me.shotRound === room.roundId);
       if (locked && me.shot) aim = { ...me.shot };
-      if (history.round !== room.round) history = { round: room.round, shots: [] };
       startTimer(); aimScreen(); return;
     }
-    if (room.phase === 'launch') { screen('<div class="card"><div class="readout">🚀</div><h2>Look up at the big screen!</h2></div>'); return; }
+    if (room.phase === 'launch') { screen(`<div class="card"><div class="readout">${G().icon}</div><h2>Look up at the big screen!</h2></div>`); return; }
     if (room.phase === 'results') {
       const r = (room.results || {})[uid], L = room.level;
-      if (history.round !== room.round) history = { round: room.round, shots: [] };
+      newLevel();
       if (r && me && me.shot && me.shotRound === room.roundId && !history.shots.some((h) => h.id === room.roundId)) {
-        history.shots.push({ id: room.roundId, n: room.shot || history.shots.length + 1, a: me.shot.a, p: me.shot.p, x: r.x, y: r.y, hit: r.hit });
+        history.shots.push({ id: room.roundId, n: room.shot || history.shots.length + 1, a: me.shot.a, p: me.shot.p, x: r.x, y: r.y, hit: r.hit, landed: r.landed });
+        history.trails.push(...(room.trail || []));
       }
       const more = room.shot && room.shot < room.shots;
       screen(`<div class="card">
         ${room.shots ? `<p class="status" style="margin:0">Shot ${room.shot} of ${room.shots}</p>` : ''}
         <div class="points ${r && r.pts ? '' : 'zero'}">${r && r.pts ? '+' + r.pts : '+0'}</div>
-        <p class="qtext">${esc(LV.feedback(L, r))}${r && r.closest ? ' 🏅 Closest shot!' : ''}${r && r.ring ? ' 🔥 Through the ring!' : ''}</p>
-        ${r ? `<canvas id="pad" style="width:100%"></canvas><p class="status">Your shot: ${Math.round(aim.a)}° at ${Math.round(aim.p * 100)}% power</p>` : ''}
-        <p class="status">${more ? 'Same target next shot. Fix your aim!' : '💡 ' + esc(L.tip)}</p></div>`);
+        <p class="qtext">${esc(G().feedback(L, r))}${r && r.closest ? ' 🏅 Closest!' : ''}${r && r.ring ? ' 🔥 Through the ring!' : ''}</p>
+        ${r ? `<canvas id="pad" style="width:100%"></canvas>${aimText() ? `<p class="status">Your shot: ${aimText()}</p>` : ''}` : ''}
+        <p class="status">${more ? 'Same level next shot. Adjust!' : '💡 ' + esc(L.tip)}</p></div>`);
       if (r) drawPad(false);
       return;
     }
@@ -150,6 +152,14 @@
         <p class="qtext">${score} points</p>${room.phase === 'final' && rank === 1 ? '<p class="qtext">🏆 You won!</p>' : ''}</div>`);
     }
   }
+  const G = () => GAMES.type(room.level);
+  // A new level (round): forget earlier shots, and start from this game's usual aim.
+  function newLevel() {
+    if (history.round === room.round) return;
+    history = { round: room.round, shots: [], trails: [] };
+    aim = G().defaultAim();
+  }
+  const aimText = () => G().pad.rows.map((r) => `${r.label} ${r.fmt(aim[r.key])}`).join(', ');
 
   function startTimer() {
     const total = Math.max(1, room.endsAt - Date.now()), bar = $('timerbar');
@@ -161,31 +171,27 @@
   // ---------- aiming ----------
   const PAD_W = 340, PAD_H = 190;
   function aimScreen() {
-    const L = room.level;
+    const L = room.level, pad_ = G().pad;
     const head = `<div class="card" style="text-align:left;padding:.7rem 1rem">
-      <p class="status" style="text-align:left;margin:0">Round ${room.round} of ${room.total}${room.shots ? ` · <b>Shot ${room.shot} of ${room.shots}</b>` : ''}</p>
+      <p class="status" style="text-align:left;margin:0">${G().icon} Round ${room.round} of ${room.total}${room.shots ? ` · <b>Shot ${room.shot} of ${room.shots}</b>` : ''}</p>
       <div class="qtext" style="font-size:1.35rem;font-weight:900">${esc(L.title)}</div>
       <div class="qtext">${esc(L.goal)} <button class="readaloud" id="btnRead">🔊</button></div></div>`;
     if (locked) {
       screen(`${head}<div class="card"><p class="status">Locked in!</p><canvas id="pad" style="width:100%;touch-action:none"></canvas>
-        <p class="qtext">${Math.round(aim.a)}° at ${Math.round(aim.p * 100)}% power</p>
-        <p class="status">Waiting for everyone to launch…</p><button class="btn ghost" id="btnChange">Change my aim</button></div>`);
+        ${aimText() ? `<p class="qtext">${aimText()}</p>` : ''}
+        <p class="status">Waiting for everyone…</p><button class="btn ghost" id="btnChange">Change my shot</button></div>`);
       $('btnChange').onclick = () => { locked = false; aimScreen(); };
       drawPad();
     } else {
       screen(`${head}<div class="card" style="padding:.6rem">
         <canvas id="pad" style="width:100%;touch-action:none;cursor:crosshair"></canvas>
-        <p class="status" style="margin:.3rem 0">${history.shots.length ? 'Your earlier shots are shown in gray. Adjust and try again!' : 'Drag on the picture to aim. Longer arrow = more power.'}</p>
-        <div class="aimrow"><span>Angle</span><button data-d="a-">−</button><b id="aVal"></b><button data-d="a+">+</button></div>
-        <div class="aimrow"><span>Power</span><button data-d="p-">−</button><b id="pVal"></b><button data-d="p+">+</button></div>
+        <p class="status" style="margin:.3rem 0">${history.shots.length ? 'Your earlier shots are numbered on the map. Adjust and try again!' : pad_.hint}</p>
+        ${pad_.rows.map((r, i) => `<div class="aimrow"><span>${r.label}</span><button data-r="${i}" data-d="-1">−</button><b id="row${i}"></b><button data-r="${i}" data-d="1">+</button></div>`).join('')}
         <button class="btn" id="btnLock" style="margin-top:.6rem">Lock it in</button></div>`);
       const pad = $('pad');
       const toAim = (e) => {
-        const r = pad.getBoundingClientRect(), v = LV.view(L, PAD_W, PAD_H);
-        const x = (e.clientX - r.left) * (PAD_W / r.width), y = (e.clientY - r.top) * (PAD_H / r.height);
-        const dx = x - v.X(0), dy = v.gy - y;
-        aim.a = Math.round(Math.min(85, Math.max(5, Math.atan2(dy, Math.max(dx, 0.01)) * 180 / Math.PI)));
-        aim.p = Math.round(Math.min(1, Math.max(0.1, Math.hypot(dx, dy) / (PAD_W * 0.8))) * 100) / 100;
+        const r = pad.getBoundingClientRect();
+        pad_.input(L, (e.clientX - r.left) * (PAD_W / r.width), (e.clientY - r.top) * (PAD_H / r.height), PAD_W, PAD_H, aim);
         drawPad();
       };
       let dragging = false;
@@ -194,9 +200,8 @@
       pad.addEventListener('pointerup', () => { dragging = false; });
       $('screen').querySelectorAll('.aimrow button').forEach((b) => {
         b.onclick = () => {
-          const d = b.dataset.d;
-          if (d === 'a-') aim.a = Math.max(5, aim.a - 1); if (d === 'a+') aim.a = Math.min(85, aim.a + 1);
-          if (d === 'p-') aim.p = Math.max(0.1, Math.round((aim.p - 0.01) * 100) / 100); if (d === 'p+') aim.p = Math.min(1, Math.round((aim.p + 0.01) * 100) / 100);
+          const r = pad_.rows[Number(b.dataset.r)];
+          aim[r.key] = Math.round(Math.min(r.max, Math.max(r.min, aim[r.key] + Number(b.dataset.d) * r.step)) * 100) / 100;
           drawPad();
         };
       });
@@ -205,48 +210,18 @@
     }
     $('btnRead').onclick = () => {
       if (!('speechSynthesis' in window)) return;
-      speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(`${L.title} ${L.goal}`));
+      speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(`${L.title} ${L.goal} ${pad_.hint}`));
     };
   }
 
-  // Small level map: earlier shots at this target (gray arrow + numbered landing spot), the
-  // start of the current aim's path as a dotted guide, and the aim arrow.
+  // The game's small map: earlier shots this level, plus the current aim.
   function drawPad(guide = true) {
     const pad = $('pad'); if (!pad) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     pad.width = PAD_W * dpr; pad.height = PAD_H * dpr; pad.style.aspectRatio = `${PAD_W} / ${PAD_H}`;
     const c = pad.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const L = room.level, v = LV.drawLevel(c, L, PAD_W, PAD_H, 0, true);
-    const arrow = (s, color, width) => {
-      const len = s.p * PAD_W * 0.8, rad = s.a * Math.PI / 180, x0 = v.X(0), y0 = v.gy - 6;
-      const x1 = x0 + Math.cos(rad) * len, y1 = y0 - Math.sin(rad) * len;
-      c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = width; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-      c.beginPath(); c.moveTo(x1, y1);
-      c.lineTo(x1 - Math.cos(rad - 0.5) * 12, y1 + Math.sin(rad - 0.5) * 12); c.lineTo(x1 - Math.cos(rad + 0.5) * 12, y1 + Math.sin(rad + 0.5) * 12);
-      c.closePath(); c.fill(); c.restore();
-      return [x1, y1];
-    };
-    const tag = (n, x, y, fill) => {
-      c.save(); c.beginPath(); c.arc(x, y, 8, 0, 7); c.fillStyle = fill; c.fill(); c.lineWidth = 2; c.strokeStyle = '#1b1b1b'; c.stroke();
-      c.fillStyle = '#fff'; c.font = '800 11px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y + 0.5); c.restore();
-    };
-    for (const h of history.shots) {
-      const [ax, ay] = arrow(h, 'rgba(27,27,27,.22)', 3);
-      tag(h.n, ax, ay, '#8a8478');
-      const lx = Math.min(PAD_W - 8, Math.max(8, v.X(h.x))), ly = Math.max(8, v.Y(h.y) - 9);
-      tag(h.n, lx, ly, h.hit ? '#2e9b4f' : '#d4472c');
-    }
-    if (guide) {
-      // Only the first part of the path: enough to see the curve start, not where it lands.
-      const path = LV.simulate(L, aim).path, n = Math.max(6, Math.floor(path.length * 0.4)), step = Math.max(2, Math.floor(n / 9));
-      c.save(); c.fillStyle = '#fff'; c.strokeStyle = '#1b1b1b'; c.lineWidth = 1.5;
-      for (let i = step; i < n; i += step) { c.beginPath(); c.arc(v.X(path[i][0]), v.Y(path[i][1]), 3.2, 0, 7); c.fill(); c.stroke(); }
-      c.restore();
-    }
-    arrow(aim, '#d4472c', 5);
-    LV.emoji(c, me ? me.avatar : '🙂', v.X(0), v.gy - 16, 20);
-    if ($('aVal')) { $('aVal').textContent = `${Math.round(aim.a)}°`; $('pVal').textContent = `${Math.round(aim.p * 100)}%`; }
+    G().pad.draw(c, room.level, PAD_W, PAD_H, { aim, history: history.shots, trails: history.trails, guide, avatar: me ? me.avatar : '🙂' });
+    G().pad.rows.forEach((r, i) => { if ($('row' + i)) $('row' + i).textContent = r.fmt(aim[r.key]); });
   }
 
   async function submit() {
