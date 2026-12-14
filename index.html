@@ -182,6 +182,14 @@
       max-width: none;
     }
 
+    .home-banner.stuffy {
+      --banner: #ec4899;
+      --banner-glow: rgba(236, 72, 153, 0.3);
+      --banner-tint: rgba(236, 72, 153, 0.22);
+      --banner-tag-text: #fbcfe8;
+      margin-top: 0.9rem;
+    }
+
     .home-banner-body {
       display: flex;
       align-items: center;
@@ -245,6 +253,16 @@
     .btn-holiday {
       background: linear-gradient(135deg, #dc2626, #15803d);
       border: 2px solid #fde047;
+    }
+
+    .btn-stuffy {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      border: 2px solid #fbcfe8;
+    }
+
+    .btn-stuffy:hover {
+      color: #fff;
+      box-shadow: 0 0 30px rgba(236, 72, 153, 0.85);
     }
 
     @media (max-width: 640px) {
@@ -444,6 +462,26 @@
           </div>
           <a class="btn btn-bellringer" href="Bell-Ringer/index.html">Start Bell-Ringer 🔔</a>
         </div>
+
+        <div id="stuffy-raffle-banner" class="home-banner stuffy">
+          <div class="home-banner-body">
+            <div class="home-banner-icon" aria-hidden="true">🧸</div>
+            <div>
+              <div class="home-banner-tag">🎟️ Open Until Tuesday 11:59 PM</div>
+              <h2>Stuffy Adoption Raffle!</h2>
+              <p>Browse 49 stuffed animals looking for a new home! Everyone gets 5 free virtual tickets — enter or update your picks before Tuesday, Dec 15 at 11:59 PM.</p>
+            </div>
+          </div>
+          <a class="btn btn-stuffy" href="stuffy-raffle/index.html">Enter Tickets 🧸</a>
+        </div>
+        <script>
+          (function () {
+            var b = document.getElementById('stuffy-raffle-banner');
+            if (b && Date.now() > new Date('2026-12-15T23:59:59-08:00').getTime()) {
+              b.remove();
+            }
+          })();
+        </script>
       </div>
     </section>
 
