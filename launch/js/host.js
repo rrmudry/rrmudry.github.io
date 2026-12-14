@@ -122,7 +122,7 @@
     unsubPlayers = roomRef.collection('players').onSnapshot((snap) => {
       const next = {};
       snap.docs.forEach((d) => { const p = d.data(); if (!game.kicked.includes(d.id) && (p.joinedAt || 0) >= roomCreated - 60e3) next[d.id] = p; });
-      players = next; onPlayers();
+      players = { ...next, ...bots }; onPlayers();
     }, (e) => { console.error(e); $('status').textContent = 'Lost the connection to the players. Reload the page.'; });
     toLobby();
   }
@@ -138,6 +138,7 @@
 
   function kick(uid) {
     const p = players[uid]; if (!p) return;
+    if (bots[uid]) { delete bots[uid]; delete players[uid]; delete game.scores[uid]; onPlayers(); return; }
     if (!confirm(`Remove "${p.name}" from the game?`)) return;
     game.kicked.push(uid); kickedNames[uid] = p; delete players[uid]; delete game.scores[uid];
     update({ kicked: game.kicked, scores: game.scores });
@@ -187,8 +188,20 @@
     footer('Click a name to remove it.', { label: 'Start game', disabled: !list.length, onClick: startGame }, { label: 'New room code', onClick: newRoom });
   }
 
+  // Practice bots live only on this screen: they never join the database, they just take a random shot each round.
+  const bots = {};
+  const BOT_NAMES = ['Bot Blitz', 'Bot Turbo', 'Bot Wobble', 'Bot Zippy', 'Bot Crash', 'Bot Pixel', 'Bot Rusty', 'Bot Sparky', 'Bot Noodle', 'Bot Gizmo', 'Bot Bolt'];
+  const BOT_FACES = ['🤖', '👾', '🦾', '🛸', '⚙️', '🔩', '💾', '📡', '🕹️', '🧠', '🔧'];
+  function setBots(n) {
+    Object.keys(bots).forEach((k) => { delete bots[k]; delete players[k]; delete game.scores[k]; });
+    for (let i = 0; i < n; i++) bots['bot-' + i] = { name: BOT_NAMES[i], avatar: BOT_FACES[i], joinedAt: Date.now() + i, bot: true, shot: null, shotRound: 0 };
+    Object.assign(players, bots);
+    onPlayers();
+  }
+  $('setBots').onchange = () => setBots(Number($('setBots').value));
+
   function startGame() {
-    game.levels = GAMES.plan(Number($('setRounds').value)); game.timer = Number($('setTimer').value);
+    game.levels = GAMES.plan(Number($('setRounds').value), $('setGame').value); game.timer = Number($('setTimer').value);
     game.idx = -1; game.scores = {}; game.results = {};
     nextRound();
   }
@@ -229,6 +242,7 @@
     game.shotNo++;
     const L = game.L;
     Object.assign(game, { roundId: Date.now(), phase: 'aim', shots: [], marked: false });
+    for (const b of Object.values(bots)) { b.shot = GAMES.botShot(L); b.shotRound = game.roundId; }
     game.endsAt = Date.now() + game.timer * 1000;
     show('vPlay');
     $('prompt').innerHTML = `${GAMES.type(L).icon} ${esc(L.title)} <span style="font-weight:600;color:#6b6457">${esc(L.goal)}</span>`;

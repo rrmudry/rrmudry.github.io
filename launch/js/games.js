@@ -846,8 +846,10 @@
   };
 
   // Random game order: every block of five rounds has one of each game, never the same game twice in a row.
-  function plan(n) {
+  // only: one game type for every round (practice), otherwise the surprise mix.
+  function plan(n, only) {
     const bags = {}, out = [];
+    if (only && POOLS[only]) { const take1 = () => { if (!bags[only] || !bags[only].length) bags[only] = shuffle(POOLS[only]()); return bags[only].pop()(); }; while (out.length < n) out.push(take1()); return out; }
     const take = (g) => { if (!bags[g] || !bags[g].length) bags[g] = shuffle(POOLS[g]()); return bags[g].pop()(); };
     let last = null;
     while (out.length < n) {
@@ -858,5 +860,15 @@
     return out;
   }
 
-  window.LaunchGames = { TYPES, type: (L) => TYPES[(L && L.game) || 'launch'], plan, label };
+  // A practice bot's shot: random, but in a sensible range for each game.
+  function botShot(L) {
+    const g = (L && L.game) || 'launch';
+    if (g === 'launch') return { a: Math.round(rnd(25, 65)), p: r1(rnd(0.45, 1)) };
+    if (g === 'shuffle') return { a: Math.round(rnd(0, 10)) * 9, p: Math.round(rnd(0.3, 0.8) * 100) / 100 };
+    if (g === 'pool') return { a: r1(rnd(38, 52)), p: Math.round(rnd(0.5, 1) * 100) / 100 };
+    if (g === 'spin') return { a: Math.round(rnd(15, 75)), p: Math.round(rnd(0.35, 1) * 100) / 100, k: Math.floor(Math.random() * 27) };
+    return { a: r1(rnd(0, 90)), p: Math.round(Math.random() * 100) / 100 };
+  }
+
+  window.LaunchGames = { TYPES, type: (L) => TYPES[(L && L.game) || 'launch'], plan, label, botShot };
 })();
