@@ -157,7 +157,9 @@
   function newLevel() {
     if (history.round === room.round) return;
     history = { round: room.round, shots: [], trails: [] };
+    const keepK = aim.k;
     aim = G().defaultAim();
+    if (aim.k !== undefined && keepK !== undefined) aim.k = keepK;   // remember your favourite top
   }
   const aimText = () => G().pad.rows.map((r) => `${r.label} ${r.fmt(aim[r.key])}`).join(', ');
 
@@ -179,6 +181,7 @@
     if (locked) {
       screen(`${head}<div class="card"><p class="status">Locked in!</p><canvas id="pad" style="width:100%;touch-action:none"></canvas>
         ${aimText() ? `<p class="qtext">${aimText()}</p>` : ''}
+        ${G().pad.picks ? `<p class="qtext">${G().pad.picks.map((pk) => { const o = pk.opts[pk.get(aim)]; return `${o.icon} ${o.name}`; }).join(' · ')}</p>` : ''}
         <p class="status">Waiting for everyone…</p><button class="btn ghost" id="btnChange">Change my shot</button></div>`);
       $('btnChange').onclick = () => { locked = false; aimScreen(); };
       drawPad();
@@ -186,6 +189,8 @@
       screen(`${head}<div class="card" style="padding:.6rem">
         <canvas id="pad" style="width:100%;touch-action:none;cursor:crosshair"></canvas>
         <p class="status" style="margin:.3rem 0">${history.shots.length ? 'Your earlier shots are numbered on the map. Adjust and try again!' : pad_.hint}</p>
+        ${(pad_.picks || []).map((pk, i) => `<div class="pickrow"><span>${pk.label}</span>${pk.opts.map((o, j) => `<button type="button" data-pk="${i}" data-o="${j}" class="${pk.get(aim) === j ? 'on' : ''}"><span>${o.icon}</span>${o.name}</button>`).join('')}</div>
+          <p class="pickdesc" id="pd${i}">${esc(pk.opts[pk.get(aim)].desc)}</p>`).join('')}
         ${pad_.rows.map((r, i) => `<div class="aimrow"><span>${r.label}</span><button data-r="${i}" data-d="-1">−</button><b id="row${i}"></b><button data-r="${i}" data-d="1">+</button></div>`).join('')}
         <button class="btn" id="btnLock" style="margin-top:.6rem">Lock it in</button></div>`);
       const pad = $('pad');
@@ -202,6 +207,15 @@
         b.onclick = () => {
           const r = pad_.rows[Number(b.dataset.r)];
           aim[r.key] = Math.round(Math.min(r.max, Math.max(r.min, aim[r.key] + Number(b.dataset.d) * r.step)) * 100) / 100;
+          drawPad();
+        };
+      });
+      $('screen').querySelectorAll('.pickrow button').forEach((b) => {
+        b.onclick = () => {
+          const pk = pad_.picks[Number(b.dataset.pk)], j = Number(b.dataset.o);
+          pk.set(aim, j);
+          b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+          $('pd' + b.dataset.pk).textContent = pk.opts[j].desc;
           drawPad();
         };
       });
@@ -227,7 +241,7 @@
   async function submit() {
     if (Date.now() > room.endsAt + 1000) { screen('<div class="card"><h3>Time is up!</h3><p class="status">Watch the big screen.</p></div>'); return; }
     locked = true; aimScreen();
-    try { await meRef.update({ shot: { a: aim.a, p: aim.p }, shotRound: room.roundId, shotAt: Date.now() }); }
+    try { await meRef.update({ shot: G().pad.picks ? { a: aim.a, p: aim.p, k: aim.k } : { a: aim.a, p: aim.p }, shotRound: room.roundId, shotAt: Date.now() }); }
     catch (e) { console.error(e); locked = false; aimScreen(); $('screen').insertAdjacentHTML('afterbegin', '<p class="err">That did not send. Try again.</p>'); }
   }
 })();

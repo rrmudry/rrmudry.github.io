@@ -447,9 +447,11 @@ service cloud.firestore {
              data.avatar is string && data.avatar.size() <= 16 &&
              data.joinedAt is int && data.shotRound is int && data.shotAt is int &&
              (data.shot == null ||
-              (data.shot is map && data.shot.keys().hasOnly(['a', 'p']) &&
+              (data.shot is map && data.shot.keys().hasOnly(['a', 'p', 'k']) &&
                data.shot.a is number && data.shot.a >= 0 && data.shot.a <= 90 &&
-               data.shot.p is number && data.shot.p >= 0 && data.shot.p <= 1));
+               data.shot.p is number && data.shot.p >= 0 && data.shot.p <= 1 &&
+               // k: the spin battle top's three parts, one number 0-26
+               (!('k' in data.shot) || (data.shot.k is int && data.shot.k >= 0 && data.shot.k <= 26))));
     }
     match /launch_rooms/{code} {
       allow get: if request.auth != null;

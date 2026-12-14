@@ -139,12 +139,37 @@
   function kick(uid) {
     const p = players[uid]; if (!p) return;
     if (!confirm(`Remove "${p.name}" from the game?`)) return;
-    game.kicked.push(uid); delete players[uid]; delete game.scores[uid];
+    game.kicked.push(uid); kickedNames[uid] = p; delete players[uid]; delete game.scores[uid];
     update({ kicked: game.kicked, scores: game.scores });
     roomRef.collection('players').doc(uid).delete().catch(console.error);
     onPlayers();
   }
-  document.addEventListener('click', (e) => { const c = e.target.closest('.pchip.kickable'); if (c) kick(c.dataset.uid); });
+  // Let a removed player back in (they rejoin with the same code).
+  const kickedNames = {};
+  function unkick(uid) {
+    const p = kickedNames[uid];
+    if (!confirm(`Let "${p ? p.name : 'this player'}" back in? They can join again with the code.`)) return;
+    game.kicked = game.kicked.filter((k) => k !== uid); delete kickedNames[uid];
+    update({ kicked: game.kicked });
+    renderLobby();
+  }
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest('.pchip.kickable'); if (c) kick(c.dataset.uid);
+    const u = e.target.closest('.pchip.unkick'); if (u) unkick(u.dataset.uid);
+  });
+
+  // Close this room and open a fresh one with a new code (old phones are told the game is over).
+  async function newRoom() {
+    if (!confirm('Make a new room code? Everyone will need to join again with the new code.')) return;
+    stopTimers(); clearInterval(heartbeat);
+    try { await roomRef.update({ status: 'closed', phase: 'ended' }); } catch (e) { console.error(e); }
+    if (unsubPlayers) unsubPlayers();
+    sessionStorage.removeItem('launchHost');
+    code = null; roomRef = null; players = {}; seen.clear(); game.kicked = [];
+    Object.keys(kickedNames).forEach((k) => delete kickedNames[k]);
+    $('code').textContent = '····';
+    start();
+  }
 
   // ---------- lobby ----------
   function toLobby() {
@@ -157,7 +182,9 @@
     $('lobbyPlayers').innerHTML = list.map(([uid, p]) => chip(uid, p, 'kickable' + (seen.has(uid) ? '' : ' pop'))).join('');
     list.forEach(([uid]) => seen.add(uid));
     $('lobbyCount').textContent = list.length ? `${list.length} player${list.length > 1 ? 's' : ''} in` : 'Waiting for players…';
-    footer('Click a name to remove it.', { label: 'Start game', disabled: !list.length, onClick: startGame });
+    const gone = game.kicked.filter((k) => kickedNames[k]);
+    $('lobbyRemoved').innerHTML = gone.length ? `<span class="status">Removed (click to let back in):</span> ${gone.map((k) => chip(k, kickedNames[k], 'unkick waiting')).join('')}` : '';
+    footer('Click a name to remove it.', { label: 'Start game', disabled: !list.length, onClick: startGame }, { label: 'New room code', onClick: newRoom });
   }
 
   function startGame() {
@@ -257,7 +284,7 @@
   // Plays everyone's shots together. Long ones (the Moon, ice) are sped up to about 5 s.
   function animate(done) {
     const play = game.play, tMax = Math.max(0.5, play.tMax);
-    const rate = Math.max(1, tMax / 5), dur = tMax / rate + 0.4, t0 = performance.now();
+    const rate = Math.max(1, tMax / (play.watch || 5)), dur = tMax / rate + 0.4, t0 = performance.now();   // a battle plays longer than a shot
     const events = [...play.events].sort((a, b) => a.t - b.t);
     let ei = 0, played = 0;
     const frame = (now) => {
@@ -286,6 +313,10 @@
       const out = rs.filter((x) => x.r.end === 'out').length, mid = hits;
       head = `💥 ${out} knocked off · ${rs.length - out} survived`;
       extra = mid.length ? `Survived in the middle: ${who(mid)}` : 'Nobody survived in the middle!';
+    } else if (L.game === 'spin') {
+      const champ = rs.find((x) => x.r.place === 1), ring = rs.filter((x) => x.r.end === 'ring').length, spun = rs.filter((x) => x.r.end === 'spun').length;
+      head = champ ? `🏆 Champion: ${esc(champ.e.avatar)} ${esc(champ.e.name)}!` : 'Battle over!';
+      extra = [ring ? `💥 ${ring} knocked out of the arena` : '', spun ? `😵 ${spun} ran out of spin` : ''].filter(Boolean).join(' · ');
     } else if (L.game === 'pool') {
       const scratch = rs.filter((x) => x.r.end === 'scratch').length;
       head = hits.length ? `🕳️ ${hits.length} sank it! ${who(hits)}` : 'Nobody sank it. Closest target gets the bonus!';

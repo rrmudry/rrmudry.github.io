@@ -637,7 +637,189 @@
       return L; }),
   };
 
-  const TYPES = { launch, shuffle: shuffle_, wreck, pool };
+  // =====================================================================================
+  // 🌀 SPIN BATTLE (circular motion, collisions, mass) — top-down bowl arena.
+  // Each player builds a top from three parts (shot.k = ring*9 + weight*3 + tip) and launches it from the
+  // rim: a = launch angle (45 = straight at the middle), p = launch speed. Later knockouts score more.
+  // =====================================================================================
+  const SP = { r: 0.35, VMAX: 7.5, limit: 45 };
+  const PARTS = [
+    { key: 'ring', label: 'Ring', opts: [
+      { icon: '⚔️', name: 'Spiky', desc: 'Hits hard, but each hit costs it spin.', atk: 2.1, def: 0.85 },
+      { icon: '⚖️', name: 'Balanced', desc: 'A bit of both.', atk: 1.1, def: 1.1 },
+      { icon: '🛡️', name: 'Round', desc: 'Hits soft, but shrugs off hits.', atk: 0.7, def: 1.35 }] },
+    { key: 'weight', label: 'Weight', opts: [
+      { icon: '🪶', name: 'Light', desc: 'Spins a long time, but easy to push around.', m: 0.82 },
+      { icon: '⚖️', name: 'Medium', desc: 'In between.', m: 1.0 },
+      { icon: '🪨', name: 'Heavy', desc: 'Hard to knock away, but its spin runs down faster.', m: 1.3 }] },
+    { key: 'tip', label: 'Tip', opts: [
+      { icon: '📍', name: 'Sharp', desc: 'Spins the longest and settles in the middle.', fr: 1.1, decay: 0.022, run: 0 },
+      { icon: '⚪', name: 'Ball', desc: 'In between.', fr: 0.55, decay: 0.03, run: 0.8 },
+      { icon: '🛞', name: 'Flat', desc: 'Races around the arena, but tires out fast.', fr: 0.25, decay: 0.042, run: 2.2 }] },
+  ];
+  const kit = (k) => { k = clamp(Math.round(k || 0), 0, 26); return [PARTS[0].opts[Math.floor(k / 9)], PARTS[1].opts[Math.floor(k / 3) % 3], PARTS[2].opts[k % 3]]; };
+  function spView(W, H, L) {
+    const ppm = (H * 0.44) / L.R, cx = W / 2, cy = H / 2;
+    return { ppm, X: (x) => cx + x * ppm, Y: (y) => cy + y * ppm };
+  }
+  const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  function drawTop(c, v, x, y, ang, kt, avatar, alpha = 1, small = false) {
+    const [ring, wt] = kt, R = SP.r * v.ppm * (0.85 + wt.m * 0.15) * (small ? 1.1 : 1);
+    c.save(); c.globalAlpha = alpha; c.translate(v.X(x), v.Y(y)); c.rotate(ang);
+    const col = ring.name === 'Spiky' ? '#d4472c' : ring.name === 'Round' ? '#2f6db3' : '#7a4fb0';
+    if (ring.name === 'Spiky') { c.beginPath(); for (let i = 0; i < 12; i++) { const rr = i % 2 ? R * 1.25 : R * 0.9, aa = (i / 12) * Math.PI * 2; c.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); }
+    else disc(c, 0, 0, R * (ring.name === 'Round' ? 1.15 : 1.05), col, 2);
+    disc(c, 0, 0, R * 0.72, wt.m > 1.2 ? '#6b6b73' : wt.m < 0.9 ? '#e9e4d6' : '#b9b3a4', 1.5);
+    c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(-R * 0.7, 0); c.lineTo(R * 0.7, 0); c.stroke();
+    c.restore();
+    c.save(); c.globalAlpha = alpha; emoji(c, avatar, v.X(x), v.Y(y) + 1, R * 1.05); c.restore();
+  }
+  const spin = {
+    name: 'Spin Battle', icon: '🌀',
+    defaultAim: () => ({ a: 45, p: 0.6, k: 13 }),
+    drawBoard(c, L, W, H, t, small) {
+      const v = spView(W, H, L);
+      c.fillStyle = '#23263a'; c.fillRect(0, 0, W, H);
+      const g = c.createRadialGradient(v.X(0), v.Y(0), 0, v.X(0), v.Y(0), L.R * v.ppm);
+      g.addColorStop(0, '#f4ead2'); g.addColorStop(1, L.bowl > 2 ? '#c9b98f' : '#e6dbbd');
+      c.fillStyle = g; c.beginPath(); c.arc(v.X(0), v.Y(0), L.R * v.ppm, 0, 7); c.fill();
+      c.lineWidth = small ? 1 : 2; c.strokeStyle = 'rgba(27,27,27,.25)';
+      for (const f of [0.33, 0.66]) { c.beginPath(); c.arc(v.X(0), v.Y(0), L.R * v.ppm * f, 0, 7); c.stroke(); }
+      c.lineWidth = small ? 3 : 6; c.strokeStyle = '#d4472c'; c.beginPath(); c.arc(v.X(0), v.Y(0), L.R * v.ppm, 0, 7); c.stroke();
+      c.lineWidth = small ? 1 : 2; c.strokeStyle = INK; c.stroke();
+      if (!small) {
+        c.fillStyle = '#fff'; c.font = '800 18px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(L.bowl > 2 ? 'Deep bowl' : 'Shallow dish', 110, H / 2 - 12); c.fillText('Last top spinning wins', 110, H / 2 + 14);
+        c.font = '600 15px system-ui'; c.fillText('Hit the rim fast to fly out', 110, H / 2 + 42);
+      }
+      return v;
+    },
+    run(L, entries) {
+      const N = entries.length, T = entries.map((e, i) => {
+        const kt = kit(e.shot.k), phi = (i / Math.max(1, N)) * Math.PI * 2 + Math.PI / 2, rr = L.R - 0.45;
+        const inward = phi + Math.PI, th = inward + ((e.shot.a - 45) * Math.PI) / 180, v0 = e.shot.p * SP.VMAX;
+        return { e, kt, m: kt[1].m, x: Math.cos(phi) * rr, y: Math.sin(phi) * rr, vx: Math.cos(th) * v0, vy: Math.sin(th) * v0,
+          spin: 1, ang: 0, out: null, at: 0, by: null, byT: -9 };
+      });
+      const dt = 1 / 120, frames = [], events = [{ t: 0, type: 'launch' }], outs = [];
+      let t = 0, step = 0, lastBonk = -1;
+      const alive = () => T.filter((p) => !p.out);
+      while (t < SP.limit && alive().length > (N > 1 ? 1 : 0)) {
+        for (const p of alive()) {
+          const tip = p.kt[2], rr = Math.hypot(p.x, p.y);
+          p.vx += (-L.bowl * p.x / L.R) * dt; p.vy += (-L.bowl * p.y / L.R) * dt;   // the bowl pulls toward the middle
+          let s = Math.hypot(p.vx, p.vy);
+          if (s > 0) { const ns = Math.max(0, s - tip.fr * dt); p.vx *= ns / s; p.vy *= ns / s; s = ns; }
+          if (tip.run && s < tip.run * p.spin) {   // flat and ball tips keep racing around while they have spin
+            const dx = s > 0.05 ? p.vx / s : -p.y / Math.max(rr, 0.01), dy = s > 0.05 ? p.vy / s : p.x / Math.max(rr, 0.01);
+            p.vx += dx * 2.5 * dt; p.vy += dy * 2.5 * dt;
+          }
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          p.spin -= tip.decay * Math.pow(p.m, 2.6) * dt;   // heavier tops press harder on the tip: more friction, spin runs down sooner p.ang += (6 + 30 * Math.max(0, p.spin)) * dt;
+        }
+        const A = alive();
+        for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
+          const a = A[i], b = A[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+          if (d >= 2 * SP.r || d === 0) continue;
+          const nx = dx / d, ny = dy / d, rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+          if (rel > -0.05) {
+            const J = ((1 + 0.9) * Math.max(rel, 0)) / (1 / a.m + 1 / b.m);
+            // Spinning tops clash: each gets an extra shove from the other's ring and spin.
+            const kickA = 1.4 * b.kt[0].atk * Math.max(0.2, b.spin) / a.kt[0].def, kickB = 1.4 * a.kt[0].atk * Math.max(0.2, a.spin) / b.kt[0].def;
+            // (the clash shove depends less on weight than the bounce does, so light tops still have a chance)
+            a.vx -= (J / a.m + kickA / Math.sqrt(a.m)) * nx; a.vy -= (J / a.m + kickA / Math.sqrt(a.m)) * ny;
+            b.vx += (J / b.m + kickB / Math.sqrt(b.m)) * nx; b.vy += (J / b.m + kickB / Math.sqrt(b.m)) * ny;
+            a.spin -= 0.05 * kickA / a.m + (a.kt[0].name === 'Spiky' ? 0.012 : 0);
+            b.spin -= 0.05 * kickB / b.m + (b.kt[0].name === 'Spiky' ? 0.012 : 0);
+            a.by = b.e; a.byT = t; b.by = a.e; b.byT = t;
+            if (t - lastBonk > 0.08) { events.push({ t, type: 'bonk' }); lastBonk = t; }
+          }
+          const o = (2 * SP.r - d) / 2 + 0.001; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+        }
+        for (const p of alive()) {
+          // The rim: a top only flies out if it hits the edge fast enough to climb over it; otherwise it bounces back in.
+          const rr = Math.hypot(p.x, p.y);
+          if (rr > L.R - SP.r) {
+            const nx = p.x / rr, ny = p.y / rr, vr = p.vx * nx + p.vy * ny;
+            if (vr > L.rim) { p.x = nx * (L.R + 0.2); p.y = ny * (L.R + 0.2); }
+            else { if (vr > 0) { p.vx -= 1.5 * vr * nx; p.vy -= 1.5 * vr * ny; } p.x = nx * (L.R - SP.r); p.y = ny * (L.R - SP.r); }
+          }
+          const why = Math.hypot(p.x, p.y) > L.R + 0.05 ? 'ring' : p.spin <= 0 ? 'spun' : null;
+          if (why) { p.out = why; p.at = t; outs.push(p); events.push({ t, type: why === 'ring' ? 'thud' : 'slide' }); if (t - p.byT > 1.5) p.by = null; }
+        }
+        if (step++ % 2 === 0) frames.push(T.map((p) => [p.x, p.y, p.ang, p.out ? 1 : 0]));
+        t += dt;
+      }
+      frames.push(T.map((p) => [p.x, p.y, p.ang, p.out ? 1 : 0]));
+      // Finish order: knocked out first = last place. Tops still spinning at the end rank by spin left.
+      const standing = alive().sort((a, b) => b.spin - a.spin);
+      const order = [...standing, ...outs.slice().reverse()];   // order[0] = winner
+      const results = {};
+      order.forEach((p, i) => {
+        const place = i + 1;
+        let pts = N > 1 ? Math.round((1000 * (N - place)) / (N - 1)) : (p.out ? Math.round((1000 * p.at) / SP.limit) : 1000);
+        if (place === 1) pts += N > 1 ? 200 : 0;
+        results[p.e.uid] = base({ pts, hit: place === 1, place, of: N, end: place === 1 ? 'champ' : p.out || 'standing',
+          by: p.by ? `${p.by.avatar} ${p.by.name}` : null, x: r1(p.x), y: r1(p.y) });
+      });
+      const v = spView(960, 480, L), tMax = frames.length / 60;
+      return {
+        tMax, watch: 12, results, events, trail: [], marks: [],
+        frame(c, simT, v) {
+          const f = frames[Math.min(frames.length - 1, Math.floor(simT * 60))];
+          let left = 0;
+          const end = simT >= tMax - 0.05, champ = order[0];
+          T.forEach((p, i) => { const [x, y, ang, out] = f[i]; if (out && !(end && p === champ)) { drawTop(c, v, x, y, ang, p.kt, p.e.avatar, 0.22); emoji(c, '💥', v.X(x) + 14, v.Y(y) - 16, 16); } });
+          T.forEach((p, i) => { const [x, y, ang, out] = f[i]; if (!out || (end && p === champ)) { if (!out) left++; drawTop(c, v, x, y, ang, p.kt, p.e.avatar); } });
+          if (end && champ) { const [x, y] = f[T.indexOf(champ)]; emoji(c, '👑', v.X(x), v.Y(y) - 30, 26); }
+          c.fillStyle = '#fff'; c.font = '900 26px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(`${left} spinning`, 850, 240);
+        },
+        labelAt: (uid) => { const p = T.find((q) => q.e.uid === uid); return [v.X(clamp(p.x, -L.R, L.R)), v.Y(clamp(p.y, -L.R, L.R)) - 34]; },
+      };
+    },
+    drawMarks() {},
+    pad: {
+      rows: [{ key: 'a', label: 'Angle', min: 0, max: 90, step: 1, fmt: (v) => (Math.round(v) === 45 ? 'straight in' : `${Math.abs(Math.round(v - 45))}° ${v < 45 ? 'left' : 'right'}`) },
+             { key: 'p', label: 'Speed', min: 0.05, max: 1, step: 0.01, fmt: (v) => `${Math.round(v * 100)}%` }],
+      picks: PARTS.map((part, pi) => ({ label: part.label, opts: part.opts,
+        get: (aim) => [Math.floor(aim.k / 9), Math.floor(aim.k / 3) % 3, aim.k % 3][pi],
+        set: (aim, i) => { const cur = [Math.floor(aim.k / 9), Math.floor(aim.k / 3) % 3, aim.k % 3]; cur[pi] = i; aim.k = cur[0] * 9 + cur[1] * 3 + cur[2]; } })),
+      hint: 'Pick your 3 parts, then drag from your launcher to aim. Longer arrow = faster launch.',
+      input(L, x, y, W, H, aim) {
+        const v = spView(W, H, L), x0 = v.X(0), y0 = v.Y(L.R - 0.45), dx = x - x0, dy = y - y0;
+        aim.a = Math.round(clamp(45 + (Math.atan2(dx, -dy) * 180) / Math.PI, 0, 90));
+        aim.p = Math.round(clamp(Math.hypot(dx, dy) / (H * 0.8), 0.05, 1) * 100) / 100;
+      },
+      draw(c, L, W, H, o) {
+        const v = spin.drawBoard(c, L, W, H, 0, true), x0 = v.X(0), y0 = v.Y(L.R - 0.45);
+        const tip = (s) => { const th = -Math.PI / 2 + ((s.a - 45) * Math.PI) / 180, len = s.p * H * 0.8; return [x0 + Math.cos(th) * len, y0 + Math.sin(th) * len]; };
+        for (const h of o.history) { const [x1, y1] = tip(h); arrow(c, x0, y0, x1, y1, 'rgba(27,27,27,.25)', 3, 9); tag(c, h.n, x1, y1, '#8a8478'); }
+        const [x1, y1] = tip(o.aim); arrow(c, x0, y0, x1, y1, '#d4472c', 4, 10);
+        drawTop(c, v, 0, L.R - 0.45, 0, kit(o.aim.k), o.avatar, 1, true);
+        c.fillStyle = '#fff'; c.font = '700 11px system-ui'; c.textAlign = 'left'; c.textBaseline = 'top';
+        c.fillText('Your launcher is at the bottom.', 6, 6); c.fillText('Everyone launches from around the rim.', 6, 20);
+      },
+    },
+    feedback(L, r) {
+      if (!r) return "You didn't launch this round.";
+      if (r.end === 'champ') return `🏆 CHAMPION! Your top was the last one spinning!`;
+      const place = `You finished ${ordinal(r.place)} of ${r.of}.`;
+      if (r.end === 'ring') return `${place} ${r.by ? `${r.by} knocked you out of the arena.` : 'You flew out of the arena.'} A heavier weight or a round ring helps you stay in.`;
+      if (r.end === 'spun') return `${place} Your top ran out of spin. A sharp tip or a lighter weight spins longer.`;
+      return `${place} Still spinning at the end!`;
+    },
+  };
+  const SPIN_LEVELS = {
+    arena: () => ({ game: 'spin', id: 'arena', title: 'Spin battle!', goal: 'Build your top and launch it. Be the last one spinning!', R: 5, bowl: 3, rim: 3.2,
+      tip: 'The bowl pulls every top toward the middle. Launch at an angle and you circle around instead of crashing straight in.' }),
+    dish: () => ({ game: 'spin', id: 'dish', title: 'Shallow dish!', goal: 'Barely any slope. Easy to get knocked out!', R: 5, bowl: 1.2, rim: 2.4,
+      tip: 'With a shallow dish, nothing pulls you back in. Heavy tops are hard to push out.' }),
+    tiny: () => ({ game: 'spin', id: 'tiny', title: 'Tiny arena!', goal: 'Everyone crammed in a small bowl. Survive the chaos!', R: 3.6, bowl: 3.5, rim: 3.2,
+      tip: 'More crashes means more spin lost. A round ring loses less spin when it gets hit.' }),
+  };
+
+  const TYPES = { launch, shuffle: shuffle_, wreck, pool, spin };
 
   const SHUFFLE_LEVELS = {
     wood: () => ({ game: 'shuffle', id: 'wood', title: 'Shuffleboard!', goal: 'Slide into the 1000 zone. Too hard and you fall off the end!', surface: 'wood', mu: 0.1,
@@ -659,10 +841,11 @@
     launch: () => LV.ids.map((id) => () => LV.make(id)),
     shuffle: () => Object.values(SHUFFLE_LEVELS),
     pool: () => Object.values(POOL_LEVELS),
+    spin: () => Object.values(SPIN_LEVELS),
     wreck: () => Object.values(WRECK_LEVELS),
   };
 
-  // Random game order: every block of four rounds has one of each game, never the same game twice in a row.
+  // Random game order: every block of five rounds has one of each game, never the same game twice in a row.
   function plan(n) {
     const bags = {}, out = [];
     const take = (g) => { if (!bags[g] || !bags[g].length) bags[g] = shuffle(POOLS[g]()); return bags[g].pop()(); };
