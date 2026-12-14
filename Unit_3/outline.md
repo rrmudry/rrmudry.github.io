@@ -281,51 +281,45 @@ Students transition from forces and kinematics into an energy-accounting framewo
 
 ---
 
-### Week 4: Conservation of Mechanical Energy & Coaster Capstone (Dec 14 – Dec 18, 2026)
+### Week 4: Mechanical Power, Coaster Engineering & Unit 3 Capstone (Dec 14 – Dec 18, 2026)
 
 #### Day 16 — Mon, Dec 14, 2026
-- **Title:** Conservation of Mechanical Energy (`PE + KE = Constant`)
-- **Type:** Concept Intro / Visual Simulation
-- **DOK:** DOK 2–3
+- **Title:** Mechanical Power (`P = W ÷ t`) & Horsepower Lab
+- **Type:** Lab Activity (Hands-On Staircase Lab for P0, P4–6; Interactive Cars & Horsepower Lab for P1–3)
+- **DOK:** DOK 3
 - **Standards:** HS-PS3-1, HS-PS3-2
-- **Essential Question:** EQ4
-- **Bell-Ringer:** A `500 kg` roller coaster cart starts from rest at the top of a `20 m` hill (`PE_g = 100,000 J`, `KE = 0`). At a point `12 m` high, how much `PE_g` remains and how much `KE` has it gained?
-- **Lesson Focus:** Introduce Mechanical Energy Conservation (`E_mech = PE_g + PE_s + KE = constant` when `W_ext = 0`), illustrating how height trades seamlessly for speed regardless of track curvature.
-- **Activity & Completion Requirement:** *4-Point Track Accounting Challenge* — students trace a cart through 4 track elevations (`Top`, `Valley`, `Second Hill`, `Finish Loop`), fill in every missing `PE_g`, `KE`, and `E_total` cell in the energy ledger, and pass a partner verification check.
+- **Essential Question:** EQ1
+- **Bell-Ringer:** Two identical `1,000 kg` cars climb the same `30 m` hill (`W = 300,000 J`, `g = 10 m/s²`). Car A takes `20 s` (`15,000 W`), while Car B takes `10 s`. Compare their Work and calculate Car B's Power (`30,000 W`).
+- **Lesson Focus:** Connect mechanical work (`W = F_g · h`) to mechanical power (`P = W ÷ t`, Watts, and `1 hp = 746 W`), proving experimentally that doing the same vertical lifting work in less time keeps Work constant while dramatically increasing Power.
+- **Activity & Completion Requirement:**
+  - *Periods 0 & 4–6 (Honors & CP Physics):* **Staircase Mechanical Power Lab** ([staircase_power_lab/index.html](staircase_power_lab/index.html)) — measure step riser `h_step` and step count `N`, time 3 climb paces (Slow, Normal, Fast), calculate `W`, `P`, `hp`, and 10 W LED bulb equivalents, and pass the real-time data & calculation audit (`10 pts`).
+  - *Periods 1–3 (Conceptual Physics):* **Cars & Horsepower Mechanical Power Lab** ([car_horsepower_lab/index.html](car_horsepower_lab/index.html)) — 8 uncluttered interactive steps testing climbing Work, Engine Horsepower (`1 hp = 746 W`), Slow vs. Fast half-time scaling, 1× vs. 2× cargo mass tests, real-world horsepower benchmarks, and a 3-question anti-guessing Mastery Check (`10 pts`).
 - **Differentiation:**
-  - *P1–3:* Integer energy ledger tables (`E_total = 100 J` or `100,000 J`) finding missing `KE = E_total - PE_g` and sketching matching bar charts.
-  - *P4–6:* Calculate `PE_g` at each height, subtract from `E_total` to find `KE`, and solve `v` at valley bottoms (`g = 10 m/s²`).
-  - *P0:* Solve generalized track equations symbolically (`v_B = √(2 · g · (h_A - h_B))`) proving mass cancels when friction is absent.
-- **Links:** None yet
+  - *P1–3 (Conceptual):* Uncluttered Cars & Horsepower interactive lab with read-aloud TTS, clean conceptual ratios, and 3-variant anti-guessing Mastery Check.
+  - *P4–6 (CP):* Full Staircase Power Lab audit (`W`, `P`, `hp`, LED bulbs, and Work vs. Power explanation).
+  - *P0 (Honors):* Adds vertical speed verification (`v_y = h_total ÷ t_3` and `P = F_g · v_y`).
+- **Links:** [Staircase Power Lab (P0, P4–6)](staircase_power_lab/index.html) · [Cars & Horsepower Lab (P1–3)](car_horsepower_lab/index.html) · [Staircase Power Lab Sheet (PDF)](worksheets/Staircase_Power_Lab.pdf)
 
 #### Day 17 — Tue, Dec 15, 2026
-- **Title:** Roller Coaster Engineering Lab: Energy Design Constraints
+- **Title:** Coaster Forge 3D: Energy Engineering Design Challenge
 - **Type:** Engineering Design Lab
 - **DOK:** DOK 3–4
 - **Standards:** HS-PS3-2, HS-ETS1-2, HS-ETS1-3
 - **Essential Question:** EQ4
 - **Bell-Ringer:** Why is the first lift hill of every real roller coaster always the tallest hill on the entire ride? What happens if Hill #2 is taller than Hill #1?
-- **Lesson Focus:** Apply mechanical energy conservation (`h_1 > h_2` and minimum loop speed constraints) to decompose a full ride into testable subsystems (`HS-ETS1-2`).
-- **Activity & Completion Requirement:** *Foam-Pipe Marble Coaster Build & Test* — teams build a 1-drop, 1-loop (or double-hill) marble coaster with fixed starting elevation `h₀`, test marble success rate across 5 trials, measure initial vs. final hill height (`h_max_2`), and calculate mechanical energy lost to friction work (`W_f = m · g · (h_final - h₀)`).
-- **Differentiation:**
-  - *P1–3:* Structured blueprint card showing why Hill #2 must stay below Hill #1; record starting `h₀` vs. actual highest loop/hill cleared.
-  - *P4–6:* Predict ideal speed at valley bottom (`h = 0`) and compare `PE_start` vs. `PE_hill2` to measure energy lost to track friction.
-  - *P0:* Calculate minimum starting height `h_min = 2.5 · R` (from circular energy + normal force threshold) and test predicted vs. actual minimum drop height for loop completion.
-- **Links:** None yet
+- **Lesson Focus:** Apply mechanical energy conservation (`h_1 > h_2`), minimum loop speed, and track friction losses (`W_f`) to engineer a 3D roller coaster within strict height and G-force constraints (`HS-ETS1-2`, `HS-ETS1-3`).
+- **Activity & Completion Requirement:** *Coaster Forge 3D Engineering Challenge* — complete structured track design constraints in 3D with friction ON, verify loop and hill clearance, and log an energy audit comparing starting `PE_g` against final elevation and friction losses.
+- **Links:** [Coaster Forge 3D](../coaster-maker/index.html)
 
 #### Day 18 — Wed, Dec 16, 2026
-- **Title:** Real-World Systems with Negative Friction Work (`E_i + W_f = E_f`)
-- **Type:** Problem Solving / Coaster Optimization
-- **DOK:** DOK 3
+- **Title:** Unit 3 Capstone Mastery Check: Work, Power & Energy
+- **Type:** Summative Assessment
+- **DOK:** DOK 2–3
 - **Standards:** HS-PS3-1, HS-PS3-2, HS-ETS1-3
-- **Essential Question:** EQ4
-- **Bell-Ringer:** On yesterday's marble coaster, if a `0.010 kg` marble started `0.80 m` high (`PE_i = 0.080 J`) and only climbed `0.60 m` up Hill #2 (`PE_f = 0.060 J`), how much negative work did track friction perform?
-- **Lesson Focus:** Generalize energy accounting (`PE_i + KE_i + W_ext = PE_f + KE_f`) with friction acting strictly as negative external mechanical work (`W_f = -F_f · d`), plus review unit synthesis ahead of minimum-day assessment.
-- **Activity & Completion Requirement:** *Coaster Audit & Unit 3 Study Matrix* — students inspect two rival coaster designs, identify where friction work (`W_f`) prevents loop clearance, and complete a 4-station Unit 3 Review Matrix (`Work/Power`, `PE_g/PE_s`, `KE/W-E`, `Conservation`).
-- **Differentiation:**
-  - *P1–3:* Color-coded energy equation strips (`Start E - Friction Work = End E`) and one-step review problems with `g = 10 m/s²`.
-  - *P4–6:* Multi-step coaster audit computing `W_f = E_f - E_i` and average friction force along curved track length `d`.
-  - *P0:* Coupled spring-launch + inclined friction ramp + vertical coaster drop synthesis problems (`PE_s + W_f → PE_g + KE`).
+- **Essential Question:** EQ1–EQ4
+- **Bell-Ringer:** A `500 kg` roller coaster starts at `20 m` (`100,000 J`) and reaches Hill #2 at `15 m` (`75,000 J` of `PE_g`) with `15,000 J` of `KE`. How much mechanical energy did track friction convert to heat? (`10,000 J`)
+- **Lesson Focus:** Synthesize all four Unit 3 pillars — Mechanical Work & Simple Machines, Power & Horsepower, Potential Energy (`PE_g`, `PE_s`), and Kinetic Energy & Conservation (`g = 10 m/s²`) — before Thursday and Friday's Launch Party minimum days.
+- **Activity & Completion Requirement:** *Unit 3 Capstone Mastery Check* — 10-minute partner SI-unit and formula warm-up followed by the differentiated individual Unit 3 Capstone Mastery Check.
 - **Links:** None yet
 
 #### Day 19 — Thu, Dec 17, 2026 *(Finals schedule — minimum day)*

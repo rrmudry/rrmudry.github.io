@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Car Hill-Climb &amp; Horsepower Lab — Class Progress Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/unit3-favicon.svg">
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569; --line: #cbd5e1;
+      --accent: #0284c7; --good: #15803d; --bad: #be123c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #070d19; --card: #0f172a; --text: #f8fafc; --muted: #cbd5e1; --line: #334155; --accent: #38bdf8; --good: #34d399; --bad: #fb7185; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; }
+    [hidden] { display: none !important; }
+    header { background: var(--card); border-bottom: 2px solid var(--line); padding: 0.75rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.15rem; }
+    .sub { margin: 0.1rem 0 0; font-size: 0.84rem; color: var(--muted); }
+    select, button { font: inherit; padding: 0.35rem 0.65rem; border-radius: 0.5rem; border: 1.5px solid var(--line); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
+    main { max-width: 78rem; margin: 0 auto; padding: 1rem 1.25rem 2.5rem; display: grid; gap: 1rem; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; }
+    .tile { background: var(--card); border: 1.5px solid var(--line); border-radius: 0.75rem; padding: 0.8rem 1rem; }
+    .tile .lbl { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .tile .val { font-size: 1.5rem; font-weight: 800; margin-top: 0.15rem; }
+    .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 0.85rem; padding: 1rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 0.6rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    thead th { background: var(--bg); font-weight: 800; }
+    .pill { display: inline-block; padding: 0.12rem 0.45rem; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+    .pill-ok { background: rgba(21,128,61,0.16); color: var(--good); }
+    .pill-wait { background: rgba(148,163,184,0.2); color: var(--muted); }
+    .gate { text-align: center; padding: 3rem 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🚗 Car Hill-Climb &amp; Horsepower Lab — Live Class Progress</h1>
+      <p class="sub">Unit 3 · Assignment ID: unit3_car_horsepower_lab</p>
+    </div>
+    <div id="filters" hidden>
+      <label>Period <select id="period"><option value="all">All periods</option></select></label>
+      <button id="btnSignOut" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <section id="gate" class="gate">
+    <p id="gateMsg">Checking teacher sign-in…</p>
+    <button id="btnSignIn" type="button" hidden>Sign in with Google</button>
+    <p id="gateErr" style="color:var(--bad);font-weight:700;"></p>
+  </section>
+
+  <main id="main" hidden>
+    <section class="tiles" id="tiles"></section>
+    <section class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Period</th>
+              <th>Points /10</th>
+              <th>Page</th>
+              <th>Quiz</th>
+              <th>Status</th>
+              <th>Last Active</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // firestore-audit: teacher-only
+    const ASSIGNMENT_ID = 'unit3_car_horsepower_lab';
+    const TEACHER_EMAILS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let records = [];
+
+    function render() {
+      const pFilter = $('period').value;
+      const list = records.filter(r => pFilter === 'all' || String(r.period) === pFilter);
+      const done = list.filter(r => r.completed).length;
+      const avg = list.length ? (list.reduce((a, r) => a + Number(r.points || 0), 0) / list.length).toFixed(1) : '0.0';
+
+      $('tiles').innerHTML = `
+        <div class="tile"><div class="lbl">Students Started</div><div class="val">${list.length}</div></div>
+        <div class="tile"><div class="lbl">Completed</div><div class="val">${done}</div></div>
+        <div class="tile"><div class="lbl">Average Points</div><div class="val">${avg} / 10</div></div>
+      `;
+
+      $('rows').innerHTML = list.sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0)).map(r => `
+        <tr>
+          <td><strong>${esc(r.student_name || r.student_id)}</strong></td>
+          <td>${esc(r.period)}</td>
+          <td><strong>${Number(r.points || 0).toFixed(1)}</strong></td>
+          <td>Page ${Number(r.page || 1)} / 8</td>
+          <td>${Number(r.quiz_correct || 0)} / 3</td>
+          <td><span class="pill ${r.completed ? 'pill-ok' : 'pill-wait'}">${r.completed ? 'Done' : 'Reading'}</span></td>
+          <td>${r.updatedAt ? new Date(r.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function startLive() {
+      $('gate').hidden = true;
+      $('main').hidden = false;
+      $('filters').hidden = false;
+      db.collection('student_results').doc(ASSIGNMENT_ID).collection('students').onSnapshot(snap => {
+        records = snap.docs.map(d => d.data() || {});
+        const periods = [...new Set(records.map(r => String(r.period)).filter(Boolean))].sort();
+        const cur = $('period').value;
+        $('period').innerHTML = '<option value="all">All periods</option>' + periods.map(p => `<option value="${esc(p)}">Period ${esc(p)}</option>`).join('');
+        if (periods.includes(cur)) $('period').value = cur;
+        render();
+      });
+    }
+
+    $('period').addEventListener('change', render);
+    $('btnSignOut').addEventListener('click', () => auth.signOut().then(() => location.reload()));
+    $('btnSignIn').addEventListener('click', () => {
+      const p = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(p).catch(e => { $('gateErr').textContent = e.message; });
+    });
+
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        $('gateMsg').textContent = 'Teacher sign-in required.';
+        $('btnSignIn').hidden = false;
+        return;
+      }
+      if (!TEACHER_EMAILS.includes(String(user.email || '').toLowerCase())) {
+        $('gateMsg').textContent = 'Access restricted to teacher accounts.';
+        $('btnSignIn').hidden = true;
+        return;
+      }
+      startLive();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Cars &amp; Horsepower — Mechanical Power Lab</title>
+  <meta name="description" content="Uncluttered high-school Mechanical Power lab exploring Work, Power (P = W ÷ t), and Horsepower (1 hp = 746 W) with interactive hill-climb tests.">
+  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js Unit_3/car_horsepower_lab -->
+  <script>
+    try {
+      var m = document.querySelector('meta[name="color-scheme"]');
+      var saved = localStorage.getItem('chl_theme');
+      var fs = localStorage.getItem('chl_font');
+      if (fs === 'projector') {
+        document.documentElement.classList.add('projector');
+        if (m) m.content = 'light';
+      } else {
+        if (fs === 'large') document.documentElement.classList.add('fs-large');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('theme-dark');
+          if (m) m.content = 'dark';
+        } else if (m) {
+          m.content = 'light';
+        }
+      }
+    } catch (e) { /* storage blocked */ }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Firebase (compat SDK, same as the rest of the site) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <!-- Shared device check: records which device saves student work -->
+  <script src="../../assets/device-id.js"></script>
+  <script>
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  </script>
+  <script src="../../assets/ngss-helper.js" defer></script>
+</head>
+<body>
+
+  <!-- Sign-in Gate -->
+  <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <div class="gate-icon" aria-hidden="true">🚗⚡</div>
+      <h1 id="gateTitle" class="gate-title">Cars &amp; Horsepower</h1>
+      <p class="gate-sub">Unit 3 · Mechanical Power Lab (P = W ÷ t &amp; 1 hp = 746 W)</p>
+      <p class="gate-text">Sign in with your school <strong>@orangeusd.org</strong> Google account to save your progress across all 8 steps.</p>
+      <button type="button" id="btnGateSignIn" class="btn-google">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20">
+        Sign in with Google
+      </button>
+      <div class="gate-guest">
+        <button type="button" id="btnGateGuest" class="btn-guest">Continue as Guest</button>
+        <p class="gate-guest-note">Guest progress stays on this device only and is <strong>not graded</strong>.</p>
+      </div>
+      <p id="gateStatus" class="gate-status" aria-live="polite"></p>
+      <p id="gateError" class="gate-error" role="alert" hidden></p>
+      <div class="gate-ngss" data-ngss="HS-PS3-1"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="header-row">
+      <div class="header-left">
+        <span class="app-icon" aria-hidden="true">🚗</span>
+        <h1 class="app-title">Cars &amp; Horsepower</h1>
+      </div>
+      <div class="header-right">
+        <button type="button" id="btnReset" class="btn-tool" hidden title="Reset your progress back to Step 1">↺ Reset</button>
+        <a id="btnMonitor" href="../../admin/car_horsepower_lab_monitor.html" target="_blank" class="btn-tool" hidden>📊 Class Progress</a>
+        <button type="button" id="btn-font-size" class="btn-tool" title="Change text size">🔤 Normal</button>
+        <button type="button" id="btn-theme-toggle" class="btn-tool" title="Light / Dark mode">🌙 Dark</button>
+        <a href="../../unit3-dashboard.html" class="btn-tool">🏠 Unit 3</a>
+        <div id="userChip" class="user-chip" hidden>
+          <span id="scoreChip" class="score-chip">0.0 / 10</span>
+          <span id="saveIndicator" class="save-indicator" aria-live="polite">Saved</span>
+          <span id="userName"></span>
+          <span id="userTrack"></span>
+          <button type="button" id="btnSignOut" class="btn-signout">Sign out</button>
+          <button type="button" id="btnChipSignIn" class="btn-signout" hidden>Sign in</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Single Picture-Book Page -->
+  <main class="book-wrap">
+    <div class="book-progress">
+      <div class="page-dots" id="pageDots" aria-label="Lab steps"></div>
+      <div class="page-counter" id="pageCounter">Step 1 of 8</div>
+    </div>
+
+    <article class="book-page">
+      <div class="canvas-stage">
+        <canvas id="storyCanvas" width="760" height="270" aria-label="Interactive automotive hill-climb proving ground"></canvas>
+      </div>
+
+      <div class="story-body">
+        <div class="story-top">
+          <h2 class="story-heading" id="storyHeading">1. Lifting Work on a Hill</h2>
+          <button type="button" class="btn-read" id="btnReadPage">🔊 Read Aloud</button>
+        </div>
+        <p class="story-text" id="storyText"></p>
+        <div class="action-zone" id="actionZone"></div>
+      </div>
+
+      <nav class="book-nav" aria-label="Step navigation">
+        <button type="button" class="btn-nav" id="btnPrev">← Back</button>
+        <button type="button" class="btn-nav next" id="btnNext" disabled>Next Step →</button>
+      </nav>
+    </article>
+  </main>
+
+  <script src="js/physics.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

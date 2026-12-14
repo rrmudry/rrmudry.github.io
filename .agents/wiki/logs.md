@@ -3,6 +3,16 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-13 — Unit 3 Week 4 Plan Update & Car Hill-Climb & Horsepower Lab (`Unit_3/car_horsepower_lab`)
+**Patterns Followed**: `student-app-standards.md`, `staircase-power-lab.md`, `classroom-projection-and-high-contrast-theming.md`, `firebase-auth-gotchas.md`.
+**Patterns Added**: `car-horsepower-lab.md`.
+**Files Added**: `Unit_3/car_horsepower_lab/{src.html,index.html,css/style.css,js/physics.js,js/app.js,js/auth.js}`, `admin/car_horsepower_lab_monitor.html`, `tests/carHorsepowerLab.test.js`, `assets/images/power_work_time_bellringer_dec14.svg`.
+**Files Updated**: `assets/lessons-data.js` (Days 16–18), `Unit_3/outline.md` (Week 4), `partials/footer.html`, `.agents/wiki/index.md`.
+**Notes**:
+- Built a standalone interactive **Car Hill-Climb & Horsepower Lab** (`unit3_car_horsepower_lab`) for Period 1 (and any student needing a non-physical alternative to the Staircase Power Lab), keeping `Unit_3/staircase_power_lab/` untouched for Periods 0 and 2–6.
+- Updated Unit 3 Days 16–18 to eliminate duplication with Day 12's 3D Roller Coaster Lab: Day 16 = Mechanical Power (Staircase Power Lab for P0/P2–6, Car Hill-Climb & Horsepower Lab for P1), Day 17 = Coaster Forge 3D Engineering Design Challenge, Day 18 = Unit 3 Capstone Mastery Check ahead of Dec 17–18 Launch Party minimum days.
+- Verified with `npx jest tests/carHorsepowerLab.test.js` (5/5 passed), `audit-firestore-rules-coverage.js`, `audit-web-filter-cdn.js`, and `npm run verify -- --id unit3_car_horsepower_lab --app Unit_3/car_horsepower_lab` (Steps 2–6 green including live Period 0 and Period 1 student token tests against deployed Firestore rules).
+
 ## 2026-12-12 — Shared Device Check for Student Studios
 **Patterns Updated**: `student-app-standards.md`, `.agents/skills/create-student-webapp/SKILL.md`.
 **Files Added**: `assets/device-id.js`, `admin/device_monitor.html`, `tests/deviceId.test.js`.

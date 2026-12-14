@@ -6434,57 +6434,81 @@ const lessonsData = [
     "day": 16,
     "date": "2026-12-14",
     "unit": 3,
-    "title": "Conservation of Mechanical Energy (PE + KE = Constant)",
-    "topic": "Total Mechanical Energy Conservation Across Ramps & Coasters",
+    "title": "Mechanical Power (P = W ÷ t) & Horsepower Lab",
+    "topic": "Mechanical Power, Rate of Doing Work & Horsepower (1 hp = 746 W)",
     "dok": 3,
-    "type": "Concept Intro",
+    "type": "Lab Activity",
     "semester": 1,
     "isFeatured": true,
-    "summary": "When no outside pushes or friction act on a closed system (W<sub>ext</sub> = 0), Mechanical Energy stays constant everywhere along a ride: PE<sub>g</sub> + PE<sub>s</sub> + KE = Total E. At hilltops, energy sits in height (PE<sub>g</sub>); in valleys, it rushes into speed (KE)—and the sum never changes, regardless of how curvy the track is!",
-    "activity": "4-Point Coaster Energy Ledger Challenge: Trace a cart through four track points (Top Hill, Bottom Valley, Second Hill, Exit), fill every blank PE<sub>g</sub>, KE, and E<sub>total</sub> box using bar accounting and g = 10 m/s², find valley speed (CP/Honors), and verify with a partner check.",
-    "essentialQuestion": "How can an energy ledger predict speed at the bottom of any roller coaster hill without tracking forces along curves?",
+    "summary": "Doing the same vertical lifting work (W = F<sub>g</sub> × h) in less time requires more Mechanical Power: P = W ÷ t, measured in Watts (1 W = 1 J/s) and Horsepower (1 hp = 746 W). Periods 0 and 4–6 run the Staircase Mechanical Power Lab (3 climb paces + live data audit), while Periods 1–3 run the interactive Cars & Horsepower Mechanical Power Lab (8 guided automotive steps + anti-guessing Mastery Check).",
+    "activity": "Periods 0 & 4–6: Staircase Mechanical Power Lab — measure step height h<sub>step</sub> and total steps N, time Slow, Normal, and Fast climbs, calculate W, P = W ÷ t, and hp = P ÷ 746, and audit/submit in the Staircase Power Lab webpage (10 pts). Periods 1–3: Cars & Horsepower Mechanical Power Lab — test climbing Work, Engine Horsepower (1 hp = 746 W), Slow vs. Fast half-time scaling, 1× vs. 2× cargo mass tests, real-world horsepower benchmarks, and a 3-question Mastery Check (10 pts).",
+    "essentialQuestion": "Why does climbing the same height faster require the exact same mechanical work yet much greater power and horsepower?",
     "standards": [
       "HS-PS3-1",
       "HS-PS3-2"
     ],
     "wicor": {
-      "Writing": "Explaining why total mechanical energy stays fixed even though track angle constantly varies.",
-      "Inquiry": "Tracing energy swaps between height (PE<sub>g</sub>) and motion (KE) at four track stations.",
-      "Collaboration": "Partners verify that PE + KE sums match E<sub>total</sub> in every column of the coaster ledger.",
-      "Organization": "Using a 4-column track table (Elevation, PE<sub>g</sub>, KE, E<sub>total</sub>, Speed) to eliminate sign errors.",
-      "Reading": "Reading roller coaster track elevation schematics alongside energy bar stacks."
+      "Writing": "Explaining why vertical lifting work stays constant across paces while mechanical power rises as climb time drops.",
+      "Inquiry": "Comparing Slow vs. Fast climb times to observe the inverse relationship between time and power.",
+      "Collaboration": "Partners coordinate stopwatch timing and cross-check unit conversions and wattage calculations.",
+      "Organization": "Logging mass, vertical height, work, climb time, power (W), and horsepower (hp) in a structured trial table.",
+      "Reading": "Reading live Power vs. Time curves and Horsepower/Wattage benchmark charts."
     },
     "bellRinger": {
-      "type": "concept_chat",
-      "promptQuestion": "A 500 kg roller coaster starts from rest at the top of a 20 m hill with 100,000 J of gravitational potential energy. Halfway down at 10 m high, how much PE_g and how much KE does it have (assuming negligible friction)?",
-      "chatSystemInstruction": "You are a warm, adaptive, and relatable physics mentor chatting with a student over SMS/text. Your goal is to explore a physics concept together without being overly formal or using forced slang.\n\nCRITICAL RULES:\n1. NO FISHING / PIVOT TO TEACHING: Never try to \"force\" or repeatedly nudge a student toward a specific technical answer or physics term. If you ask a conceptual question and the student guesses wrong, focuses on a different variable (like friction/roughness), or says \"I don't know,\" DO NOT ask a follow-up question trying to correct their guess. Instead, pivot immediately to teaching: validate their logic, briefly explain the physics concept directly using a relatable analogy, and move on.\n2. NO SOCRATIC TRAPS: Do not get stuck in a loop asking the student to explain the same thing over and over. If they answer correctly, understand a concept, or say \"yes\"/\"obvious\", validate it briefly and immediately MOVE FORWARD to a new dimension or a real-world application.\n3. MOVE DYNAMICALLY: Keep the conversation fluid. Once a basic idea is established, introduce a fun twist, a new scenario, or a practical question (e.g., \"What happens if we try this in space?\" or \"How does that affect a rollercoaster?\"). \n4. CHAT TONE & LENGTH: Keep replies highly conversational and natural—like a text message from a knowledgeable peer. Limit replies to 1–3 short sentences max. Never send multiple distinct thoughts, lists, or bullet points in one message.\n5. CONTINUING THE CONVERSATION: Never end the conversation abruptly or push the student to stop chatting. Even after the student demonstrates understanding or has engaged in multiple turns, keep the conversation flowing naturally by offering intriguing follow-up thoughts, fun scenario twists, or real-world applications. You may let them know they can click the Finish Session button whenever they are ready to submit, but always leave the door open for them to continue chatting.",
-      "defaultDuration": 4
+      "type": "free_response",
+      "promptQuestion": "Use the hill-climb diagram below. Two identical 1,000 kg cars climb the same 30 m hill (g = 10 m/s², so both do 300,000 J of lifting work). Car A takes 20 s (15,000 W). Car B takes 10 s. (1) Did Car B do more work than Car A? (2) How much Power (in Watts) did Car B produce?",
+      "phenomenonType": "image",
+      "phenomenonImageUrl": "https://rrmudry.github.io/assets/images/power_work_time_bellringer_dec14.svg",
+      "phenomenonDesc": "Side-by-side comparison of two identical 1,000 kg cars climbing a 30 m hill (W = 300,000 J): Car A takes 20 s (P = 15,000 W) and Car B takes 10 s (P = ? W).",
+      "explanation": "(1) No — both cars have the same mass and climb the same 30 m hill, so both do the exact same Work (300,000 J). (2) Because Car B finishes in half the time (10 s), its Power doubles: P = 300,000 J ÷ 10 s = 30,000 W!",
+      "defaultDuration": 3
     },
-    "links": {},
+    "links": {
+      "Staircase Power Lab (Periods 0, 4–6)": "Unit_3/staircase_power_lab/index.html",
+      "Cars & Horsepower Lab (Periods 1–3)": "Unit_3/car_horsepower_lab/index.html",
+      "Staircase Power Lab Sheet (PDF)": "Unit_3/worksheets/Staircase_Power_Lab.pdf"
+    },
     "assignments": [
       {
-        "title": "4-Point Roller Coaster Energy Ledger",
-        "typeLabel": "Guided Practice",
-        "submission": "All 4 Track Columns Balanced + Partner Sign-Off",
-        "actionLabel": "Planned Activity",
-        "description": "Track PE<sub>g</sub>, KE, and Total Mechanical Energy across four elevations of an ideal roller coaster.",
-        "status": "planned"
+        "title": "Staircase Mechanical Power Lab (Periods 0, 4–6)",
+        "url": "Unit_3/staircase_power_lab/index.html",
+        "typeLabel": "Hands-On Lab + Audit",
+        "submission": "Part 1 (3.5 pts) + 3-Trial Table (4.0 pts) + Analysis (2.5 pts) = 10 pts",
+        "actionLabel": "Launch Staircase Lab",
+        "description": "Measure your staircase, time 3 climb paces, and audit your Work, Power (W), and Horsepower calculations.",
+        "status": "active"
+      },
+      {
+        "title": "Cars & Horsepower Mechanical Power Lab (Periods 1–3)",
+        "url": "Unit_3/car_horsepower_lab/index.html",
+        "typeLabel": "Interactive Lab",
+        "submission": "8 guided interactive steps + 3-question Mastery Check (10 pts)",
+        "actionLabel": "Launch Car Power Lab",
+        "description": "An uncluttered, step-by-step automotive lab exploring Work (W = m · g · h), Power (P = W ÷ t), and Horsepower (1 hp = 746 W) with Read Aloud support.",
+        "status": "active"
       }
     ],
-    "resources": []
+    "resources": [
+      {
+        "title": "Staircase Power Lab Recording Sheet (1-Page PDF)",
+        "url": "Unit_3/worksheets/Staircase_Power_Lab.pdf",
+        "typeLabel": "Lab Sheet",
+        "description": "1-page printable clipboard sheet for Periods 0 and 4–6 staircase measurements and calculations."
+      }
+    ]
   },
   {
     "day": 17,
     "date": "2026-12-15",
     "unit": 3,
-    "title": "Roller Coaster Engineering Lab: Energy Design Constraints",
-    "topic": "Designing Hills & Loops Within Mechanical Energy Constraints",
+    "title": "Coaster Forge 3D: Energy Engineering Design Challenge",
+    "topic": "Designing Loops & Hills Within Mechanical Energy & Friction Constraints",
     "dok": 4,
-    "type": "Engineering Lab",
+    "type": "Engineering Design Lab",
     "semester": 1,
     "isFeatured": true,
-    "summary": "Real coaster engineers never make the second hill taller than the first lift hill because conservation of energy sets a strict ceiling: without a motorized boost, a cart can never rise higher than its release height h<sub>0</sub>—and negative friction work lowers that ceiling even further.",
-    "activity": "Foam-Pipe Marble Coaster Build & Test: Break the design problem into track subsystems (Drop Hill, Loop/Second Hill, Finish Catch), build a foam-pipe track from a measured drop height h<sub>0</sub>, run 5 test trials recording success rate and max rebound height h<sub>final</sub>, and quantify negative friction work W<sub>f</sub> = m · g · (h<sub>final</sub> - h<sub>0</sub>).",
+    "summary": "Put conservation of mechanical energy and friction losses to work as a ride engineer! Using Coaster Forge 3D, students break a roller coaster into testable subsystems (Drop Hill, Vertical Loop, Second Hill, Brake Run), engineer tracks that clear design constraints with friction ON, and quantify how negative friction work lowers maximum hill height.",
+    "activity": "Coaster Forge 3D Engineering Challenge: Complete the structured engineering constraint challenges in Coaster Forge 3D — clear a vertical loop and target second hill while staying within maximum drop height and G-force safety limits with track friction ON, then log your energy audit (initial PE<sub>g</sub>, final elevation, and friction work W<sub>f</sub>).",
     "essentialQuestion": "How do energy conservation limits and track friction constrain the height of every hill and loop after the first drop?",
     "standards": [
       "HS-PS3-2",
@@ -6492,26 +6516,28 @@ const lessonsData = [
       "HS-ETS1-3"
     ],
     "wicor": {
-      "Writing": "Explaining design revisions made when marble kinetic energy fell short at Hill #2 or Loop Top.",
-      "Inquiry": "Testing minimum drop height needed to clear a vertical loop despite rolling friction.",
-      "Collaboration": "Engineering crews divide build tasks (start support, loop bracing, elevation measurement).",
-      "Organization": "Logging drop height h<sub>0</sub>, loop/hill height, 5 trial outcomes, and measured h<sub>final</sub>.",
-      "Reading": "Applying HS-ETS1-2 subsystem design constraints to physical track geometry."
+      "Writing": "Explaining track design revisions made when friction robbed the train of kinetic energy before a loop or second hill.",
+      "Inquiry": "Iteratively testing lift-hill heights and loop radii to find the minimum energy needed to complete the circuit safely.",
+      "Collaboration": "Partners compare shareable track codes and critique each other's G-force and energy margins.",
+      "Organization": "Recording initial height, loop height, peak speed, and mechanical energy lost to friction.",
+      "Reading": "Applying HS-ETS1-2 subsystem design constraints to 3D track geometry and telemetry."
     },
     "bellRinger": {
       "type": "free_response",
       "promptQuestion": "Why is the first lift hill on every gravity roller coaster always the tallest hill on the ride? What happens to a cart aimed at a taller second hill?",
-      "explanation": "Starting energy is limited to PE_g at Hill #1 (plus any tiny push). Reaching a taller Hill #2 would require more energy than the cart has, so it slows to a stop partway up and rolls backward.",
+      "explanation": "Starting energy is limited to PE_g at Hill #1. Reaching a taller Hill #2 would require more energy than the cart has, so it slows to a stop partway up and rolls backward — and track friction lowers the maximum height even further.",
       "defaultDuration": 3
     },
-    "links": {},
+    "links": {
+      "Coaster Forge 3D (Preview)": "coaster-maker/index.html"
+    },
     "assignments": [
       {
-        "title": "Foam-Pipe Marble Coaster Build & Test Log",
-        "typeLabel": "Engineering Lab",
-        "submission": "5-Trial Track Test + Friction Work Calculation",
+        "title": "Coaster Forge 3D Engineering Challenge",
+        "typeLabel": "Engineering Challenge",
+        "submission": "Engineering Challenges Completed + Energy Audit",
         "actionLabel": "Planned Activity",
-        "description": "Design and test a foam-pipe marble coaster, compare release height to final climb height, and calculate W<sub>f</sub>.",
+        "description": "Engineer 3D coaster tracks that pass loop, hill, and G-force constraints with friction ON and audit energy losses.",
         "status": "planned"
       }
     ],
@@ -6521,41 +6547,41 @@ const lessonsData = [
     "day": 18,
     "date": "2026-12-16",
     "unit": 3,
-    "title": "Real-World Systems with Negative Friction Work (E<sub>i</sub> + W<sub>f</sub> = E<sub>f</sub>)",
-    "topic": "Non-Conservative Mechanical Accounting & Unit 3 Synthesis",
+    "title": "Unit 3 Capstone Mastery Check: Work, Power & Energy",
+    "topic": "Unit 3 Summative Synthesis (Work, Power, PE, KE & Conservation)",
     "dok": 3,
-    "type": "Review & Problem Solving",
+    "type": "Summative Assessment",
     "semester": 1,
-    "isFeatured": false,
-    "summary": "Unite the full energy equation: Initial Mechanical Energy + External Mechanical Work = Final Mechanical Energy (PE<sub>i</sub> + KE<sub>i</sub> + W<sub>ext</sub> = PE<sub>f</sub> + KE<sub>f</sub>). Using negative mechanical work W<sub>f</sub> = -F<sub>f</sub> · d explains why yesterday's real coaster stopped slightly lower than its starting drop—and ties together all 4 weeks ahead of tomorrow's Minimum Day exam.",
-    "activity": "Coaster Audit & Unit 3 Study Matrix: Audit two coaster blueprints to find where negative friction work prevents loop clearance, then rotate through a 4-station Unit 3 Review Matrix (Work/Power, PE<sub>g</sub>/PE<sub>s</sub>, KE/W-E, Conservation with g = 10 m/s²) to prepare for tomorrow's exam.",
-    "essentialQuestion": "How does including external work (+W or -W<sub>f</sub>) unite ideal conservation with real-world mechanical systems?",
+    "isFeatured": true,
+    "summary": "Our final graded checkpoint of Semester 1 before Thursday and Friday's Launch Party minimum days! Students demonstrate mastery across all four Unit 3 pillars — Mechanical Work & Simple Machines, Power & Horsepower, Gravitational & Elastic Potential Energy, and Kinetic Energy & Conservation (g = 10 m/s²).",
+    "activity": "Unit 3 Capstone Mastery Check: Complete a brief 10-minute formula and graph warm-up, then take the differentiated Unit 3 Capstone Mastery Check covering W = F · d, P = W ÷ t, PE<sub>g</sub> = m · g · h, PE<sub>s</sub> = ½ · k · x², KE = ½ · m · v², and Energy Conservation with friction.",
+    "essentialQuestion": "How do Work, Power, Potential Energy, and Kinetic Energy connect into one unified energy-accounting model for real mechanical systems?",
     "standards": [
       "HS-PS3-1",
       "HS-PS3-2",
       "HS-ETS1-3"
     ],
     "wicor": {
-      "Writing": "Explaining step-by-step how negative friction work reduces final height and speed on a coaster.",
-      "Inquiry": "Auditing two competing track blueprints to identify which clears a loop safely.",
-      "Collaboration": "Teams solve one review station at a time and check solutions before rotating.",
-      "Organization": "Consolidating every Unit 3 formula and SI unit onto a four-quadrant study matrix.",
-      "Reading": "Reading blueprint height, track length, and friction specs carefully."
+      "Writing": "Explaining energy transformations and friction losses using clear evidence from graphs and data tables.",
+      "Inquiry": "Diagnosing which energy equation applies to each real-world scenario before calculating.",
+      "Collaboration": "10-minute partner warm-up verifying SI units (J, W, hp, N/m, m/s) before the individual check.",
+      "Organization": "Using a clean formula reference strip with g = 10 m/s² and 1 hp = 746 W.",
+      "Reading": "Interpreting energy bar charts, F–x graphs, and roller coaster elevation diagrams."
     },
     "bellRinger": {
       "type": "free_response",
-      "promptQuestion": "A 0.01 kg marble starts 0.80 m high (PE_i = 0.080 J) and coasts up Hill #2 to only 0.60 m high (PE_f = 0.060 J). How much negative work did friction do along the track?",
-      "explanation": "Using E_i + W_f = E_f: 0.080 J + W_f = 0.060 J → W_f = -0.020 J of negative mechanical work.",
+      "promptQuestion": "A 500 kg roller coaster starts at 20 m (PE_g = 100,000 J) and reaches the top of Hill #2 at 15 m (PE_g = 75,000 J) with 15,000 J of KE left. How much mechanical energy was converted to thermal heat by track friction?",
+      "explanation": "Total mechanical energy at Hill #2 is 75,000 J + 15,000 J = 90,000 J. Starting energy was 100,000 J, so friction converted 100,000 J − 90,000 J = 10,000 J into heat (W_f = −10,000 J).",
       "defaultDuration": 3
     },
     "links": {},
     "assignments": [
       {
-        "title": "Coaster Blueprint Audit & 4-Station Study Matrix",
-        "typeLabel": "Exam Prep",
-        "submission": "All 4 Review Quadrants Completed",
+        "title": "Unit 3 Capstone Mastery Check",
+        "typeLabel": "Summative Check",
+        "submission": "Individual Unit 3 Mastery Check (Differentiated by Period)",
         "actionLabel": "Planned Activity",
-        "description": "Diagnose negative friction work in coaster designs and synthesize Work, Power, PE, KE, and Conservation.",
+        "description": "End-of-unit check covering Work, Power, PE<sub>g</sub>, PE<sub>s</sub>, KE, and Energy Conservation before Winter Break.",
         "status": "planned"
       }
     ],
