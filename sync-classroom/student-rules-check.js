@@ -161,6 +161,35 @@ function testsFor(collection, assignmentId, sid) {
         { label: `read   jumpeez_groups/4_{own}`, method: 'GET', path: `jumpeez_groups/4_${sid}` },
       ];
     }
+    case 'stuffy_raffle_entries': {
+      const rPayload = {
+        student_id: sid,
+        student_name: 'Preflight Student',
+        email: `${sid}@orangeusd.org`,
+        class_period: 0,
+        slots: ['s1', 's1', 's2'],
+        tickets: { s1: 2, s2: 1 },
+        totalTickets: 3,
+        note: '',
+        submitted: true,
+        updatedAt: Date.now(),
+      };
+      return [
+        { label: `create stuffy_raffle_entries/{own}`, method: 'PATCH', path: `stuffy_raffle_entries/${sid}`, body: rPayload, cleanup: true },
+        { label: `read   stuffy_raffle_entries/{own}`, method: 'GET', path: `stuffy_raffle_entries/${sid}` },
+      ];
+    }
+    case 'stuffy_raffle_config':
+      return [{ label: 'read   stuffy_raffle_config/settings', method: 'GET', path: 'stuffy_raffle_config/settings' }];
+    case 'stuffy_raffle_items':
+      return [{ label: 'read   stuffy_raffle_items (list skipped)', method: 'GET', path: 'stuffy_raffle_items/preflight_probe' }];
+    case 'stuffy_raffle_tallies': {
+      const uid = `preflight-${sid}`;
+      return [
+        { label: 'create stuffy_raffle_tallies/{ownUid}', method: 'PATCH', path: `stuffy_raffle_tallies/${uid}`, body: { slots: ['s1', 's2'], updatedAt: Date.now() }, cleanup: true },
+        { label: 'read   stuffy_raffle_tallies/{ownUid}', method: 'GET', path: `stuffy_raffle_tallies/${uid}` },
+      ];
+    }
     case 'system_config':
     case 'assessments':
     case 'questions':

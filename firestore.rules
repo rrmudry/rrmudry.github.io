@@ -464,6 +464,84 @@ service cloud.firestore {
                                !(uid in launchRoom(code).kicked);
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
+
+    // 18. Stuffy Adoption Raffle (stuffy-raffle/)
+    function isRaffleOpen() {
+      return !exists(/databases/$(database)/documents/stuffy_raffle_config/settings) ||
+             get(/databases/$(database)/documents/stuffy_raffle_config/settings).data.status == 'open';
+    }
+
+    function raffleMaxTickets() {
+      return (exists(/databases/$(database)/documents/stuffy_raffle_config/settings) &&
+              get(/databases/$(database)/documents/stuffy_raffle_config/settings).data.maxTickets is int)
+             ? get(/databases/$(database)/documents/stuffy_raffle_config/settings).data.maxTickets
+             : 5;
+    }
+
+    function isValidRaffleEntry(data, studentId) {
+      return data.keys().hasOnly([
+               'student_id', 'student_name', 'email', 'class_period',
+               'uid', 'slots', 'tickets', 'totalTickets', 'note', 'submitted',
+               'submittedAt', 'updatedAt'
+             ]) &&
+             data.student_id is string &&
+             data.student_id.lower() == studentId.lower() &&
+             data.student_name is string &&
+             data.student_name.size() <= 120 &&
+             data.email is string &&
+             data.email.size() <= 160 &&
+             (!('uid' in data) || data.uid == null || (data.uid is string && data.uid.size() <= 128)) &&
+             (data.class_period == null || (data.class_period is int && data.class_period >= 0 && data.class_period <= 6)) &&
+             data.slots is list &&
+             data.slots.size() <= raffleMaxTickets() &&
+             data.slots.size() <= 10 &&
+             data.tickets is map &&
+             data.tickets.size() <= 10 &&
+             data.totalTickets is int &&
+             data.totalTickets == data.slots.size() &&
+             (!('note' in data) || data.note == null || (data.note is string && data.note.size() <= 160)) &&
+             data.submitted is bool &&
+             (!('submittedAt' in data) || data.submittedAt == null || data.submittedAt is timestamp || data.submittedAt is int) &&
+             (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp || data.updatedAt is int);
+    }
+
+    match /stuffy_raffle_entries/{studentId} {
+      allow get: if isStudentOwner(studentId);
+      allow list: if isAdmin();
+      allow create, update: if isStudentOwner(studentId) &&
+                               isRaffleOpen() &&
+                               isValidRaffleEntry(request.resource.data, studentId);
+      allow delete: if isAdmin();
+    }
+
+    match /stuffy_raffle_config/{docId} {
+      allow get: if isSchoolUser() && (
+        docId == 'settings' ||
+        (docId == 'draw_results' &&
+         exists(/databases/$(database)/documents/stuffy_raffle_config/settings) &&
+         get(/databases/$(database)/documents/stuffy_raffle_config/settings).data.showWinnersPublicly == true)
+      );
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /stuffy_raffle_items/{itemId} {
+      allow read: if isSchoolUser();
+      allow write: if isAdmin();
+    }
+
+    match /stuffy_raffle_tallies/{uid} {
+      allow read: if isSchoolUser();
+      allow create, update: if isSchoolUser() &&
+                               request.auth.uid == uid &&
+                               isRaffleOpen() &&
+                               request.resource.data.keys().hasOnly(['slots', 'updatedAt']) &&
+                               request.resource.data.slots is list &&
+                               request.resource.data.slots.size() <= raffleMaxTickets() &&
+                               request.resource.data.slots.size() <= 10 &&
+                               (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == null || request.resource.data.updatedAt is timestamp || request.resource.data.updatedAt is int);
+      allow delete: if isAdmin() || (isSchoolUser() && request.auth.uid == uid && isRaffleOpen());
+    }
   }
 }
 

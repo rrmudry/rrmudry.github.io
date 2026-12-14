@@ -3,6 +3,16 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-14 — Stuffy Adoption Raffle Website (`stuffy-raffle/`)
+**Patterns Followed**: `firebase-auth-gotchas.md`, `classroom-projection-and-high-contrast-theming.md`.
+**Patterns Added**: `stuffy-raffle.md`.
+**Files Added/Updated**: `stuffy-raffle/index.html`, `stuffy-raffle/styles.css`, `stuffy-raffle/app.js`, `stuffy-raffle/stuffies.js`, `stuffy-raffle/images/.gitkeep`, `firestore.rules` (Section 18), `sync-classroom/student-rules-check.js`, `.agents/wiki/patterns/stuffy-raffle.md`, `.agents/wiki/index.md`.
+**Notes**:
+- Built `stuffy-raffle/` for students (`@orangeusd.org`) to allocate 5 virtual raffle tickets across stuffed animals (stacked on 1 or spread across up to 5) and for Mr. Mudry to upload photos directly in-app (bulk `<canvas>` JPEG resize -> `stuffy_raffle_items/{id}`) or via `stuffy-raffle/images/` + `stuffies.js`.
+- Enforced ticket caps and open/closed lock in deployed `firestore.rules` via a `slots` array (`slots.size() <= raffleMaxTickets()`), with student-only `stuffy_raffle_entries/{studentId}` reads/writes and admin-only `list` and live listeners.
+- Verified with `node --check`, `scripts/audit-firestore-rules-coverage.js`, `scripts/audit-web-filter-cdn.js`, and a live real-student-token Firestore rules check (including negative controls for 6-slot tampering, cross-student reads, listing entries, config writes, and private `draw_results`).
+- Renamed & web-optimized all 50 photos in `stuffy-raffle/images/Stuffies/` (49 distinct listings in `stuffies.js` + tag photo `06-pet-simulator-purple-bat-tag.jpg`), and added `stuffy_raffle_tallies/{uid}` (deployed in `firestore.rules`) so students see live, anonymous per-item ticket & student counts and can sort by Fewest/Most Tickets.
+
 ## 2026-12-13 — Unit 3 Week 4 Plan Update & Car Hill-Climb & Horsepower Lab (`Unit_3/car_horsepower_lab`)
 **Patterns Followed**: `student-app-standards.md`, `staircase-power-lab.md`, `classroom-projection-and-high-contrast-theming.md`, `firebase-auth-gotchas.md`.
 **Patterns Added**: `car-horsepower-lab.md`.

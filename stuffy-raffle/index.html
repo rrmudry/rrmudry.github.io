@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en" class="theme-light font-normal">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stuffy Adoption Raffle • Mr. Mudry's Classroom</title>
+  <link rel="icon" type="image/png" href="../head.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=1.2" />
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">🧸</div>
+        <div>
+          <h1 class="brand-title">Stuffy Adoption Raffle</h1>
+          <p class="brand-sub">Mr. Mudry's Class • 5 Virtual Tickets Per Student</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="font-group" role="group" aria-label="Text size">
+          <button type="button" class="font-btn active" data-font="font-normal" title="Normal text size">A</button>
+          <button type="button" class="font-btn" data-font="font-large" title="Large text size">A+</button>
+          <button type="button" class="font-btn" data-font="font-huge" title="Projector mode">🖥️ Projector</button>
+        </div>
+
+        <button type="button" id="btn-theme-toggle" class="icon-btn" title="Switch Light / Dark mode">
+          <span id="theme-toggle-icon">🌙</span>
+          <span id="theme-toggle-label">Dark Mode</span>
+        </button>
+
+        <div id="user-pill" class="user-pill hidden">
+          <span id="user-display-name">Student</span>
+          <span id="user-period-tag" class="period-tag hidden">P?</span>
+          <button type="button" id="btn-signout" class="btn-signout">Sign Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin-only Tabs (CSS Grid, Zero Scrollbar) -->
+    <div id="admin-nav-wrap" class="admin-nav-wrap hidden">
+      <nav class="admin-nav" aria-label="Teacher Controls">
+        <button type="button" class="nav-tab active" data-tab="student">🎟️ Student View</button>
+        <button type="button" class="nav-tab" data-tab="manage">📦 Manage Stuffies</button>
+        <button type="button" class="nav-tab" data-tab="submissions">📊 Live Submissions</button>
+        <button type="button" class="nav-tab" data-tab="draw">🎰 Fair Drawing Stage</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Loading View -->
+    <section id="view-loading" class="card" style="max-width: 30rem; margin: 3rem auto; text-align: center;">
+      <p style="font-size: 1.1rem; font-weight: 700; margin: 0;">Loading Stuffy Adoption Raffle...</p>
+    </section>
+
+    <!-- Sign-In View -->
+    <section id="view-signin" class="signin-wrap hidden">
+      <div class="card signin-hero">
+        <div class="signin-emoji" aria-hidden="true">🧸🎟️</div>
+        <h2 class="signin-title">Give a Stuffy a New Home!</h2>
+        <p class="signin-lead">
+          These stuffed animals came from Mr. Mudry's own kids and are ready for a loving new home — for you, a sibling, or a family member.
+        </p>
+
+        <div class="steps-grid">
+          <div class="step-box">
+            <span class="step-num">Step 1</span>
+            <h3>School Sign-In</h3>
+            <p>Sign in with your <strong>@orangeusd.org</strong> Google account so everyone gets one fair set of tickets.</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">Step 2</span>
+            <h3>Spend 5 Tickets</h3>
+            <p>Put all 5 tickets on one favorite stuffy, or spread them across up to 5 different ones!</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">Step 3</span>
+            <h3>Fair Drawing</h3>
+            <p>Each ticket goes into that stuffy's jar. Maximum 1 stuffy per winner so as many students win as possible!</p>
+          </div>
+        </div>
+
+        <button type="button" id="btn-google-signin" class="btn btn-primary" style="font-size: 1.05rem; padding: 0.75rem 1.6rem;">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"/>
+          </svg>
+          Sign in with @orangeusd.org
+        </button>
+
+        <div id="signin-error" class="alert-banner hidden"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 1: STUDENT VIEW
+         ===================================================================== -->
+    <section id="tab-student" class="hidden">
+      <!-- Status Banner -->
+      <div id="student-status-banner" class="status-banner status-open">
+        <div>
+          <strong id="status-banner-title">🎟️ Raffle Is Open!</strong>
+          <span id="status-banner-sub" style="display: block; font-size: 0.88rem; color: var(--text-muted);">
+            Pick up to 5 tickets total. You can adjust and re-submit anytime while the raffle is open.
+          </span>
+        </div>
+        <span id="status-pill-tag" class="save-badge saved">Open for Entries</span>
+      </div>
+
+      <!-- Personalized Winner Banner (shown when showWinnersPublicly is true) -->
+      <div id="student-winner-banner" class="winner-personal-banner hidden"></div>
+
+      <!-- Sticky Ticket Wallet Bar -->
+      <div class="wallet-bar">
+        <div class="wallet-top">
+          <div class="wallet-title-row">
+            <span class="wallet-count">
+              🎟️ Tickets Used: <span id="wallet-used">0</span> / <span id="wallet-max">5</span>
+              (<span id="wallet-left">5</span> left)
+            </span>
+            <div id="wallet-stubs" class="ticket-stubs" aria-label="Ticket slots"></div>
+          </div>
+
+          <div class="wallet-actions">
+            <span id="save-status-badge" class="save-badge">Not submitted yet</span>
+            <button type="button" id="btn-clear-tickets" class="btn btn-outline btn-sm">Clear All</button>
+            <button type="button" id="btn-submit-top" class="btn btn-amber">Submit My Tickets</button>
+          </div>
+        </div>
+
+        <div id="wallet-picks" class="wallet-picks hidden"></div>
+      </div>
+
+      <!-- Search & Size Filters -->
+      <div class="filter-bar">
+        <input type="search" id="stuffy-search" class="search-input" placeholder="Search stuffies by name, number, or description..." />
+        <select id="stuffy-sort" class="select-input" style="width: auto;" aria-label="Sort stuffies">
+          <option value="number">Sort: # Order</option>
+          <option value="fewest">Sort: Fewest Tickets</option>
+          <option value="most">Sort: Most Tickets</option>
+        </select>
+        <div class="filter-pills" role="group" aria-label="Filter stuffies">
+          <button type="button" class="filter-pill active" data-filter="all">All</button>
+          <button type="button" class="filter-pill" data-filter="Small">Small</button>
+          <button type="button" class="filter-pill" data-filter="Medium">Medium</button>
+          <button type="button" class="filter-pill" data-filter="Large">Large</button>
+          <button type="button" class="filter-pill" data-filter="mine">My Picks</button>
+        </div>
+      </div>
+
+      <!-- Stuffy Gallery Grid -->
+      <div id="stuffy-grid" class="stuffy-grid"></div>
+
+      <!-- Bottom Note & Submit Card -->
+      <div class="card bottom-submit-card">
+        <div class="note-field-wrap">
+          <label for="student-note">Optional note for Mr. Mudry (max 160 characters)</label>
+          <input type="text" id="student-note" class="text-input" maxlength="160" placeholder="Example: Hoping to win the bunny for my little sister!" />
+        </div>
+        <button type="button" id="btn-submit-bottom" class="btn btn-emerald" style="font-size: 1rem; padding: 0.7rem 1.4rem;">
+          ✓ Submit My Tickets
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: ADMIN — MANAGE STUFFIES
+         ===================================================================== -->
+    <section id="tab-manage" class="admin-section-grid hidden">
+      <div class="card">
+        <h2 style="margin: 0 0 0.4rem;">📦 Manage Stuffies &amp; Photos</h2>
+        <p style="margin: 0 0 0.9rem; color: var(--text-muted); font-size: 0.92rem;">
+          <strong>Two easy ways to upload photos:</strong>
+          (1) Use <strong>Bulk Upload Photos</strong> right here — photos are automatically resized in your browser and saved straight to Firestore so students see them immediately; OR
+          (2) Drop image files into <code>stuffy-raffle/images/</code> and list them in <code>stuffy-raffle/stuffies.js</code>.
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
+          <label class="btn btn-primary" style="cursor: pointer;">
+            📷 Bulk Upload Stuffy Photos
+            <input type="file" id="bulk-photo-input" accept="image/*" multiple class="hidden" />
+          </label>
+          <button type="button" id="btn-sync-starter" class="btn btn-outline">Load / Sync Starter Catalog (stuffies.js)</button>
+          <button type="button" id="btn-delete-placeholders" class="btn btn-outline">Remove Placeholders</button>
+          <span id="bulk-upload-status" style="font-size: 0.86rem; font-weight: 700; color: var(--accent-cyan);"></span>
+        </div>
+      </div>
+
+      <!-- Add Single Stuffy Form -->
+      <div class="card">
+        <h3 style="margin: 0 0 0.75rem;">➕ Add Single Stuffy</h3>
+        <form id="add-stuffy-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.65rem; align-items: end;">
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:0.2rem;">Number #</label>
+            <input type="number" id="new-stuffy-number" class="text-input" min="1" value="1" required />
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:0.2rem;">Name</label>
+            <input type="text" id="new-stuffy-name" class="text-input" placeholder="e.g., Cozy Golden Pup" required />
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:0.2rem;">Size</label>
+            <select id="new-stuffy-size" class="select-input">
+              <option value="Small">Small</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Large">Large</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:0.2rem;">Photo (optional)</label>
+            <input type="file" id="new-stuffy-photo" accept="image/*" class="text-input" style="padding: 0.38rem;" />
+          </div>
+          <div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.65rem;">
+            <input type="text" id="new-stuffy-desc" class="text-input" style="flex: 1 1 18rem;" placeholder="Short description (optional, e.g. Super soft, brand new tag)" />
+            <button type="submit" class="btn btn-emerald">Add Stuffy</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Catalog Editor List -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+          <h3 style="margin: 0;">Current Catalog (<span id="manage-count">0</span>)</h3>
+          <span style="font-size: 0.82rem; color: var(--text-muted);">Edits save directly to Firestore when saved.</span>
+        </div>
+        <div id="manage-list" style="display: grid; gap: 0.75rem;"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: ADMIN — LIVE SUBMISSIONS & SETTINGS
+         ===================================================================== -->
+    <section id="tab-submissions" class="admin-section-grid hidden">
+      <!-- Settings Controls -->
+      <div class="card">
+        <h3 style="margin: 0 0 0.75rem;">⚙️ Raffle Settings</h3>
+        <div class="settings-bar">
+          <label class="toggle-chip">
+            <span>Status:</span>
+            <select id="cfg-status" class="select-input" style="width: auto; padding: 0.25rem 0.5rem;">
+              <option value="open">🟢 Open for Entries</option>
+              <option value="closed">🔒 Closed (Locked)</option>
+            </select>
+          </label>
+
+          <label class="toggle-chip">
+            <span>Max Tickets:</span>
+            <input type="number" id="cfg-max-tickets" min="1" max="10" value="5" class="text-input" style="width: 4.2rem; padding: 0.25rem 0.45rem;" />
+          </label>
+
+          <label class="toggle-chip">
+            <input type="checkbox" id="cfg-one-win" checked />
+            <span>1 Win Max Per Student</span>
+          </label>
+
+          <label class="toggle-chip">
+            <input type="checkbox" id="cfg-show-demand" checked />
+            <span>Show Live Demand to Students</span>
+          </label>
+
+          <label class="toggle-chip">
+            <input type="checkbox" id="cfg-show-winners" />
+            <span>Publish Winners to Students</span>
+          </label>
+
+          <button type="button" id="btn-save-settings" class="btn btn-primary btn-sm">Save Settings</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Students Entered</div>
+          <div class="kpi-num" id="kpi-students">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Tickets Placed</div>
+          <div class="kpi-num" id="kpi-tickets">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Stuffies Wanted (&ge;1)</div>
+          <div class="kpi-num" id="kpi-wanted">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Stuffies With 0 Tickets</div>
+          <div class="kpi-num" id="kpi-unwanted">0</div>
+        </div>
+      </div>
+
+      <!-- Demand Breakdown -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <h3 style="margin: 0;">📈 Ticket Demand by Stuffy</h3>
+          <select id="demand-sort" class="select-input" style="width: auto;">
+            <option value="most">Most Tickets First</option>
+            <option value="least">Fewest Tickets First</option>
+            <option value="number">By Stuffy #</option>
+          </select>
+        </div>
+        <div id="demand-list" class="demand-list"></div>
+      </div>
+
+      <!-- Student Submissions Table -->
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.65rem; margin-bottom: 0.75rem;">
+          <h3 style="margin: 0;">🧑‍🎓 Student Entries (<span id="entries-count">0</span>)</h3>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <select id="entries-period-filter" class="select-input" style="width: auto;">
+              <option value="all">All Periods</option>
+              <option value="0">Period 0</option>
+              <option value="1">Period 1</option>
+              <option value="2">Period 2</option>
+              <option value="3">Period 3</option>
+              <option value="4">Period 4</option>
+              <option value="5">Period 5</option>
+              <option value="6">Period 6</option>
+              <option value="other">Other / Staff</option>
+            </select>
+            <input type="search" id="entries-search" class="search-input" style="width: 14rem;" placeholder="Filter name or ID..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th>Student</th>
+                <th>Tickets</th>
+                <th>Picks</th>
+                <th>Note</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="entries-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 4: ADMIN — FAIR DRAWING STAGE
+         ===================================================================== -->
+    <section id="tab-draw" class="admin-section-grid hidden">
+      <!-- Projector Stage -->
+      <div class="draw-stage-card draw-controls-area">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+          <div>
+            <h2 style="margin: 0;">🎰 Fair Live Drawing Stage</h2>
+            <p style="margin: 0.15rem 0 0; font-size: 0.88rem; color: var(--text-muted);">
+              Cryptographically uniform random ticket selection (<span id="draw-progress-text">0 / 0 drawn</span>).
+              <span id="draw-cap-badge">1-Win-Max: ON</span>
+            </p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+            <button type="button" id="btn-sound-toggle" class="icon-btn">🔊 Sound: ON</button>
+            <select id="stage-stuffy-select" class="select-input" style="width: auto; max-width: 16rem;"></select>
+            <button type="button" id="btn-pick-random-stuffy" class="btn btn-outline btn-sm">🎲 Random Next</button>
+          </div>
+        </div>
+
+        <div id="stage-empty-state" class="hidden" style="text-align: center; padding: 1.5rem;">
+          <h3 style="margin: 0 0 0.4rem;">🎉 All Main Stuffies Have Been Drawn!</h3>
+          <p style="margin: 0; color: var(--text-muted);">Check the Second-Chance Bonus Draw or Period Handout Checklist below.</p>
+        </div>
+
+        <div id="stage-active-area" class="draw-stage-grid">
+          <div id="stage-photo-box" class="stage-photo-box"></div>
+          <div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+              <span id="stage-stuffy-num" class="period-tag">#1</span>
+              <span id="stage-stuffy-size" class="save-badge">Medium</span>
+              <span id="stage-jar-stats" class="save-badge">0 tickets in jar</span>
+            </div>
+            <h3 id="stage-stuffy-name" style="font-family: var(--font-display); font-size: 1.65rem; margin: 0 0 0.25rem;">Stuffy Name</h3>
+            <p id="stage-stuffy-desc" style="margin: 0; color: var(--text-muted); font-size: 0.92rem;"></p>
+
+            <div id="stage-winner-reel" class="winner-reel">
+              <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Ready to draw from eligible ticket jar...</span>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.55rem;">
+              <button type="button" id="btn-spin-draw" class="btn btn-amber" style="font-size: 1.05rem;">🎲 Spin &amp; Draw Winner!</button>
+              <button type="button" id="btn-confirm-winner" class="btn btn-emerald hidden">✓ Confirm &amp; Lock Winner</button>
+              <button type="button" id="btn-pass-redraw" class="btn btn-outline hidden">⏭️ Pass / Redraw</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk Auto-Draw Controls -->
+        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1.5px solid var(--border-subtle); display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; justify-content: space-between;">
+          <div style="display: flex; flex-wrap: wrap; gap: 0.55rem;">
+            <button type="button" id="btn-autodraw-random" class="btn btn-primary btn-sm">⚡ Auto-Draw All (Fair Random Order)</button>
+            <button type="button" id="btn-autodraw-smart" class="btn btn-purple btn-sm" title="Draws stuffies with the fewest eligible entrants first so fewer stuffies end up empty">🎯 Smart Max-Homes Order (Fewest Entrants First)</button>
+          </div>
+          <button type="button" id="btn-reset-draw" class="btn btn-rose btn-sm">↺ Reset Draw Results</button>
+        </div>
+      </div>
+
+      <!-- Second-Chance Bonus Draw -->
+      <div id="second-chance-card" class="card second-chance-area hidden">
+        <h3 style="margin: 0 0 0.35rem;">🎁 Second-Chance Bonus Draw (0-Ticket Stuffies)</h3>
+        <p style="margin: 0 0 0.75rem; font-size: 0.88rem; color: var(--text-muted);">
+          These stuffies had zero remaining eligible tickets. Pick a random entered student who hasn't won yet to offer them a surprise adoption!
+        </p>
+        <div id="second-chance-list" style="display: grid; gap: 0.55rem;"></div>
+      </div>
+
+      <!-- Winners & Period-by-Period Handout Checklist -->
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.65rem; margin-bottom: 0.75rem;">
+          <div>
+            <h3 style="margin: 0;">📋 Winners &amp; Period Handout Checklist</h3>
+            <p style="margin: 0.15rem 0 0; font-size: 0.84rem; color: var(--text-muted);">
+              Check off students as you hand out stuffies in class. Checkmarks save automatically.
+            </p>
+          </div>
+          <div class="no-print" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <button type="button" id="btn-print-checklist" class="btn btn-outline btn-sm">🖨️ Print Checklist</button>
+            <button type="button" id="btn-export-csv" class="btn btn-outline btn-sm">⬇️ Export CSV</button>
+          </div>
+        </div>
+
+        <div id="winners-checklist-container">
+          <p style="color: var(--text-muted); margin: 0;">No winners drawn yet.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Photo Zoom Lightbox Modal -->
+  <div id="lightbox-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <strong id="lightbox-title" style="font-size: 1.1rem;">Stuffy Preview</strong>
+        <button type="button" id="btn-close-lightbox" class="btn btn-outline btn-sm">✕ Close</button>
+      </div>
+      <div id="lightbox-media"></div>
+      <p id="lightbox-desc" style="margin: 0.75rem 0 0; color: var(--text-muted); font-size: 0.92rem;"></p>
+    </div>
+  </div>
+
+  <!-- Unused Tickets Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <h3 id="confirm-title" style="margin: 0 0 0.5rem;">You still have unused tickets!</h3>
+      <p id="confirm-body" style="margin: 0 0 1rem; color: var(--text-muted);"></p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.55rem; flex-wrap: wrap;">
+        <button type="button" id="btn-confirm-cancel" class="btn btn-outline">Add More Tickets</button>
+        <button type="button" id="btn-confirm-proceed" class="btn btn-emerald">Submit Anyway</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+  <div id="toast-box" class="toast-box hidden" role="status" aria-live="polite"></div>
+
+  <!-- Firebase Compat SDKs (gstatic.com only) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <!-- App Data & Logic -->
+  <script src="stuffies.js?v=2.0"></script>
+  <script src="app.js?v=1.3"></script>
+</body>
+</html>
