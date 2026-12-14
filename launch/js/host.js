@@ -328,9 +328,9 @@
       head = `💥 ${out} knocked off · ${rs.length - out} survived`;
       extra = mid.length ? `Survived in the middle: ${who(mid)}` : 'Nobody survived in the middle!';
     } else if (L.game === 'spin') {
-      const champ = rs.find((x) => x.r.place === 1), ring = rs.filter((x) => x.r.end === 'ring').length, spun = rs.filter((x) => x.r.end === 'spun').length;
+      const champ = rs.find((x) => x.r.place === 1), knocked = rs.filter((x) => x.r.end === 'knocked').length, spun = rs.filter((x) => x.r.end === 'spun').length;
       head = champ ? `🏆 Champion: ${esc(champ.e.avatar)} ${esc(champ.e.name)}!` : 'Battle over!';
-      extra = [ring ? `💥 ${ring} knocked out of the arena` : '', spun ? `😵 ${spun} ran out of spin` : ''].filter(Boolean).join(' · ');
+      extra = [knocked ? `💥 ${knocked} knocked over` : '', spun ? `😵 ${spun} ran out of spin` : ''].filter(Boolean).join(' · ');
     } else if (L.game === 'pool') {
       const scratch = rs.filter((x) => x.r.end === 'scratch').length;
       head = hits.length ? `🕳️ ${hits.length} sank it! ${who(hits)}` : 'Nobody sank it. Closest target gets the bonus!';

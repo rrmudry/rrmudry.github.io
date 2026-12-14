@@ -645,17 +645,17 @@
   const SP = { r: 0.35, VMAX: 7.5, limit: 45 };
   const PARTS = [
     { key: 'ring', label: 'Ring', opts: [
-      { icon: '⚔️', name: 'Spiky', desc: 'Hits hard, but each hit costs it spin.', atk: 2.1, def: 0.85 },
+      { icon: '⚔️', name: 'Spiky', desc: 'Hits hard, but each hit costs it spin.', atk: 2.5, def: 1.0 },
       { icon: '⚖️', name: 'Balanced', desc: 'A bit of both.', atk: 1.1, def: 1.1 },
-      { icon: '🛡️', name: 'Round', desc: 'Hits soft, but shrugs off hits.', atk: 0.7, def: 1.35 }] },
+      { icon: '🛡️', name: 'Round', desc: 'Hits soft, but shrugs off hits.', atk: 0.75, def: 1.15 }] },
     { key: 'weight', label: 'Weight', opts: [
       { icon: '🪶', name: 'Light', desc: 'Spins a long time, but easy to push around.', m: 0.82 },
       { icon: '⚖️', name: 'Medium', desc: 'In between.', m: 1.0 },
       { icon: '🪨', name: 'Heavy', desc: 'Hard to knock away, but its spin runs down faster.', m: 1.3 }] },
     { key: 'tip', label: 'Tip', opts: [
-      { icon: '📍', name: 'Sharp', desc: 'Spins the longest and settles in the middle.', fr: 1.1, decay: 0.022, run: 0 },
+      { icon: '📍', name: 'Sharp', desc: 'Spins the longest and settles in the middle.', fr: 1.1, decay: 0.028, run: 0 },
       { icon: '⚪', name: 'Ball', desc: 'In between.', fr: 0.55, decay: 0.03, run: 0.8 },
-      { icon: '🛞', name: 'Flat', desc: 'Races around the arena, but tires out fast.', fr: 0.25, decay: 0.042, run: 2.2 }] },
+      { icon: '🛞', name: 'Flat', desc: 'Races around the arena, but tires out fast.', fr: 0.25, decay: 0.03, run: 2.2 }] },
   ];
   const kit = (k) => { k = clamp(Math.round(k || 0), 0, 26); return [PARTS[0].opts[Math.floor(k / 9)], PARTS[1].opts[Math.floor(k / 3) % 3], PARTS[2].opts[k % 3]]; };
   function spView(W, H, L) {
@@ -674,11 +674,21 @@
     c.restore();
     c.save(); c.globalAlpha = alpha; emoji(c, avatar, v.X(x), v.Y(y) + 1, R * 1.05); c.restore();
   }
+  function spSide(c, L, H) {
+    c.fillStyle = '#fff'; c.font = '800 18px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(L.bowl > 2 ? 'Deep bowl' : 'Shallow dish', 110, H / 2 - 12); c.fillText('Last top spinning wins', 110, H / 2 + 14);
+    c.font = '600 15px system-ui'; c.fillText('Slow tops wobble and fall', 110, H / 2 + 42);
+  }
   const spin = {
     name: 'Spin Battle', icon: '🌀',
     defaultAim: () => ({ a: 45, p: 0.6, k: 13 }),
     drawBoard(c, L, W, H, t, small) {
       const v = spView(W, H, L);
+      if (!small && window.Spin3D) {   // projector: the 3D arena (spin3d.js), with no tops in it yet
+        window.Spin3D.arena(L); window.Spin3D.showTops(false);
+        c.drawImage(window.Spin3D.render(), 0, 0, W, H); spSide(c, L, H);
+        return v;
+      }
       c.fillStyle = '#23263a'; c.fillRect(0, 0, W, H);
       const g = c.createRadialGradient(v.X(0), v.Y(0), 0, v.X(0), v.Y(0), L.R * v.ppm);
       g.addColorStop(0, '#f4ead2'); g.addColorStop(1, L.bowl > 2 ? '#c9b98f' : '#e6dbbd');
@@ -687,11 +697,7 @@
       for (const f of [0.33, 0.66]) { c.beginPath(); c.arc(v.X(0), v.Y(0), L.R * v.ppm * f, 0, 7); c.stroke(); }
       c.lineWidth = small ? 3 : 6; c.strokeStyle = '#d4472c'; c.beginPath(); c.arc(v.X(0), v.Y(0), L.R * v.ppm, 0, 7); c.stroke();
       c.lineWidth = small ? 1 : 2; c.strokeStyle = INK; c.stroke();
-      if (!small) {
-        c.fillStyle = '#fff'; c.font = '800 18px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(L.bowl > 2 ? 'Deep bowl' : 'Shallow dish', 110, H / 2 - 12); c.fillText('Last top spinning wins', 110, H / 2 + 14);
-        c.font = '600 15px system-ui'; c.fillText('Hit the rim fast to fly out', 110, H / 2 + 42);
-      }
+      if (!small) spSide(c, L, H);
       return v;
     },
     run(L, entries) {
@@ -702,8 +708,12 @@
           spin: 1, ang: 0, out: null, at: 0, by: null, byT: -9 };
       });
       const dt = 1 / 120, frames = [], events = [{ t: 0, type: 'launch' }], outs = [];
+      T.forEach((p) => { p.tilt = 0.04; p.prec = Math.random() * 6.28; });
       let t = 0, step = 0, lastBonk = -1;
       const alive = () => T.filter((p) => !p.out);
+      // Wobble: a fast top stays upright (gyroscope). As spin drops it leans more and precesses faster.
+      // A hit makes a top wobble more, and a heavy, fast-spinning top shrugs it off.
+      const wobble = (p, amount) => { p.tilt += amount / (p.m * Math.max(p.spin, 0.15)); };
       while (t < SP.limit && alive().length > (N > 1 ? 1 : 0)) {
         for (const p of alive()) {
           const tip = p.kt[2], rr = Math.hypot(p.x, p.y);
@@ -714,8 +724,14 @@
             const dx = s > 0.05 ? p.vx / s : -p.y / Math.max(rr, 0.01), dy = s > 0.05 ? p.vy / s : p.x / Math.max(rr, 0.01);
             p.vx += dx * 2.5 * dt; p.vy += dy * 2.5 * dt;
           }
+          // A leaning top rolls a little in the direction it leans, so wobbly tops wander.
+          p.vx += Math.cos(p.prec) * p.tilt * 1.2 * dt; p.vy += Math.sin(p.prec) * p.tilt * 1.2 * dt;
           p.x += p.vx * dt; p.y += p.vy * dt;
-          p.spin -= tip.decay * Math.pow(p.m, 2.6) * dt;   // heavier tops press harder on the tip: more friction, spin runs down sooner p.ang += (6 + 30 * Math.max(0, p.spin)) * dt;
+          p.spin -= tip.decay * Math.pow(p.m, 2.6) * dt;   // heavier tops press harder on the tip: more friction, spin runs down sooner
+          p.ang += (4 + 34 * Math.max(0, p.spin)) * dt;
+          if (p.spin > 0.3) p.tilt += -1.6 * p.spin * (p.tilt - 0.04) * dt;     // spin pulls it back upright
+          else p.tilt += (0.3 - p.spin) * (0.35 + 1.4 * p.tilt) * dt;           // too slow: the wobble grows
+          p.prec += Math.min(25, 1.1 / Math.max(p.spin, 0.05)) * dt;
         }
         const A = alive();
         for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
@@ -729,28 +745,37 @@
             // (the clash shove depends less on weight than the bounce does, so light tops still have a chance)
             a.vx -= (J / a.m + kickA / Math.sqrt(a.m)) * nx; a.vy -= (J / a.m + kickA / Math.sqrt(a.m)) * ny;
             b.vx += (J / b.m + kickB / Math.sqrt(b.m)) * nx; b.vy += (J / b.m + kickB / Math.sqrt(b.m)) * ny;
-            a.spin -= 0.05 * kickA / a.m + (a.kt[0].name === 'Spiky' ? 0.012 : 0);
-            b.spin -= 0.05 * kickB / b.m + (b.kt[0].name === 'Spiky' ? 0.012 : 0);
+            a.spin -= 0.05 * kickA / a.m + (a.kt[0].name === 'Spiky' ? 0.005 : 0);
+            b.spin -= 0.05 * kickB / b.m + (b.kt[0].name === 'Spiky' ? 0.005 : 0);
+            wobble(a, 0.016 * kickA); wobble(b, 0.016 * kickB);
+            a.prec = Math.atan2(-ny, -nx); b.prec = Math.atan2(ny, nx);   // knocked tops lean away from the hit
             a.by = b.e; a.byT = t; b.by = a.e; b.byT = t;
             if (t - lastBonk > 0.08) { events.push({ t, type: 'bonk' }); lastBonk = t; }
           }
           const o = (2 * SP.r - d) / 2 + 0.001; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
         }
         for (const p of alive()) {
-          // The rim: a top only flies out if it hits the edge fast enough to climb over it; otherwise it bounces back in.
+          // The wall keeps every top in. Slamming into it costs spin and adds wobble.
           const rr = Math.hypot(p.x, p.y);
           if (rr > L.R - SP.r) {
             const nx = p.x / rr, ny = p.y / rr, vr = p.vx * nx + p.vy * ny;
-            if (vr > L.rim) { p.x = nx * (L.R + 0.2); p.y = ny * (L.R + 0.2); }
-            else { if (vr > 0) { p.vx -= 1.5 * vr * nx; p.vy -= 1.5 * vr * ny; } p.x = nx * (L.R - SP.r); p.y = ny * (L.R - SP.r); }
+            if (vr > 0) {
+              p.vx -= 1.7 * vr * nx; p.vy -= 1.7 * vr * ny;
+              p.spin -= 0.008 * vr; wobble(p, 0.012 * vr);
+              if (vr > 1.5 && t - lastBonk > 0.08) { events.push({ t, type: 'thud' }); lastBonk = t; }
+            }
+            p.x = nx * (L.R - SP.r); p.y = ny * (L.R - SP.r);
           }
-          const why = Math.hypot(p.x, p.y) > L.R + 0.05 ? 'ring' : p.spin <= 0 ? 'spun' : null;
-          if (why) { p.out = why; p.at = t; outs.push(p); events.push({ t, type: why === 'ring' ? 'thud' : 'slide' }); if (t - p.byT > 1.5) p.by = null; }
+          const why = p.spin <= 0 ? 'spun' : p.tilt > 1.0 ? 'knocked' : null;
+          if (why) {
+            p.out = why; p.at = t; outs.push(p); events.push({ t, type: 'thud' });
+            if (why === 'spun' || t - p.byT > 1.5) p.by = null;
+          }
         }
-        if (step++ % 2 === 0) frames.push(T.map((p) => [p.x, p.y, p.ang, p.out ? 1 : 0]));
+        if (step++ % 2 === 0) frames.push(T.map((p) => [p.x, p.y, p.ang, p.out ? 1 : 0, Math.min(p.tilt, 1), p.prec, p.out ? p.at : -1]));
         t += dt;
       }
-      frames.push(T.map((p) => [p.x, p.y, p.ang, p.out ? 1 : 0]));
+      frames.push(T.map((p) => [p.x, p.y, p.ang, p.out ? 1 : 0, Math.min(p.tilt, 1), p.prec, p.out ? p.at : -1]));
       // Finish order: knocked out first = last place. Tops still spinning at the end rank by spin left.
       const standing = alive().sort((a, b) => b.spin - a.spin);
       const order = [...standing, ...outs.slice().reverse()];   // order[0] = winner
@@ -769,13 +794,30 @@
           const f = frames[Math.min(frames.length - 1, Math.floor(simT * 60))];
           let left = 0;
           const end = simT >= tMax - 0.05, champ = order[0];
+          const S = window.Spin3D;
+          if (S) {
+            if (S.owner !== T) { S.owner = T; S.arena(L); S.setTops(T.map((p) => ({ kt: p.kt, avatar: p.e.avatar }))); }
+            S.showTops(true);
+            T.forEach((p, i) => {
+              const [x, y, ang, out, tilt, prec, at] = f[i];
+              const fall = out && !(end && p === champ) ? clamp((simT - at) / 0.5, 0, 1) : 0;
+              if (!out) left++;
+              S.pose(i, x, y, ang, out && p === champ && end ? 0 : tilt, prec, fall);
+            });
+            c.drawImage(S.render(), 0, 0, 960, 480); spSide(c, L, 480);
+            T.forEach((p, i) => { const [x, y, , out, , , at] = f[i]; if (out && !(end && p === champ) && simT - at < 1.2) { const [X, Y] = S.project(x, y, 0.7); emoji(c, '💥', X + 14, Y, 22); } });
+            if (end && champ) { const [x, y] = f[T.indexOf(champ)], [X, Y] = S.project(x, y, 1.25); emoji(c, '👑', X, Y, 30); }
+            c.fillStyle = '#fff'; c.font = '900 26px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText(`${left} spinning`, 850, 240);
+            return;
+          }
           T.forEach((p, i) => { const [x, y, ang, out] = f[i]; if (out && !(end && p === champ)) { drawTop(c, v, x, y, ang, p.kt, p.e.avatar, 0.22); emoji(c, '💥', v.X(x) + 14, v.Y(y) - 16, 16); } });
           T.forEach((p, i) => { const [x, y, ang, out] = f[i]; if (!out || (end && p === champ)) { if (!out) left++; drawTop(c, v, x, y, ang, p.kt, p.e.avatar); } });
           if (end && champ) { const [x, y] = f[T.indexOf(champ)]; emoji(c, '👑', v.X(x), v.Y(y) - 30, 26); }
           c.fillStyle = '#fff'; c.font = '900 26px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText(`${left} spinning`, 850, 240);
         },
-        labelAt: (uid) => { const p = T.find((q) => q.e.uid === uid); return [v.X(clamp(p.x, -L.R, L.R)), v.Y(clamp(p.y, -L.R, L.R)) - 34]; },
+        labelAt: (uid) => { const p = T.find((q) => q.e.uid === uid); if (window.Spin3D) { const [X, Y] = window.Spin3D.project(p.x, p.y, 1.3); return [X, Y - 14]; } return [v.X(clamp(p.x, -L.R, L.R)), v.Y(clamp(p.y, -L.R, L.R)) - 34]; },
       };
     },
     drawMarks() {},
@@ -805,18 +847,18 @@
       if (!r) return "You didn't launch this round.";
       if (r.end === 'champ') return `🏆 CHAMPION! Your top was the last one spinning!`;
       const place = `You finished ${ordinal(r.place)} of ${r.of}.`;
-      if (r.end === 'ring') return `${place} ${r.by ? `${r.by} knocked you out of the arena.` : 'You flew out of the arena.'} A heavier weight or a round ring helps you stay in.`;
-      if (r.end === 'spun') return `${place} Your top ran out of spin. A sharp tip or a lighter weight spins longer.`;
+      if (r.end === 'knocked') return `${place} ${r.by ? `${r.by} knocked your wobbly top over!` : 'Your top wobbled too much and fell over.'} A heavier weight or a round ring wobbles less when it gets hit.`;
+      if (r.end === 'spun') return `${place} Your top ran out of spin and toppled. A sharp tip or a lighter weight spins longer.`;
       return `${place} Still spinning at the end!`;
     },
   };
   const SPIN_LEVELS = {
-    arena: () => ({ game: 'spin', id: 'arena', title: 'Spin battle!', goal: 'Build your top and launch it. Be the last one spinning!', R: 5, bowl: 3, rim: 3.2,
+    arena: () => ({ game: 'spin', id: 'arena', title: 'Spin battle!', goal: 'Build your top and launch it. Be the last one spinning!', R: 5, bowl: 3,
       tip: 'The bowl pulls every top toward the middle. Launch at an angle and you circle around instead of crashing straight in.' }),
-    dish: () => ({ game: 'spin', id: 'dish', title: 'Shallow dish!', goal: 'Barely any slope. Easy to get knocked out!', R: 5, bowl: 1.2, rim: 2.4,
-      tip: 'With a shallow dish, nothing pulls you back in. Heavy tops are hard to push out.' }),
-    tiny: () => ({ game: 'spin', id: 'tiny', title: 'Tiny arena!', goal: 'Everyone crammed in a small bowl. Survive the chaos!', R: 3.6, bowl: 3.5, rim: 3.2,
-      tip: 'More crashes means more spin lost. A round ring loses less spin when it gets hit.' }),
+    dish: () => ({ game: 'spin', id: 'dish', title: 'Shallow dish!', goal: 'Barely any slope. Tops spread out, so spin lasts longer!', R: 5, bowl: 1.2,
+      tip: 'With a shallow dish there are fewer crashes, so the top that keeps its spin longest usually wins.' }),
+    tiny: () => ({ game: 'spin', id: 'tiny', title: 'Tiny arena!', goal: 'Everyone crammed in a small bowl. Survive the chaos!', R: 3.6, bowl: 3.5,
+      tip: 'More crashes means more wobble. A slow top wobbles a lot, and a hard hit can knock it over.' }),
   };
 
   const TYPES = { launch, shuffle: shuffle_, wreck, pool, spin };
