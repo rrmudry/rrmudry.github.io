@@ -1058,7 +1058,6 @@
 
     state.unsubEntries = db.collection(COL_ENTRIES).onSnapshot((snap) => {
       state.entries = snap.docs.map((doc) => ({ id: doc.id, ...(doc.data() || {}) }));
-      syncDemandCountsIfEnabled();
       if (state.activeTab === 'submissions') renderSubmissionsView();
       if (state.activeTab === 'draw') renderDrawStage();
     });

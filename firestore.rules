@@ -468,11 +468,13 @@ service cloud.firestore {
     // 18. Stuffy Adoption Raffle (stuffy-raffle/)
     function isRaffleOpen() {
       return !exists(/databases/$(database)/documents/stuffy_raffle_config/settings) ||
+             !('status' in get(/databases/$(database)/documents/stuffy_raffle_config/settings).data) ||
              get(/databases/$(database)/documents/stuffy_raffle_config/settings).data.status == 'open';
     }
 
     function raffleMaxTickets() {
       return (exists(/databases/$(database)/documents/stuffy_raffle_config/settings) &&
+              'maxTickets' in get(/databases/$(database)/documents/stuffy_raffle_config/settings).data &&
               get(/databases/$(database)/documents/stuffy_raffle_config/settings).data.maxTickets is int)
              ? get(/databases/$(database)/documents/stuffy_raffle_config/settings).data.maxTickets
              : 5;
@@ -519,6 +521,7 @@ service cloud.firestore {
         docId == 'settings' ||
         (docId == 'draw_results' &&
          exists(/databases/$(database)/documents/stuffy_raffle_config/settings) &&
+         'showWinnersPublicly' in get(/databases/$(database)/documents/stuffy_raffle_config/settings).data &&
          get(/databases/$(database)/documents/stuffy_raffle_config/settings).data.showWinnersPublicly == true)
       );
       allow list: if isAdmin();

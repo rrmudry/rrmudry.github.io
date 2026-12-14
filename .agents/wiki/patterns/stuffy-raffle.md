@@ -11,7 +11,7 @@ Firestore CEL security rules cannot sum arbitrary map values (`tickets: { s01: 3
 - **Rules Enforcement**: `isValidRaffleEntry()` enforces:
   - `data.slots is list && data.slots.size() <= raffleMaxTickets() && data.slots.size() <= 10`
   - `data.totalTickets == data.slots.size()`
-  - `isRaffleOpen()` checks `stuffy_raffle_config/settings.status == 'open'` (or open by default if the settings doc does not yet exist).
+  - `isRaffleOpen()` checks `stuffy_raffle_config/settings.status == 'open'` (guarding both `!exists(...)` and `!('status' in get(...).data)` so a partial `settings` doc never evaluates `.status` as a CEL error/DENY).
 - **Drawing Engine**: Builds each stuffy's ticket jar strictly from `entry.slots.slice(0, maxTickets)`, guaranteeing tampered maps can never grant extra chances.
 
 ### 2. Per-Document Catalog Storage + Static Fallback (`stuffy_raffle_items` + `stuffies.js`)
