@@ -687,13 +687,25 @@
     const used = totalUsedTickets();
     const max = state.settings.maxTickets;
     if (used === 0) {
-      showToast('Place at least 1 ticket on a stuffy before submitting!', true);
+      if (!state.hasSubmitted) {
+        showToast('Place at least 1 ticket on a stuffy before submitting!', true);
+        return;
+      }
+      $('confirm-title').textContent = 'Clear your saved raffle tickets?';
+      $('confirm-body').textContent =
+        'You currently have 0 tickets placed. Confirming will remove all of your tickets from the raffle.';
+      $('btn-confirm-cancel').textContent = 'Keep Editing';
+      $('btn-confirm-proceed').textContent = 'Clear My Tickets';
+      $('confirm-modal').classList.remove('hidden');
       return;
     }
     if (used < max) {
       const left = max - used;
+      $('confirm-title').textContent = 'You still have unused tickets!';
       $('confirm-body').textContent =
         `You used ${used} out of ${max} free tickets — you still have ${left} ticket${left === 1 ? '' : 's'} left! Do you want to submit now or add more tickets?`;
+      $('btn-confirm-cancel').textContent = 'Add More Tickets';
+      $('btn-confirm-proceed').textContent = 'Submit Anyway';
       $('confirm-modal').classList.remove('hidden');
       return;
     }
@@ -705,13 +717,14 @@
     if (state.settings.status !== 'open') return;
 
     const slots = buildSlotsArray(state.ticketMap);
+    const isClearing = slots.length === 0;
     const cleanTickets = {};
     slots.forEach((sid) => {
       cleanTickets[sid] = (cleanTickets[sid] || 0) + 1;
     });
 
     const noteRaw = ($('student-note') ? $('student-note').value : state.note) || '';
-    const cleanNote = noteRaw.trim().slice(0, 160);
+    const cleanNote = isClearing ? '' : noteRaw.trim().slice(0, 160);
 
     // Sanitize plain fields first, then attach serverTimestamp() AFTER sanitization
     const sanitizedBase = JSON.parse(JSON.stringify({
@@ -724,12 +737,12 @@
       tickets: cleanTickets,
       totalTickets: slots.length,
       note: cleanNote,
-      submitted: true
+      submitted: !isClearing
     }));
 
     const payload = {
       ...sanitizedBase,
-      submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      submittedAt: isClearing ? null : firebase.firestore.FieldValue.serverTimestamp(),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
 
@@ -737,19 +750,32 @@
       const batch = db.batch();
       batch.set(db.collection(COL_ENTRIES).doc(state.studentId), payload);
       if (state.user && state.user.uid) {
-        batch.set(db.collection(COL_TALLIES).doc(state.user.uid), {
-          slots: slots,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
+        const tallyRef = db.collection(COL_TALLIES).doc(state.user.uid);
+        if (isClearing) {
+          batch.delete(tallyRef);
+        } else {
+          batch.set(tallyRef, {
+            slots: slots,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
       }
       await batch.commit();
       state.savedTicketMap = { ...cleanTickets };
       state.note = cleanNote;
       state.savedNote = cleanNote;
-      state.hasSubmitted = true;
+      state.hasSubmitted = !isClearing;
       state.dirty = false;
+      if (isClearing && $('student-note')) {
+        $('student-note').value = '';
+      }
       renderStudentWallet();
-      showToast(`Saved! ${slots.length} ticket${slots.length === 1 ? '' : 's'} entered into the raffle.`);
+      renderStuffyGrid();
+      showToast(
+        isClearing
+          ? 'All of your raffle tickets have been cleared.'
+          : `Saved! ${slots.length} ticket${slots.length === 1 ? '' : 's'} entered into the raffle.`
+      );
     } catch (err) {
       showToast('Save failed: ' + err.message, true);
     }
@@ -873,8 +899,13 @@
     if (state.dirty) {
       badge.textContent = 'Unsaved changes';
       badge.className = 'save-badge dirty';
-      topBtn.textContent = state.hasSubmitted ? 'Save Updated Tickets' : 'Submit My Tickets';
-      botBtn.textContent = state.hasSubmitted ? '✓ Save Updated Tickets' : '✓ Submit My Tickets';
+      if (state.hasSubmitted && used === 0) {
+        topBtn.textContent = 'Clear My Saved Tickets';
+        botBtn.textContent = '✓ Clear My Saved Tickets';
+      } else {
+        topBtn.textContent = state.hasSubmitted ? 'Save Updated Tickets' : 'Submit My Tickets';
+        botBtn.textContent = state.hasSubmitted ? '✓ Save Updated Tickets' : '✓ Submit My Tickets';
+      }
     } else if (state.hasSubmitted) {
       badge.textContent = 'Submitted ✓';
       badge.className = 'save-badge saved';
@@ -1346,13 +1377,14 @@
     $('cfg-show-demand').checked = state.settings.showDemandToStudents;
     $('cfg-show-winners').checked = state.settings.showWinnersPublicly;
 
+    const activeEntries = state.entries.filter((e) => Array.isArray(e.slots) && e.slots.length > 0);
     const demand = computeDemandMap();
     const totalTickets = Object.values(demand).reduce((a, b) => a + b, 0);
     const activeStuffies = state.catalog;
     const wantedCount = activeStuffies.filter((s) => (demand[s.id] || 0) > 0).length;
     const unwantedCount = activeStuffies.length - wantedCount;
 
-    $('kpi-students').textContent = String(state.entries.length);
+    $('kpi-students').textContent = String(activeEntries.length);
     $('kpi-tickets').textContent = String(totalTickets);
     $('kpi-wanted').textContent = String(wantedCount);
     $('kpi-unwanted').textContent = String(unwantedCount);
@@ -1385,7 +1417,7 @@
     const pFilter = $('entries-period-filter').value;
     const q = ($('entries-search').value || '').trim().toLowerCase();
 
-    const filtered = state.entries.filter((e) => {
+    const filtered = activeEntries.filter((e) => {
       const p = e.class_period;
       if (pFilter === 'other') {
         if (p !== null && p !== undefined && p >= 0 && p <= 6) return false;
@@ -1752,7 +1784,8 @@
     const winnersSet = getWinnerStudentIds();
     return state.entries.filter((e) => {
       const sid = e.student_id || e.id;
-      return sid && (!state.settings.oneWinPerStudent || !winnersSet.has(sid));
+      const hasTickets = Array.isArray(e.slots) && e.slots.length > 0;
+      return sid && hasTickets && (!state.settings.oneWinPerStudent || !winnersSet.has(sid));
     });
   }
 
