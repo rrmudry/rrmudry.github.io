@@ -424,6 +424,32 @@
     const ppm = Math.min((W * 0.92) / PT.TL, (H * 0.9) / PT.TW), ox = (W - PT.TL * ppm) / 2, oy = (H - PT.TW * ppm) / 2;
     return { ppm, X: (x) => ox + x * ppm, Y: (y) => oy + y * ppm };
   }
+  // Bounce a puck off the level's bumpers (round, bouncy) and blocks (wood). Returns true on a hit.
+  function ptObstacles(L, p) {
+    let hit = false;
+    for (const o of L.posts || []) {
+      const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy);
+      if (d >= o.r + PT.r || d === 0) continue;
+      const nx = dx / d, ny = dy / d, vn = p.vx * nx + p.vy * ny;
+      if (vn < 0) { p.vx -= 1.9 * vn * nx; p.vy -= 1.9 * vn * ny; hit = true; }
+      p.x = o.x + nx * (o.r + PT.r); p.y = o.y + ny * (o.r + PT.r);
+    }
+    for (const b of L.blocks || []) {
+      const cx = clamp(p.x, b.x, b.x + b.w), cy = clamp(p.y, b.y, b.y + b.h);
+      let dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
+      if (d >= PT.r) continue;
+      if (d === 0) {   // centre got inside: push out the shortest way
+        const opts = [[p.x - b.x, -1, 0], [b.x + b.w - p.x, 1, 0], [p.y - b.y, 0, -1], [b.y + b.h - p.y, 0, 1]].sort((u, v) => u[0] - v[0]);
+        dx = opts[0][1]; dy = opts[0][2]; d = 1;
+        p.x = opts[0][1] ? (opts[0][1] < 0 ? b.x : b.x + b.w) : p.x; p.y = opts[0][2] ? (opts[0][2] < 0 ? b.y : b.y + b.h) : p.y;
+      }
+      const nx = dx / d, ny = dy / d, vn = p.vx * nx + p.vy * ny;
+      if (vn < 0) { p.vx -= 1.7 * vn * nx; p.vy -= 1.7 * vn * ny; hit = true; }
+      const qx = clamp(p.x, b.x, b.x + b.w), qy = clamp(p.y, b.y, b.y + b.h);
+      p.x = qx + nx * PT.r; p.y = qy + ny * PT.r;
+    }
+    return hit;
+  }
   function ptSim(L, shot) {
     const th = ptDir(shot.a), v0 = shot.p * PT.VMAX, mu = L.mu * 10, dt = 1 / 240;
     const S = { x: PT.S0[0], y: PT.S0[1], vx: Math.cos(th) * v0, vy: Math.sin(th) * v0, in: false };
@@ -442,6 +468,7 @@
         if (p.y < PT.r) { p.y = PT.r; p.vy = Math.abs(p.vy) * PT.cushion; bonk = true; }
         if (p.y > PT.TW - PT.r) { p.y = PT.TW - PT.r; p.vy = -Math.abs(p.vy) * PT.cushion; bonk = true; }
         if (bonk && s > 0.6) ev.push({ t, type: 'thud' });
+        if (ptObstacles(L, p) && s > 0.3) ev.push({ t, type: 'bonk' });
         if (Math.hypot(p.x - L.hole.x, p.y - L.hole.y) < PT.hole) { p.in = true; p.vx = p.vy = 0; p.x = L.hole.x; p.y = L.hole.y; ev.push({ t, type: p === T ? 'hit' : 'bonk' }); }
       }
       if (!S.in && !T.in) {
@@ -474,9 +501,18 @@
       c.fillStyle = L.mu < 0.07 ? '#bfe3f2' : '#2f8f6a'; c.fillRect(v.X(0), v.Y(0), w, h);
       c.lineWidth = small ? 1.5 : 3; c.strokeStyle = INK; c.strokeRect(v.X(0), v.Y(0), w, h); c.strokeRect(v.X(0) - rail, v.Y(0) - rail, w + 2 * rail, h + 2 * rail);
       ptHole(c, v, L, small);
+      for (const b of L.blocks || []) {
+        c.fillStyle = '#b07a48'; c.fillRect(v.X(b.x), v.Y(b.y), b.w * v.ppm, b.h * v.ppm);
+        c.lineWidth = small ? 1.5 : 3; c.strokeStyle = INK; c.strokeRect(v.X(b.x), v.Y(b.y), b.w * v.ppm, b.h * v.ppm);
+      }
+      for (const o of L.posts || []) {
+        disc(c, v.X(o.x), v.Y(o.y), o.r * v.ppm, '#d4472c', small ? 1.5 : 3);
+        disc(c, v.X(o.x), v.Y(o.y), o.r * v.ppm * 0.55, '#fff', small ? 1 : 2);
+        if (!small) disc(c, v.X(o.x), v.Y(o.y), o.r * v.ppm * 0.25, '#f2c230', 0);
+      }
       c.save(); c.setLineDash([4, 5]); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = small ? 1 : 2;
       c.beginPath(); c.arc(v.X(PT.S0[0]), v.Y(PT.S0[1]), PT.r * v.ppm + 4, 0, 7); c.stroke(); c.restore();
-      if (!small) { c.fillStyle = '#fff'; c.font = '800 16px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L.mu < 0.07 ? 'AIR HOCKEY: slippery!' : 'Knock the gray puck into the hole', W / 2, H - 12); }
+      if (!small) { c.fillStyle = '#fff'; c.font = '800 16px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L.mu < 0.07 ? 'AIR HOCKEY: slippery!' : L.blocks ? 'Wall in the way: go around or bank off the edge' : L.posts ? 'Red bumpers are bouncy!' : 'Knock the gray puck into the hole', W / 2, H - 12); }
       return v;
     },
     drawTarget(c, v, x, y, small) { disc(c, v.X(x), v.Y(y), PT.r * v.ppm, '#c9c4b8', small ? 1.5 : 2); disc(c, v.X(x), v.Y(y), PT.r * v.ppm * 0.45, '#8a8478', 0); },
@@ -551,23 +587,54 @@
       if (!r) return "You didn't shoot this round.";
       if (r.hit) return r.end === 'both' ? 'Sunk it! (Your puck fell in too, but it still counts.)' : 'SUNK IT! 🕳️';
       if (r.end === 'scratch') return 'Scratch! Your puck fell in the hole instead of the target.';
-      if (r.end === 'none') return 'You missed the gray puck. Aim right at it first.';
+      if (r.end === 'none') return L.blocks ? 'You missed the gray puck. Go around the wall, or bounce off the edge.'
+        : L.posts ? 'You missed the gray puck. Watch out for the bumpers!' : 'You missed the gray puck. Aim right at it first.';
       if (r.end === 'short') return 'Good aim! The target stopped short. Hit it harder.';
       if (r.end === 'above') return 'The target went above the hole. To send it lower, hit it on its upper side: aim a little higher.';
       return 'The target went below the hole. To send it higher, hit it on its lower side: aim a little lower.';
     },
   };
+  // Obstacle layouts: random, but each is checked with a quick search so there is always a way to sink it.
+  const far = (x, y, pts, d) => pts.every(([px, py]) => Math.hypot(x - px, y - py) > d);
+  function ptSinkable(L) {
+    for (let p = 0.35; p <= 1.001; p += 0.1) for (let a = 0; a <= 90; a += 1) if (ptSim(L, { a, p }).T.in) return true;
+    return false;
+  }
+  function ptLevel(make) {
+    for (let i = 0; i < 25; i++) { const L = make(); if (ptSinkable(L)) return L; }
+    const L = make(); delete L.posts; delete L.blocks; return L;   // fallback: same table, no obstacles
+  }
+  function addPosts(L, n, r, region) {
+    L.posts = [];
+    const keep = [PT.S0, [L.target.x, L.target.y], [L.hole.x, L.hole.y]];
+    for (let k = 0; k < 60 && L.posts.length < n; k++) {
+      const x = r1(rnd(region[0], region[1])), y = r1(rnd(0.7, PT.TW - 0.7));
+      if (far(x, y, keep, r + 0.85) && far(x, y, L.posts.map((o) => [o.x, o.y]), 2 * r + 0.7)) L.posts.push({ x, y, r });
+    }
+    return L;
+  }
   // The hole is always to the right of the target, so "above / below" advice makes sense.
   const POOL_LEVELS = {
-    pocket: () => ({ game: 'pool', id: 'pocket', title: 'Sink it!', goal: 'Slide your puck into the gray puck. Knock it into the hole!', mu: 0.1,
+    pocket: () => ptLevel(() => { const L = { game: 'pool', id: 'pocket', title: 'Sink it!', goal: 'Slide your puck into the gray puck. Knock it into the hole!', mu: 0.1,
       target: { x: r1(rnd(4.5, 5.8)), y: r1(rnd(1.8, 3.2)) }, hole: { x: r1(rnd(8.6, 9.3)), y: r1(rnd(1.2, 3.8)) },
-      tip: 'The target puck moves along the line from where you hit it through its center.' }),
-    cut: () => { const top = Math.random() < 0.5; return { game: 'pool', id: 'cut', title: 'Cut shot!', goal: 'The hole is on the edge. Hit the gray puck on its side!', mu: 0.1,
-      target: { x: r1(rnd(4.6, 5.6)), y: r1(rnd(2.1, 2.9)) }, hole: { x: r1(rnd(7.4, 8.4)), y: top ? 0.45 : 4.55 },
-      tip: 'To send the target off to the side, hit it on the opposite side. Hitting it dead center sends it straight ahead.' }; },
-    air: () => ({ game: 'pool', id: 'air', title: 'Air hockey table!', goal: 'Super slippery. Sink the gray puck without blasting it!', mu: 0.04,
+      tip: 'The target puck moves along the line from where you hit it through its center.' };
+      return Math.random() < 0.6 ? addPosts(L, 1, 0.4, [6.4, 8.2]) : L; }),
+    cut: () => ptLevel(() => { const top = Math.random() < 0.5; return { game: 'pool', id: 'cut', title: 'Cut shot!', goal: 'The hole is on the edge. Hit the gray puck on its side!', mu: 0.1,
+      target: { x: r1(rnd(4.6, 5.6)), y: r1(rnd(2.1, 2.9)) }, hole: { x: r1(rnd(7.4, 8.4)), y: top ? 0.5 : 4.5 },
+      tip: 'To send the target off to the side, hit it on the opposite side. Hitting it dead center sends it straight ahead.' }; }),
+    air: () => ptLevel(() => addPosts({ game: 'pool', id: 'air', title: 'Air hockey pinball!', goal: 'Super slippery, with bouncy bumpers. Sink the gray puck!', mu: 0.04,
       target: { x: r1(rnd(5.5, 6.8)), y: r1(rnd(1.6, 3.4)) }, hole: { x: r1(rnd(8.8, 9.4)), y: r1(rnd(1.0, 4.0)) },
-      tip: 'With almost no friction, pucks keep sliding and bounce off the walls. Use a gentle hit.' }),
+      tip: 'With almost no friction, pucks keep sliding and bounce off bumpers and walls. Use a gentle hit.' }, 2, 0.4, [2.6, 8.6])),
+    bumpers: () => ptLevel(() => addPosts({ game: 'pool', id: 'bumpers', title: 'Bumper alley!', goal: 'Bumpers everywhere. Find a path to sink the gray puck!', mu: 0.1,
+      target: { x: r1(rnd(5, 6)), y: r1(rnd(1.6, 3.4)) }, hole: { x: r1(rnd(8.8, 9.4)), y: r1(rnd(0.8, 4.2)) },
+      tip: 'A bumper bounces a puck away at the same angle it came in, like a mirror.' }, 4, 0.4, [2.4, 8.4])),
+    blocked: () => ptLevel(() => {
+      const ty = r1(rnd(1.6, 3.4)), L = { game: 'pool', id: 'blocked', title: 'Blocked!', goal: 'A wall is in the way. Go around it, or bank off the edge!', mu: 0.1,
+        target: { x: r1(rnd(5.2, 6.2)), y: ty }, hole: { x: r1(rnd(8.7, 9.4)), y: r1(rnd(1.0, 4.0)) },
+        tip: 'A puck bounces off a cushion at the same angle it hits it. That is a bank shot!' };
+      const h = r1(rnd(1.6, 2.4)), my = (PT.S0[1] + ty) / 2;
+      L.blocks = [{ x: r1(rnd(2.7, 3.4)), y: r1(clamp(my - h / 2, 0.6, PT.TW - 0.6 - h)), w: 0.3, h }];
+      return L; }),
   };
 
   const TYPES = { launch, shuffle: shuffle_, wreck, pool };
