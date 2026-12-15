@@ -11,6 +11,8 @@ export class Tower {
     this.scene = scene;
 
     this.tierIndex = 0; // 0, 1, 2
+    this.overclockRank = 0; // 0..8 Endless Overclock ranks after Tier 3
+    this.overclockHalo = null;
     this.totalInvested = this.config.baseCost;
     this.targetMode = 'first'; // 'first' | 'strong' | 'close'
     this.cooldown = 0;
@@ -29,13 +31,62 @@ export class Tower {
   }
 
   get stats() {
-    return this.config.tiers[this.tierIndex];
+    const base = this.config.tiers[this.tierIndex];
+    if (this.overclockRank <= 0) return base;
+    const oc = GAME_CONFIG.overclock;
+    const dmgMult = 1 + this.overclockRank * oc.dmgBonusPerRank;
+    const rateMult = 1 + this.overclockRank * oc.rateBonusPerRank;
+    return {
+      ...base,
+      damage: Math.round(base.damage * dmgMult),
+      fireRate: Number((base.fireRate * rateMult).toFixed(2)),
+      burnDps: base.burnDps ? Math.round(base.burnDps * dmgMult) : 0
+    };
   }
 
   get nextTier() {
     return this.tierIndex < this.config.tiers.length - 1
       ? this.config.tiers[this.tierIndex + 1]
       : null;
+  }
+
+  get canOverclock() {
+    return this.tierIndex === this.config.tiers.length - 1 &&
+      this.overclockRank < GAME_CONFIG.overclock.maxRank;
+  }
+
+  get overclockCost() {
+    const oc = GAME_CONFIG.overclock;
+    return Math.round(oc.baseCost * Math.pow(oc.costMult, this.overclockRank));
+  }
+
+  overclock() {
+    if (!this.canOverclock) return false;
+    this.totalInvested += this.overclockCost;
+    this.overclockRank++;
+    this.updateOverclockHalo();
+    this.buildPop = 0.55;
+    return true;
+  }
+
+  updateOverclockHalo() {
+    if (!this.overclockHalo) {
+      const geo = new THREE.TorusGeometry(1.18, 0.075, 8, 28);
+      geo.rotateX(Math.PI / 2);
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0xfbbf24,
+        transparent: true,
+        opacity: 0.85
+      });
+      this.overclockHalo = new THREE.Mesh(geo, mat);
+      this.overclockHalo.position.y = 0.22;
+      this.group.add(this.overclockHalo);
+    }
+    const scale = 1 + Math.min(0.28, this.overclockRank * 0.045);
+    this.overclockHalo.scale.setScalar(scale);
+    this.overclockHalo.material.color.setHex(
+      this.overclockRank >= 5 ? 0xf43f5e : this.overclockRank >= 3 ? 0xc084fc : 0xfbbf24
+    );
   }
 
   get sellValue() {
@@ -199,6 +250,11 @@ export class Tower {
 
     // Animate crew gunner (Elf, Snowman, or Nutcracker) operating weapon controls
     animateCrewRig(this.modelParts.crewRig, dt, elapsedTime, this.recoil);
+
+    if (this.overclockHalo) {
+      this.overclockHalo.rotation.y += dt * (1.8 + this.overclockRank * 0.35);
+      this.overclockHalo.position.y = 0.22 + Math.sin(elapsedTime * 3.2 + this.idlePhase) * 0.06;
+    }
 
     if (!target) return;
 

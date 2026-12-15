@@ -41,10 +41,12 @@ export class EffectsManager {
     this.rings = [];
     this.flashes = [];
     this.groundDecals = [];
+    this.sleighRuns = [];
+    this.fallingPresents = [];
 
     // Chromebook-friendly caps to keep framerate smooth even during late waves
     this.maxGroundDecals = 16;
-    this.maxParticles = 110;
+    this.maxParticles = 200;
     this.maxProjectiles = 55;
     this.maxFlashes = 18;
     this.maxRings = 16;
@@ -64,7 +66,9 @@ export class EffectsManager {
       emberRing: new THREE.RingGeometry(0.24, 0.56, 12),
       craterTorus: new THREE.TorusGeometry(0.86, 0.14, 6, 12),
       cone: new THREE.ConeGeometry(0.11, 0.34, 5),
-      plane: new THREE.PlaneGeometry(1, 0.08)
+      plane: new THREE.PlaneGeometry(1, 0.08),
+      quad: new THREE.PlaneGeometry(2.4, 2.4),
+      box: new THREE.BoxGeometry(1, 1, 1)
     };
     this.geos.ring.rotateX(-Math.PI / 2);
     this.geos.circle.rotateX(-Math.PI / 2);
@@ -72,6 +76,10 @@ export class EffectsManager {
     this.geos.emberRing.rotateX(-Math.PI / 2);
     this.geos.craterTorus.rotateX(Math.PI / 2);
     this.geos.plane.rotateX(-Math.PI / 2);
+    this.geos.quad.rotateX(-Math.PI / 2);
+
+    // High-detail painted procedural CanvasTexture for Sleigh Strike blast craters
+    this.sleighBlastTex = this.createSleighBlastTexture();
 
     // Shared projectile materials (reused across all shots, zero per-shot shader allocation)
     this.projMats = {
@@ -374,6 +382,128 @@ export class EffectsManager {
   }
 
   /* ============================================================
+     PAINTED 256×256 PROCEDURAL CRATER + GLITTER TEXTURE
+     ============================================================ */
+  createSleighBlastTexture() {
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    const cx = size / 2;
+    const cy = size / 2;
+
+    // 1. Soft feathered outer soot / blast dust halo
+    const outer = ctx.createRadialGradient(cx, cy, 18, cx, cy, 122);
+    outer.addColorStop(0, 'rgba(10, 14, 24, 0.92)');
+    outer.addColorStop(0.38, 'rgba(18, 24, 38, 0.78)');
+    outer.addColorStop(0.68, 'rgba(30, 41, 59, 0.36)');
+    outer.addColorStop(1, 'rgba(30, 41, 59, 0)');
+    ctx.fillStyle = outer;
+    ctx.fillRect(0, 0, size, size);
+
+    // 2. Soft feathery radial blast streaks (alpha-blended, zero hard edges)
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+      const rEnd = 78 + Math.random() * 44;
+      const g = ctx.createLinearGradient(cx, cy, cx + Math.cos(a) * rEnd, cy + Math.sin(a) * rEnd);
+      g.addColorStop(0, 'rgba(12, 16, 28, 0.55)');
+      g.addColorStop(0.6, 'rgba(20, 28, 44, 0.22)');
+      g.addColorStop(1, 'rgba(20, 28, 44, 0)');
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 4 + Math.random() * 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12);
+      ctx.lineTo(cx + Math.cos(a) * rEnd, cy + Math.sin(a) * rEnd);
+      ctx.stroke();
+    }
+
+    // 3. 3D-shaded crater bowl depression (offset inner shadow + lit snow rim)
+    const rimLight = ctx.createRadialGradient(cx + 12, cy + 12, 28, cx, cy, 62);
+    rimLight.addColorStop(0, 'rgba(0,0,0,0)');
+    rimLight.addColorStop(0.68, 'rgba(226, 238, 255, 0.38)');
+    rimLight.addColorStop(0.85, 'rgba(248, 250, 252, 0.14)');
+    rimLight.addColorStop(1, 'rgba(248, 250, 252, 0)');
+    ctx.fillStyle = rimLight;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 64, 0, Math.PI * 2);
+    ctx.fill();
+
+    const bowl = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, 48);
+    bowl.addColorStop(0, 'rgba(4, 7, 14, 0.96)');
+    bowl.addColorStop(0.65, 'rgba(15, 23, 42, 0.85)');
+    bowl.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    ctx.fillStyle = bowl;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Glowing golden-orange branching fracture cracks
+    const drawCrack = (x0, y0, angle, len, width, depth) => {
+      if (depth <= 0 || len < 6) return;
+      const segs = 4;
+      let px = x0, py = y0, curA = angle;
+      for (let s = 0; s < segs; s++) {
+        curA += (Math.random() - 0.5) * 0.55;
+        const step = len / segs;
+        const nx = px + Math.cos(curA) * step;
+        const ny = py + Math.sin(curA) * step;
+
+        // Soft orange glow
+        ctx.strokeStyle = 'rgba(249, 115, 22, 0.45)';
+        ctx.lineWidth = width * 2.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
+
+        // Bright golden core
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.95)';
+        ctx.lineWidth = width;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
+
+        if (depth > 1 && s === 2 && Math.random() < 0.7) {
+          drawCrack(nx, ny, curA + (Math.random() < 0.5 ? 0.65 : -0.65), len * 0.52, width * 0.6, depth - 1);
+        }
+        px = nx; py = ny;
+      }
+    };
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+      drawCrack(cx, cy, a, 38 + Math.random() * 28, 2.2, 2);
+    }
+
+    // 5. Warm glowing core ember
+    const glow = ctx.createRadialGradient(cx, cy, 1, cx, cy, 24);
+    glow.addColorStop(0, 'rgba(255, 251, 210, 0.95)');
+    glow.addColorStop(0.35, 'rgba(251, 146, 60, 0.65)');
+    glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 6. Dusted holiday glitter & tiny sparkle stars around the crater
+    const glitters = ['#ffffff', '#fef08a', '#67e8f9', '#fb7185', '#6ee7b7'];
+    for (let i = 0; i < 55; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 18 + Math.random() * 92;
+      const gx = cx + Math.cos(a) * r;
+      const gy = cy + Math.sin(a) * r;
+      const gs = 1.2 + Math.random() * 2.4;
+      ctx.fillStyle = glitters[i % glitters.length];
+      ctx.globalAlpha = 0.55 + Math.random() * 0.45;
+      ctx.beginPath();
+      ctx.arc(gx, gy, gs, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  /* ============================================================
      PERSISTENT / FADING EARTH SURFACE DECALS (SHARED GEOMETRIES)
      ============================================================ */
   spawnGroundDecal(pos, type, radius = 1.4, duration = 11, accentColor = null) {
@@ -424,6 +554,20 @@ export class EffectsManager {
       embers.scale.setScalar(radius);
       embers.position.y = 0.01;
       group.add(embers);
+    } else if (type === 'sleighBlast') {
+      // Smooth painted 256x256 radial crater + branching golden ember cracks + dusted glitter
+      const decalMat = new THREE.MeshBasicMaterial({
+        map: this.sleighBlastTex,
+        transparent: true,
+        opacity: 0.96,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2
+      });
+      mats.push(decalMat);
+      const quad = new THREE.Mesh(this.geos.quad, decalMat);
+      quad.scale.setScalar(radius);
+      group.add(quad);
     } else if (type === 'frost' || type === 'frostGlaze') {
       const iceMat = makeFlatMat({
         color: 0xbae6fd,
@@ -622,6 +766,25 @@ export class EffectsManager {
     });
   }
 
+  spawnFlash(pos, color = 0xfef08a, size = 1.4, duration = 0.25) {
+    if (this.flashes.length >= this.maxFlashes) {
+      const oldest = this.flashes.shift();
+      this.scene.remove(oldest.mesh);
+      oldest.mat.dispose();
+    }
+    const mat = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false
+    });
+    const mesh = new THREE.Mesh(this.geos.sphere, mat);
+    mesh.position.copy(pos);
+    mesh.scale.setScalar(size);
+    this.scene.add(mesh);
+    this.flashes.push({ mesh, mat, baseSize: size, life: duration, maxLife: duration, expandRate: 1.4 });
+  }
+
   spawnShockwave(centerPos, maxRadius, color = 0x7dd3fc) {
     if (this.rings.length >= this.maxRings) {
       const oldest = this.rings.shift();
@@ -646,6 +809,46 @@ export class EffectsManager {
       maxLife: 0.42,
       maxRadius
     });
+  }
+
+  spawnGlitterShower(pos, count = 18, spread = 3.2, maxUp = 5.5) {
+    const palette = [0xffffff, 0xfef08a, 0xfde047, 0x67e8f9, 0xfb7185, 0x6ee7b7, 0xf0abfc];
+    for (let i = 0; i < count; i++) {
+      const color = palette[i % palette.length];
+      const mat = new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 1,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(this.geos.octa, mat);
+      const baseScale = 0.09 + Math.random() * 0.11;
+      mesh.scale.setScalar(baseScale);
+      mesh.position.set(
+        pos.x + (Math.random() - 0.5) * 0.8,
+        pos.y + Math.random() * 0.6,
+        pos.z + (Math.random() - 0.5) * 0.8
+      );
+      this.scene.add(mesh);
+
+      const angle = Math.random() * Math.PI * 2;
+      const horiz = (0.25 + Math.random() * 0.85) * spread;
+      const up = 1.4 + Math.random() * maxUp;
+      const maxLife = 1.15 + Math.random() * 0.95;
+      this._pushParticle({
+        mesh,
+        vel: new THREE.Vector3(Math.cos(angle) * horiz, up, Math.sin(angle) * horiz),
+        baseScale,
+        gravity: 2.1, // gentle floating flutter
+        drag: 0.96,
+        growRate: 0,
+        twinkle: true,
+        phase: Math.random() * Math.PI * 2,
+        life: maxLife,
+        maxLife,
+        baseOpacity: 1.0
+      });
+    }
   }
 
   spawnBurst(pos, color = 0xffffff, count = 10, speed = 4.2) {
@@ -798,12 +1001,24 @@ export class EffectsManager {
         }
 
         const ratio = Math.max(0, pt.life / pt.maxLife);
-        pt.mesh.material.opacity = ratio * (pt.baseOpacity ?? 1.0);
-        const base = pt.baseScale || 0.12;
-        if (pt.growRate > 0) {
-          pt.mesh.scale.setScalar(base * (1 + (1 - ratio) * pt.growRate));
+        if (pt.drag) {
+          pt.vel.x *= pt.drag;
+          pt.vel.z *= pt.drag;
+        }
+        if (pt.twinkle) {
+          const shimmer = 0.45 + 0.55 * Math.abs(Math.sin(pt.life * 22 + (pt.phase || 0)));
+          pt.mesh.material.opacity = ratio * shimmer;
+          pt.mesh.rotation.x += 7.5 * dt;
+          pt.mesh.rotation.y += 9.5 * dt;
+          pt.mesh.scale.setScalar((pt.baseScale || 0.12) * (0.65 + 0.65 * shimmer) * Math.max(0.25, ratio));
         } else {
-          pt.mesh.scale.setScalar(base * Math.max(0.2, ratio));
+          pt.mesh.material.opacity = ratio * (pt.baseOpacity ?? 1.0);
+          const base = pt.baseScale || 0.12;
+          if (pt.growRate > 0) {
+            pt.mesh.scale.setScalar(base * (1 + (1 - ratio) * pt.growRate));
+          } else {
+            pt.mesh.scale.setScalar(base * Math.max(0.2, ratio));
+          }
         }
       }
     }
@@ -847,6 +1062,317 @@ export class EffectsManager {
         });
       }
     }
+
+    // Update 3D Santa's Sleigh flyovers
+    for (let i = this.sleighRuns.length - 1; i >= 0; i--) {
+      const run = this.sleighRuns[i];
+      run.t += dt / run.duration;
+      if (run.t >= 1) {
+        this.scene.remove(run.group);
+        this.sleighRuns.splice(i, 1);
+        continue;
+      }
+
+      const u = run.t;
+      const x = THREE.MathUtils.lerp(run.startPos.x, run.endPos.x, u);
+      const z = THREE.MathUtils.lerp(run.startPos.z, run.endPos.z, u);
+      // Graceful swoop dip over the target zone
+      const swoop = Math.sin(u * Math.PI);
+      const y = THREE.MathUtils.lerp(14.5, 6.8, swoop);
+      run.group.position.set(x, y, z);
+
+      // Pitch nose down on approach, level over target, climb out
+      const dy = Math.cos(u * Math.PI) * -0.26;
+      run.group.rotation.z = dy;
+
+      // Galloping bob on reindeer team
+      if (run.reindeer) {
+        run.reindeer.forEach((rd, idx) => {
+          rd.position.y = 0.2 + Math.sin(u * 38 + idx * 1.6) * 0.22;
+          rd.rotation.z = Math.cos(u * 38 + idx * 1.6) * 0.14;
+        });
+      }
+
+      // Shimmering holiday glitter ribbon behind sleigh (scales richer with sleigh level)
+      run.trailTimer -= dt;
+      if (run.trailTimer <= 0) {
+        run.trailTimer = 0.035;
+        const trailPos = new THREE.Vector3(
+          x - run.dir.x * 1.8,
+          y - 0.15,
+          z - run.dir.z * 1.8
+        );
+        this.spawnGlitterShower(trailPos, 2 + (run.level || 1), 1.4, 1.2);
+      }
+
+      // Drop 7 wrapped 3D presents in sequence along the bombing corridor
+      while (run.nextDropIdx < run.dropTimes.length && u >= run.dropTimes[run.nextDropIdx]) {
+        const dropIdx = run.nextDropIdx++;
+        const targetPos = run.dropTargets[dropIdx];
+        const startDrop = new THREE.Vector3(
+          x - run.dir.x * 0.5,
+          y - 0.45,
+          z - run.dir.z * 0.5
+        );
+        this.spawnFallingPresent(
+          startDrop,
+          targetPos,
+          dropIdx,
+          run.level || 1,
+          () => {
+            if (run.onPresentLand) run.onPresentLand(targetPos, dropIdx, run.dropTargets.length);
+          }
+        );
+      }
+    }
+
+    // Update falling 3D wrapped explosive presents
+    for (let i = this.fallingPresents.length - 1; i >= 0; i--) {
+      const pr = this.fallingPresents[i];
+      pr.t += dt / pr.duration;
+      if (pr.t >= 1) {
+        this.scene.remove(pr.group);
+        this.fallingPresents.splice(i, 1);
+
+        // Tier-scaled dramatic explosion on touchdown!
+        const lv = pr.level || 1;
+        const baseRad = [2.9, 3.7, 4.5, 5.6][Math.min(3, lv - 1)];
+        this.spawnShockwave(pr.targetPos, baseRad, pr.wrapColor);
+
+        if (lv >= 2) {
+          // Blinding core blast flash dome
+          this.spawnFlash(pr.targetPos.clone().add(new THREE.Vector3(0, 0.6, 0)), 0xfef08a, 0.9 + lv * 0.45, 0.24 + lv * 0.04);
+        }
+        if (lv >= 3) {
+          // Double concentric shockwave + detailed festive scorch & wrapping-scrap blast mark
+          this.spawnShockwave(pr.targetPos, baseRad * 0.62, 0xfbbf24);
+          if (pr.idx % 3 === 0) {
+            this.spawnGroundDecal(pr.targetPos, 'sleighBlast', 0.95 + Math.random() * 0.45, 9, pr.wrapColor);
+          }
+        }
+        if (lv >= 4) {
+          // Hyper-Sleigh: Triple shockwave + blinding white-gold flash + skyward firework pillar!
+          this.spawnShockwave(pr.targetPos, baseRad * 0.42, 0xffffff);
+          this.spawnBurst(pr.targetPos.clone().add(new THREE.Vector3(0, 2.2, 0)), 0xf43f5e, 16, 8.2);
+          this.spawnBurst(pr.targetPos.clone().add(new THREE.Vector3(0, 3.0, 0)), 0x38bdf8, 12, 7.4);
+        }
+
+        const pCount = 10 + lv * 3;
+        const pSpeed = 4.8 + lv * 1.1;
+        this.spawnBurst(pr.targetPos.clone().add(new THREE.Vector3(0, 0.75, 0)), pr.wrapColor, pCount, pSpeed);
+        // Sparkling diamond glitter shower lingering in the air!
+        this.spawnGlitterShower(
+          pr.targetPos.clone().add(new THREE.Vector3(0, 0.9, 0)),
+          12 + lv * 6,
+          2.6 + lv * 0.85,
+          4.0 + lv * 1.3
+        );
+        if (pr.onLand) pr.onLand();
+        continue;
+      }
+
+      const u = pr.t;
+      const x = THREE.MathUtils.lerp(pr.startPos.x, pr.targetPos.x, u);
+      const z = THREE.MathUtils.lerp(pr.startPos.z, pr.targetPos.z, u);
+      // Gravity-accelerated drop curve (u^2)
+      const y = THREE.MathUtils.lerp(pr.startPos.y, pr.targetPos.y, u * u);
+      pr.group.position.set(x, y, z);
+      pr.group.rotation.x += pr.spin.x * dt;
+      pr.group.rotation.y += pr.spin.y * dt;
+      pr.group.rotation.z += pr.spin.z * dt;
+    }
+  }
+
+  /* ============================================================
+     SANTA'S SLEIGH STRIKE — PATH-PARALLEL 3D BOMBING RUN
+     ============================================================ */
+  spawnSleighStrike({ impactPos, direction, runLength = 10.5, presentCount = 7, reindeerCount = 2, level = 1, onPresentLand }) {
+    const group = new THREE.Group();
+    const dir = new THREE.Vector3(direction?.x ?? 1, 0, direction?.z ?? 0);
+    if (dir.lengthSq() < 0.001) dir.set(1, 0, 0);
+    dir.normalize();
+    const perp = new THREE.Vector3(-dir.z, 0, dir.x);
+
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.25, roughness: 0.4 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.45, metalness: 0.65, roughness: 0.25 });
+    const brownMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 });
+    const deerMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.75 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+    const rudolphNoseMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xff1e1e, emissiveIntensity: 2.6 });
+
+    // Sleigh hull
+    const hull = new THREE.Mesh(this.geos.box, redMat);
+    hull.scale.set(2.4, 0.75, 1.25);
+    group.add(hull);
+
+    // Sleigh high backrest + gold trim
+    const back = new THREE.Mesh(this.geos.box, redMat);
+    back.scale.set(0.35, 0.9, 1.25);
+    back.position.set(-1.1, 0.55, 0);
+    group.add(back);
+
+    const trim = new THREE.Mesh(this.geos.box, goldMat);
+    trim.scale.set(2.5, 0.14, 1.32);
+    trim.position.set(0, 0.36, 0);
+    group.add(trim);
+
+    // Twin golden runners
+    [-0.58, 0.58].forEach((zOff) => {
+      const runner = new THREE.Mesh(this.geos.box, goldMat);
+      runner.scale.set(3.0, 0.12, 0.12);
+      runner.position.set(0.1, -0.58, zOff);
+      group.add(runner);
+    });
+
+    // Overflowing gift sack in back
+    const sack = new THREE.Mesh(this.geos.dodeca, brownMat);
+    sack.scale.set(0.75, 0.72, 0.68);
+    sack.position.set(-0.55, 0.65, 0);
+    group.add(sack);
+
+    // Santa sitting at the reins
+    const santaBody = new THREE.Mesh(this.geos.sphere, redMat);
+    santaBody.scale.set(0.42, 0.48, 0.42);
+    santaBody.position.set(0.35, 0.62, 0);
+    group.add(santaBody);
+    const santaHead = new THREE.Mesh(this.geos.sphere, whiteMat);
+    santaHead.scale.setScalar(0.24);
+    santaHead.position.set(0.38, 1.12, 0);
+    group.add(santaHead);
+    const santaHat = new THREE.Mesh(this.geos.cone, redMat);
+    santaHat.scale.set(2.2, 1.6, 2.2);
+    santaHat.position.set(0.32, 1.42, 0);
+    group.add(santaHat);
+
+    // Dynamic Reindeer Team (2, 4, or 6 reindeer — front lead is Rudolph with glowing red nose!)
+    const reindeer = [];
+    const pairs = Math.max(1, Math.round(reindeerCount / 2));
+    const deerOffsets = [];
+    for (let p = 0; p < pairs; p++) {
+      const rx = 2.7 + p * 1.65;
+      deerOffsets.push({ x: rx, z: -0.45, rudolph: false });
+      deerOffsets.push({ x: rx + 0.25, z: 0.45, rudolph: p === pairs - 1 });
+    }
+    deerOffsets.forEach((d) => {
+      const rd = new THREE.Group();
+      const body = new THREE.Mesh(this.geos.box, deerMat);
+      body.scale.set(0.95, 0.44, 0.38);
+      rd.add(body);
+      const head = new THREE.Mesh(this.geos.box, deerMat);
+      head.scale.set(0.38, 0.32, 0.28);
+      head.position.set(0.55, 0.34, 0);
+      rd.add(head);
+      if (d.rudolph) {
+        const nose = new THREE.Mesh(this.geos.sphereLow, rudolphNoseMat);
+        nose.scale.setScalar(0.11);
+        nose.position.set(0.78, 0.34, 0);
+        rd.add(nose);
+      }
+      // Golden rein line
+      const rein = new THREE.Mesh(this.geos.box, goldMat);
+      rein.scale.set(d.x - 1.0, 0.05, 0.05);
+      rein.position.set(-(d.x - 1.0) / 2, 0.05, 0);
+      rd.add(rein);
+
+      rd.position.set(d.x, 0.2, d.z);
+      group.add(rd);
+      reindeer.push(rd);
+    });
+
+    const startPos = new THREE.Vector3(
+      impactPos.x - dir.x * 24,
+      14.5,
+      impactPos.z - dir.z * 24
+    );
+    const endPos = new THREE.Vector3(
+      impactPos.x + dir.x * (runLength + 24),
+      14.5,
+      impactPos.z + dir.z * (runLength + 24)
+    );
+    group.position.copy(startPos);
+    // Align sleigh nose (+X in local space) directly along flight direction
+    group.rotation.y = Math.atan2(-dir.z, dir.x);
+    this.scene.add(group);
+
+    // Drop presents sequentially from impactPos -> impactPos + dir * runLength
+    const count = Math.max(4, presentCount);
+    const totalFlight = runLength + 48;
+    const dropTimes = [];
+    const dropTargets = [];
+    for (let i = 0; i < count; i++) {
+      const frac = i / (count - 1);
+      const along = frac * runLength;
+      const side = (i % 2 === 0 ? 1 : -1) * (i === 0 ? 0 : 0.42);
+      dropTargets.push(
+        new THREE.Vector3(
+          impactPos.x + dir.x * along + perp.x * side,
+          0.25,
+          impactPos.z + dir.z * along + perp.z * side
+        )
+      );
+      // Drop slightly ahead of ground target so present arcs cleanly onto target
+      dropTimes.push((22.5 + along) / totalFlight);
+    }
+
+    this.sleighRuns.push({
+      group,
+      reindeer,
+      dir,
+      startPos,
+      endPos,
+      impactPos: impactPos.clone(),
+      t: 0,
+      duration: 1.9,
+      trailTimer: 0,
+      dropTimes,
+      dropTargets,
+      nextDropIdx: 0,
+      level,
+      onPresentLand
+    });
+  }
+
+  spawnFallingPresent(startPos, targetPos, idx, level = 1, onLand) {
+    const palette = [0xef4444, 0x22c55e, 0x3b82f6, 0xf59e0b, 0xec4899, 0x10b981, 0xe11d48];
+    const wrapColor = palette[idx % palette.length];
+    const wrapMat = new THREE.MeshStandardMaterial({ color: wrapColor, roughness: 0.4, metalness: 0.1 });
+    const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfbbf24, emissiveIntensity: 0.5 });
+
+    const group = new THREE.Group();
+    const box = new THREE.Mesh(this.geos.box, wrapMat);
+    box.scale.setScalar(0.68);
+    group.add(box);
+
+    // Cross ribbons
+    const rib1 = new THREE.Mesh(this.geos.box, ribbonMat);
+    rib1.scale.set(0.72, 0.72, 0.16);
+    group.add(rib1);
+    const rib2 = new THREE.Mesh(this.geos.box, ribbonMat);
+    rib2.scale.set(0.16, 0.72, 0.72);
+    group.add(rib2);
+
+    // Top bow knot
+    const bow = new THREE.Mesh(this.geos.sphereLow, ribbonMat);
+    bow.scale.set(0.24, 0.14, 0.24);
+    bow.position.set(0, 0.4, 0);
+    group.add(bow);
+
+    group.position.copy(startPos);
+    this.scene.add(group);
+
+    this.fallingPresents.push({
+      group,
+      startPos: startPos.clone(),
+      targetPos: targetPos.clone(),
+      wrapColor,
+      idx,
+      level,
+      isMain: !!onLand,
+      onLand,
+      t: 0,
+      duration: 0.48 + (idx % 3) * 0.06,
+      spin: new THREE.Vector3(3.5 + Math.random() * 3, 4.0 + Math.random() * 3, 2.5 + Math.random() * 2)
+    });
   }
 
   clear() {
@@ -869,6 +1395,8 @@ export class EffectsManager {
       p.mesh.material.dispose();
     });
     this.groundDecals.forEach((d) => this.disposeDecal(d));
+    this.sleighRuns.forEach((s) => this.scene.remove(s.group));
+    this.fallingPresents.forEach((p) => this.scene.remove(p.group));
 
     this.projectiles = [];
     this.boltGroups = [];
@@ -876,5 +1404,7 @@ export class EffectsManager {
     this.rings = [];
     this.particles = [];
     this.groundDecals = [];
+    this.sleighRuns = [];
+    this.fallingPresents = [];
   }
 }

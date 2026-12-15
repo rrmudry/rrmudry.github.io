@@ -1,38 +1,313 @@
+export const PATCH_INFO = {
+  version: 'v1.1',
+  dateLabel: 'Midnight Drop #1',
+  title: 'Arcade Edition & Daily Maps',
+  highlights: [
+    '🏆 Global Top-10 Arcade Leaderboard (3-letter initials!)',
+    '🗺️ New Map Every Day — today: dynamic winter layout & lighting',
+    '⚡ Endless Overclock (+1 to +8) on maxed Tier-3 towers to break Wave 23!',
+    '⚖️ Rebalanced Tier 2/3 upgrade costs & Endless economy',
+    '🛷 New Active Ability: Santa\'s Sleigh Strike (Q) + 3× Speed'
+  ]
+};
+
 export const GAME_CONFIG = {
   startingGold: 260,
   startingHealth: 20,
   sellRefundRatio: 0.75,
   earlyWaveBonusPerSec: 2,
-  maxStandardWaves: 10
+  maxStandardWaves: 10,
+  overclock: {
+    baseCost: 900,
+    costMult: 1.75,
+    dmgBonusPerRank: 0.22,
+    rateBonusPerRank: 0.07,
+    maxRank: 8
+  },
+  sleighStrike: {
+    testNoCooldown: false,
+    cooldown: 45,
+    radius: 5.2,
+    baseDamage: 240,
+    stunDuration: 2.5,
+    tiers: [
+      {
+        level: 1,
+        name: "Santa's Sleigh",
+        cost: 0,
+        presents: 7,
+        runLength: 10.5,
+        blastRadius: 3.2,
+        baseDamage: 240,
+        stunDuration: 2.5,
+        cooldown: 45,
+        reindeer: 2
+      },
+      {
+        level: 2,
+        name: 'Turbo Reindeer',
+        cost: 350,
+        presents: 9,
+        runLength: 12.5,
+        blastRadius: 3.5,
+        baseDamage: 380,
+        stunDuration: 3.0,
+        cooldown: 38,
+        reindeer: 4
+      },
+      {
+        level: 3,
+        name: 'Heavy Present Barrage',
+        cost: 750,
+        presents: 12,
+        runLength: 15.0,
+        blastRadius: 3.9,
+        baseDamage: 580,
+        stunDuration: 3.6,
+        cooldown: 32,
+        reindeer: 4
+      },
+      {
+        level: 4,
+        name: 'Hyper-Sleigh',
+        cost: 1400,
+        presents: 16,
+        runLength: 18.0,
+        blastRadius: 4.4,
+        baseDamage: 900,
+        stunDuration: 4.2,
+        cooldown: 25,
+        reindeer: 6
+      }
+    ]
+  }
 };
 
-export const PATH_WAYPOINTS = [
-  { x: -20, z: -10 },
-  { x: -10, z: -10 },
-  { x: -10, z: 4 },
-  { x: -1, z: 4 },
-  { x: -1, z: -8 },
-  { x: 9, z: -8 },
-  { x: 9, z: 6 },
-  { x: 18.5, z: 6 }
-];
+export const DAILY_MAPS = {
+  mon: {
+    id: 'whispering-pines',
+    dayKey: 'mon',
+    dayLabel: 'Monday Classic',
+    name: 'Whispering Pines',
+    subtitle: 'Classic North Pole S-Bend Valley',
+    theme: {
+      skyColor: 0x0b162c,
+      fogColor: 0x0d1b36,
+      aurora1: 0x34d399,
+      aurora2: 0x38bdf8,
+      groundColor: 0xe8f3ff
+    },
+    waypoints: [
+      { x: -20, z: -10 },
+      { x: -10, z: -10 },
+      { x: -10, z: 4 },
+      { x: -1, z: 4 },
+      { x: -1, z: -8 },
+      { x: 9, z: -8 },
+      { x: 9, z: 6 },
+      { x: 18.5, z: 6 }
+    ],
+    pads: [
+      { id: 0, x: -14.5, z: -6.2 },
+      { id: 1, x: -14.0, z: 0.4 },
+      { id: 2, x: -13.2, z: 6.2 },
+      { id: 3, x: -5.5, z: -6.2 },
+      { id: 4, x: -5.5, z: -0.2 },
+      { id: 5, x: -5.5, z: 7.6 },
+      { id: 6, x: -5.2, z: -12.0 },
+      { id: 7, x: 4.0, z: -11.6 },
+      { id: 8, x: 4.0, z: -4.0 },
+      { id: 9, x: 4.0, z: 2.0 },
+      { id: 10, x: 4.2, z: 7.6 },
+      { id: 11, x: 13.0, z: -4.2 },
+      { id: 12, x: 13.0, z: 2.0 },
+      { id: 13, x: 13.5, z: 9.8 }
+    ]
+  },
+  tue: {
+    id: 'candy-cane-switchback',
+    dayKey: 'tue',
+    dayLabel: 'Tuesday Map',
+    name: 'Candy Cane Switchback',
+    subtitle: 'Peppermint Twilight Hairpin Pass',
+    theme: {
+      skyColor: 0x1a1030,
+      fogColor: 0x1e1338,
+      aurora1: 0xf472b6,
+      aurora2: 0x38bdf8,
+      groundColor: 0xf1effc
+    },
+    waypoints: [
+      { x: -20, z: -10 },
+      { x: 11, z: -10 },
+      { x: 11, z: -2 },
+      { x: -13, z: -2 },
+      { x: -13, z: 7 },
+      { x: 18.5, z: 7 }
+    ],
+    pads: [
+      { id: 0, x: -14.0, z: -6.0 },
+      { id: 1, x: -6.5, z: -6.0 },
+      { id: 2, x: 0.5, z: -6.0 },
+      { id: 3, x: 6.8, z: -6.0 },
+      { id: 4, x: 15.0, z: -6.0 },
+      { id: 5, x: -9.0, z: 2.5 },
+      { id: 6, x: -2.0, z: 2.5 },
+      { id: 7, x: 5.0, z: 2.5 },
+      { id: 8, x: 12.0, z: 2.5 },
+      { id: 9, x: -17.0, z: 2.5 },
+      { id: 10, x: -5.5, z: 10.8 },
+      { id: 11, x: 2.0, z: 10.8 },
+      { id: 12, x: 9.5, z: 10.8 },
+      { id: 13, x: 1.5, z: -13.6 }
+    ]
+  },
+  wed: {
+    id: 'frostbite-spiral',
+    dayKey: 'wed',
+    dayLabel: 'Wednesday Map',
+    name: 'Frostbite Spiral',
+    subtitle: 'Glacial Island Chokepoint',
+    theme: {
+      skyColor: 0x061b2e,
+      fogColor: 0x082238,
+      aurora1: 0x22d3ee,
+      aurora2: 0x818cf8,
+      groundColor: 0xe0f5ff
+    },
+    waypoints: [
+      { x: -20, z: 8 },
+      { x: -13, z: 8 },
+      { x: -13, z: -10 },
+      { x: 11, z: -10 },
+      { x: 11, z: 8 },
+      { x: -4, z: 8 },
+      { x: -4, z: -2 },
+      { x: 4, z: -2 },
+      { x: 4, z: 3.5 },
+      { x: 18.5, z: 3.5 }
+    ],
+    pads: [
+      { id: 0, x: -17.0, z: 3.0 },
+      { id: 1, x: -17.0, z: -4.0 },
+      { id: 2, x: -8.5, z: -5.5 },
+      { id: 3, x: -8.5, z: 2.5 },
+      { id: 4, x: -8.5, z: 11.5 },
+      { id: 5, x: 0.0, z: -6.0 },
+      { id: 6, x: 7.2, z: -6.0 },
+      { id: 7, x: 0.0, z: 2.2 },
+      { id: 8, x: 7.5, z: -0.2 },
+      { id: 9, x: 0.5, z: 11.5 },
+      { id: 10, x: 7.5, z: 11.5 },
+      { id: 11, x: 14.8, z: -4.5 },
+      { id: 12, x: 14.8, z: 8.0 },
+      { id: 13, x: -2.0, z: -13.5 }
+    ]
+  },
+  thu: {
+    id: 'twin-bridge-canyon',
+    dayKey: 'thu',
+    dayLabel: 'Thursday Map',
+    name: 'Twin-Bridge Canyon',
+    subtitle: 'Emerald Aurora Crossing',
+    theme: {
+      skyColor: 0x071e22,
+      fogColor: 0x09262b,
+      aurora1: 0x10b981,
+      aurora2: 0xfacc15,
+      groundColor: 0xe6f7f2
+    },
+    waypoints: [
+      { x: -20, z: 7 },
+      { x: -12, z: 7 },
+      { x: -12, z: -9 },
+      { x: -3, z: -9 },
+      { x: -3, z: 7 },
+      { x: 6, z: 7 },
+      { x: 6, z: -9 },
+      { x: 13, z: -9 },
+      { x: 13, z: 2 },
+      { x: 18.5, z: 2 }
+    ],
+    pads: [
+      { id: 0, x: -16.0, z: 2.0 },
+      { id: 1, x: -16.0, z: -4.5 },
+      { id: 2, x: -7.5, z: -4.5 },
+      { id: 3, x: -7.5, z: 1.5 },
+      { id: 4, x: -7.5, z: 7.5 },
+      { id: 5, x: 1.5, z: -4.5 },
+      { id: 6, x: 1.5, z: 1.5 },
+      { id: 7, x: 1.5, z: -12.5 },
+      { id: 8, x: 1.5, z: 10.8 },
+      { id: 9, x: 9.5, z: -4.5 },
+      { id: 10, x: 9.5, z: 1.8 },
+      { id: 11, x: 9.5, z: 7.8 },
+      { id: 12, x: 16.5, z: -4.2 },
+      { id: 13, x: -7.5, z: -12.8 }
+    ]
+  },
+  fri: {
+    id: 'krampus-gauntlet',
+    dayKey: 'fri',
+    dayLabel: 'Friday Finale',
+    name: 'Krampus Gauntlet',
+    subtitle: 'Crimson Eclipse Championship Siege',
+    theme: {
+      skyColor: 0x1d0b1a,
+      fogColor: 0x240e20,
+      aurora1: 0xf43f5e,
+      aurora2: 0xf59e0b,
+      groundColor: 0xf5eaf0
+    },
+    waypoints: [
+      { x: -20, z: 0 },
+      { x: -12, z: 0 },
+      { x: -12, z: -10 },
+      { x: 0, z: -10 },
+      { x: 0, z: 8 },
+      { x: 10, z: 8 },
+      { x: 10, z: -7 },
+      { x: 15, z: -7 },
+      { x: 15, z: 3 },
+      { x: 18.5, z: 3 }
+    ],
+    pads: [
+      { id: 0, x: -16.0, z: -5.0 },
+      { id: 1, x: -16.0, z: 4.5 },
+      { id: 2, x: -6.0, z: -5.5 },
+      { id: 3, x: -6.0, z: 0.5 },
+      { id: 4, x: -6.0, z: 6.5 },
+      { id: 5, x: -6.0, z: -13.5 },
+      { id: 6, x: 5.0, z: -6.0 },
+      { id: 7, x: 5.0, z: 0.0 },
+      { id: 8, x: 5.0, z: 4.5 },
+      { id: 9, x: 5.0, z: -11.5 },
+      { id: 10, x: 5.0, z: 11.5 },
+      { id: 11, x: 12.5, z: -2.0 },
+      { id: 12, x: 12.5, z: 7.5 },
+      { id: 13, x: 17.0, z: -2.5 }
+    ]
+  }
+};
 
-export const BUILD_PADS = [
-  { id: 0, x: -14.5, z: -6.2 },
-  { id: 1, x: -14.0, z: 0.4 },
-  { id: 2, x: -13.2, z: 6.2 },
-  { id: 3, x: -5.5, z: -6.2 },
-  { id: 4, x: -5.5, z: -0.2 },
-  { id: 5, x: -5.5, z: 7.6 },
-  { id: 6, x: -5.2, z: -12.0 },
-  { id: 7, x: 4.0, z: -11.6 },
-  { id: 8, x: 4.0, z: -4.0 },
-  { id: 9, x: 4.0, z: 2.0 },
-  { id: 10, x: 4.2, z: 7.6 },
-  { id: 11, x: 13.0, z: -4.2 },
-  { id: 12, x: 13.0, z: 2.0 },
-  { id: 13, x: 13.5, z: 9.8 }
-];
+export function getActiveMap() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const forced = params.get('map')?.toLowerCase();
+    if (forced && DAILY_MAPS[forced]) {
+      return DAILY_MAPS[forced];
+    }
+  } catch {
+    // non-browser context
+  }
+  const day = new Date().getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+  const dayToKey = ['fri', 'mon', 'tue', 'wed', 'thu', 'fri', 'tue'];
+  return DAILY_MAPS[dayToKey[day]] || DAILY_MAPS.mon;
+}
+
+export const ACTIVE_MAP = getActiveMap();
+export const PATH_WAYPOINTS = ACTIVE_MAP.waypoints;
+export const BUILD_PADS = ACTIVE_MAP.pads;
 
 export const TOWER_TYPES = {
   snowball: {
@@ -59,7 +334,7 @@ export const TOWER_TYPES = {
       {
         name: 'Snow General Cannon',
         desc: 'Brass ice-mortar with wider chilly blast',
-        upgradeCost: 95,
+        upgradeCost: 185,
         damage: 48,
         range: 8.6,
         fireRate: 0.92,
@@ -71,7 +346,7 @@ export const TOWER_TYPES = {
       {
         name: 'Yeti Blizzard Fortress',
         desc: 'Twin gilded crystal mortars with huge blizzard AoE',
-        upgradeCost: 165,
+        upgradeCost: 540,
         damage: 92,
         range: 9.8,
         fireRate: 1.1,
@@ -106,7 +381,7 @@ export const TOWER_TYPES = {
       {
         name: 'Peppermint Twin-Bow',
         desc: 'Dual gilded candy-cane crossbows with drum feed',
-        upgradeCost: 85,
+        upgradeCost: 170,
         damage: 28,
         range: 8.4,
         fireRate: 2.9,
@@ -117,7 +392,7 @@ export const TOWER_TYPES = {
       {
         name: 'Royal Candy Gatling',
         desc: 'Tri-barrel festive repeater shredding bosses & swarms',
-        upgradeCost: 150,
+        upgradeCost: 500,
         damage: 46,
         range: 9.6,
         fireRate: 4.1,
@@ -133,7 +408,7 @@ export const TOWER_TYPES = {
     icon: '🎄',
     color: '#fde047',
     role: 'Chain Lightning',
-    baseCost: 105,
+    baseCost: 110,
     tiers: [
       {
         name: 'Tinsel Tesla Tree',
@@ -149,7 +424,7 @@ export const TOWER_TYPES = {
       {
         name: 'Silver Garland Spire',
         desc: 'Twin holiday coils shocking 5 enemies at once',
-        upgradeCost: 125,
+        upgradeCost: 240,
         damage: 38,
         range: 7.8,
         fireRate: 1.35,
@@ -160,7 +435,7 @@ export const TOWER_TYPES = {
       {
         name: 'Starlight Obelisk',
         desc: 'Grand Bethlehem star arcs high-voltage light to 7 foes',
-        upgradeCost: 205,
+        upgradeCost: 680,
         damage: 68,
         range: 9.0,
         fireRate: 1.6,
@@ -176,7 +451,7 @@ export const TOWER_TYPES = {
     icon: '🔮',
     color: '#a5f3fc',
     role: 'Frost Slow Aura',
-    baseCost: 90,
+    baseCost: 95,
     tiers: [
       {
         name: 'Ornament Frost-Globe',
@@ -192,7 +467,7 @@ export const TOWER_TYPES = {
       {
         name: 'Victorian Ice-Globe',
         desc: 'Spinning icicle rings chill deeply with frostbite',
-        upgradeCost: 110,
+        upgradeCost: 210,
         damage: 22,
         range: 6.8,
         fireRate: 1.1,
@@ -203,7 +478,7 @@ export const TOWER_TYPES = {
       {
         name: 'Aurora Prism Sanctuary',
         desc: 'Levitating prism shatters chilled enemies for bonus dmg',
-        upgradeCost: 185,
+        upgradeCost: 600,
         damage: 42,
         range: 8.0,
         fireRate: 1.35,
@@ -220,7 +495,7 @@ export const TOWER_TYPES = {
     icon: '🪖',
     color: '#fb923c',
     role: 'Heavy Siege',
-    baseCost: 120,
+    baseCost: 125,
     tiers: [
       {
         name: 'Nutcracker Howitzer',
@@ -238,7 +513,7 @@ export const TOWER_TYPES = {
       {
         name: 'Nutcracker Captain',
         desc: 'Ember-loaded gilded cannon ignites targets over time',
-        upgradeCost: 140,
+        upgradeCost: 270,
         damage: 118,
         range: 11.0,
         fireRate: 0.68,
@@ -251,7 +526,7 @@ export const TOWER_TYPES = {
       {
         name: 'King Nutcracker Siege',
         desc: 'Royal furnace bombard launches explosive Yule-fire shells',
-        upgradeCost: 230,
+        upgradeCost: 780,
         damage: 215,
         range: 12.8,
         fireRate: 0.82,
