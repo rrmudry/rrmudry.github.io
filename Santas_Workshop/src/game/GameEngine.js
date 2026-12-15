@@ -478,7 +478,7 @@ export class GameEngine {
     // Spawn an initial marching squad so action is immediate on load
     const starters = ['imp', 'gingerbread', 'imp', 'wraith', 'gingerbread'];
     starters.forEach((type, idx) => {
-      const e = new Enemy(type, { hp: 1.4, speed: 1.0, gold: 0 }, this.scene);
+      const e = new Enemy(type, { hp: 1.4, speed: 1.0, reward: 0 }, this.scene);
       // Pre-advance along path so enemies are visibly fighting right away
       for (let s = 0; s < idx * 14; s++) {
         e.update(0.08, 0, this.camera, this.enemies);
@@ -520,7 +520,7 @@ export class GameEngine {
       this.attractSpawnTimer = 0.85;
       const pool = ['imp', 'imp', 'gingerbread', 'wraith', 'acolyte'];
       const pick = pool[Math.floor(Math.random() * pool.length)];
-      this.enemies.push(new Enemy(pick, { hp: 1.5, speed: 1.05, gold: 0 }, this.scene));
+      this.enemies.push(new Enemy(pick, { hp: 1.5, speed: 1.05, reward: 0 }, this.scene));
     }
 
     // Periodic dramatic Santa's Sleigh Strike flyover across the background battle!
@@ -575,6 +575,12 @@ export class GameEngine {
 
   startGame() {
     this.clearAttractMode();
+    this.health = GAME_CONFIG.startingHealth;
+    this.gold = GAME_CONFIG.startingGold;
+    this.score = 0;
+    this.sleighLevel = 0;
+    this.sleighCooldown = 0;
+    this.sleighTargeting = false;
     this.started = true;
     this.sound.init();
     this.sound.startAmbience();
@@ -964,7 +970,20 @@ export class GameEngine {
   }
 
   onEnemyKilled(enemy) {
-    this.gold += enemy.reward;
+    if (this.attractActive) {
+      this.effects.spawnBurst(
+        enemy.position.clone().add(new THREE.Vector3(0, 0.8, 0)),
+        enemy.isBoss ? 0xfbbf24 : 0xef4444,
+        10,
+        3.8
+      );
+      enemy.destroy();
+      return;
+    }
+
+    if (Number.isFinite(enemy.reward)) {
+      this.gold += enemy.reward;
+    }
     this.score += enemy.scoreValue;
     this.sound.playKill();
 

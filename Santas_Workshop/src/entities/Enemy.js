@@ -19,7 +19,8 @@ export class Enemy {
     this.hp = this.maxHp;
     this.baseSpeed = this.config.speed * waveMultiplier.speed * speedJitter;
     this.armor = this.config.armor;
-    this.reward = Math.round(this.config.reward * waveMultiplier.reward);
+    const rewardMult = Number.isFinite(waveMultiplier?.reward) ? waveMultiplier.reward : 1;
+    this.reward = Math.round(this.config.reward * rewardMult);
     this.scoreValue = this.config.score;
     this.workshopDamage = this.config.damage;
     this.isBoss = !!this.config.isBoss;
