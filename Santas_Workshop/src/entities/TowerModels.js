@@ -1,86 +1,64 @@
 import * as THREE from 'three';
 
+function sharedLambert(opts) {
+  const m = new THREE.MeshLambertMaterial(opts);
+  m.userData.shared = true;
+  return m;
+}
+
+const SHARED_MATS = {
+  snow: sharedLambert({ color: 0xf8fafc }),
+  ice: sharedLambert({ color: 0x7dd3fc, emissive: 0x0284c7, emissiveIntensity: 0.35 }),
+  crystal: sharedLambert({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 0.8 }),
+  wood: sharedLambert({ color: 0x854d27 }),
+  darkWood: sharedLambert({ color: 0x5c3419 }),
+  gunmetal: sharedLambert({ color: 0x475569 }),
+  darkIron: sharedLambert({ color: 0x263244 }),
+  steel: sharedLambert({ color: 0x94a3b8 }),
+  brass: sharedLambert({ color: 0xd97706 }),
+  gold: sharedLambert({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.35 }),
+  red: sharedLambert({ color: 0xdc2626 }),
+  crimson: sharedLambert({ color: 0x991b1b }),
+  green: sharedLambert({ color: 0x15803d }),
+  silver: sharedLambert({ color: 0xe2e8f0 }),
+  carrot: sharedLambert({ color: 0xf97316 }),
+  coal: sharedLambert({ color: 0x1e293b }),
+  ember: sharedLambert({ color: 0xff7b00, emissive: 0xf97316, emissiveIntensity: 2.1 }),
+  starGold: sharedLambert({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 2.0 }),
+  starCyan: sharedLambert({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 2.4 }),
+  starPlasma: sharedLambert({ color: 0xfaf5ff, emissive: 0xc084fc, emissiveIntensity: 2.8 }),
+  glass: sharedLambert({ color: 0xe0f2fe, transparent: true, opacity: 0.42 })
+};
+
 const MATS = {
-  snow: () => new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.72 }),
-  ice: () =>
-    new THREE.MeshStandardMaterial({
-      color: 0x7dd3fc,
-      emissive: 0x0284c7,
-      emissiveIntensity: 0.35,
-      roughness: 0.18,
-      metalness: 0.25
-    }),
-  crystal: () =>
-    new THREE.MeshStandardMaterial({
-      color: 0xbae6fd,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.8,
-      roughness: 0.1,
-      metalness: 0.45
-    }),
-  wood: () => new THREE.MeshStandardMaterial({ color: 0x854d27, roughness: 0.8 }),
-  darkWood: () => new THREE.MeshStandardMaterial({ color: 0x5c3419, roughness: 0.85 }),
-  gunmetal: () => new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38, metalness: 0.82 }),
-  darkIron: () => new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.85 }),
-  steel: () => new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.28, metalness: 0.85 }),
-  brass: () => new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.82 }),
-  gold: () =>
-    new THREE.MeshStandardMaterial({
-      color: 0xfbbf24,
-      emissive: 0xb45309,
-      emissiveIntensity: 0.3,
-      roughness: 0.22,
-      metalness: 0.9
-    }),
-  red: () => new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.42 }),
-  crimson: () => new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.42 }),
-  green: () => new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 }),
-  silver: () => new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.88 }),
-  carrot: () => new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.6 }),
-  coal: () => new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 }),
-  ember: () =>
-    new THREE.MeshStandardMaterial({
-      color: 0xff7b00,
-      emissive: 0xf97316,
-      emissiveIntensity: 2.1,
-      roughness: 0.25
-    }),
-  starGold: () =>
-    new THREE.MeshStandardMaterial({
-      color: 0xfef08a,
-      emissive: 0xfacc15,
-      emissiveIntensity: 2.0,
-      roughness: 0.2
-    }),
-  starCyan: () =>
-    new THREE.MeshStandardMaterial({
-      color: 0xe0f2fe,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 2.4,
-      roughness: 0.15
-    }),
-  starPlasma: () =>
-    new THREE.MeshStandardMaterial({
-      color: 0xfaf5ff,
-      emissive: 0xc084fc,
-      emissiveIntensity: 2.8,
-      roughness: 0.1
-    }),
-  glass: () =>
-    new THREE.MeshStandardMaterial({
-      color: 0xe0f2fe,
-      transparent: true,
-      opacity: 0.42,
-      roughness: 0.08,
-      metalness: 0.15
-    })
+  snow: () => SHARED_MATS.snow,
+  ice: () => SHARED_MATS.ice,
+  crystal: () => SHARED_MATS.crystal,
+  wood: () => SHARED_MATS.wood,
+  darkWood: () => SHARED_MATS.darkWood,
+  gunmetal: () => SHARED_MATS.gunmetal,
+  darkIron: () => SHARED_MATS.darkIron,
+  steel: () => SHARED_MATS.steel,
+  brass: () => SHARED_MATS.brass,
+  gold: () => SHARED_MATS.gold,
+  red: () => SHARED_MATS.red,
+  crimson: () => SHARED_MATS.crimson,
+  green: () => SHARED_MATS.green,
+  silver: () => SHARED_MATS.silver,
+  carrot: () => SHARED_MATS.carrot,
+  coal: () => SHARED_MATS.coal,
+  ember: () => SHARED_MATS.ember,
+  starGold: () => SHARED_MATS.starGold,
+  starCyan: () => SHARED_MATS.starCyan,
+  starPlasma: () => SHARED_MATS.starPlasma,
+  glass: () => SHARED_MATS.glass
 };
 
 function addShadow(group) {
   group.traverse((obj) => {
     if (obj.isMesh) {
       obj.castShadow = true;
-      obj.receiveShadow = true;
+      obj.receiveShadow = false;
     }
   });
 }

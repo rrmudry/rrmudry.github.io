@@ -1,12 +1,147 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const ENEMY_PROTOTYPE_CACHE = new Map();
 
 function addShadows(group) {
   group.traverse((obj) => {
     if (obj.isMesh) {
       obj.castShadow = true;
-      obj.receiveShadow = true;
+      obj.receiveShadow = false;
     }
   });
+}
+
+function toFastMaterial(mat) {
+  if (!mat || !mat.isMeshStandardMaterial) return mat;
+  return new THREE.MeshLambertMaterial({
+    color: mat.color.clone(),
+    emissive: mat.emissive ? mat.emissive.clone() : new THREE.Color(0x000000),
+    emissiveIntensity: mat.emissiveIntensity ?? 1,
+    transparent: mat.transparent,
+    opacity: mat.opacity,
+    side: mat.side,
+    flatShading: mat.flatShading,
+    depthWrite: mat.depthWrite,
+    blending: mat.blending
+  });
+}
+
+function materialKey(mat) {
+  const c = mat.color ? mat.color.getHexString() : 'ffffff';
+  const e = mat.emissive ? mat.emissive.getHexString() : '000000';
+  const ei = (mat.emissiveIntensity ?? 1).toFixed(2);
+  return `${mat.type}|${c}|${e}|${ei}|${mat.transparent ? 1 : 0}|${(mat.opacity ?? 1).toFixed(2)}|${mat.side}|${mat.flatShading ? 1 : 0}|${mat.depthWrite ? 1 : 0}|${mat.blending}`;
+}
+
+function normalizeGeoForMerge(geo, matrix) {
+  const g = geo.index ? geo.toNonIndexed() : geo.clone();
+  g.applyMatrix4(matrix);
+  // Keep only position and normal so all primitives merge cleanly
+  for (const attr of Object.keys(g.attributes)) {
+    if (attr !== 'position' && attr !== 'normal') {
+      g.deleteAttribute(attr);
+    }
+  }
+  if (!g.attributes.normal) g.computeVertexNormals();
+  return g;
+}
+
+function isDescendantOf(obj, ancestor) {
+  if (!ancestor) return false;
+  let cur = obj;
+  while (cur) {
+    if (cur === ancestor) return true;
+    cur = cur.parent;
+  }
+  return false;
+}
+
+function mergeGroupMeshes(rootGroup, excludeSubtrees = []) {
+  rootGroup.updateMatrixWorld(true);
+  const invRoot = new THREE.Matrix4().copy(rootGroup.matrixWorld).invert();
+  const buckets = new Map();
+  const toDispose = [];
+
+  rootGroup.traverse((obj) => {
+    if (!obj.isMesh || !obj.geometry || !obj.material) return;
+    if (excludeSubtrees.some((sub) => isDescendantOf(obj, sub))) return;
+
+    const fastMat = toFastMaterial(obj.material);
+    const key = materialKey(fastMat);
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = { mat: fastMat, geos: [], castShadow: false };
+      buckets.set(key, bucket);
+    }
+    const relMatrix = new THREE.Matrix4().multiplyMatrices(invRoot, obj.matrixWorld);
+    bucket.geos.push(normalizeGeoForMerge(obj.geometry, relMatrix));
+    if (obj.castShadow) bucket.castShadow = true;
+    toDispose.push(obj);
+  });
+
+  const mergedGroup = new THREE.Group();
+  for (const bucket of buckets.values()) {
+    const mergedGeo = mergeGeometries(bucket.geos, false);
+    bucket.geos.forEach((g) => g.dispose());
+    if (!mergedGeo) continue;
+    const mesh = new THREE.Mesh(mergedGeo, bucket.mat);
+    mesh.castShadow = bucket.castShadow;
+    mesh.receiveShadow = false;
+    mesh.userData.sharedAsset = true;
+    mergedGroup.add(mesh);
+  }
+
+  // Dispose original unmerged geometries/materials from the temporary build
+  const seenG = new Set();
+  const seenM = new Set();
+  for (const obj of toDispose) {
+    if (obj.geometry && !seenG.has(obj.geometry)) {
+      obj.geometry.dispose();
+      seenG.add(obj.geometry);
+    }
+    if (obj.material && !seenM.has(obj.material)) {
+      obj.material.dispose();
+      seenM.add(obj.material);
+    }
+  }
+  return mergedGroup;
+}
+
+function optimizeEnemyPrototype(built) {
+  const wingExcludes = [];
+  if (built.wingLeft) wingExcludes.push(built.wingLeft);
+  if (built.wingRight) wingExcludes.push(built.wingRight);
+
+  const optimizedRoot = mergeGroupMeshes(built.root, wingExcludes);
+
+  let hasWings = false;
+  if (built.wingLeft) {
+    hasWings = true;
+    const mergedLeft = mergeGroupMeshes(built.wingLeft);
+    mergedLeft.position.copy(built.wingLeft.position);
+    mergedLeft.rotation.copy(built.wingLeft.rotation);
+    mergedLeft.scale.copy(built.wingLeft.scale);
+    mergedLeft.name = '__wingLeft';
+    optimizedRoot.add(mergedLeft);
+  }
+  if (built.wingRight) {
+    hasWings = true;
+    const mergedRight = mergeGroupMeshes(built.wingRight);
+    mergedRight.position.copy(built.wingRight.position);
+    mergedRight.rotation.copy(built.wingRight.rotation);
+    mergedRight.scale.copy(built.wingRight.scale);
+    mergedRight.name = '__wingRight';
+    optimizedRoot.add(mergedRight);
+  }
+
+  return {
+    root: optimizedRoot,
+    height: built.height,
+    isFloating: !!built.isFloating,
+    flapSpeed: built.flapSpeed || 10,
+    hasWings
+  };
 }
 
 /**
@@ -71,7 +206,7 @@ function createCurvedPointedHorn({
   return hornGroup;
 }
 
-export function buildEnemyModel(typeId) {
+function buildRawEnemyModel(typeId) {
   switch (typeId) {
     case 'imp':
       return buildImp();
@@ -96,6 +231,23 @@ export function buildEnemyModel(typeId) {
     default:
       return buildImp();
   }
+}
+
+export function buildEnemyModel(typeId) {
+  let proto = ENEMY_PROTOTYPE_CACHE.get(typeId);
+  if (!proto) {
+    proto = optimizeEnemyPrototype(buildRawEnemyModel(typeId));
+    ENEMY_PROTOTYPE_CACHE.set(typeId, proto);
+  }
+  const root = proto.root.clone(true);
+  return {
+    root,
+    height: proto.height,
+    isFloating: proto.isFloating,
+    flapSpeed: proto.flapSpeed,
+    wingLeft: proto.hasWings ? root.getObjectByName('__wingLeft') : null,
+    wingRight: proto.hasWings ? root.getObjectByName('__wingRight') : null
+  };
 }
 
 /* ============================================================

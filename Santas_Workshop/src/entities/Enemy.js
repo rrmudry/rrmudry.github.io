@@ -2,6 +2,21 @@ import * as THREE from 'three';
 import { ENEMY_TYPES, PATH_WAYPOINTS } from '../game/Config.js';
 import { buildEnemyModel } from './EnemyModels.js';
 
+// Shared geometries & materials across all Enemy instances (zero per-spawn buffer allocation)
+const SHARED_FLYING_SHADOW_GEO = new THREE.RingGeometry(0.32, 0.56, 12);
+const SHARED_FLYING_SHADOW_MAT = new THREE.MeshBasicMaterial({
+  color: 0x0f172a,
+  transparent: true,
+  opacity: 0.45,
+  side: THREE.DoubleSide,
+  depthWrite: false
+});
+const SHARED_HP_BG_MAT = new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide });
+const SHARED_HP_BG_GEO_NORM = new THREE.PlaneGeometry(1.18, 0.20);
+const SHARED_HP_FILL_GEO_NORM = new THREE.PlaneGeometry(1.1, 0.14);
+const SHARED_HP_BG_GEO_BOSS = new THREE.PlaneGeometry(2.48, 0.28);
+const SHARED_HP_FILL_GEO_BOSS = new THREE.PlaneGeometry(2.4, 0.22);
+
 export class Enemy {
   constructor(typeId, waveMultiplier, scene) {
     this.typeId = typeId;
@@ -67,16 +82,8 @@ export class Enemy {
     // Subtle ground shadow ring beneath flying enemies so their track position is always readable
     this.groundShadow = null;
     if (this.isFlying) {
-      this.groundShadow = new THREE.Mesh(
-        new THREE.RingGeometry(0.32, 0.56, 16),
-        new THREE.MeshBasicMaterial({
-          color: 0x0f172a,
-          transparent: true,
-          opacity: 0.45,
-          side: THREE.DoubleSide,
-          depthWrite: false
-        })
-      );
+      this.groundShadow = new THREE.Mesh(SHARED_FLYING_SHADOW_GEO, SHARED_FLYING_SHADOW_MAT);
+      this.groundShadow.userData.sharedAsset = true;
       this.groundShadow.rotation.x = -Math.PI / 2;
       this.groundShadow.position.set(start.x, 0.14, start.z);
       this.scene.add(this.groundShadow);
@@ -99,23 +106,27 @@ export class Enemy {
 
   buildHealthBar() {
     const width = this.isBoss ? 2.4 : 1.1;
-    const height = this.isBoss ? 0.22 : 0.14;
     this.hpBarWidth = width;
 
     this.hpBarGroup = new THREE.Group();
     this.hpBarGroup.position.y = this.hpBarHeight;
 
     const bg = new THREE.Mesh(
-      new THREE.PlaneGeometry(width + 0.08, height + 0.06),
-      new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })
+      this.isBoss ? SHARED_HP_BG_GEO_BOSS : SHARED_HP_BG_GEO_NORM,
+      SHARED_HP_BG_MAT
     );
+    bg.userData.sharedAsset = true;
     this.hpBarGroup.add(bg);
 
     this.hpFillMat = new THREE.MeshBasicMaterial({
       color: this.isBoss ? 0xef4444 : 0x4ade80,
       side: THREE.DoubleSide
     });
-    this.hpFill = new THREE.Mesh(new THREE.PlaneGeometry(width, height), this.hpFillMat);
+    this.hpFill = new THREE.Mesh(
+      this.isBoss ? SHARED_HP_FILL_GEO_BOSS : SHARED_HP_FILL_GEO_NORM,
+      this.hpFillMat
+    );
+    this.hpFill.userData.sharedGeoOnly = true;
     this.hpFill.position.z = 0.01;
     this.hpBarGroup.add(this.hpFill);
 
@@ -322,29 +333,13 @@ export class Enemy {
 
   destroy() {
     this.scene.remove(this.group);
-    const disposedGeos = new Set();
-    const disposedMats = new Set();
-    this.group.traverse((obj) => {
-      if (obj.isMesh) {
-        if (obj.geometry && !disposedGeos.has(obj.geometry)) {
-          obj.geometry.dispose();
-          disposedGeos.add(obj.geometry);
-        }
-        if (obj.material) {
-          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          mats.forEach((m) => {
-            if (!disposedMats.has(m)) {
-              m.dispose();
-              disposedMats.add(m);
-            }
-          });
-        }
-      }
-    });
+    if (this.hpFillMat) {
+      this.hpFillMat.dispose();
+      this.hpFillMat = null;
+    }
     if (this.groundShadow) {
       this.scene.remove(this.groundShadow);
-      this.groundShadow.geometry.dispose();
-      this.groundShadow.material.dispose();
+      this.groundShadow = null;
     }
   }
 }
