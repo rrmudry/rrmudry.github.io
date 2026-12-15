@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en" class="theme-light font-normal">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Melrose Live Raffle Ticket Counter • Classroomscreen Widget</title>
+  <link rel="icon" type="image/png" href="../head.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-soft: #e0f2fe;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --red: #dc2626;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    html.theme-dark {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-soft: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.16);
+      --red: #f87171;
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    html.font-normal { font-size: 16px; }
+    html.font-large { font-size: 20px; }
+    html.font-projector { font-size: 25px; }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    }
+
+    .widget-shell {
+      height: 100vh;
+      width: 100vw;
+      padding: clamp(0.45rem, 1.5vmin, 1rem);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: clamp(0.45rem, 1.2vmin, 0.85rem);
+      position: relative;
+    }
+
+    html.compact-mode .widget-shell {
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    html.compact-mode .top-bar {
+      display: none;
+    }
+
+    /* Compact floating corner button */
+    .compact-gear {
+      display: none;
+      position: fixed;
+      top: 0.65rem;
+      right: 0.65rem;
+      z-index: 40;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      opacity: 0.85;
+    }
+    .compact-gear:hover { opacity: 1; }
+    html.compact-mode .compact-gear { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+    /* Top Control Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.45rem 0.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    .live-pill.offline {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .live-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 0.5rem;
+      padding: 0.28rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .ctrl-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+    }
+    .ctrl-btn.primary:hover { filter: brightness(1.06); }
+
+    /* Hero Billboard Card */
+    .hero-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 1.25rem;
+      box-shadow: var(--shadow);
+      padding: clamp(0.75rem, 2.5vmin, 1.75rem);
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+      align-items: center;
+      gap: clamp(0.85rem, 3vw, 2.25rem);
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Decorative subtle cassowary accent bar */
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #0284c7 0%, #eab308 55%, #dc2626 100%);
+    }
+
+    /* Left Portrait Column */
+    .portrait-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .photo-frame {
+      position: relative;
+      width: clamp(105px, 28vmin, 250px);
+      height: clamp(105px, 28vmin, 250px);
+      border-radius: 1.5rem;
+      padding: 5px;
+      background: linear-gradient(135deg, #0284c7, #eab308, #dc2626);
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.25);
+      flex-shrink: 0;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 1.22rem;
+      display: block;
+      background: var(--surface-soft);
+    }
+
+    .stuffy-num-badge {
+      position: absolute;
+      top: -0.45rem;
+      left: -0.45rem;
+      background: #0f172a;
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .stuffy-name {
+      margin: 0;
+      text-align: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.05rem, 2.7vmin, 1.85rem);
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .stuffy-sub {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(0.72rem, 1.4vmin, 0.92rem);
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Right Counter Column */
+    .counter-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      min-width: 0;
+    }
+
+    .counter-kicker {
+      font-size: clamp(0.78rem, 1.8vmin, 1.1rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .ticket-number-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .ticket-count {
+      font-family: 'Fredoka', 'Outfit', sans-serif;
+      font-size: clamp(3.6rem, 15vmin, 8.8rem);
+      font-weight: 700;
+      line-height: 0.95;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      letter-spacing: -0.03em;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ticket-count.bump {
+      transform: scale(1.14);
+      color: var(--accent);
+    }
+
+    .ticket-unit {
+      font-size: clamp(0.95rem, 2.4vmin, 1.5rem);
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .delta-float {
+      position: absolute;
+      top: -0.4rem;
+      right: -2.2rem;
+      background: var(--emerald);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.8);
+      pointer-events: none;
+    }
+
+    .delta-float.show {
+      animation: floatUp 1.5s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+      18% { opacity: 1; transform: translateY(-6px) scale(1.08); }
+      75% { opacity: 1; transform: translateY(-20px) scale(1); }
+      100% { opacity: 0; transform: translateY(-32px) scale(0.95); }
+    }
+
+    /* Auth Prompt inside Counter Col when not signed in */
+    .auth-box {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 0.85rem;
+      padding: 0.65rem 1rem;
+      max-width: 24rem;
+    }
+    .auth-box.hidden { display: none; }
+    .auth-box p {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Bottom Stats Footer */
+    .stats-footer {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(0.4rem, 1.2vmin, 0.75rem);
+    }
+
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: clamp(0.45rem, 1.2vmin, 0.75rem) 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .stat-value {
+      font-family: 'Fredoka', 'Outfit', sans-serif;
+      font-size: clamp(1.05rem, 2.8vmin, 1.65rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .stat-label {
+      font-size: clamp(0.68rem, 1.25vmin, 0.8rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 0.9rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Narrow / Tall Classroomscreen Tiles */
+    @media (max-width: 560px) {
+      .hero-card {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        gap: 0.65rem;
+        padding: 0.85rem;
+      }
+      .photo-frame {
+        width: clamp(86px, 24vmin, 145px);
+        height: clamp(86px, 24vmin, 145px);
+      }
+      .stuffy-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <button id="btn-compact-toggle" class="compact-gear" type="button" title="Show controls">⚙️ Controls</button>
+
+  <div class="widget-shell">
+    <!-- Top Controls Bar -->
+    <header class="top-bar">
+      <div class="brand-left">
+        <span id="live-pill" class="live-pill offline">
+          <span class="live-dot"></span>
+          <span id="live-pill-text">Connecting...</span>
+        </span>
+      </div>
+
+      <div class="controls-right">
+        <button id="btn-sound" class="ctrl-btn" type="button" title="Toggle new-ticket chime">🔇 Sound</button>
+        <button class="ctrl-btn font-btn active" data-font="font-normal" type="button" title="Normal text">A</button>
+        <button class="ctrl-btn font-btn" data-font="font-large" type="button" title="Large text">A+</button>
+        <button class="ctrl-btn font-btn" data-font="font-projector" type="button" title="Projector mode">🖥️</button>
+        <button id="btn-theme-toggle" class="ctrl-btn" type="button" title="Switch Light / Dark mode">🌙 Dark</button>
+        <button id="btn-copy-embed" class="ctrl-btn" type="button" title="Copy Classroomscreen Embed URL">📋 Embed</button>
+        <button id="btn-hide-bar" class="ctrl-btn" type="button" title="Hide toolbar for clean projection">✕ Hide</button>
+      </div>
+    </header>
+
+    <!-- Main Billboard -->
+    <main class="hero-card">
+      <section class="portrait-col">
+        <div class="photo-frame">
+          <span id="stuffy-num" class="stuffy-num-badge">#18</span>
+          <img id="stuffy-img" src="images/Stuffies/18-melrose-cassowary-squishmallow.jpg" alt="Melrose the Cassowary Squishmallow" />
+        </div>
+        <h1 id="stuffy-name" class="stuffy-name">Melrose the Cassowary</h1>
+        <p id="stuffy-sub" class="stuffy-sub">Stuffy Adoption Raffle • Live Count</p>
+      </section>
+
+      <section class="counter-col" aria-live="polite">
+        <div class="counter-kicker">🎟️ Live Raffle Tickets</div>
+        <div class="ticket-number-wrap">
+          <div id="ticket-count" class="ticket-count">—</div>
+          <span id="delta-float" class="delta-float">+1 🎟️</span>
+        </div>
+        <div id="ticket-unit" class="ticket-unit">tickets entered for Melrose</div>
+
+        <div id="auth-box" class="auth-box hidden">
+          <p id="auth-msg">Sign in with your school Google account to stream live tickets.</p>
+          <button id="btn-signin" class="ctrl-btn primary" type="button">🔐 Sign In to Go Live</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Positive Summary Strip -->
+    <footer class="stats-footer">
+      <div class="stat-tile">
+        <div id="stat-students" class="stat-value">—</div>
+        <div class="stat-label">Students Entered</div>
+      </div>
+      <div class="stat-tile">
+        <div id="stat-rank" class="stat-value">—</div>
+        <div class="stat-label">Popularity Rank</div>
+      </div>
+      <div class="stat-tile">
+        <div id="stat-share" class="stat-value">—</div>
+        <div class="stat-label">Of All Tickets</div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Firebase Compat SDKs (gstatic.com only) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="stuffies.js?v=2.0"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const firebaseConfig = {
+        projectId: 'site-6e500',
+        appId: '1:591530758858:web:1996cdca7316ffc3781a33',
+        storageBucket: 'site-6e500.firebasestorage.app',
+        apiKey: 'AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4',
+        authDomain: 'site-6e500.firebaseapp.com',
+        messagingSenderId: '591530758858'
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const db = firebase.firestore();
+      const auth = firebase.auth();
+
+      const ADMIN_EMAILS = new Set([
+        'rmudry@orangeusd.org',
+        'ryan.mudry@gmail.com',
+        'ryanmudry@gmail.com'
+      ]);
+
+      const params = new URLSearchParams(window.location.search);
+      const TARGET_STUFFY_ID = params.get('stuffy') || 'stuffy-18';
+      const IS_COMPACT_PARAM = params.get('compact') === '1';
+      const AUTO_AUTH_PARAM = params.get('auth') === '1';
+
+      const $ = (id) => document.getElementById(id);
+
+      let maxTickets = 5;
+      let lastTickets = null;
+      let soundOn = false;
+      let unsubTallies = null;
+      let unsubSettings = null;
+      let audioCtx = null;
+
+      // Resolve target stuffy metadata from stuffies.js
+      function initStuffyMeta() {
+        const catalog = Array.isArray(window.STUFFY_CATALOG) ? window.STUFFY_CATALOG : [];
+        const match = catalog.find((s) => s.id === TARGET_STUFFY_ID) || {
+          id: 'stuffy-18',
+          number: 18,
+          name: 'Melrose the Cassowary Squishmallow',
+          image: 'images/Stuffies/18-melrose-cassowary-squishmallow.jpg'
+        };
+        const shortName = match.name.replace(/\s+Squishmallow$/i, '');
+        $('stuffy-num').textContent = `#${match.number}`;
+        $('stuffy-name').textContent = shortName;
+        $('stuffy-img').src = match.image || 'images/Stuffies/18-melrose-cassowary-squishmallow.jpg';
+        $('stuffy-img').alt = match.name;
+        $('ticket-unit').textContent = `tickets entered for ${shortName.split(' ')[0]}`;
+        document.title = `${shortName} Live Raffle Counter`;
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+
+      // Subtle Web Audio chime on new ticket
+      function playChime() {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = audioCtx.currentTime;
+          [587.33, 880].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.28);
+          });
+        } catch (_) {}
+      }
+
+      // Status pill
+      function setStatus(live, text) {
+        const pill = $('live-pill');
+        pill.classList.toggle('offline', !live);
+        $('live-pill-text').textContent = text;
+      }
+
+      // Update display from tallies snapshot
+      function renderTallies(snap) {
+        const byStuffy = {};
+        let grandTotalTickets = 0;
+
+        snap.forEach((doc) => {
+          const d = doc.data() || {};
+          const slots = Array.isArray(d.slots) ? d.slots.slice(0, maxTickets) : [];
+          const seen = new Set();
+          slots.forEach((sid) => {
+            if (typeof sid !== 'string' || !sid) return;
+            grandTotalTickets += 1;
+            if (!byStuffy[sid]) byStuffy[sid] = { tickets: 0, students: 0 };
+            byStuffy[sid].tickets += 1;
+            if (!seen.has(sid)) {
+              seen.add(sid);
+              byStuffy[sid].students += 1;
+            }
+          });
+        });
+
+        const me = byStuffy[TARGET_STUFFY_ID] || { tickets: 0, students: 0 };
+        const countEl = $('ticket-count');
+        countEl.textContent = String(me.tickets);
+
+        // Animate delta if tickets increased
+        if (lastTickets !== null && me.tickets > lastTickets) {
+          const diff = me.tickets - lastTickets;
+          const deltaEl = $('delta-float');
+          deltaEl.textContent = `+${diff} 🎟️`;
+          deltaEl.classList.remove('show');
+          void deltaEl.offsetWidth;
+          deltaEl.classList.add('show');
+
+          countEl.classList.add('bump');
+          setTimeout(() => countEl.classList.remove('bump'), 350);
+          playChime();
+        }
+        lastTickets = me.tickets;
+
+        // Students entered
+        $('stat-students').textContent = `${me.students}`;
+
+        // Rank among all stuffies with tickets
+        const counts = Object.entries(byStuffy).map(([id, v]) => ({ id, tickets: v.tickets }));
+        counts.sort((a, b) => b.tickets - a.tickets);
+        if (me.tickets === 0) {
+          $('stat-rank').textContent = '—';
+        } else {
+          // Competition rank (ties share rank)
+          let rank = 1;
+          for (const item of counts) {
+            if (item.tickets > me.tickets) rank += 1;
+          }
+          $('stat-rank').textContent = `#${rank}`;
+        }
+
+        // Share of all raffle tickets
+        if (grandTotalTickets > 0) {
+          const pct = Math.round((me.tickets / grandTotalTickets) * 100);
+          $('stat-share').textContent = `${pct}% (${grandTotalTickets})`;
+        } else {
+          $('stat-share').textContent = '0%';
+        }
+
+        const shortName = $('stuffy-name').textContent.split(' ')[0];
+        $('ticket-unit').textContent = `${me.tickets === 1 ? 'ticket' : 'tickets'} entered for ${shortName}`;
+      }
+
+      // Attach Firestore live listeners
+      function startLiveListeners() {
+        stopListeners();
+        $('auth-box').classList.add('hidden');
+        setStatus(true, 'Live • Streaming');
+
+        unsubSettings = db.collection('stuffy_raffle_config').doc('settings').onSnapshot(
+          (doc) => {
+            if (doc.exists) {
+              const d = doc.data() || {};
+              if (typeof d.maxTickets === 'number' && d.maxTickets >= 1 && d.maxTickets <= 10) {
+                maxTickets = d.maxTickets;
+              }
+              const isOpen = !d.status || d.status === 'open';
+              setStatus(true, isOpen ? 'Live • Raffle Open' : 'Live • Raffle Closed');
+            }
+          },
+          () => {}
+        );
+
+        unsubTallies = db.collection('stuffy_raffle_tallies').onSnapshot(
+          (snap) => {
+            renderTallies(snap);
+          },
+          (err) => {
+            if (err && err.code === 'permission-denied') {
+              setStatus(false, 'Sign In Required');
+              $('auth-box').classList.remove('hidden');
+            } else {
+              setStatus(false, 'Reconnecting...');
+            }
+          }
+        );
+      }
+
+      function stopListeners() {
+        if (unsubTallies) { unsubTallies(); unsubTallies = null; }
+        if (unsubSettings) { unsubSettings(); unsubSettings = null; }
+      }
+
+      function isAllowedEmail(email) {
+        if (!email) return false;
+        const lower = email.toLowerCase();
+        return lower.endsWith('@orangeusd.org') || ADMIN_EMAILS.has(lower);
+      }
+
+      function triggerSignIn() {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        auth.signInWithPopup(provider).catch((err) => {
+          if (err && err.code === 'auth/popup-blocked') {
+            window.open(window.location.href.split('?')[0] + '?auth=1', '_blank', 'width=520,height=640');
+          } else {
+            $('auth-msg').textContent = 'Sign-in cancelled or blocked. Click again to connect.';
+          }
+        });
+      }
+
+      // Controls wiring
+      $('btn-signin').addEventListener('click', triggerSignIn);
+
+      $('btn-sound').addEventListener('click', () => {
+        soundOn = !soundOn;
+        $('btn-sound').textContent = soundOn ? '🔊 Sound' : '🔇 Sound';
+        $('btn-sound').classList.toggle('active', soundOn);
+        if (soundOn) playChime();
+      });
+
+      // Theme toggle (High-Contrast Light Mode default)
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('theme-dark', dark);
+        document.documentElement.classList.toggle('theme-light', !dark);
+        $('btn-theme-toggle').textContent = dark ? '☀️ Light' : '🌙 Dark';
+        try { localStorage.setItem('melrose_widget_theme', dark ? 'dark' : 'light'); } catch (_) {}
+      }
+
+      $('btn-theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.contains('theme-dark');
+        applyTheme(!isDark);
+      });
+
+      // Font scale toggle
+      function applyFont(cls) {
+        document.documentElement.classList.remove('font-normal', 'font-large', 'font-projector');
+        document.documentElement.classList.add(cls);
+        document.querySelectorAll('.font-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.font === cls);
+        });
+        try { localStorage.setItem('melrose_widget_font', cls); } catch (_) {}
+      }
+
+      document.querySelectorAll('.font-btn').forEach((b) => {
+        b.addEventListener('click', () => applyFont(b.dataset.font));
+      });
+
+      // Compact mode toggle
+      function setCompact(on) {
+        document.documentElement.classList.toggle('compact-mode', on);
+      }
+      $('btn-hide-bar').addEventListener('click', () => setCompact(true));
+      $('btn-compact-toggle').addEventListener('click', () => setCompact(false));
+
+      // Copy Embed URL for Classroomscreen
+      $('btn-copy-embed').addEventListener('click', () => {
+        const base = 'https://rrmudry.github.io/stuffy-raffle/melrose-widget.html';
+        const url = `${base}?stuffy=${encodeURIComponent(TARGET_STUFFY_ID)}&compact=1`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => {
+            showToast('Copied Classroomscreen Embed URL!');
+          }).catch(() => showToast(url));
+        } else {
+          showToast(url);
+        }
+      });
+
+      // Restore saved preferences
+      try {
+        const savedTheme = localStorage.getItem('melrose_widget_theme');
+        if (savedTheme === 'dark') applyTheme(true);
+        const savedFont = localStorage.getItem('melrose_widget_font');
+        if (savedFont && ['font-normal', 'font-large', 'font-projector'].includes(savedFont)) {
+          applyFont(savedFont);
+        }
+      } catch (_) {}
+
+      if (IS_COMPACT_PARAM) setCompact(true);
+
+      initStuffyMeta();
+
+      // Auth state listener
+      auth.onAuthStateChanged((user) => {
+        if (user && isAllowedEmail(user.email)) {
+          if (AUTO_AUTH_PARAM && window.opener) {
+            window.close();
+          }
+          startLiveListeners();
+        } else {
+          stopListeners();
+          setStatus(false, 'Sign In Required');
+          $('auth-box').classList.remove('hidden');
+          if (AUTO_AUTH_PARAM) {
+            triggerSignIn();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

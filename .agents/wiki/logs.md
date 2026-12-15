@@ -2140,3 +2140,5 @@ Append-only log tracking pattern changes across recent sessions.
 - **2026-12-14**: Restored `Santas_Workshop/` on `main` to `v1.0` (classic map without v1.1 airstrikes/overclock) and fixed a `NaN` Candy Gold / pre-game score leak on `santas-workshop-midnight` (`v1.1`) caused by attract-mode enemies passing `{ gold: 0 }` instead of `{ reward: 0 }` and `onEnemyKilled()` mutating live player state during attract mode.
 
 - **2026-12-14**: Upgraded `coaster-maker/` (Coaster Forge 3D) from Free-Build Sandbox to a 6-Contract Engineering Design Campaign (`900 pts / 18 ★`) with 4 new track pieces (`liftSm`, `dropSm`, `hillTall`, `trim`), Brake Run derailment detection, Trim Brake thermal energy accounting, Firebase Auth + Firestore grading (`coaster_forge_3d`), and schema-validated `coaster_forge_leaderboard` security rules. Updated `patterns/coaster-maker.md`.
+
+- **2026-12-15** — Added `stuffy-raffle/melrose-widget.html` Classroomscreen live ticket counter widget for Melrose (`stuffy-18`) streaming anonymous `stuffy_raffle_tallies` with zero PII, compact embed mode, high-contrast Light/Dark themes, and projector scaling. Updated `patterns/stuffy-raffle.md`.

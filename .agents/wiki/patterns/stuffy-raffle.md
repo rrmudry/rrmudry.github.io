@@ -30,6 +30,10 @@ Firestore CEL security rules cannot sum arbitrary map values (`tickets: { s01: 3
 - Enforces **1 Win Max Per Student** (default ON) when building each stuffy's jar, plus per-stuffy `passedByStuffy` lists for **Pass / Redraw**.
 - Supports **Live Projector Draw** (animated reel + mutable Web Audio fanfare + confetti), **Auto-Draw All (Fair Random Order)**, **Smart Max-Homes Order (Fewest Entrants First)**, **Second-Chance Bonus Draw** for 0-ticket stuffies, and **Period-by-Period Handout Checklist** with print CSS and CSV export.
 
+### 5. Classroomscreen Live Ticket Counter Widget (`stuffy-raffle/melrose-widget.html`)
+- Zero-scroll full-viewport (`100vh`) Classroomscreen `<iframe>` embed widget defaulting to `#18 Melrose the Cassowary Squishmallow` (`?stuffy=stuffy-18`, supports any stuffy ID and `?compact=1`).
+- Streams live ticket count, students entered, popularity rank, and share of all tickets directly from anonymous `stuffy_raffle_tallies` via `onSnapshot` (zero PII, zero extra Firestore rules), with pop/chime animations on new tickets, High-Contrast Light/Dark toggle, root font scaling, and `signInWithPopup` + `?auth=1` fallback for iframe resilience.
+
 ## Verification Checklist
 - `node --check stuffy-raffle/app.js` & `node --check stuffy-raffle/stuffies.js`
 - `node scripts/audit-firestore-rules-coverage.js` (covers `stuffy_raffle_entries`, `stuffy_raffle_config`, `stuffy_raffle_items`, `stuffy_raffle_tallies`)
