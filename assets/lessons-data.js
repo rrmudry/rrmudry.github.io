@@ -6501,26 +6501,27 @@ const lessonsData = [
     "day": 17,
     "date": "2026-12-15",
     "unit": 3,
-    "title": "Coaster Forge 3D: Energy Engineering Design Challenge",
-    "topic": "Designing Loops & Hills Within Mechanical Energy & Friction Constraints",
-    "dok": 4,
-    "type": "Engineering Design Lab",
+    "title": "Mechanical Power Lab Day 2 + Coaster Forge 3D Extra Credit",
+    "topic": "Finishing Power & Horsepower + Optional 3D Energy Engineering Contracts",
+    "dok": 3,
+    "type": "Lab Completion & Extra Credit Challenge",
     "semester": 1,
     "isFeatured": true,
-    "summary": "Put conservation of mechanical energy and friction losses to work as a ride engineer! Using Coaster Forge 3D, students break a roller coaster into testable subsystems (Drop Hill, Vertical Loop, Second Hill, Brake Run), engineer tracks that clear design constraints with friction ON, and quantify how negative friction work lowers maximum hill height.",
-    "activity": "Coaster Forge 3D Engineering Challenge: Complete the structured engineering constraint challenges in Coaster Forge 3D — clear a vertical loop and target second hill while staying within maximum drop height and G-force safety limits with track friction ON, then log your energy audit (initial PE<sub>g</sub>, final elevation, and friction work W<sub>f</sub>).",
-    "essentialQuestion": "How do energy conservation limits and track friction constrain the height of every hill and loop after the first drop?",
+    "summary": "Day 2 to finish and submit your Mechanical Power Lab (Staircase Power Lab for Periods 0 & 4–6; Cars & Horsepower Lab for Periods 1–3) and clear any open Unit 3 labs in the Missing Work Portal before Semester 1 grades lock. Once caught up, unlock the Coaster Forge 3D Engineering Challenges for Extra Credit: earn +1 extra credit point per star across 6 contracts (up to +18 pts) and climb the Class Leaderboard!",
+    "activity": "1) Finish & submit your Mechanical Power Lab (Staircase or Cars & Horsepower). 2) Check the Missing Work & Grade Portal and finish any open Unit 3 assignments. 3) Early Finishers Extra Credit: Sign in with @orangeusd.org at Coaster Forge 3D and complete the 6 Engineering Contracts (+1 extra credit point per star earned, up to +18 pts).",
+    "essentialQuestion": "How do energy conservation limits, track friction, and G-force safety constrain the design of a roller coaster?",
     "standards": [
+      "HS-PS3-1",
       "HS-PS3-2",
       "HS-ETS1-2",
       "HS-ETS1-3"
     ],
     "wicor": {
-      "Writing": "Explaining track design revisions made when friction robbed the train of kinetic energy before a loop or second hill.",
-      "Inquiry": "Iteratively testing lift-hill heights and loop radii to find the minimum energy needed to complete the circuit safely.",
-      "Collaboration": "Partners compare shareable track codes and critique each other's G-force and energy margins.",
-      "Organization": "Recording initial height, loop height, peak speed, and mechanical energy lost to friction.",
-      "Reading": "Applying HS-ETS1-2 subsystem design constraints to 3D track geometry and telemetry."
+      "Writing": "Explaining track design revisions made when friction robbed the train of kinetic energy before a loop or Big Camelback.",
+      "Inquiry": "Iteratively testing lift heights, Trim Brakes, and loop clearances to pass all 6 Engineering Contracts.",
+      "Collaboration": "Comparing certified track codes and competing on the Class Engineering Leaderboard.",
+      "Organization": "Tracking Power Lab calculations, missing Unit 3 work, and contract budgets.",
+      "Reading": "Applying HS-ETS1-2 and HS-ETS1-3 engineering constraints to 3D track telemetry."
     },
     "bellRinger": {
       "type": "free_response",
@@ -6529,16 +6530,29 @@ const lessonsData = [
       "defaultDuration": 3
     },
     "links": {
-      "Coaster Forge 3D (Preview)": "coaster-maker/index.html"
+      "Staircase Power Lab (Periods 0, 4–6)": "Unit_3/staircase_power_lab/index.html",
+      "Cars & Horsepower Lab (Periods 1–3)": "Unit_3/car_horsepower_lab/index.html",
+      "Missing Work & Grade Portal": "missing-work.html",
+      "Coaster Forge 3D (Extra Credit: +1 pt/★)": "coaster-maker/index.html"
     },
     "assignments": [
       {
-        "title": "Coaster Forge 3D Engineering Challenge",
-        "typeLabel": "Engineering Challenge",
-        "submission": "Engineering Challenges Completed + Energy Audit",
-        "actionLabel": "Planned Activity",
-        "description": "Engineer 3D coaster tracks that pass loop, hill, and G-force constraints with friction ON and audit energy losses.",
-        "status": "planned"
+        "title": "Mechanical Power Lab (Finish & Submit)",
+        "typeLabel": "Required Lab",
+        "submission": "Staircase Power Lab (P0, P4–6) or Cars & Horsepower Lab (P1–3)",
+        "url": "Unit_3/staircase_power_lab/index.html",
+        "actionLabel": "Finish Power Lab",
+        "description": "Complete and submit your Mechanical Power Lab and clear any open Unit 3 labs in the Missing Work Portal.",
+        "status": "active"
+      },
+      {
+        "title": "Coaster Forge 3D Engineering Challenges (Extra Credit)",
+        "typeLabel": "Extra Credit (+1 pt per ★)",
+        "submission": "Sign in with @orangeusd.org · Up to 18 ★ (+18 EC pts)",
+        "url": "coaster-maker/index.html",
+        "actionLabel": "Launch Coaster Forge 3D",
+        "description": "Optional Extra Credit once your required work is submitted: complete up to 6 Engineering Contracts (3 stars each, +1 extra credit point per star) and climb the Class Leaderboard.",
+        "status": "active"
       }
     ],
     "resources": []

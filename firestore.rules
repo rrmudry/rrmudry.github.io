@@ -589,6 +589,42 @@ service cloud.firestore {
       allow create: if request.auth != null && isValidSantaScore(request.resource.data);
       allow update, delete: if isAdmin();
     }
+
+    // 20. Coaster Forge 3D Engineering Leaderboard (coaster-maker/)
+    // ===============================================================
+    // Assumed Data Model — Collection: coaster_forge_leaderboard/{studentId}
+    // ===============================================================
+    // Document ID: student email prefix (matches isStudentOwner(studentId))
+    // Fields (all required, no PII):
+    //   - student_id: string (matches studentId, case-insensitive)
+    //   - display_name: string (1..40)
+    //   - period: string (0..6)
+    //   - engineering_points: int (0..900)
+    //   - stars: int (0..18)
+    //   - contracts_passed: int (0..6)
+    //   - best_thrill: int (0..100)
+    //   - rank_key: int (== engineering_points * 1000 + best_thrill)
+    //   - updatedAt: int (> 0)
+    // ===============================================================
+    function isValidCoasterLeaderboard(data, studentId) {
+      return data.keys().hasOnly(['student_id', 'display_name', 'period', 'engineering_points', 'stars', 'contracts_passed', 'best_thrill', 'rank_key', 'updatedAt']) &&
+             data.keys().hasAll(['student_id', 'display_name', 'period', 'engineering_points', 'stars', 'contracts_passed', 'best_thrill', 'rank_key', 'updatedAt']) &&
+             data.student_id is string && data.student_id.lower() == studentId.lower() &&
+             data.display_name is string && data.display_name.size() >= 1 && data.display_name.size() <= 40 &&
+             data.period is string && data.period.size() <= 6 &&
+             data.engineering_points is int && data.engineering_points >= 0 && data.engineering_points <= 900 &&
+             data.stars is int && data.stars >= 0 && data.stars <= 18 &&
+             data.contracts_passed is int && data.contracts_passed >= 0 && data.contracts_passed <= 6 &&
+             data.best_thrill is int && data.best_thrill >= 0 && data.best_thrill <= 100 &&
+             data.rank_key is int && data.rank_key == data.engineering_points * 1000 + data.best_thrill &&
+             data.updatedAt is int && data.updatedAt > 0;
+    }
+
+    match /coaster_forge_leaderboard/{studentId} {
+      allow read: if isSchoolUser();
+      allow create, update: if isStudentOwner(studentId) && isValidCoasterLeaderboard(request.resource.data, studentId);
+      allow delete: if isAdmin();
+    }
   }
 }
 

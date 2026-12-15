@@ -253,6 +253,7 @@
       const colMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.45 });
       const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 });
       const boostMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x22d3ee, emissiveIntensity: 0.8 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0xf59e0b, emissiveIntensity: 0.55 });
       const brakeMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0xef4444, emissiveIntensity: 0.45 });
       const liftMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.35 });
 
@@ -328,8 +329,9 @@
           m.quaternion.setFromRotationMatrix(basis);
           trackGroup.add(m);
 
-          if (pt.zone === 'boost' || pt.zone === 'brake') {
-            const mod = new THREE.Mesh(coilGeo, pt.zone === 'boost' ? boostMat : brakeMat);
+          if (pt.zone === 'boost' || pt.zone === 'brake' || pt.zone === 'trim') {
+            const modMat = pt.zone === 'boost' ? boostMat : pt.zone === 'trim' ? trimMat : brakeMat;
+            const mod = new THREE.Mesh(coilGeo, modMat);
             mod.position.set(pt.x + pt.ux * 0.06, pt.y + pt.uy * 0.06, pt.z + pt.uz * 0.06);
             mod.quaternion.copy(m.quaternion);
             trackGroup.add(mod);
@@ -444,11 +446,11 @@
         }
       });
 
-      // Boost / Brake sparks
+      // Boost / Trim / Brake sparks
       const zone = leadPose ? leadPose.zone : 'flat';
-      const showSparks = rolling && leadPose && (zone === 'boost' || (zone === 'brake' && Math.abs(S.run.v) > 2));
+      const showSparks = rolling && leadPose && (zone === 'boost' || ((zone === 'brake' || zone === 'trim') && Math.abs(S.run.v) > 2));
       if (showSparks) {
-        sparkMat.color.setHex(zone === 'boost' ? 0x22d3ee : 0xf97316);
+        sparkMat.color.setHex(zone === 'boost' ? 0x22d3ee : zone === 'trim' ? 0xf59e0b : 0xf97316);
         S.sparksT += 0.04;
       }
       sparks.forEach((sp, i) => {

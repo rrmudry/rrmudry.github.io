@@ -1,18 +1,29 @@
-// Coaster Forge 3D — Parametric 3D roller coaster track compiler, teardrop loops, banked turns, presets & share codes.
+// Coaster Forge 3D — Parametric 3D roller coaster track compiler, 12 modular pieces, teardrop loops, banked turns, presets & share codes.
 (function (root) {
   const MIN_Y = 2.4;
   const MAX_PIECES = 24;
 
+  const PIECE_ORDER = [
+    'liftSm', 'lift', 'dropSm',
+    'drop', 'hill', 'hillTall',
+    'loop', 'turnL', 'turnR',
+    'boost', 'trim', 'brake'
+  ];
+
   const PIECES = {
-    lift:  { id: 'lift',  name: 'Chain Lift',    icon: '⛓️', badge: '+19 m',   dh: 19,  len: 40, zone: 'lift',  desc: 'Motorized chain pulls the train up 19 m.' },
-    drop:  { id: 'drop',  name: 'Steep Drop',    icon: '⬇️', badge: '−18 m',   dh: -18, len: 42, zone: 'coast', desc: 'Plunges down to turn PEg into speed.' },
-    hill:  { id: 'hill',  name: 'Airtime Hill',  icon: '⛰️', badge: '+8 m',    amp: 8,  len: 42, zone: 'coast', desc: 'Crest gives weightless airtime!' },
-    loop:  { id: 'loop',  name: 'Vertical Loop', icon: '⭕', badge: '14.8 m',  rAvg: 7.4, rCos: 1.0, offset: 3.2, zone: 'loop', desc: 'Teardrop loop flips riders upside down.' },
-    turnL: { id: 'turnL', name: 'Banked Left',   icon: '↰',  badge: '90° L',   angle: -Math.PI / 2, radius: 17, bank: -0.68, zone: 'coast', desc: 'Smooth banked 90° left curve.' },
-    turnR: { id: 'turnR', name: 'Banked Right',  icon: '↱',  badge: '90° R',   angle: Math.PI / 2,  radius: 17, bank: 0.68,  zone: 'coast', desc: 'Smooth banked 90° right curve.' },
-    boost: { id: 'boost', name: 'LSM Boost',     icon: '⚡', badge: 'Launch',  len: 20, zone: 'boost', desc: 'Electromagnetic coils launch the train faster.' },
-    brake: { id: 'brake', name: 'Brake Run',     icon: '🛑', badge: 'Finish',  len: 20, zone: 'brake', desc: 'Magnetic fins bring the train to a smooth stop.' },
-    flat:  { id: 'flat',  name: 'Straight',      icon: '➖', badge: '16 m',    len: 16, zone: 'flat',  desc: 'Level transition track section.' }
+    liftSm:   { id: 'liftSm',   name: 'Short Lift',    icon: '⛓️', badge: '+10 m · $15k', dh: 10,  len: 26, cost: 15, zone: 'lift',  desc: 'Compact motorized chain lifts the train +10 m.' },
+    lift:     { id: 'lift',     name: 'Tall Lift',     icon: '⛓️', badge: '+19 m · $25k', dh: 19,  len: 40, cost: 25, zone: 'lift',  desc: 'Full motorized chain lifts the train +19 m.' },
+    dropSm:   { id: 'dropSm',   name: 'Mid Drop',      icon: '↘️', badge: '−10 m · $10k', dh: -10, len: 28, cost: 10, zone: 'coast', desc: 'Controlled 10 m drop for moderate speed.' },
+    drop:     { id: 'drop',     name: 'Steep Drop',    icon: '⬇️', badge: '−18 m · $15k', dh: -18, len: 42, cost: 15, zone: 'coast', desc: 'Plunges 18 m to turn PEg into high speed.' },
+    hill:     { id: 'hill',     name: 'Airtime Hill',  icon: '⛰️', badge: '+8 m · $12k',  amp: 8,  len: 42, cost: 12, zone: 'coast', desc: '8 m crest gives floating weightless airtime!' },
+    hillTall: { id: 'hillTall', name: 'Big Camelback', icon: '🏔️', badge: '+14 m · $18k', amp: 14, len: 52, cost: 18, zone: 'coast', desc: 'Tall 14 m hill — tests energy conservation & friction.' },
+    loop:     { id: 'loop',     name: 'Vertical Loop', icon: '⭕', badge: '14.8 m · $30k', rAvg: 7.4, rCos: 1.0, offset: 3.2, cost: 30, zone: 'loop', desc: 'Teardrop loop flips riders upside down.' },
+    turnL:    { id: 'turnL',    name: 'Banked Left',   icon: '↰',  badge: '90° L · $10k', angle: -Math.PI / 2, radius: 17, bank: -0.68, cost: 10, zone: 'coast', desc: 'Smooth banked 90° left curve.' },
+    turnR:    { id: 'turnR',    name: 'Banked Right',  icon: '↱',  badge: '90° R · $10k', angle: Math.PI / 2,  radius: 17, bank: 0.68,  cost: 10, zone: 'coast', desc: 'Smooth banked 90° right curve.' },
+    boost:    { id: 'boost',    name: 'LSM Boost',     icon: '⚡', badge: 'Launch · $28k', len: 20, cost: 28, zone: 'boost', desc: 'Electromagnetic coils add kinetic energy.' },
+    trim:     { id: 'trim',     name: 'Trim Brake',    icon: '🟧', badge: 'Slows · $12k',  len: 16, cost: 12, zone: 'trim',  desc: 'Magnetic trim fins shave excess speed to lower G-forces.' },
+    brake:    { id: 'brake',    name: 'Brake Run',     icon: '🛑', badge: 'Finish · $8k',  len: 20, cost: 8,  zone: 'brake', desc: 'Magnetic fins bring the train to a safe finish.' },
+    flat:     { id: 'flat',     name: 'Straight',      icon: '➖', badge: '16 m · $5k',    len: 16, cost: 5,  zone: 'flat',  desc: 'Level transition track section.' }
   };
 
   const PRESETS = [
@@ -37,8 +48,8 @@
     {
       id: 'fix_me',
       name: 'Challenge: Fix This Staller!',
-      tag: 'Loops Without Enough Speed',
-      pieces: ['flat', 'loop', 'hill', 'brake']
+      tag: 'Rolls Back Before the Big Camelback',
+      pieces: ['liftSm', 'dropSm', 'hillTall', 'brake']
     }
   ];
 
@@ -72,14 +83,20 @@
     }
   }
 
+  function isLiftKind(kind) { return kind === 'lift' || kind === 'liftSm'; }
+  function isDropKind(kind) { return kind === 'drop' || kind === 'dropSm'; }
+  function isHillKind(kind) { return kind === 'hill' || kind === 'hillTall'; }
+
   function buildStraightOrHill(cur, cfg, kind, pieceIndex) {
     const fwdX = Math.cos(cur.yaw), fwdZ = Math.sin(cur.yaw);
     const len = cfg.len;
     const steps = Math.max(18, Math.round(len / 0.75));
     const y0 = cur.y;
     let dh = 0;
-    if (kind === 'lift' || kind === 'drop') {
-      dh = kind === 'drop' ? -Math.min(Math.abs(cfg.dh), Math.max(0, y0 - MIN_Y)) : cfg.dh;
+    if (isLiftKind(kind)) {
+      dh = cfg.dh;
+    } else if (isDropKind(kind)) {
+      dh = -Math.min(Math.abs(cfg.dh), Math.max(0, y0 - MIN_Y));
     }
 
     const raw = [];
@@ -87,11 +104,11 @@
       const t = i / steps;
       const dist = t * len;
       let dy = 0, dydt = 0, d2ydt2 = 0;
-      if (kind === 'lift' || kind === 'drop') {
+      if (isLiftKind(kind) || isDropKind(kind)) {
         dy = dh * 0.5 * (1 - Math.cos(Math.PI * t));
         dydt = dh * 0.5 * Math.PI * Math.sin(Math.PI * t);
         d2ydt2 = dh * 0.5 * Math.PI * Math.PI * Math.cos(Math.PI * t);
-      } else if (kind === 'hill') {
+      } else if (isHillKind(kind)) {
         const amp = cfg.amp;
         dy = amp * 0.5 * (1 - Math.cos(2 * Math.PI * t));
         dydt = amp * Math.PI * Math.sin(2 * Math.PI * t);
@@ -213,16 +230,16 @@
     (pieceList || []).forEach(type => {
       const cfg = PIECES[type];
       if (!cfg) return;
-      if (type === 'drop') {
+      if (isDropKind(type)) {
         const dropAmt = Math.min(Math.abs(cfg.dh), Math.max(0, cur.y - MIN_Y));
         cur.y = Math.max(MIN_Y, cur.y - dropAmt);
         cur.x += Math.cos(cur.yaw) * cfg.len;
         cur.z += Math.sin(cur.yaw) * cfg.len;
-      } else if (type === 'lift') {
+      } else if (isLiftKind(type)) {
         cur.y += cfg.dh;
         cur.x += Math.cos(cur.yaw) * cfg.len;
         cur.z += Math.sin(cur.yaw) * cfg.len;
-      } else if (type === 'hill' || type === 'boost' || type === 'brake' || type === 'flat') {
+      } else if (isHillKind(type) || type === 'boost' || type === 'trim' || type === 'brake' || type === 'flat') {
         cur.x += Math.cos(cur.yaw) * cfg.len;
         cur.z += Math.sin(cur.yaw) * cfg.len;
       } else if (type === 'loop') {
@@ -244,15 +261,22 @@
     return cur;
   }
 
-  function canAddPiece(pieceList, type) {
+  function calcCost(pieceList) {
+    return (pieceList || []).reduce((acc, t) => acc + ((PIECES[t] && PIECES[t].cost) || 0), 0);
+  }
+
+  function canAddPiece(pieceList, type, opts = {}) {
     if (!PIECES[type]) return { ok: false, msg: 'Unknown track piece.' };
+    if (opts.banned && opts.banned.includes(type)) {
+      return { ok: false, msg: `${PIECES[type].name} is locked out for this contract!` };
+    }
     if ((pieceList || []).length >= MAX_PIECES) {
       return { ok: false, msg: `Max ${MAX_PIECES} pieces reached — remove one or press Clear.` };
     }
-    if (type === 'drop') {
+    if (isDropKind(type)) {
       const cur = cursorAfter(pieceList);
       if (cur.y <= MIN_Y + 1.5) {
-        return { ok: false, msg: 'Track is already near ground level — add a Chain Lift before another Drop!' };
+        return { ok: false, msg: 'Track is already near ground level — add a Short or Tall Lift before a Drop!' };
       }
     }
     return { ok: true };
@@ -336,11 +360,13 @@
 
     const counts = {};
     list.forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+    const totalCost = calcCost(list);
 
     return {
       pieces: list,
       pts,
       totalLength,
+      totalCost,
       sampleAt,
       counts,
       bounds: {
@@ -377,8 +403,8 @@
   }
 
   const Track = {
-    MIN_Y, MAX_PIECES, PIECES, PRESETS,
-    cursorAfter, canAddPiece, compileTrack, encodeTrack, decodeTrack
+    MIN_Y, MAX_PIECES, PIECE_ORDER, PIECES, PRESETS,
+    cursorAfter, calcCost, canAddPiece, compileTrack, encodeTrack, decodeTrack
   };
 
   root.CoasterTrack = Track;
