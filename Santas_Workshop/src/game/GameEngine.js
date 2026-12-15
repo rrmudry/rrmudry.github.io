@@ -73,8 +73,11 @@ export class GameEngine {
     this.score = 0;
 
     // Active Ability: Santa's Sleigh Strike
+    this.sleighLevel = 0;
     this.sleighCooldown = 0;
     this.sleighTargeting = false;
+    this.shakeIntensity = 0;
+    this.shakeOffset = new THREE.Vector3();
     this.groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     this.sleighHitPoint = new THREE.Vector3();
 
@@ -84,9 +87,11 @@ export class GameEngine {
     this.inspectedTower = null;
     this.hoveredPad = null;
 
-    // 3D Range preview ring
+    // 3D Range preview ring & Sleigh bombing-run strip
     this.rangeRing = this.createRangeRing();
     this.scene.add(this.rangeRing);
+    this.sleighStrip = this.createSleighStrip();
+    this.scene.add(this.sleighStrip);
 
     // Raycasting
     this.raycaster = new THREE.Raycaster();
@@ -102,6 +107,7 @@ export class GameEngine {
       onResetCamera: () => this.resetCamera(),
       onToggleMute: () => this.toggleMute(),
       onToggleSleighStrike: () => this.toggleSleighTargeting(),
+      onUpgradeSleigh: () => this.upgradeSleighStrike(),
       onCloseInspector: () => this.clearInspection(),
       onUpgradeTower: () => this.upgradeInspectedTower(),
       onSellTower: () => this.sellInspectedTower(),
@@ -139,6 +145,13 @@ export class GameEngine {
     this.bindInputEvents();
     this.clock = new THREE.Clock();
     this.elapsedTime = 0;
+
+    // Live background battle attract mode on the start screen!
+    this.attractActive = false;
+    this.attractSpawnTimer = 0;
+    this.attractSleighTimer = 3.5;
+    this.initAttractMode();
+
     this.animate();
   }
 
@@ -179,8 +192,100 @@ export class GameEngine {
     this.rangeRing.visible = true;
   }
 
+  createSleighStrip() {
+    const group = new THREE.Group();
+    const runLen = 10.5;
+    const width = 4.2;
+
+    // Bombing corridor fill (extends from x=0 to x=runLen along local +X)
+    const fillGeo = new THREE.PlaneGeometry(runLen, width);
+    fillGeo.rotateX(-Math.PI / 2);
+    const fillMat = new THREE.MeshBasicMaterial({
+      color: 0xf43f5e,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false
+    });
+    const fillMesh = new THREE.Mesh(fillGeo, fillMat);
+    fillMesh.position.x = runLen / 2;
+    group.add(fillMesh);
+
+    // Glowing golden border rails + start marker + direction chevrons
+    const railMat = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false
+    });
+    [-width / 2, width / 2].forEach((zOff) => {
+      const railGeo = new THREE.PlaneGeometry(runLen, 0.16);
+      railGeo.rotateX(-Math.PI / 2);
+      const rail = new THREE.Mesh(railGeo, railMat);
+      rail.position.set(runLen / 2, 0.02, zOff);
+      group.add(rail);
+    });
+
+    // Start ring at cursor (x = 0)
+    const startGeo = new THREE.RingGeometry(0.45, 0.72, 20);
+    startGeo.rotateX(-Math.PI / 2);
+    const startRing = new THREE.Mesh(startGeo, railMat);
+    startRing.position.set(0, 0.03, 0);
+    group.add(startRing);
+
+    // 3 forward chevrons showing bombing run direction
+    [2.8, 5.8, 8.8].forEach((cx) => {
+      const chevGeo = new THREE.ConeGeometry(0.55, 1.0, 3);
+      chevGeo.rotateZ(-Math.PI / 2);
+      const chev = new THREE.Mesh(chevGeo, railMat);
+      chev.scale.set(1, 0.15, 1);
+      chev.position.set(cx, 0.03, 0);
+      group.add(chev);
+    });
+
+    group.visible = false;
+    return group;
+  }
+
+  getNearestPathDirection(pos) {
+    const pts = ACTIVE_MAP.waypoints;
+    let bestDistSq = Infinity;
+    let bestDir = { x: 1, z: 0 };
+
+    for (let i = 0; i < pts.length - 1; i++) {
+      const ax = pts[i].x, az = pts[i].z;
+      const bx = pts[i + 1].x, bz = pts[i + 1].z;
+      const vx = bx - ax, vz = bz - az;
+      const lenSq = vx * vx + vz * vz;
+      if (lenSq < 0.0001) continue;
+      const t = Math.max(0, Math.min(1, ((pos.x - ax) * vx + (pos.z - az) * vz) / lenSq));
+      const px = ax + vx * t, pz = az + vz * t;
+      const dSq = (pos.x - px) ** 2 + (pos.z - pz) ** 2;
+      if (dSq < bestDistSq) {
+        bestDistSq = dSq;
+        const len = Math.sqrt(lenSq);
+        bestDir = { x: vx / len, z: vz / len };
+      }
+    }
+    return bestDir;
+  }
+
+  getSleighTier() {
+    const tiers = GAME_CONFIG.sleighStrike.tiers;
+    return tiers[Math.min(this.sleighLevel, tiers.length - 1)];
+  }
+
+  showSleighStrip(pos, dir) {
+    const tier = this.getSleighTier();
+    this.rangeRing.visible = false;
+    this.sleighStrip.position.set(pos.x, 0.24, pos.z);
+    this.sleighStrip.rotation.y = Math.atan2(-dir.z, dir.x);
+    this.sleighStrip.scale.set(tier.runLength / 10.5, 1, tier.blastRadius / 3.2);
+    this.sleighStrip.visible = true;
+  }
+
   hideRangeRing() {
     this.rangeRing.visible = false;
+    if (this.sleighStrip) this.sleighStrip.visible = false;
   }
 
   bindInputEvents() {
@@ -253,15 +358,11 @@ export class GameEngine {
     this.updatePointer(e);
     this.raycaster.setFromCamera(this.pointer, this.camera);
 
-    // Santa's Sleigh Strike targeting reticle
+    // Santa's Sleigh Strike path-parallel bombing corridor reticle
     if (this.sleighTargeting) {
       if (this.raycaster.ray.intersectPlane(this.groundPlane, this.sleighHitPoint)) {
-        this.showRangeRing(
-          this.sleighHitPoint.x,
-          this.sleighHitPoint.z,
-          GAME_CONFIG.sleighStrike.radius,
-          true
-        );
+        const dir = this.getNearestPathDirection(this.sleighHitPoint);
+        this.showSleighStrip(this.sleighHitPoint, dir);
         this.canvas.style.cursor = 'crosshair';
       }
       return;
@@ -354,7 +455,126 @@ export class GameEngine {
     this.clearInspection();
   }
 
+  /* ============================================================
+     START-SCREEN LIVE BATTLE ATTRACT MODE
+     ============================================================ */
+  initAttractMode() {
+    this.attractActive = true;
+    this.attractSpawnTimer = 0.2;
+    this.attractSleighTimer = 4.0;
+
+    // Place 5 showcase Tier-2 towers across spread-out pads on today's map
+    const pads = ACTIVE_MAP.pads;
+    const step = Math.max(1, Math.floor(pads.length / TOWER_ORDER.length));
+    TOWER_ORDER.forEach((typeId, idx) => {
+      const pad = pads[(idx * step + 1) % pads.length];
+      if (!pad || this.padOccupied.has(pad.id)) return;
+      const tower = new Tower(typeId, pad, this.scene);
+      tower.upgrade(); // Tier 2 visuals for extra flair
+      this.towers.push(tower);
+      this.padOccupied.set(pad.id, tower);
+    });
+
+    // Spawn an initial marching squad so action is immediate on load
+    const starters = ['imp', 'gingerbread', 'imp', 'wraith', 'gingerbread'];
+    starters.forEach((type, idx) => {
+      const e = new Enemy(type, { hp: 1.4, speed: 1.0, gold: 0 }, this.scene);
+      // Pre-advance along path so enemies are visibly fighting right away
+      for (let s = 0; s < idx * 14; s++) {
+        e.update(0.08, 0, this.camera, this.enemies);
+      }
+      this.enemies.push(e);
+    });
+  }
+
+  clearAttractMode() {
+    if (!this.attractActive) return;
+    this.attractActive = false;
+
+    this.towers.forEach((t) => t.destroy());
+    this.enemies.forEach((e) => e.destroy());
+    this.effects.clear();
+    this.towers = [];
+    this.enemies = [];
+    this.padOccupied.clear();
+
+    // Restore default gameplay camera
+    this.camera.position.copy(this.defaultCamPos);
+    this.controls.target.copy(this.defaultCamTarget);
+    this.controls.update();
+  }
+
+  updateAttractMode(dt) {
+    // Very slow, calm cinematic drift over the live winter battle (zero motion sickness)
+    const a = this.elapsedTime * 0.032;
+    this.camera.position.set(
+      Math.sin(a) * 6.5,
+      24.5 + Math.sin(a * 0.5) * 0.6,
+      26.5 + Math.cos(a) * 1.5
+    );
+    this.controls.target.set(0, 0.4, -1);
+
+    // Keep enemies steadily marching in
+    this.attractSpawnTimer -= dt;
+    if (this.attractSpawnTimer <= 0 && this.enemies.length < 18) {
+      this.attractSpawnTimer = 0.85;
+      const pool = ['imp', 'imp', 'gingerbread', 'wraith', 'acolyte'];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      this.enemies.push(new Enemy(pick, { hp: 1.5, speed: 1.05, gold: 0 }, this.scene));
+    }
+
+    // Periodic dramatic Santa's Sleigh Strike flyover across the background battle!
+    this.attractSleighTimer -= dt;
+    if (this.attractSleighTimer <= 0 && this.enemies.length > 0) {
+      this.attractSleighTimer = 8.5;
+      const targetEnemy = this.enemies[Math.floor(this.enemies.length / 2)];
+      const impactPos = targetEnemy.position.clone();
+      impactPos.y = 0;
+      const dir = this.getNearestPathDirection(impactPos);
+      this.effects.spawnSleighStrike({
+        impactPos,
+        direction: dir,
+        runLength: 13.5,
+        presentCount: 10,
+        reindeerCount: 4,
+        level: 3,
+        onPresentLand: (dropPos) => {
+          for (const e of this.enemies) {
+            if (e.dead || e.reachedEnd) continue;
+            if (Math.hypot(e.position.x - dropPos.x, e.position.z - dropPos.z) <= 3.6) {
+              e.applyStun(2.2);
+              e.takeDamage(180, 0.4);
+            }
+          }
+        }
+      });
+    }
+
+    // Update attract enemies
+    for (let i = this.enemies.length - 1; i >= 0; i--) {
+      const e = this.enemies[i];
+      e.update(dt, this.elapsedTime, this.camera, this.enemies);
+      if (e.dead || e.reachedEnd) {
+        if (e.dead) this.effects.spawnBurst(e.position, 0xfef08a, 8, 3.8);
+        e.destroy();
+        this.enemies.splice(i, 1);
+      }
+    }
+
+    // Update showcase towers silently (mute audio during pre-start attract mode)
+    const prevMute = this.sound.muted;
+    this.sound.muted = true;
+    for (const tower of this.towers) {
+      tower.update(dt, this.elapsedTime, this.enemies, {
+        onTowerFire: (t, target, all) => this.onTowerFire(t, target, all)
+      });
+    }
+    this.effects.update(dt);
+    this.sound.muted = prevMute;
+  }
+
   startGame() {
+    this.clearAttractMode();
     this.started = true;
     this.sound.init();
     this.sound.startAmbience();
@@ -473,40 +693,85 @@ export class GameEngine {
     this.refreshHUD();
   }
 
+  upgradeSleighStrike() {
+    if (!this.started || this.gameOver) return;
+    const tiers = GAME_CONFIG.sleighStrike.tiers;
+    const next = tiers[this.sleighLevel + 1];
+    if (!next || this.gold < next.cost) return;
+
+    this.gold -= next.cost;
+    this.sleighLevel += 1;
+    if (this.sound.playUpgrade) this.sound.playUpgrade();
+    else if (this.sound.playSleighShimmer) this.sound.playSleighShimmer(0.12);
+
+    this.ui.showBanner(
+      `🛷 SLEIGH LV.${next.level}: ${next.name.toUpperCase()}`,
+      `${next.presents} presents · ${next.reindeer} reindeer · ${next.baseDamage} base dmg · ${next.stunDuration}s stun!`
+    );
+    this.refreshHUD();
+  }
+
   castSleighStrike(impactPos) {
     const cfg = GAME_CONFIG.sleighStrike;
+    const tier = this.getSleighTier();
     const waveMult = this.waveManager.getWaveMultipliers(Math.max(1, this.waveManager.waveNumber));
-    const strikeDamage = Math.round(cfg.baseDamage * waveMult.hp);
+    const strikeDamage = Math.round(tier.baseDamage * waveMult.hp);
+    const dir = this.getNearestPathDirection(impactPos);
+    const runLength = tier.runLength;
+    const presentBlastRadius = tier.blastRadius;
 
     this.sleighTargeting = false;
-    this.sleighCooldown = cfg.cooldown;
+    this.sleighCooldown = cfg.testNoCooldown ? 0 : tier.cooldown;
     this.hideRangeRing();
     this.canvas.style.cursor = 'default';
 
-    // Festive present carpet-bomb FX!
-    this.sound.playImpact('nutcracker');
-    this.effects.spawnShockwave(impactPos, cfg.radius, 0xf43f5e);
-    this.effects.spawnShockwave(impactPos, cfg.radius * 0.65, 0xfbbf24);
-    this.effects.spawnBurst(impactPos.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xef4444, 28, 7.0);
-    this.effects.spawnBurst(impactPos.clone().add(new THREE.Vector3(0, 1.5, 0)), 0x22c55e, 22, 6.2);
-    this.effects.spawnBurst(impactPos.clone().add(new THREE.Vector3(0, 1.8, 0)), 0xfbbf24, 20, 5.5);
+    // Target beacon + sleigh-bell cue on call-in
+    if (this.sound.playSleighShimmer) this.sound.playSleighShimmer(0.08);
+    this.effects.spawnShockwave(impactPos, presentBlastRadius, 0xfef08a);
+    this.spawnWorldPopup(impactPos, `🛷 ${tier.name.toUpperCase()}!`, '#fef08a');
 
-    let hits = 0;
-    for (const enemy of this.enemies) {
-      if (enemy.dead || enemy.reachedEnd) continue;
-      const d = Math.hypot(enemy.position.x - impactPos.x, enemy.position.z - impactPos.z);
-      if (d <= cfg.radius) {
-        hits++;
-        enemy.applyStun(cfg.stunDuration);
-        this.damageEnemy(enemy, strikeDamage, 0.5, null);
-      }
-    }
+    // Track enemies already damaged during this bombing run so each takes one clean hit + stun
+    const hitSet = new Set();
 
-    this.spawnWorldPopup(
+    // Launch path-parallel 3D Santa's Sleigh flyover + sequential explosive presents
+    this.effects.spawnSleighStrike({
       impactPos,
-      hits > 0 ? `🎁 SLEIGH STRIKE! (${hits} hit)` : '🎁 SLEIGH STRIKE!',
-      '#fef08a'
-    );
+      direction: dir,
+      runLength,
+      presentCount: tier.presents,
+      reindeerCount: tier.reindeer,
+      level: tier.level,
+      onPresentLand: (dropPos, idx, total) => {
+        const levelBoost = 0.85 + tier.level * 0.14;
+        const intensity = ((idx === 0 || idx === Math.floor(total / 2) || idx === total - 1) ? 1.0 : 0.72) * levelBoost;
+        if (this.sound.playSleighImpact) {
+          this.sound.playSleighImpact(intensity);
+        } else {
+          this.sound.playImpact('nutcracker');
+        }
+        // Tier-scaled camera screen shake!
+        const shakeAmt = [0.10, 0.24, 0.42, 0.62][Math.min(3, tier.level - 1)];
+        this.shakeIntensity = Math.max(this.shakeIntensity, shakeAmt);
+
+        for (const enemy of this.enemies) {
+          if (enemy.dead || enemy.reachedEnd || hitSet.has(enemy)) continue;
+          const d = Math.hypot(enemy.position.x - dropPos.x, enemy.position.z - dropPos.z);
+          if (d <= presentBlastRadius) {
+            hitSet.add(enemy);
+            enemy.applyStun(tier.stunDuration);
+            this.damageEnemy(enemy, strikeDamage, 0.5, null);
+          }
+        }
+
+        if (idx === total - 1) {
+          this.spawnWorldPopup(
+            dropPos,
+            hitSet.size > 0 ? `🎁 BOMBING RUN! (${hitSet.size} hit)` : '🎁 BOMBING RUN!',
+            '#fef08a'
+          );
+        }
+      }
+    });
     this.refreshHUD();
   }
 
@@ -873,6 +1138,7 @@ export class GameEngine {
     this.victoryShown = false;
     this.paused = false;
     this.gameSpeed = 1;
+    this.sleighLevel = 0;
     this.sleighCooldown = 0;
     this.sleighTargeting = false;
     this.selectedBuildId = null;
@@ -916,7 +1182,8 @@ export class GameEngine {
       waveActive: this.waveManager.active,
       selectedBuildId: this.selectedBuildId,
       sleighCooldown: this.sleighCooldown,
-      sleighTargeting: this.sleighTargeting
+      sleighTargeting: this.sleighTargeting,
+      sleighLevel: this.sleighLevel
     });
     if (this.inspectedTower) {
       this.ui.showInspector(this.inspectedTower, this.gold);
@@ -941,7 +1208,23 @@ export class GameEngine {
       }
     }
     const rawDt = Math.min(frameDt, 0.05);
+    // Remove previous frame's camera shake before OrbitControls updates, then re-apply decaying shake
+    if (this.shakeOffset.lengthSq() > 0) {
+      this.camera.position.sub(this.shakeOffset);
+      this.shakeOffset.set(0, 0, 0);
+    }
     this.controls.update();
+    if (this.shakeIntensity > 0.005) {
+      this.shakeOffset.set(
+        (Math.random() - 0.5) * 2 * this.shakeIntensity,
+        (Math.random() - 0.5) * 1.4 * this.shakeIntensity,
+        (Math.random() - 0.5) * 2 * this.shakeIntensity
+      );
+      this.camera.position.add(this.shakeOffset);
+      this.shakeIntensity = Math.max(0, this.shakeIntensity - rawDt * 2.2);
+    } else {
+      this.shakeIntensity = 0;
+    }
 
     const simDt = this.started && !this.paused && !this.gameOver ? rawDt * this.gameSpeed : 0;
     this.elapsedTime += rawDt;
@@ -949,13 +1232,18 @@ export class GameEngine {
     // Ambient winter world always animates softly (snow, aurora, smoke)
     this.world.update(rawDt, this.elapsedTime);
 
+    // Run live attract-mode battle on the title screen before Play is clicked
+    if (!this.started && this.attractActive && !this.paused) {
+      this.updateAttractMode(rawDt);
+    }
+
     if (simDt > 0) {
       // Tick Sleigh Strike cooldown
       if (this.sleighCooldown > 0) {
         const prevSec = Math.ceil(this.sleighCooldown);
         this.sleighCooldown = Math.max(0, this.sleighCooldown - simDt);
         if (Math.ceil(this.sleighCooldown) !== prevSec) {
-          this.ui.updateSleighButton(this.sleighCooldown, this.sleighTargeting);
+          this.ui.updateSleighButton(this.sleighCooldown, this.sleighTargeting, this.sleighLevel);
         }
       }
 

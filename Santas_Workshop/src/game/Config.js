@@ -25,10 +25,61 @@ export const GAME_CONFIG = {
     maxRank: 8
   },
   sleighStrike: {
+    testNoCooldown: false,
     cooldown: 45,
     radius: 5.2,
     baseDamage: 240,
-    stunDuration: 2.5
+    stunDuration: 2.5,
+    tiers: [
+      {
+        level: 1,
+        name: "Santa's Sleigh",
+        cost: 0,
+        presents: 7,
+        runLength: 10.5,
+        blastRadius: 3.2,
+        baseDamage: 240,
+        stunDuration: 2.5,
+        cooldown: 45,
+        reindeer: 2
+      },
+      {
+        level: 2,
+        name: 'Turbo Reindeer',
+        cost: 350,
+        presents: 9,
+        runLength: 12.5,
+        blastRadius: 3.5,
+        baseDamage: 380,
+        stunDuration: 3.0,
+        cooldown: 38,
+        reindeer: 4
+      },
+      {
+        level: 3,
+        name: 'Heavy Present Barrage',
+        cost: 750,
+        presents: 12,
+        runLength: 15.0,
+        blastRadius: 3.9,
+        baseDamage: 580,
+        stunDuration: 3.6,
+        cooldown: 32,
+        reindeer: 4
+      },
+      {
+        level: 4,
+        name: 'Hyper-Sleigh',
+        cost: 1400,
+        presents: 16,
+        runLength: 18.0,
+        blastRadius: 4.4,
+        baseDamage: 900,
+        stunDuration: 4.2,
+        cooldown: 25,
+        reindeer: 6
+      }
+    ]
   }
 };
 

@@ -22,6 +22,8 @@ export class UIManager {
     this.elBtnWaveText = document.getElementById('btn-wave-text');
     this.btnSleigh = document.getElementById('btn-sleigh-strike');
     this.elSleighText = document.getElementById('sleigh-text');
+    this.btnSleighUp = document.getElementById('btn-sleigh-upgrade');
+    this.elSleighUpText = document.getElementById('sleigh-up-text');
     this.btnSpeed = document.getElementById('btn-speed');
     this.btnPause = document.getElementById('btn-pause');
     this.btnCamera = document.getElementById('btn-camera');
@@ -88,9 +90,9 @@ export class UIManager {
     const sub = document.getElementById('start-map-subtitle');
     const patchBox = document.getElementById('patch-notes-box');
 
-    if (mapBadge) mapBadge.textContent = `🗺️ ${ACTIVE_MAP.dayLabel.toUpperCase()}: ${ACTIVE_MAP.name.toUpperCase()}`;
+    if (mapBadge) mapBadge.textContent = `🗺️ ${ACTIVE_MAP.dayLabel.toUpperCase()}`;
     if (patchBadge) patchBadge.textContent = `✨ ${PATCH_INFO.version} ${PATCH_INFO.dateLabel.toUpperCase()}`;
-    if (sub) sub.textContent = `${ACTIVE_MAP.name} — ${ACTIVE_MAP.subtitle}`;
+    if (sub) sub.textContent = `📍 ${ACTIVE_MAP.name} — ${ACTIVE_MAP.subtitle}`;
     if (patchBox) {
       patchBox.innerHTML = `
         <div class="patch-notes-title">🌙 Tonight's Midnight Update (${PATCH_INFO.version}): ${PATCH_INFO.title}</div>
@@ -148,6 +150,18 @@ export class UIManager {
 
     this.btnNextWave.addEventListener('click', () => this.callbacks.onStartWave());
     this.btnSleigh?.addEventListener('click', () => this.callbacks.onToggleSleighStrike());
+    this.btnSleighUp?.addEventListener('click', () => this.callbacks.onUpgradeSleigh?.());
+
+    // Start screen Patch Notes & How to Play popup modals
+    const patchOv = document.getElementById('patch-notes-overlay');
+    const helpOv = document.getElementById('how-to-play-overlay');
+    document.getElementById('btn-patch-notes')?.addEventListener('click', () => patchOv?.classList.remove('hidden'));
+    document.getElementById('btn-close-patch-notes')?.addEventListener('click', () => patchOv?.classList.add('hidden'));
+    patchOv?.addEventListener('click', (e) => { if (e.target === patchOv) patchOv.classList.add('hidden'); });
+
+    document.getElementById('btn-how-to-play')?.addEventListener('click', () => helpOv?.classList.remove('hidden'));
+    document.getElementById('btn-close-how-to-play')?.addEventListener('click', () => helpOv?.classList.add('hidden'));
+    helpOv?.addEventListener('click', (e) => { if (e.target === helpOv) helpOv.classList.add('hidden'); });
     this.btnSpeed.addEventListener('click', () => this.callbacks.onToggleSpeed());
     this.btnPause.addEventListener('click', () => this.callbacks.onTogglePause());
     this.btnCamera.addEventListener('click', () => this.callbacks.onResetCamera());
@@ -269,7 +283,7 @@ export class UIManager {
     }
   }
 
-  updateHUD({ health, maxHealth, gold, wave, endlessMode, score, waveActive, selectedBuildId, sleighCooldown = 0, sleighTargeting = false }) {
+  updateHUD({ health, maxHealth, gold, wave, endlessMode, score, waveActive, selectedBuildId, sleighCooldown = 0, sleighTargeting = false, sleighLevel = 0 }) {
     this.elHealth.textContent = `${health} / ${maxHealth}`;
     this.elGold.textContent = gold.toLocaleString();
     this.elScore.textContent = score.toLocaleString();
@@ -287,7 +301,8 @@ export class UIManager {
       ? `Wave ${wave} In Progress`
       : `Start Wave ${wave + 1}`;
 
-    this.updateSleighButton(sleighCooldown, sleighTargeting);
+    this.updateSleighButton(sleighCooldown, sleighTargeting, sleighLevel);
+    this.updateSleighUpgradeButton(sleighLevel, gold);
 
     // Update tower card affordability & selection
     for (const id of TOWER_ORDER) {
@@ -307,8 +322,10 @@ export class UIManager {
     }
   }
 
-  updateSleighButton(cooldown, targeting) {
+  updateSleighButton(cooldown, targeting, level = 0) {
     if (!this.btnSleigh || !this.elSleighText) return;
+    const tiers = GAME_CONFIG.sleighStrike.tiers;
+    const tier = tiers[Math.min(level, tiers.length - 1)];
     if (cooldown > 0) {
       this.btnSleigh.disabled = true;
       this.btnSleigh.classList.remove('active-toggle');
@@ -316,8 +333,26 @@ export class UIManager {
     } else {
       this.btnSleigh.disabled = false;
       this.btnSleigh.classList.toggle('active-toggle', !!targeting);
-      this.elSleighText.textContent = targeting ? 'Click Map!' : 'Sleigh (Q)';
+      this.elSleighText.textContent = targeting ? 'Click Map!' : `Sleigh Lv.${tier.level} (Q)`;
     }
+    this.btnSleigh.title = `${tier.name} (Lv.${tier.level}): ${tier.presents} presents · ${tier.baseDamage} base dmg · ${tier.stunDuration}s stun`;
+  }
+
+  updateSleighUpgradeButton(level = 0, gold = 0) {
+    if (!this.btnSleighUp || !this.elSleighUpText) return;
+    const tiers = GAME_CONFIG.sleighStrike.tiers;
+    const next = tiers[level + 1];
+    if (!next) {
+      this.btnSleighUp.disabled = true;
+      this.btnSleighUp.classList.add('maxed');
+      this.elSleighUpText.textContent = 'Sleigh MAX';
+      this.btnSleighUp.title = 'Santa\'s Hyper-Sleigh is maxed out (16 presents, 6 reindeer)!';
+      return;
+    }
+    this.btnSleighUp.classList.remove('maxed');
+    this.btnSleighUp.disabled = gold < next.cost;
+    this.elSleighUpText.textContent = `Lv.${next.level} · ${next.cost}g`;
+    this.btnSleighUp.title = `Upgrade to ${next.name} (Lv.${next.level}) for ${next.cost}g: ${next.presents} presents, ${next.reindeer} reindeer, ${next.baseDamage} base dmg, ${next.stunDuration}s stun, ${next.cooldown}s cooldown`;
   }
 
   updateWaveIntel(preview) {
