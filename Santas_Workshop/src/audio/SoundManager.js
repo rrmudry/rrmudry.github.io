@@ -211,20 +211,20 @@ export class SoundManager {
     // Classic cast-bell partial ratios: [ratio, relativeGain, decayFraction]
     const partials = isDeepBell
       ? [
-        [0.5, 0.45, 1.0],
-        [1.0, 1.0, 0.95],
-        [1.183, 0.32, 0.65],
-        [1.506, 0.28, 0.55],
-        [2.0, 0.4, 0.45],
-        [2.756, 0.16, 0.22]
-      ]
+          [0.5, 0.45, 1.0],
+          [1.0, 1.0, 0.95],
+          [1.183, 0.32, 0.65],
+          [1.506, 0.28, 0.55],
+          [2.0, 0.4, 0.45],
+          [2.756, 0.16, 0.22]
+        ]
       : [
-        [1.0, 1.0, 1.0],
-        [2.0, 0.52, 0.62],
-        [2.756, 0.26, 0.34],
-        [3.0, 0.18, 0.25],
-        [4.07, 0.12, 0.14]
-      ];
+          [1.0, 1.0, 1.0],
+          [2.0, 0.52, 0.62],
+          [2.756, 0.26, 0.34],
+          [3.0, 0.18, 0.25],
+          [4.07, 0.12, 0.14]
+        ];
 
     for (const [ratio, relGain, decayFrac] of partials) {
       const osc = this.ctx.createOscillator();
@@ -286,109 +286,6 @@ export class SoundManager {
     hp.connect(g);
     g.connect(this.ambienceMaster);
     src.start(t0, Math.random() * 1.2, 0.26);
-  }
-
-  /** Loud, deep sub-bass rumble + valley thunder echo for Sleigh Strike present impacts */
-  playSleighImpact(intensity = 1.0) {
-    if (this.muted) return;
-    this.init();
-    if (!this.ctx) return;
-
-    const t0 = this.ctx.currentTime;
-    const v = Math.max(0.4, Math.min(1.3, intensity));
-
-    // Master bus with gentle compressor so loud sub + echoes stay clean and massive
-    const comp = this.ctx.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-10, t0);
-    comp.knee.setValueAtTime(14, t0);
-    comp.ratio.setValueAtTime(5, t0);
-    comp.connect(this.ctx.destination);
-
-    // Canyon / snowy-valley feedback echo bus (240 ms delay, warm lowpass decay)
-    const delay = this.ctx.createDelay(1.0);
-    delay.delayTime.setValueAtTime(0.24, t0);
-    const echoFilter = this.ctx.createBiquadFilter();
-    echoFilter.type = 'lowpass';
-    echoFilter.frequency.setValueAtTime(340, t0);
-    const fbGain = this.ctx.createGain();
-    fbGain.gain.setValueAtTime(0.54, t0);
-    const wetGain = this.ctx.createGain();
-    wetGain.gain.setValueAtTime(0.65, t0);
-
-    delay.connect(echoFilter);
-    echoFilter.connect(fbGain);
-    fbGain.connect(delay);
-    echoFilter.connect(wetGain);
-    wetGain.connect(comp);
-
-    // 1. Massive sub-bass chest-thump drop (92 Hz -> 22 Hz)
-    const sub = this.ctx.createOscillator();
-    sub.type = 'sine';
-    sub.frequency.setValueAtTime(92 + Math.random() * 10, t0);
-    sub.frequency.exponentialRampToValueAtTime(22, t0 + 0.85);
-
-    const subGain = this.ctx.createGain();
-    subGain.gain.setValueAtTime(0.0001, t0);
-    subGain.gain.linearRampToValueAtTime(0.72 * v, t0 + 0.012);
-    subGain.gain.exponentialRampToValueAtTime(0.0006, t0 + 0.92);
-
-    sub.connect(subGain);
-    subGain.connect(comp);
-    subGain.connect(delay);
-    sub.start(t0);
-    sub.stop(t0 + 0.95);
-
-    // 2. Heavy low-end harmonic body (64 Hz -> 20 Hz)
-    const body = this.ctx.createOscillator();
-    body.type = 'triangle';
-    body.frequency.setValueAtTime(64 + Math.random() * 8, t0);
-    body.frequency.exponentialRampToValueAtTime(20, t0 + 0.95);
-
-    const bodyGain = this.ctx.createGain();
-    bodyGain.gain.setValueAtTime(0.0001, t0);
-    bodyGain.gain.linearRampToValueAtTime(0.36 * v, t0 + 0.02);
-    bodyGain.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.0);
-
-    body.connect(bodyGain);
-    bodyGain.connect(comp);
-    bodyGain.connect(delay);
-    body.start(t0);
-    body.stop(t0 + 1.02);
-
-    // 3. Primary roaring explosion noise + echoed valley thunder tail
-    if (this.noiseBuffer) {
-      const makeRumble = (startDelay, dur, vol, startHz, endHz) => {
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-        const maxOff = Math.max(0.01, this.noiseBuffer.duration - dur - 0.05);
-        const lp = this.ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.Q.setValueAtTime(1.8, t0 + startDelay);
-        lp.frequency.setValueAtTime(startHz, t0 + startDelay);
-        lp.frequency.exponentialRampToValueAtTime(endHz, t0 + startDelay + dur);
-
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.0001, t0 + startDelay);
-        g.gain.linearRampToValueAtTime(vol, t0 + startDelay + 0.018);
-        g.gain.exponentialRampToValueAtTime(0.0006, t0 + startDelay + dur);
-
-        src.connect(lp);
-        if (this.gritCurve) {
-          const shaper = this.ctx.createWaveShaper();
-          shaper.curve = this.gritCurve;
-          lp.connect(shaper);
-          shaper.connect(g);
-        } else {
-          lp.connect(g);
-        }
-        g.connect(comp);
-        g.connect(delay);
-        src.start(t0 + startDelay, Math.random() * maxOff, dur + 0.03);
-      };
-
-      makeRumble(0, 1.05, 0.54 * v, 300, 48);
-      makeRumble(0.28, 1.15, 0.28 * v, 190, 42);
-    }
   }
 
   playBossPulse(volume) {

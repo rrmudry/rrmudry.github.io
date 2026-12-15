@@ -53,16 +53,9 @@
           <span class="btn-icon">🔔</span>
           <span id="btn-wave-text">Start Wave 1</span>
         </button>
-        <button id="btn-sleigh-strike" class="btn-festive btn-sleigh" title="Santa's Sleigh Strike (Q) — Path-Parallel Present Bombing Run + Stun">
-          🛷 <span id="sleigh-text">Sleigh (Q)</span>
-        </button>
-        <button id="btn-sleigh-upgrade" class="btn-festive btn-sleigh-up" title="Upgrade Santa's Sleigh Strike">
-          ⬆ <span id="sleigh-up-text">Lv.2 · 350g</span>
-        </button>
-        <button id="btn-speed" class="btn-festive btn-icon-only" title="Toggle Game Speed (1x / 2x / 3x)">1x</button>
+        <button id="btn-speed" class="btn-festive btn-icon-only" title="Toggle Game Speed (1x / 2x)">1x</button>
         <button id="btn-pause" class="btn-festive btn-icon-only" title="Pause / Resume (Space)">⏸</button>
         <button id="btn-camera" class="btn-festive btn-icon-only" title="Reset Camera (R)">🎥</button>
-        <button id="btn-leaderboard-hud" class="btn-festive btn-icon-only" title="Arcade Hall of Fame">🏆</button>
         <button id="btn-preview-hud" class="btn-festive" title="3D Model Armory (P)">🔍 Armory</button>
         <button id="btn-mute" class="btn-festive btn-icon-only" title="Toggle Sound (M)">🔊</button>
       </div>
@@ -149,138 +142,27 @@
       <div class="tower-cards" id="tower-cards"></div>
     </nav>
 
-    <!-- Start Screen Modal (Widescreen Landscape Marquee) -->
+    <!-- Start Screen Modal -->
     <div id="start-overlay" class="modal-overlay">
       <div class="modal-card start-card">
-        <div class="start-badge-row">
-          <div class="modal-badge" id="start-map-badge">🗺️ TODAY'S MAP</div>
-          <div class="modal-badge badge-patch" id="start-patch-badge">✨ v1.1 MIDNIGHT DROP</div>
-        </div>
-        <div class="hero-logo-wrap" aria-label="Santa's Workshop: Siege of Krampus">
-          <svg class="hero-logo-svg" viewBox="0 0 980 235" role="img" aria-hidden="true">
-            <defs>
-              <!-- Arch path for SANTA'S WORKSHOP -->
-              <path id="titleArch" d="M 48,148 Q 490,48 932,148" fill="none" />
-              <!-- Gentle matching counter-arch for SIEGE OF KRAMPUS -->
-              <path id="subArch" d="M 195,198 Q 490,168 785,198" fill="none" />
-              <linearGradient id="goldFace" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="28%" stop-color="#fef08a" />
-                <stop offset="68%" stop-color="#f59e0b" />
-                <stop offset="100%" stop-color="#b45309" />
-              </linearGradient>
-              <linearGradient id="crimsonRibbon" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#7f1d1d" />
-                <stop offset="20%" stop-color="#be123c" />
-                <stop offset="50%" stop-color="#e11d48" />
-                <stop offset="80%" stop-color="#be123c" />
-                <stop offset="100%" stop-color="#7f1d1d" />
-              </linearGradient>
-              <linearGradient id="subGold" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fffbeb" />
-                <stop offset="60%" stop-color="#fde68a" />
-                <stop offset="100%" stop-color="#f59e0b" />
-              </linearGradient>
-              <filter id="logoShadow" x="-15%" y="-20%" width="130%" height="150%">
-                <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#020617" flood-opacity="0.92" />
-              </filter>
-            </defs>
-
-            <!-- Layer 1: Heavy Dark 3D Extrusion Backplate -->
-            <g transform="translate(0, 9)" filter="url(#logoShadow)">
-              <text class="svg-title-text" fill="#180814" stroke="#180814" stroke-width="18" stroke-linejoin="round">
-                <textPath href="#titleArch" startOffset="50%" text-anchor="middle"><tspan font-size="94">S</tspan><tspan font-size="84">A</tspan><tspan font-size="78">N</tspan><tspan font-size="74">TA'S WORK</tspan><tspan font-size="78">S</tspan><tspan font-size="84">H</tspan><tspan font-size="88">O</tspan><tspan font-size="94">P</tspan></textPath>
-              </text>
-            </g>
-
-            <!-- Layer 2: Burnished Bronze/Crimson Mid-Bevel -->
-            <g transform="translate(0, 4)">
-              <text class="svg-title-text" fill="#7c2d12" stroke="#9a3412" stroke-width="10" stroke-linejoin="round">
-                <textPath href="#titleArch" startOffset="50%" text-anchor="middle"><tspan font-size="94">S</tspan><tspan font-size="84">A</tspan><tspan font-size="78">N</tspan><tspan font-size="74">TA'S WORK</tspan><tspan font-size="78">S</tspan><tspan font-size="84">H</tspan><tspan font-size="88">O</tspan><tspan font-size="94">P</tspan></textPath>
-              </text>
-            </g>
-
-            <!-- Layer 3: Gleaming Gold Front Face -->
-            <text class="svg-title-text" fill="url(#goldFace)" stroke="#fffbeb" stroke-width="1.6" stroke-linejoin="round">
-              <textPath href="#titleArch" startOffset="50%" text-anchor="middle"><tspan font-size="94">S</tspan><tspan font-size="84">A</tspan><tspan font-size="78">N</tspan><tspan font-size="74">TA'S WORK</tspan><tspan font-size="78">S</tspan><tspan font-size="84">H</tspan><tspan font-size="88">O</tspan><tspan font-size="94">P</tspan></textPath>
-            </text>
-
-            <!-- Layered Crimson Ribbon Banner for SIEGE OF KRAMPUS -->
-            <g filter="url(#logoShadow)">
-              <!-- Left & Right Notched Ribbon Tails -->
-              <polygon points="155,164 225,156 225,204 155,212 178,188" fill="#5c0f1f" stroke="#fbbf24" stroke-width="1.8" />
-              <polygon points="825,164 755,156 755,204 825,212 802,188" fill="#5c0f1f" stroke="#fbbf24" stroke-width="1.8" />
-              <!-- Main Arched Ribbon Plate -->
-              <path d="M 196,158 Q 490,126 784,158 L 774,208 Q 490,178 206,208 Z" fill="url(#crimsonRibbon)" stroke="#fde047" stroke-width="2.5" stroke-linejoin="round" />
-              <text class="svg-sub-text" fill="#1e0610" stroke="#1e0610" stroke-width="6" stroke-linejoin="round" transform="translate(0,2)">
-                <textPath href="#subArch" startOffset="50%" text-anchor="middle">✦ SIEGE OF KRAMPUS ✦</textPath>
-              </text>
-              <text class="svg-sub-text" fill="url(#subGold)">
-                <textPath href="#subArch" startOffset="50%" text-anchor="middle">✦ SIEGE OF KRAMPUS ✦</textPath>
-              </text>
-            </g>
-          </svg>
-        </div>
-        <div class="map-sub-subtitle" id="start-map-subtitle"></div>
-        <div id="best-record" class="best-record hidden"></div>
-        <div class="modal-btn-row start-primary-row">
-          <button id="btn-play" class="btn-festive btn-play">🎄 Defend the Workshop</button>
-          <button id="btn-leaderboard-start" class="btn-festive btn-arcade">🏆 Top 10 Hall of Fame</button>
-        </div>
-        <div class="modal-btn-row start-secondary-row">
-          <button id="btn-patch-notes" class="btn-festive btn-secondary">🌙 Patch Notes</button>
-          <button id="btn-how-to-play" class="btn-festive btn-secondary">📖 How to Play</button>
-          <button id="btn-preview-start" class="btn-festive btn-secondary">🔍 3D Armory</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Patch Notes Popup Modal -->
-    <div id="patch-notes-overlay" class="modal-overlay hidden">
-      <div class="modal-card info-popup-card">
-        <div class="arcade-header-row">
-          <div>
-            <div class="modal-badge badge-patch">MIDNIGHT UPDATE</div>
-            <h2 class="modal-heading">🌙 What's New</h2>
-          </div>
-          <button id="btn-close-patch-notes" class="btn-close" title="Close">✕</button>
-        </div>
-        <div id="patch-notes-box" class="patch-notes-box"></div>
-      </div>
-    </div>
-
-    <!-- How to Play Popup Modal -->
-    <div id="how-to-play-overlay" class="modal-overlay hidden">
-      <div class="modal-card info-popup-card">
-        <div class="arcade-header-row">
-          <div>
-            <div class="modal-badge">FIELD MANUAL</div>
-            <h2 class="modal-heading">📖 How to Play</h2>
-          </div>
-          <button id="btn-close-how-to-play" class="btn-close" title="Close">✕</button>
-        </div>
+        <div class="modal-badge">NORTH POLE DEFENSE</div>
+        <h1 class="game-title">Santa's Workshop</h1>
+        <h2 class="game-subtitle">Siege of Krampus</h2>
+        <p class="modal-desc">
+          Krampus and his holiday-hating minions are marching through the Whispering Pines toward Santa's Workshop!
+          Command the Elves' enchanted Christmas decorations, upgrade them into festive super-weapons, and survive the winter siege.
+        </p>
         <div class="controls-grid">
-          <div class="control-item"><strong>Build (1–5):</strong> Pick a festive tower &amp; click a glowing snow pad</div>
-          <div class="control-item"><strong>Upgrade &amp; Overclock:</strong> Click placed towers to reach Tier 3 &amp; Endless Overclock (+1 to +8)</div>
-          <div class="control-item"><strong>Sleigh Strike (Q):</strong> Call in a path-parallel present bombing run — upgradeable to Lv.4!</div>
-          <div class="control-item"><strong>Daily Maps:</strong> A brand-new North Pole map rotates every midnight!</div>
+          <div class="control-item"><strong>Build:</strong> Pick a tower (1–5) &amp; click a glowing pad</div>
+          <div class="control-item"><strong>Upgrade:</strong> Click any placed tower to evolve its form &amp; stats</div>
+          <div class="control-item"><strong>Camera:</strong> Left-drag rotate · Right-drag pan · Scroll zoom</div>
+          <div class="control-item"><strong>Endless:</strong> Beat Wave 10 to unlock Endless Winter Siege</div>
         </div>
-      </div>
-    </div>
-
-    <!-- Arcade Hall of Fame Modal -->
-    <div id="leaderboard-overlay" class="modal-overlay hidden">
-      <div class="modal-card arcade-card">
-        <div class="arcade-header-row">
-          <div>
-            <div class="modal-badge badge-arcade">NORTH POLE ARCADE</div>
-            <h2 class="modal-heading arcade-heading">🏆 TOP 10 HALL OF FAME</h2>
-          </div>
-          <button id="btn-close-leaderboard" class="btn-close" title="Close">✕</button>
+        <div id="best-record" class="best-record hidden"></div>
+        <div class="modal-btn-row">
+          <button id="btn-play" class="btn-festive btn-play">🎄 Defend the Workshop</button>
+          <button id="btn-preview-start" class="btn-festive btn-secondary">🔍 Preview 3D Models</button>
         </div>
-        <div id="lb-status" class="lb-status"></div>
-        <div id="lb-table-wrap" class="lb-table-wrap"></div>
-        <div class="arcade-footer-note">Ranked by Highest Wave Reached, then Score · New map every midnight!</div>
       </div>
     </div>
 
@@ -353,38 +235,14 @@
       <div class="modal-card gameover-card">
         <div class="modal-badge badge-danger">THE WORKSHOP HAS FALLEN</div>
         <h2 class="modal-heading">Krampus Claims the Toys</h2>
+        <p class="modal-desc">
+          The naughty horde breached the workshop doors. Regroup the Elves and fortify the snow path!
+        </p>
         <div class="summary-stats">
           <div><span>Wave Reached</span><strong id="go-wave">1</strong></div>
           <div><span>Final Score</span><strong id="go-score">0</strong></div>
           <div><span>Best Wave</span><strong id="go-best">1</strong></div>
         </div>
-
-        <!-- Arcade Top-10 Initials Entry (shown only when qualifying!) -->
-        <div id="arcade-entry-box" class="arcade-entry-box hidden">
-          <div class="arcade-entry-banner">🎉 NEW TOP-10 HIGH SCORE! ENTER YOUR INITIALS 🎉</div>
-          <div class="arcade-slots">
-            <div class="arcade-slot" data-slot="0">
-              <button type="button" class="slot-arrow slot-up" data-slot="0" aria-label="Next letter">▲</button>
-              <input type="text" class="slot-letter" id="arcade-char-0" maxlength="1" value="A" autocomplete="off" spellcheck="false" />
-              <button type="button" class="slot-arrow slot-down" data-slot="0" aria-label="Previous letter">▼</button>
-            </div>
-            <div class="arcade-slot" data-slot="1">
-              <button type="button" class="slot-arrow slot-up" data-slot="1" aria-label="Next letter">▲</button>
-              <input type="text" class="slot-letter" id="arcade-char-1" maxlength="1" value="A" autocomplete="off" spellcheck="false" />
-              <button type="button" class="slot-arrow slot-down" data-slot="1" aria-label="Previous letter">▼</button>
-            </div>
-            <div class="arcade-slot" data-slot="2">
-              <button type="button" class="slot-arrow slot-up" data-slot="2" aria-label="Next letter">▲</button>
-              <input type="text" class="slot-letter" id="arcade-char-2" maxlength="1" value="A" autocomplete="off" spellcheck="false" />
-              <button type="button" class="slot-arrow slot-down" data-slot="2" aria-label="Previous letter">▼</button>
-            </div>
-          </div>
-          <div id="arcade-entry-error" class="arcade-entry-error hidden"></div>
-          <button id="btn-submit-initials" type="button" class="btn-festive btn-arcade">💾 Save to Hall of Fame</button>
-        </div>
-
-        <div id="go-leaderboard-wrap" class="lb-table-wrap lb-compact"></div>
-
         <button id="btn-restart" class="btn-festive btn-play">🎄 Try Again</button>
       </div>
     </div>

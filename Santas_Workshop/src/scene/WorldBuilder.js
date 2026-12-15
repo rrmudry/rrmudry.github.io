@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ACTIVE_MAP, PATH_WAYPOINTS, BUILD_PADS } from '../game/Config.js';
+import { PATH_WAYPOINTS, BUILD_PADS } from '../game/Config.js';
 
 export class WorldBuilder {
   constructor(scene) {
@@ -33,9 +33,8 @@ export class WorldBuilder {
   }
 
   setupLighting() {
-    const theme = ACTIVE_MAP.theme || {};
-    this.scene.background = new THREE.Color(theme.skyColor ?? 0x0b162c);
-    this.scene.fog = new THREE.FogExp2(theme.fogColor ?? 0x0d1b36, 0.0145);
+    this.scene.background = new THREE.Color(0x0b162c);
+    this.scene.fog = new THREE.FogExp2(0x0d1b36, 0.0145);
 
     const hemi = new THREE.HemisphereLight(0xb8d4ff, 0x2a3a5c, 1.05);
     this.scene.add(hemi);
@@ -84,19 +83,18 @@ export class WorldBuilder {
     });
     this.scene.add(new THREE.Points(starGeo, starMat));
 
-    // Distant Aurora Borealis glowing ribbons (tinted by daily map theme)
-    const theme = ACTIVE_MAP.theme || {};
+    // Distant Aurora Borealis glowing ribbons
     const auroraMat1 = new THREE.MeshBasicMaterial({
-      color: theme.aurora1 ?? 0x34d399,
+      color: 0x34d399,
       transparent: true,
-      opacity: 0.17,
+      opacity: 0.16,
       side: THREE.DoubleSide,
       depthWrite: false
     });
     const auroraMat2 = new THREE.MeshBasicMaterial({
-      color: theme.aurora2 ?? 0x38bdf8,
+      color: 0x38bdf8,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.13,
       side: THREE.DoubleSide,
       depthWrite: false
     });
@@ -155,7 +153,7 @@ export class WorldBuilder {
     groundGeo.computeVertexNormals();
 
     const groundMat = new THREE.MeshStandardMaterial({
-      color: ACTIVE_MAP.theme?.groundColor ?? 0xe8f3ff,
+      color: 0xe8f3ff,
       roughness: 0.88,
       metalness: 0.05
     });
@@ -352,13 +350,8 @@ export class WorldBuilder {
 
   buildSantasWorkshop() {
     const ws = new THREE.Group();
-    const lastWp = PATH_WAYPOINTS[PATH_WAYPOINTS.length - 1];
-    const prevWp = PATH_WAYPOINTS[PATH_WAYPOINTS.length - 2];
-    const dx = lastWp.x - prevWp.x;
-    const dz = lastWp.z - prevWp.z;
-    const len = Math.hypot(dx, dz) || 1;
-    ws.position.set(lastWp.x + (dx / len) * 2.9, 0, lastWp.z + (dz / len) * 2.9);
-    ws.rotation.y = Math.atan2(-dx, -dz); // Face the incoming path
+    ws.position.set(21.4, 0, 6.0);
+    ws.rotation.y = -Math.PI / 2; // Face the incoming path
 
     const logMat = new THREE.MeshStandardMaterial({ color: 0x7c3f1d, roughness: 0.82 });
     const redPaintMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.55 });
@@ -530,13 +523,8 @@ export class WorldBuilder {
 
   buildKrampusPortal() {
     const portal = new THREE.Group();
-    const firstWp = PATH_WAYPOINTS[0];
-    const nextWp = PATH_WAYPOINTS[1];
-    const dx = nextWp.x - firstWp.x;
-    const dz = nextWp.z - firstWp.z;
-    const len = Math.hypot(dx, dz) || 1;
-    portal.position.set(firstWp.x - (dx / len) * 1.6, 0, firstWp.z - (dz / len) * 1.6);
-    portal.rotation.y = Math.atan2(dx, dz);
+    portal.position.set(-21.6, 0, -10.0);
+    portal.rotation.y = Math.PI / 2;
 
     const obsidianMat = new THREE.MeshStandardMaterial({
       color: 0x16121a,
@@ -731,41 +719,14 @@ export class WorldBuilder {
     this.scene.add(portal);
   }
 
-  isClearOfMap(x, z, minPathDist = 3.1, minPadDist = 2.6) {
-    // Check path segments
-    for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
-      const a = PATH_WAYPOINTS[i];
-      const b = PATH_WAYPOINTS[i + 1];
-      const vx = b.x - a.x;
-      const vz = b.z - a.z;
-      const segLenSq = vx * vx + vz * vz || 1;
-      const t = Math.max(0, Math.min(1, ((x - a.x) * vx + (z - a.z) * vz) / segLenSq));
-      const px = a.x + t * vx;
-      const pz = a.z + t * vz;
-      if (Math.hypot(x - px, z - pz) < minPathDist) return false;
-    }
-    // Check build pads
-    for (const pad of BUILD_PADS) {
-      if (Math.hypot(x - pad.x, z - pad.z) < minPadDist) return false;
-    }
-    // Check portal & workshop endpoints
-    const first = PATH_WAYPOINTS[0];
-    const last = PATH_WAYPOINTS[PATH_WAYPOINTS.length - 1];
-    if (Math.hypot(x - first.x, z - first.z) < 5.0) return false;
-    if (Math.hypot(x - last.x, z - last.z) < 5.5) return false;
-    return true;
-  }
-
   buildScenery() {
-    // Pine trees framing the valley (auto-filtered so they never overlap any daily map's path or pads)
-    const candidateTrees = [
+    // Pine trees framing the valley (carefully placed outside path & pads)
+    const treePositions = [
       [-22, -16], [-15, -16.5], [-8, -17], [0, -16.5], [9, -16], [16, -15.5], [22, -14],
       [-23, -3], [-21, 3], [-22, 9], [-18, 16], [-10, 14.5], [-2, 14.5], [6, 14.5],
       [15, 15.5], [22, 14.5], [25, -4], [25, 0], [18, -10], [18, -3],
-      [-18, -14], [-11, -15], [13, -12.5], [17, -7.5], [-10, 11.5], [-1, 11.5], [9, 12.2],
-      [-24, -10], [-24, 14], [24, 10], [24, -10], [0, 16.5], [-14, 15.5], [12, -16]
+      [-18, -14], [-11, -15], [13, -12.5], [17, -7.5], [-10, 11.5], [-1, 11.5], [9, 12.2]
     ];
-    const treePositions = candidateTrees.filter(([x, z]) => this.isClearOfMap(x, z, 3.0, 2.5));
 
     // Instanced pine trees (3 draw calls total instead of 189!)
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4b2e19, roughness: 0.95 });
@@ -825,34 +786,33 @@ export class WorldBuilder {
     snowInst.instanceMatrix.needsUpdate = true;
     this.scene.add(trunkInst, leafInst, snowInst);
 
-    // Glowing North Pole lampposts & candy canes auto-placed near key road bends
-    let lampsPlaced = 0;
-    let canesPlaced = 0;
-    for (let i = 1; i < PATH_WAYPOINTS.length - 1; i++) {
-      const wp = PATH_WAYPOINTS[i];
-      const offsets = [
-        [2.3, 2.3], [-2.3, 2.3], [2.3, -2.3], [-2.3, -2.3]
-      ];
-      for (const [ox, oz] of offsets) {
-        const px = wp.x + ox;
-        const pz = wp.z + oz;
-        if (this.isClearOfMap(px, pz, 2.0, 2.2)) {
-          if (lampsPlaced <= canesPlaced && lampsPlaced < 5) {
-            const lamp = this.createLamppost();
-            lamp.position.set(px, 0, pz);
-            this.scene.add(lamp);
-            lampsPlaced++;
-          } else if (canesPlaced < 4) {
-            const cane = this.createCandyCaneProp();
-            cane.position.set(px, 0, pz);
-            cane.rotation.y = canesPlaced * 1.4;
-            this.scene.add(cane);
-            canesPlaced++;
-          }
-          break;
-        }
-      }
-    }
+    // Glowing North Pole lampposts near key bends
+    const lampSpots = [
+      [-11.8, -8.2],
+      [-8.2, 5.8],
+      [0.8, -9.8],
+      [10.8, 4.2],
+      [16.5, 4.2]
+    ];
+    lampSpots.forEach(([x, z]) => {
+      const lamp = this.createLamppost();
+      lamp.position.set(x, 0, z);
+      this.scene.add(lamp);
+    });
+
+    // Candy cane trail markers near bends
+    const caneSpots = [
+      [-11.8, -11.5],
+      [-2.8, 5.8],
+      [7.2, -9.8],
+      [15.8, 7.8]
+    ];
+    caneSpots.forEach(([x, z], i) => {
+      const cane = this.createCandyCaneProp();
+      cane.position.set(x, 0, z);
+      cane.rotation.y = i * 1.4;
+      this.scene.add(cane);
+    });
   }
 
   createPineTree(scale = 1) {
