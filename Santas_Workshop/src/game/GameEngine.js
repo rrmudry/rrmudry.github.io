@@ -26,21 +26,31 @@ export class GameEngine {
     this.defaultCamTarget = new THREE.Vector3(0, 0, -1);
     this.camera.position.copy(this.defaultCamPos);
 
+    // Auto-detect Chromebooks / low-core laptops for Fast Mode by default
+    const savedQuality = localStorage.getItem('sw_quality');
+    const isChromebook =
+      /CrOS/i.test(navigator.userAgent || '') ||
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+    this.lowQuality = savedQuality ? savedQuality === 'low' : !!isChromebook;
+
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      antialias: true,
+      antialias: !this.lowQuality,
       powerPreference: 'high-performance'
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, this.lowQuality ? 0.9 : 1.25)
+    );
+    this.renderer.shadowMap.enabled = !this.lowQuality;
+    this.renderer.shadowMap.autoUpdate = !this.lowQuality;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
 
     // Adaptive Chromebook performance guard (steps down quality automatically if FPS stays low)
     this.perfLowFrames = 0;
-    this.perfDegraded = false;
+    this.perfDegraded = this.lowQuality;
 
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.target.copy(this.defaultCamTarget);
@@ -105,6 +115,7 @@ export class GameEngine {
       onToggleSpeed: () => this.toggleSpeed(),
       onTogglePause: () => this.togglePause(),
       onResetCamera: () => this.resetCamera(),
+      onToggleQuality: () => this.toggleQualityMode(),
       onToggleMute: () => this.toggleMute(),
       onToggleSleighStrike: () => this.toggleSleighTargeting(),
       onUpgradeSleigh: () => this.upgradeSleighStrike(),
@@ -143,6 +154,7 @@ export class GameEngine {
     document.getElementById('btn-preview-hud')?.addEventListener('click', openArmory);
 
     this.bindInputEvents();
+    this.applyQualityMode(this.lowQuality, false);
     this.clock = new THREE.Clock();
     this.elapsedTime = 0;
 
@@ -1190,6 +1202,29 @@ export class GameEngine {
     this.ui.setMuteButton(muted);
   }
 
+  applyQualityMode(isLow, persist = true) {
+    this.lowQuality = !!isLow;
+    this.perfDegraded = this.lowQuality;
+    if (persist) {
+      localStorage.setItem('sw_quality', this.lowQuality ? 'low' : 'high');
+    }
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, this.lowQuality ? 0.9 : 1.25)
+    );
+    this.renderer.shadowMap.enabled = !this.lowQuality;
+    this.renderer.shadowMap.autoUpdate = !this.lowQuality;
+    if (!this.lowQuality) {
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+    this.world.setLowQuality(this.lowQuality);
+    this.effects.setLowQuality(this.lowQuality);
+    this.ui.setQualityButton(this.lowQuality);
+  }
+
+  toggleQualityMode() {
+    this.applyQualityMode(!this.lowQuality, true);
+  }
+
   refreshHUD() {
     this.ui.updateHUD({
       health: this.health,
@@ -1216,11 +1251,8 @@ export class GameEngine {
     if (!this.perfDegraded && this.started && !this.paused && !document.hidden) {
       if (frameDt > 0.042) { // < ~24 FPS
         this.perfLowFrames++;
-        if (this.perfLowFrames >= 45) {
-          this.perfDegraded = true;
-          this.renderer.setPixelRatio(0.85);
-          this.renderer.shadowMap.enabled = false;
-          this.renderer.shadowMap.autoUpdate = false;
+        if (this.perfLowFrames >= 30) {
+          this.applyQualityMode(true, false);
         }
       } else if (this.perfLowFrames > 0) {
         this.perfLowFrames = Math.max(0, this.perfLowFrames - 2);

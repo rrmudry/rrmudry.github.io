@@ -27,6 +27,7 @@ export class UIManager {
     this.btnSpeed = document.getElementById('btn-speed');
     this.btnPause = document.getElementById('btn-pause');
     this.btnCamera = document.getElementById('btn-camera');
+    this.btnQuality = document.getElementById('btn-quality');
     this.btnMute = document.getElementById('btn-mute');
     this.btnLeaderboardHud = document.getElementById('btn-leaderboard-hud');
     this.btnLeaderboardStart = document.getElementById('btn-leaderboard-start');
@@ -165,6 +166,7 @@ export class UIManager {
     this.btnSpeed.addEventListener('click', () => this.callbacks.onToggleSpeed());
     this.btnPause.addEventListener('click', () => this.callbacks.onTogglePause());
     this.btnCamera.addEventListener('click', () => this.callbacks.onResetCamera());
+    this.btnQuality?.addEventListener('click', () => this.callbacks.onToggleQuality?.());
     this.btnMute.addEventListener('click', () => this.callbacks.onToggleMute());
     this.btnLeaderboardStart?.addEventListener('click', () => this.callbacks.onOpenLeaderboard());
     this.btnLeaderboardHud?.addEventListener('click', () => this.callbacks.onOpenLeaderboard());
@@ -454,6 +456,14 @@ export class UIManager {
 
   setMuteButton(muted) {
     this.btnMute.textContent = muted ? '🔇' : '🔊';
+  }
+
+  setQualityButton(isLow) {
+    if (!this.btnQuality) return;
+    this.btnQuality.textContent = isLow ? '⚡ Fast' : '✨ High';
+    this.btnQuality.title = isLow
+      ? 'Fast Chromebook Mode (Shadows off, lighter FX) — Click for High Quality'
+      : 'High Quality Mode (Shadows on) — Click for Fast Chromebook Mode';
   }
 
   showVictory({ score, health, towersBuilt }) {

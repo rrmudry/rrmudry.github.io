@@ -3,6 +3,14 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-15 — Santa's Workshop (`Santas_Workshop/`) Chromebook Performance Optimization
+**Files Updated**: `Santas_Workshop/src/styles/main.css`, `Santas_Workshop/src/entities/EnemyModels.js`, `Santas_Workshop/src/entities/Enemy.js`, `Santas_Workshop/src/entities/TowerModels.js`, `Santas_Workshop/src/entities/Tower.js`, `Santas_Workshop/src/scene/WorldBuilder.js`, `Santas_Workshop/src/game/Effects.js`, `Santas_Workshop/src/game/GameEngine.js`, `Santas_Workshop/src/ui/UIManager.js`, `Santas_Workshop/index.html`, `Santas_Workshop/dist/`.
+**Notes**:
+- Removed CSS `backdrop-filter: blur(...)` over the live WebGL `<canvas>` (eliminating per-frame Chromium framebuffer readback/blur stalls on ChromeOS).
+- Added prototype caching + `mergeGeometries` batching in `EnemyModels.js` (merging static enemy sub-meshes by material into 2–4 draw calls per enemy instead of 20–40, converting `MeshStandardMaterial` → `MeshLambertMaterial`, and sharing cached geometries/materials across spawns).
+- Shared flying shadow & HP bar geometries/materials in `Enemy.js`, converted `TowerModels.js` `MATS` to cached `MeshLambertMaterial` singletons (guarded from disposal in `Tower.js`), replaced both `WorldBuilder.js` `PointLight`s with additive ground glow discs, and switched terrain/path/tree/projectile materials to `MeshLambertMaterial`/`MeshBasicMaterial`.
+- Added auto-detected Chromebook Fast Mode (`CrOS` or `hardwareConcurrency <= 4`, plus HUD `⚡ Fast` / `✨ High` toggle persisted in `localStorage`): disables MSAA & real-time shadow maps, caps pixel ratio at `0.9`, reduces snowfall draw range (`360 → 110`), and tightens `EffectsManager` caps. Rebuilt `Santas_Workshop/dist/` via `vite build`.
+
 ## 2026-12-14 — Stuffy Adoption Raffle Website (`stuffy-raffle/`)
 **Patterns Followed**: `firebase-auth-gotchas.md`, `classroom-projection-and-high-contrast-theming.md`.
 **Patterns Added**: `stuffy-raffle.md`.

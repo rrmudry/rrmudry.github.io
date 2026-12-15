@@ -11,10 +11,27 @@ export class WorldBuilder {
     this.portalRing = null;
     this.portalInnerRing = null;
     this.portalCore = null;
-    this.riftLight = null;
+    this.riftGlowMat = null;
     this.portalEmbers = [];
     this.portalFlames = [];
     this.workshopGear = null;
+    this.lowQuality = false;
+    this.activeSnowCount = 360;
+  }
+
+  setLowQuality(isLow) {
+    this.lowQuality = !!isLow;
+    if (this.snowSystem) {
+      const total = this.snowSystem.userData.count;
+      this.activeSnowCount = this.lowQuality ? Math.min(110, total) : total;
+      this.snowSystem.geometry.setDrawRange(0, this.activeSnowCount);
+    }
+    this.portalEmbers.forEach((e, idx) => {
+      e.visible = !this.lowQuality || idx % 3 === 0;
+    });
+    this.smokePuffs.forEach((p, idx) => {
+      p.visible = !this.lowQuality || idx % 2 === 0;
+    });
   }
 
   build() {
@@ -154,10 +171,8 @@ export class WorldBuilder {
     }
     groundGeo.computeVertexNormals();
 
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: ACTIVE_MAP.theme?.groundColor ?? 0xe8f3ff,
-      roughness: 0.88,
-      metalness: 0.05
+    const groundMat = new THREE.MeshLambertMaterial({
+      color: ACTIVE_MAP.theme?.groundColor ?? 0xe8f3ff
     });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.receiveShadow = true;
@@ -166,12 +181,10 @@ export class WorldBuilder {
     // Frozen reflective ice pond in bottom-left scenic corner
     const pondGeo = new THREE.CircleGeometry(4.4, 24);
     pondGeo.rotateX(-Math.PI / 2);
-    const pondMat = new THREE.MeshStandardMaterial({
+    const pondMat = new THREE.MeshLambertMaterial({
       color: 0x7dd3fc,
-      roughness: 0.12,
-      metalness: 0.35,
       emissive: 0x0c4a6e,
-      emissiveIntensity: 0.2
+      emissiveIntensity: 0.25
     });
     const pond = new THREE.Mesh(pondGeo, pondMat);
     pond.position.set(-16.5, 0.04, 11.2);
@@ -181,18 +194,14 @@ export class WorldBuilder {
   }
 
   buildPath() {
-    const pathMat = new THREE.MeshStandardMaterial({
-      color: 0x7a8ca3,
-      roughness: 0.9,
-      metalness: 0.06
+    const pathMat = new THREE.MeshLambertMaterial({
+      color: 0x7a8ca3
     });
-    const borderMat = new THREE.MeshStandardMaterial({
-      color: 0xe2e8f0,
-      roughness: 0.82
+    const borderMat = new THREE.MeshLambertMaterial({
+      color: 0xe2e8f0
     });
-    const cobbleMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
-      roughness: 0.85
+    const cobbleMat = new THREE.MeshLambertMaterial({
+      color: 0x94a3b8
     });
 
     const pathWidth = 2.55;
@@ -473,10 +482,21 @@ export class WorldBuilder {
     ws.add(gearGroup);
     this.workshopGear = gearGroup;
 
-    // Warm glowing point light outside Santa's Workshop
-    const wsLight = new THREE.PointLight(0xffb347, 5.5, 18, 1.4);
-    wsLight.position.set(0, 3.6, 4.0);
-    ws.add(wsLight);
+    // Lightweight warm additive porch glow (replaces expensive per-pixel PointLight)
+    const wsGlowGeo = new THREE.CircleGeometry(4.4, 16);
+    wsGlowGeo.rotateX(-Math.PI / 2);
+    const wsGlow = new THREE.Mesh(
+      wsGlowGeo,
+      new THREE.MeshBasicMaterial({
+        color: 0xffb347,
+        transparent: true,
+        opacity: 0.22,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    wsGlow.position.set(0, 0.08, 3.6);
+    ws.add(wsGlow);
 
     // North Pole Candy-Cane Signpost beside the door
     const pole = new THREE.Mesh(
@@ -703,10 +723,19 @@ export class WorldBuilder {
       portal.add(deadTree);
     }
 
-    // 5. Flickering hellish crimson-orange PointLight illuminating the snow around the rift
-    this.riftLight = new THREE.PointLight(0xff3b00, 8.5, 19, 1.35);
-    this.riftLight.position.set(0, 2.5, 2.2);
-    portal.add(this.riftLight);
+    // 5. Flickering hellish crimson-orange ground glow (replaces expensive PointLight)
+    const riftGlowGeo = new THREE.CircleGeometry(4.8, 16);
+    riftGlowGeo.rotateX(-Math.PI / 2);
+    this.riftGlowMat = new THREE.MeshBasicMaterial({
+      color: 0xff3b00,
+      transparent: true,
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const riftGlow = new THREE.Mesh(riftGlowGeo, this.riftGlowMat);
+    riftGlow.position.set(0, 0.09, 1.8);
+    portal.add(riftGlow);
 
     // 6. Rising hellfire ember sparks drifting up from the chasm
     const emberGeo = new THREE.OctahedronGeometry(0.1, 0);
@@ -768,9 +797,9 @@ export class WorldBuilder {
     const treePositions = candidateTrees.filter(([x, z]) => this.isClearOfMap(x, z, 3.0, 2.5));
 
     // Instanced pine trees (3 draw calls total instead of 189!)
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4b2e19, roughness: 0.95 });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.85 });
-    const snowMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.78 });
+    const trunkMat = new THREE.MeshLambertMaterial({ color: 0x4b2e19 });
+    const leafMat = new THREE.MeshLambertMaterial({ color: 0x14532d });
+    const snowMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
     const tiers = [
       { y: 1.55, r: 1.35, h: 1.65 },
       { y: 2.55, r: 1.05, h: 1.45 },
@@ -1000,9 +1029,9 @@ export class WorldBuilder {
       const pulse = 1 + Math.sin(elapsedTime * 4.2) * 0.07;
       this.portalCore.scale.setScalar(pulse);
     }
-    if (this.riftLight) {
-      this.riftLight.intensity =
-        7.5 + Math.sin(elapsedTime * 9.5) * 1.4 + Math.cos(elapsedTime * 15.2) * 0.8;
+    if (this.riftGlowMat) {
+      this.riftGlowMat.opacity =
+        0.24 + Math.sin(elapsedTime * 9.5) * 0.05 + Math.cos(elapsedTime * 15.2) * 0.03;
     }
     for (let i = 0; i < this.portalFlames.length; i++) {
       const fl = this.portalFlames[i];
@@ -1011,6 +1040,7 @@ export class WorldBuilder {
       fl.rotation.y = elapsedTime * 3.2 + i;
     }
     for (const ember of this.portalEmbers) {
+      if (!ember.visible) continue;
       const p = (ember.userData.phase + elapsedTime * ember.userData.speed) % 1;
       ember.position.set(
         ember.userData.xOff + Math.sin(elapsedTime * 2.5 + p * 8) * 0.35,
@@ -1023,6 +1053,7 @@ export class WorldBuilder {
 
     // Animate chimney smoke
     for (const puff of this.smokePuffs) {
+      if (!puff.visible) continue;
       const p = (puff.userData.phase + elapsedTime * 0.18) % 1;
       puff.position.set(
         puff.userData.baseX + Math.sin(elapsedTime * 1.5 + p * 6) * 0.35 * p + p * 1.4,
@@ -1039,7 +1070,7 @@ export class WorldBuilder {
       const pos = this.snowSystem.geometry.attributes.position;
       const arr = pos.array;
       const vel = this.snowSystem.userData.velocities;
-      const count = this.snowSystem.userData.count;
+      const count = this.activeSnowCount || this.snowSystem.userData.count;
       const sway = Math.sin(elapsedTime) * 0.22 * dt;
       for (let i = 0; i < count; i++) {
         const i3 = i * 3;

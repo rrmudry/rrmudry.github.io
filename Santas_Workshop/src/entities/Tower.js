@@ -106,7 +106,7 @@ export class Tower {
         if (obj.material) {
           const list = Array.isArray(obj.material) ? obj.material : [obj.material];
           list.forEach((m) => {
-            if (!mats.has(m)) {
+            if (!m.userData?.shared && !mats.has(m)) {
               m.dispose();
               mats.add(m);
             }

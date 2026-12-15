@@ -81,24 +81,39 @@ export class EffectsManager {
     // High-detail painted procedural CanvasTexture for Sleigh Strike blast craters
     this.sleighBlastTex = this.createSleighBlastTexture();
 
-    // Shared projectile materials (reused across all shots, zero per-shot shader allocation)
+    // Shared projectile materials (reused across all shots, lightweight Lambert/Basic shading)
     this.projMats = {
-      snowball: new THREE.MeshStandardMaterial({
+      snowball: new THREE.MeshLambertMaterial({
         color: 0xf8fafc,
         emissive: 0x38bdf8,
         emissiveIntensity: 0.45
       }),
-      candycane: new THREE.MeshStandardMaterial({
-        color: 0xfb7185,
-        emissive: 0xe11d48,
-        emissiveIntensity: 0.9
+      candycane: new THREE.MeshBasicMaterial({
+        color: 0xfb7185
       }),
-      nutcracker: new THREE.MeshStandardMaterial({
-        color: 0x27272a,
-        emissive: 0xff5500,
-        emissiveIntensity: 2.2
+      nutcracker: new THREE.MeshBasicMaterial({
+        color: 0xff6b1a
       })
     };
+  }
+
+  setLowQuality(isLow) {
+    this.lowQuality = !!isLow;
+    if (this.lowQuality) {
+      this.maxGroundDecals = 6;
+      this.maxParticles = 65;
+      this.maxProjectiles = 35;
+      this.maxFlashes = 8;
+      this.maxRings = 8;
+      this.maxBoltGroups = 8;
+    } else {
+      this.maxGroundDecals = 16;
+      this.maxParticles = 200;
+      this.maxProjectiles = 55;
+      this.maxFlashes = 18;
+      this.maxRings = 16;
+      this.maxBoltGroups = 14;
+    }
   }
 
   /* ============================================================
