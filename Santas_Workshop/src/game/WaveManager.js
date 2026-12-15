@@ -177,7 +177,8 @@ export class WaveManager {
     return {
       hp: 2.26 * Math.pow(1.16, extra),
       speed: Math.min(1.55, 1.16 + extra * 0.02),
-      reward: 1.36 + extra * 0.06
+      // Tapered Endless economy so upgrades & Overclocks require real strategy
+      reward: Math.min(1.35, 0.95 + extra * 0.025)
     };
   }
 

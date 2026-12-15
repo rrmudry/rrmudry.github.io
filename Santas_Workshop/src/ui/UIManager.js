@@ -1,4 +1,5 @@
-import { TOWER_TYPES, TOWER_ORDER, GAME_CONFIG } from '../game/Config.js';
+import { TOWER_TYPES, TOWER_ORDER, GAME_CONFIG, ACTIVE_MAP, PATCH_INFO } from '../game/Config.js';
+import { validateInitials } from '../game/Leaderboard.js';
 
 export class UIManager {
   constructor(callbacks) {
@@ -19,10 +20,27 @@ export class UIManager {
 
     this.btnNextWave = document.getElementById('btn-next-wave');
     this.elBtnWaveText = document.getElementById('btn-wave-text');
+    this.btnSleigh = document.getElementById('btn-sleigh-strike');
+    this.elSleighText = document.getElementById('sleigh-text');
     this.btnSpeed = document.getElementById('btn-speed');
     this.btnPause = document.getElementById('btn-pause');
     this.btnCamera = document.getElementById('btn-camera');
     this.btnMute = document.getElementById('btn-mute');
+    this.btnLeaderboardHud = document.getElementById('btn-leaderboard-hud');
+    this.btnLeaderboardStart = document.getElementById('btn-leaderboard-start');
+    this.elLeaderboardOverlay = document.getElementById('leaderboard-overlay');
+    this.elLbStatus = document.getElementById('lb-status');
+    this.elLbTableWrap = document.getElementById('lb-table-wrap');
+    this.elGoLbWrap = document.getElementById('go-leaderboard-wrap');
+    this.elArcadeEntryBox = document.getElementById('arcade-entry-box');
+    this.elArcadeEntryError = document.getElementById('arcade-entry-error');
+    this.btnSubmitInitials = document.getElementById('btn-submit-initials');
+    this.arcadeInputs = [
+      document.getElementById('arcade-char-0'),
+      document.getElementById('arcade-char-1'),
+      document.getElementById('arcade-char-2')
+    ];
+    this.scoreSubmittedForRun = false;
 
     this.elBanner = document.getElementById('banner-toast');
     this.elBannerTitle = document.getElementById('banner-title');
@@ -59,8 +77,28 @@ export class UIManager {
 
     this.cardElements = {};
     this.buildTowerCards();
+    this.renderStartMeta();
     this.bindEvents();
     this.loadBestRecord();
+  }
+
+  renderStartMeta() {
+    const mapBadge = document.getElementById('start-map-badge');
+    const patchBadge = document.getElementById('start-patch-badge');
+    const sub = document.getElementById('start-map-subtitle');
+    const patchBox = document.getElementById('patch-notes-box');
+
+    if (mapBadge) mapBadge.textContent = `🗺️ ${ACTIVE_MAP.dayLabel.toUpperCase()}: ${ACTIVE_MAP.name.toUpperCase()}`;
+    if (patchBadge) patchBadge.textContent = `✨ ${PATCH_INFO.version} ${PATCH_INFO.dateLabel.toUpperCase()}`;
+    if (sub) sub.textContent = `${ACTIVE_MAP.name} — ${ACTIVE_MAP.subtitle}`;
+    if (patchBox) {
+      patchBox.innerHTML = `
+        <div class="patch-notes-title">🌙 Tonight's Midnight Update (${PATCH_INFO.version}): ${PATCH_INFO.title}</div>
+        <ul class="patch-notes-list">
+          ${PATCH_INFO.highlights.map((h) => `<li>${h}</li>`).join('')}
+        </ul>
+      `;
+    }
   }
 
   buildTowerCards() {
@@ -109,10 +147,18 @@ export class UIManager {
     });
 
     this.btnNextWave.addEventListener('click', () => this.callbacks.onStartWave());
+    this.btnSleigh?.addEventListener('click', () => this.callbacks.onToggleSleighStrike());
     this.btnSpeed.addEventListener('click', () => this.callbacks.onToggleSpeed());
     this.btnPause.addEventListener('click', () => this.callbacks.onTogglePause());
     this.btnCamera.addEventListener('click', () => this.callbacks.onResetCamera());
     this.btnMute.addEventListener('click', () => this.callbacks.onToggleMute());
+    this.btnLeaderboardStart?.addEventListener('click', () => this.callbacks.onOpenLeaderboard());
+    this.btnLeaderboardHud?.addEventListener('click', () => this.callbacks.onOpenLeaderboard());
+    document.getElementById('btn-close-leaderboard')?.addEventListener('click', () => {
+      this.elLeaderboardOverlay?.classList.add('hidden');
+    });
+
+    this.bindArcadeInitials();
 
     this.btnCloseInsp.addEventListener('click', () => this.callbacks.onCloseInspector());
     this.btnUpgrade.addEventListener('click', () => this.callbacks.onUpgradeTower());
@@ -133,6 +179,87 @@ export class UIManager {
     });
   }
 
+  bindArcadeInitials() {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const stepChar = (idx, dir) => {
+      const inp = this.arcadeInputs[idx];
+      if (!inp) return;
+      const cur = alphabet.indexOf((inp.value || 'A').toUpperCase());
+      const next = (cur < 0 ? 0 : cur + dir + 26) % 26;
+      inp.value = alphabet[next];
+      this.elArcadeEntryError?.classList.add('hidden');
+    };
+
+    document.querySelectorAll('.slot-up').forEach((btn) => {
+      btn.addEventListener('click', () => stepChar(Number(btn.dataset.slot), 1));
+    });
+    document.querySelectorAll('.slot-down').forEach((btn) => {
+      btn.addEventListener('click', () => stepChar(Number(btn.dataset.slot), -1));
+    });
+
+    this.arcadeInputs.forEach((inp, idx) => {
+      if (!inp) return;
+      inp.addEventListener('focus', () => inp.select());
+      inp.addEventListener('input', () => {
+        const cleaned = inp.value.toUpperCase().replace(/[^A-Z]/g, '');
+        inp.value = cleaned ? cleaned.slice(-1) : 'A';
+        this.elArcadeEntryError?.classList.add('hidden');
+        if (cleaned && idx < 2) {
+          this.arcadeInputs[idx + 1]?.focus();
+        }
+      });
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          stepChar(idx, 1);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          stepChar(idx, -1);
+        } else if (e.key === 'Backspace' && idx > 0) {
+          e.preventDefault();
+          this.arcadeInputs[idx - 1]?.focus();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          this.handleSubmitInitials();
+        }
+      });
+    });
+
+    this.btnSubmitInitials?.addEventListener('click', () => this.handleSubmitInitials());
+  }
+
+  async handleSubmitInitials() {
+    if (this.scoreSubmittedForRun) return;
+    const raw = this.arcadeInputs.map((i) => (i?.value || 'A').toUpperCase()).join('');
+    const check = validateInitials(raw);
+    if (!check.ok) {
+      if (this.elArcadeEntryError) {
+        this.elArcadeEntryError.textContent = `🚫 ${check.reason}`;
+        this.elArcadeEntryError.classList.remove('hidden');
+      }
+      return;
+    }
+
+    if (this.btnSubmitInitials) {
+      this.btnSubmitInitials.disabled = true;
+      this.btnSubmitInitials.textContent = 'Saving...';
+    }
+    try {
+      await this.callbacks.onSubmitHighScore(check.code);
+      this.scoreSubmittedForRun = true;
+      this.elArcadeEntryBox?.classList.add('hidden');
+    } catch (err) {
+      if (this.elArcadeEntryError) {
+        this.elArcadeEntryError.textContent = `🚫 ${err?.message || 'Could not save score.'}`;
+        this.elArcadeEntryError.classList.remove('hidden');
+      }
+      if (this.btnSubmitInitials) {
+        this.btnSubmitInitials.disabled = false;
+        this.btnSubmitInitials.textContent = '💾 Save to Hall of Fame';
+      }
+    }
+  }
+
   loadBestRecord() {
     const bestWave = Number(localStorage.getItem('sw_best_wave') || 0);
     const bestScore = Number(localStorage.getItem('sw_best_score') || 0);
@@ -142,7 +269,7 @@ export class UIManager {
     }
   }
 
-  updateHUD({ health, maxHealth, gold, wave, endlessMode, score, waveActive, selectedBuildId }) {
+  updateHUD({ health, maxHealth, gold, wave, endlessMode, score, waveActive, selectedBuildId, sleighCooldown = 0, sleighTargeting = false }) {
     this.elHealth.textContent = `${health} / ${maxHealth}`;
     this.elGold.textContent = gold.toLocaleString();
     this.elScore.textContent = score.toLocaleString();
@@ -160,6 +287,8 @@ export class UIManager {
       ? `Wave ${wave} In Progress`
       : `Start Wave ${wave + 1}`;
 
+    this.updateSleighButton(sleighCooldown, sleighTargeting);
+
     // Update tower card affordability & selection
     for (const id of TOWER_ORDER) {
       const card = this.cardElements[id];
@@ -168,11 +297,26 @@ export class UIManager {
       card.classList.toggle('selected', selectedBuildId === id);
     }
 
-    if (selectedBuildId) {
+    if (sleighTargeting) {
+      this.elDockHint.textContent = '🛷 SLEIGH STRIKE READY — Click anywhere on the battlefield to drop explosive presents! (Right-click or Esc to cancel)';
+    } else if (selectedBuildId) {
       const cfg = TOWER_TYPES[selectedBuildId];
       this.elDockHint.textContent = `Placing ${cfg.tiers[0].name} (🍬 ${cfg.baseCost}) — Click a glowing snow pad · Right-click or Esc to cancel`;
     } else {
-      this.elDockHint.textContent = 'Select a festive defense (1–5) then click a glowing snow pad, or click a placed tower to upgrade';
+      this.elDockHint.textContent = 'Select a festive defense (1–5) · Click placed towers to upgrade/overclock · Press Q for Sleigh Strike';
+    }
+  }
+
+  updateSleighButton(cooldown, targeting) {
+    if (!this.btnSleigh || !this.elSleighText) return;
+    if (cooldown > 0) {
+      this.btnSleigh.disabled = true;
+      this.btnSleigh.classList.remove('active-toggle');
+      this.elSleighText.textContent = `${Math.ceil(cooldown)}s`;
+    } else {
+      this.btnSleigh.disabled = false;
+      this.btnSleigh.classList.toggle('active-toggle', !!targeting);
+      this.elSleighText.textContent = targeting ? 'Click Map!' : 'Sleigh (Q)';
     }
   }
 
@@ -189,9 +333,12 @@ export class UIManager {
   showInspector(tower, currentGold) {
     this.elInspector.classList.remove('hidden');
     const tier = tower.tierIndex + 1;
-    this.elInspStars.textContent = '★'.repeat(tier) + '☆'.repeat(3 - tier);
+    const ocBadge = tower.overclockRank > 0 ? ` ⚡+${tower.overclockRank}` : '';
+    this.elInspStars.textContent = '★'.repeat(tier) + '☆'.repeat(3 - tier) + ocBadge;
     this.elInspName.textContent = tower.stats.name;
-    this.elInspRole.textContent = `${tower.config.role} · Tier ${tier}`;
+    this.elInspRole.textContent = tower.overclockRank > 0
+      ? `${tower.config.role} · Overclock +${tower.overclockRank}`
+      : `${tower.config.role} · Tier ${tier}`;
 
     this.elInspDmg.textContent = tower.stats.damage;
     this.elInspRange.textContent = `${tower.stats.range.toFixed(1)}m`;
@@ -210,10 +357,22 @@ export class UIManager {
       this.elInspNextName.textContent = tower.nextTier.name;
       this.elInspNextDesc.textContent = tower.nextTier.desc;
       this.elInspUpgradeCost.textContent = `🍬 ${tower.nextTier.upgradeCost}`;
+      this.btnUpgrade.querySelector('span').textContent = '⬆ Upgrade';
       this.btnUpgrade.disabled = currentGold < tower.nextTier.upgradeCost;
+    } else if (tower.canOverclock) {
+      const nextRank = tower.overclockRank + 1;
+      const cost = tower.overclockCost;
+      this.elInspUpgradeBox.classList.remove('hidden');
+      this.elInspMaxedBox.classList.add('hidden');
+      this.elInspNextName.textContent = `Endless Overclock +${nextRank}`;
+      this.elInspNextDesc.textContent = '+22% Damage, +7% Fire Rate & Golden Aura';
+      this.elInspUpgradeCost.textContent = `🍬 ${cost.toLocaleString()}`;
+      this.btnUpgrade.querySelector('span').textContent = '⚡ Overclock';
+      this.btnUpgrade.disabled = currentGold < cost;
     } else {
       this.elInspUpgradeBox.classList.add('hidden');
       this.elInspMaxedBox.classList.remove('hidden');
+      this.elInspMaxedBox.textContent = '⚡ MAX OVERCLOCK MASTERPIECE ⚡';
     }
   }
 
@@ -269,10 +428,76 @@ export class UIManager {
     this.elVictoryOverlay.classList.remove('hidden');
   }
 
-  showGameOver({ wave, score, bestWave }) {
+  openLeaderboardModal(entries, statusText = '') {
+    this.elLeaderboardOverlay?.classList.remove('hidden');
+    if (this.elLbStatus) this.elLbStatus.textContent = statusText;
+    this.renderLeaderboard(entries, null);
+  }
+
+  buildLeaderboardHTML(entries, errorMsg, highlightId = null) {
+    if (errorMsg && (!entries || entries.length === 0)) {
+      return `<div class="lb-empty">📡 ${errorMsg}</div>`;
+    }
+    if (!entries || entries.length === 0) {
+      return '<div class="lb-empty">No scores recorded yet — be the first to claim #1!</div>';
+    }
+    const medals = ['👑', '🥈', '🥉'];
+    const rows = entries.map((e, idx) => {
+      const rank = idx < 3 ? medals[idx] : `#${idx + 1}`;
+      const cls = [
+        idx === 0 ? 'lb-row-gold' : '',
+        highlightId && e.id === highlightId ? 'lb-row-new' : ''
+      ].filter(Boolean).join(' ');
+      return `
+        <tr class="${cls}">
+          <td class="lb-rank">${rank}</td>
+          <td class="lb-initials">${e.initials}</td>
+          <td class="lb-wave">Wave ${e.wave}</td>
+          <td class="lb-score">${e.score.toLocaleString()}</td>
+          <td class="lb-map">${e.mapName} <span class="lb-patch">${e.patch}</span></td>
+        </tr>
+      `;
+    }).join('');
+    return `
+      <table class="arcade-table">
+        <thead>
+          <tr><th>RANK</th><th>NAME</th><th>WAVE</th><th>SCORE</th><th>MAP</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  renderLeaderboard(entries, errorMsg = null, highlightId = null) {
+    const html = this.buildLeaderboardHTML(entries, errorMsg, highlightId);
+    if (this.elLbStatus) this.elLbStatus.textContent = errorMsg ? '' : '';
+    if (this.elLbTableWrap) this.elLbTableWrap.innerHTML = html;
+    if (this.elGoLbWrap) this.elGoLbWrap.innerHTML = html;
+  }
+
+  showGameOver({ wave, score, bestWave, qualifies = false, entries = [], leaderboardError = null }) {
     document.getElementById('go-wave').textContent = wave;
     document.getElementById('go-score').textContent = score.toLocaleString();
     document.getElementById('go-best').textContent = bestWave;
+    this.scoreSubmittedForRun = false;
+
+    this.renderLeaderboard(entries, leaderboardError);
+
+    if (qualifies && this.elArcadeEntryBox) {
+      this.elArcadeEntryBox.classList.remove('hidden');
+      this.elArcadeEntryError?.classList.add('hidden');
+      if (this.btnSubmitInitials) {
+        this.btnSubmitInitials.disabled = false;
+        this.btnSubmitInitials.textContent = '💾 Save to Hall of Fame';
+      }
+      this.arcadeInputs.forEach((inp) => {
+        if (inp) inp.value = 'A';
+      });
+      setTimeout(() => this.arcadeInputs[0]?.focus(), 80);
+    } else {
+      this.elArcadeEntryBox?.classList.add('hidden');
+    }
+
     this.elGameOverOverlay.classList.remove('hidden');
   }
 }

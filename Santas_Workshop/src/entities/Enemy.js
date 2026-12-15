@@ -36,6 +36,7 @@ export class Enemy {
     // Status effects
     this.slowFactor = 1.0;
     this.slowTimer = 0;
+    this.stunTimer = 0;
     this.burnDps = 0;
     this.burnTimer = 0;
     this.hitFlash = 0;
@@ -135,6 +136,12 @@ export class Enemy {
     this.burnTimer = Math.max(this.burnTimer, duration);
   }
 
+  applyStun(duration) {
+    if (duration <= 0) return;
+    const effective = this.isBoss ? duration * 0.55 : duration;
+    this.stunTimer = Math.max(this.stunTimer, effective);
+  }
+
   setPathState(pos, waypointIndex, pathProgress) {
     this.position.copy(pos);
     this.waypointIndex = waypointIndex;
@@ -222,6 +229,17 @@ export class Enemy {
           }
         }
       }
+    }
+
+    // Stun timer (from Santa's Sleigh Strike)
+    if (this.stunTimer > 0) {
+      this.stunTimer = Math.max(0, this.stunTimer - dt);
+      if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+      this.meshRoot.rotation.z = Math.sin(elapsedTime * 28 + this.animOffset) * 0.14;
+      if (this.hpBarGroup.visible && camera) {
+        this.hpBarGroup.quaternion.copy(camera.quaternion);
+      }
+      return;
     }
 
     // Move along path with smooth staggered lane offset

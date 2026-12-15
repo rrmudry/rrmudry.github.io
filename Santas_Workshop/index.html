@@ -53,9 +53,13 @@
           <span class="btn-icon">🔔</span>
           <span id="btn-wave-text">Start Wave 1</span>
         </button>
-        <button id="btn-speed" class="btn-festive btn-icon-only" title="Toggle Game Speed (1x / 2x)">1x</button>
+        <button id="btn-sleigh-strike" class="btn-festive btn-sleigh" title="Santa's Sleigh Strike (Q) — AoE Present Barrage + Stun">
+          🛷 <span id="sleigh-text">Sleigh (Q)</span>
+        </button>
+        <button id="btn-speed" class="btn-festive btn-icon-only" title="Toggle Game Speed (1x / 2x / 3x)">1x</button>
         <button id="btn-pause" class="btn-festive btn-icon-only" title="Pause / Resume (Space)">⏸</button>
         <button id="btn-camera" class="btn-festive btn-icon-only" title="Reset Camera (R)">🎥</button>
+        <button id="btn-leaderboard-hud" class="btn-festive btn-icon-only" title="Arcade Hall of Fame">🏆</button>
         <button id="btn-preview-hud" class="btn-festive" title="3D Model Armory (P)">🔍 Armory</button>
         <button id="btn-mute" class="btn-festive btn-icon-only" title="Toggle Sound (M)">🔊</button>
       </div>
@@ -145,24 +149,41 @@
     <!-- Start Screen Modal -->
     <div id="start-overlay" class="modal-overlay">
       <div class="modal-card start-card">
-        <div class="modal-badge">NORTH POLE DEFENSE</div>
+        <div class="start-badge-row">
+          <div class="modal-badge" id="start-map-badge">🗺️ TODAY'S MAP</div>
+          <div class="modal-badge badge-patch" id="start-patch-badge">✨ v1.1 MIDNIGHT DROP</div>
+        </div>
         <h1 class="game-title">Santa's Workshop</h1>
-        <h2 class="game-subtitle">Siege of Krampus</h2>
-        <p class="modal-desc">
-          Krampus and his holiday-hating minions are marching through the Whispering Pines toward Santa's Workshop!
-          Command the Elves' enchanted Christmas decorations, upgrade them into festive super-weapons, and survive the winter siege.
-        </p>
+        <h2 class="game-subtitle" id="start-map-subtitle">Siege of Krampus</h2>
+        <div id="patch-notes-box" class="patch-notes-box"></div>
         <div class="controls-grid">
           <div class="control-item"><strong>Build:</strong> Pick a tower (1–5) &amp; click a glowing pad</div>
-          <div class="control-item"><strong>Upgrade:</strong> Click any placed tower to evolve its form &amp; stats</div>
-          <div class="control-item"><strong>Camera:</strong> Left-drag rotate · Right-drag pan · Scroll zoom</div>
-          <div class="control-item"><strong>Endless:</strong> Beat Wave 10 to unlock Endless Winter Siege</div>
+          <div class="control-item"><strong>Upgrade &amp; Overclock:</strong> Click towers to reach Tier 3 &amp; Endless Overclock</div>
+          <div class="control-item"><strong>Sleigh Strike (Q):</strong> Carpet-bomb &amp; stun enemies every 45s</div>
+          <div class="control-item"><strong>Daily Maps:</strong> A brand-new North Pole map rotates every midnight!</div>
         </div>
         <div id="best-record" class="best-record hidden"></div>
         <div class="modal-btn-row">
           <button id="btn-play" class="btn-festive btn-play">🎄 Defend the Workshop</button>
-          <button id="btn-preview-start" class="btn-festive btn-secondary">🔍 Preview 3D Models</button>
+          <button id="btn-leaderboard-start" class="btn-festive btn-arcade">🏆 Top 10 Hall of Fame</button>
+          <button id="btn-preview-start" class="btn-festive btn-secondary">🔍 3D Armory</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Arcade Hall of Fame Modal -->
+    <div id="leaderboard-overlay" class="modal-overlay hidden">
+      <div class="modal-card arcade-card">
+        <div class="arcade-header-row">
+          <div>
+            <div class="modal-badge badge-arcade">NORTH POLE ARCADE</div>
+            <h2 class="modal-heading arcade-heading">🏆 TOP 10 HALL OF FAME</h2>
+          </div>
+          <button id="btn-close-leaderboard" class="btn-close" title="Close">✕</button>
+        </div>
+        <div id="lb-status" class="lb-status"></div>
+        <div id="lb-table-wrap" class="lb-table-wrap"></div>
+        <div class="arcade-footer-note">Ranked by Highest Wave Reached, then Score · New map every midnight!</div>
       </div>
     </div>
 
@@ -235,14 +256,38 @@
       <div class="modal-card gameover-card">
         <div class="modal-badge badge-danger">THE WORKSHOP HAS FALLEN</div>
         <h2 class="modal-heading">Krampus Claims the Toys</h2>
-        <p class="modal-desc">
-          The naughty horde breached the workshop doors. Regroup the Elves and fortify the snow path!
-        </p>
         <div class="summary-stats">
           <div><span>Wave Reached</span><strong id="go-wave">1</strong></div>
           <div><span>Final Score</span><strong id="go-score">0</strong></div>
           <div><span>Best Wave</span><strong id="go-best">1</strong></div>
         </div>
+
+        <!-- Arcade Top-10 Initials Entry (shown only when qualifying!) -->
+        <div id="arcade-entry-box" class="arcade-entry-box hidden">
+          <div class="arcade-entry-banner">🎉 NEW TOP-10 HIGH SCORE! ENTER YOUR INITIALS 🎉</div>
+          <div class="arcade-slots">
+            <div class="arcade-slot" data-slot="0">
+              <button type="button" class="slot-arrow slot-up" data-slot="0" aria-label="Next letter">▲</button>
+              <input type="text" class="slot-letter" id="arcade-char-0" maxlength="1" value="A" autocomplete="off" spellcheck="false" />
+              <button type="button" class="slot-arrow slot-down" data-slot="0" aria-label="Previous letter">▼</button>
+            </div>
+            <div class="arcade-slot" data-slot="1">
+              <button type="button" class="slot-arrow slot-up" data-slot="1" aria-label="Next letter">▲</button>
+              <input type="text" class="slot-letter" id="arcade-char-1" maxlength="1" value="A" autocomplete="off" spellcheck="false" />
+              <button type="button" class="slot-arrow slot-down" data-slot="1" aria-label="Previous letter">▼</button>
+            </div>
+            <div class="arcade-slot" data-slot="2">
+              <button type="button" class="slot-arrow slot-up" data-slot="2" aria-label="Next letter">▲</button>
+              <input type="text" class="slot-letter" id="arcade-char-2" maxlength="1" value="A" autocomplete="off" spellcheck="false" />
+              <button type="button" class="slot-arrow slot-down" data-slot="2" aria-label="Previous letter">▼</button>
+            </div>
+          </div>
+          <div id="arcade-entry-error" class="arcade-entry-error hidden"></div>
+          <button id="btn-submit-initials" type="button" class="btn-festive btn-arcade">💾 Save to Hall of Fame</button>
+        </div>
+
+        <div id="go-leaderboard-wrap" class="lb-table-wrap lb-compact"></div>
+
         <button id="btn-restart" class="btn-festive btn-play">🎄 Try Again</button>
       </div>
     </div>

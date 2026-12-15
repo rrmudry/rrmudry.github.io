@@ -545,6 +545,50 @@ service cloud.firestore {
                                (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == null || request.resource.data.updatedAt is timestamp || request.resource.data.updatedAt is int);
       allow delete: if isAdmin() || (isSchoolUser() && request.auth.uid == uid && isRaffleOpen());
     }
+
+    // 19. Santa's Workshop Arcade Leaderboard (Santas_Workshop/)
+    // Anonymous Auth lets staff & students submit 3-letter arcade initials for Top-10 runs.
+    // Server-side validation enforces strict A-Z 3-letter format, numeric bounds, and profanity/slur filter.
+    function isValidSantaScore(data) {
+      let blocked = [
+        'ASS', 'NGR', 'JEW',
+        'FUK', 'FCK', 'FUC', 'FUQ', 'FUX', 'FKK', 'FKU', 'FKY', 'FKM', 'FKN', 'FKT',
+        'SHT', 'SHI', 'SHX', 'CNT', 'KNT', 'BCH', 'BTC', 'BTH',
+        'DCK', 'DIK', 'COK', 'KOK', 'COC', 'KOC', 'CUC', 'KUK',
+        'CUM', 'KUM', 'JIZ', 'JZZ', 'JZM', 'PIS', 'PZZ', 'PUS', 'PSY',
+        'VAG', 'VGN', 'CLT', 'CLM', 'TWT', 'MUF', 'FAP', 'PNS', 'ANL', 'DLD',
+        'TIT', 'TTS', 'BBS', 'JUG', 'BUM', 'AZS', 'AZZ', 'ARS', 'AXX',
+        'SEX', 'SXY', 'XXX', 'POR', 'PRN', 'SUK', 'SUC', 'BLW', 'BJS', 'BJM', 'BJB', 'HJS', 'RJM',
+        'HOE', 'HOS', 'HOR', 'WHR', 'SLT', 'SLU', 'THO', 'PMP', 'NUT',
+        'DAM', 'DMN', 'HEL', 'HLL', 'WTF', 'WTH', 'STF', 'SOB', 'POS', 'FML', 'OMF',
+        'POO', 'PEE', 'PUD', 'FAG', 'FGT', 'FGG', 'FGS', 'DYK', 'QUR', 'QER', 'GAY', 'GAI', 'TRN', 'TRK',
+        'NIG', 'NGA', 'NGG', 'NGZ', 'NKR', 'NEG', 'KOO',
+        'KKK', 'KLU', 'NZI', 'NZY', 'NAZ', 'SSX', 'HTL', 'WPP', 'WHT',
+        'KIK', 'KYK', 'JAP', 'CHX', 'CHK', 'CNK', 'GOK', 'GUK', 'WOP', 'DAG', 'SPK', 'SPC',
+        'PAK', 'TWD', 'GYP', 'CRK', 'HNK', 'YID',
+        'KYS', 'DIE', 'KIL', 'KLL', 'MUR', 'RPE', 'RAP', 'PDF', 'PDD', 'PED',
+        'LSD', 'THC', 'PCP', 'MTH', 'XTC', 'MDM',
+        'STD', 'HIV', 'POX', 'SYP', 'DMB', 'FUB'
+      ];
+      return data.keys().hasOnly(['initials', 'wave', 'score', 'rankKey', 'mapName', 'patch', 'uid', 'createdAt']) &&
+             data.keys().hasAll(['initials', 'wave', 'score', 'rankKey', 'mapName', 'patch', 'uid', 'createdAt']) &&
+             data.uid is string && data.uid == request.auth.uid &&
+             data.initials is string &&
+             data.initials.matches('^[A-Z]{3}$') &&
+             !(data.initials in blocked) &&
+             data.wave is int && data.wave >= 1 && data.wave <= 200 &&
+             data.score is int && data.score >= 0 && data.score <= 10000000 &&
+             data.rankKey is int && data.rankKey == data.wave * 100000000 + data.score &&
+             data.mapName is string && data.mapName.size() <= 40 &&
+             data.patch is string && data.patch.size() <= 12 &&
+             data.createdAt is int && data.createdAt > 0;
+    }
+
+    match /santas_workshop_leaderboard/{entryId} {
+      allow read: if true;
+      allow create: if request.auth != null && isValidSantaScore(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
   }
 }
 

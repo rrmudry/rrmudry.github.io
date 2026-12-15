@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { GAME_CONFIG, TOWER_TYPES, TOWER_ORDER } from './Config.js';
+import { GAME_CONFIG, TOWER_TYPES, TOWER_ORDER, ACTIVE_MAP, PATCH_INFO } from './Config.js';
 import { WorldBuilder } from '../scene/WorldBuilder.js';
 import { Tower } from '../entities/Tower.js';
 import { Enemy } from '../entities/Enemy.js';
@@ -9,6 +9,7 @@ import { EffectsManager } from './Effects.js';
 import { SoundManager } from '../audio/SoundManager.js';
 import { UIManager } from '../ui/UIManager.js';
 import { ModelPreviewer } from '../ui/ModelPreviewer.js';
+import { LeaderboardService } from './Leaderboard.js';
 
 export class GameEngine {
   constructor() {
@@ -59,6 +60,7 @@ export class GameEngine {
     this.effects = new EffectsManager(this.scene);
     this.waveManager = new WaveManager();
     this.sound = new SoundManager();
+    this.leaderboard = new LeaderboardService();
 
     // Game state
     this.started = false;
@@ -69,6 +71,12 @@ export class GameEngine {
     this.health = GAME_CONFIG.startingHealth;
     this.gold = GAME_CONFIG.startingGold;
     this.score = 0;
+
+    // Active Ability: Santa's Sleigh Strike
+    this.sleighCooldown = 0;
+    this.sleighTargeting = false;
+    this.groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    this.sleighHitPoint = new THREE.Vector3();
 
     this.towers = [];
     this.enemies = [];
@@ -93,12 +101,20 @@ export class GameEngine {
       onTogglePause: () => this.togglePause(),
       onResetCamera: () => this.resetCamera(),
       onToggleMute: () => this.toggleMute(),
+      onToggleSleighStrike: () => this.toggleSleighTargeting(),
       onCloseInspector: () => this.clearInspection(),
       onUpgradeTower: () => this.upgradeInspectedTower(),
       onSellTower: () => this.sellInspectedTower(),
       onChangeTargetMode: (mode) => this.changeTargetMode(mode),
       onContinueEndless: () => this.enterEndlessMode(),
-      onRestart: () => this.restartGame()
+      onRestart: () => this.restartGame(),
+      onOpenLeaderboard: () => this.openLeaderboardModal(),
+      onSubmitHighScore: (initials) => this.submitHighScore(initials)
+    });
+
+    // Load global arcade leaderboard on startup
+    this.leaderboard.fetchTop10().then((entries) => {
+      this.ui.renderLeaderboard(entries, this.leaderboard.error);
     });
 
     this.pausedByPreview = false;
@@ -152,9 +168,14 @@ export class GameEngine {
     return group;
   }
 
-  showRangeRing(x, z, radius) {
-    this.rangeRing.position.set(x, 0.2, z);
+  showRangeRing(x, z, radius, isStrike = false) {
+    this.rangeRing.position.set(x, 0.22, z);
     this.rangeRing.scale.set(radius, 1, radius);
+    const fillMat = this.rangeRing.children[0].material;
+    const borderMat = this.rangeRing.children[1].material;
+    fillMat.color.setHex(isStrike ? 0xf43f5e : 0x38bdf8);
+    fillMat.opacity = isStrike ? 0.24 : 0.16;
+    borderMat.color.setHex(isStrike ? 0xfbbf24 : 0x7dd3fc);
     this.rangeRing.visible = true;
   }
 
@@ -175,15 +196,20 @@ export class GameEngine {
     });
     this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
     this.canvas.addEventListener('contextmenu', (e) => {
-      if (this.selectedBuildId) {
+      if (this.selectedBuildId || this.sleighTargeting) {
         e.preventDefault();
         this.selectedBuildId = null;
+        this.sleighTargeting = false;
         this.hideRangeRing();
         this.refreshHUD();
       }
     });
 
     window.addEventListener('keydown', (e) => {
+      // Never hijack typing when entering arcade initials
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        return;
+      }
       if (e.key === 'Escape' && this.previewer.isOpen) {
         this.previewer.close();
         return;
@@ -196,9 +222,13 @@ export class GameEngine {
       if (!this.started || this.gameOver || this.previewer.isOpen) return;
       const idx = ['1', '2', '3', '4', '5'].indexOf(e.key);
       if (idx !== -1) {
+        this.sleighTargeting = false;
         this.selectBuildTower(TOWER_ORDER[idx]);
+      } else if (e.key.toLowerCase() === 'q') {
+        this.toggleSleighTargeting();
       } else if (e.key === 'Escape') {
         this.selectedBuildId = null;
+        this.sleighTargeting = false;
         this.clearInspection();
         this.refreshHUD();
       } else if (e.key === ' ') {
@@ -222,6 +252,20 @@ export class GameEngine {
     if (!this.started) return;
     this.updatePointer(e);
     this.raycaster.setFromCamera(this.pointer, this.camera);
+
+    // Santa's Sleigh Strike targeting reticle
+    if (this.sleighTargeting) {
+      if (this.raycaster.ray.intersectPlane(this.groundPlane, this.sleighHitPoint)) {
+        this.showRangeRing(
+          this.sleighHitPoint.x,
+          this.sleighHitPoint.z,
+          GAME_CONFIG.sleighStrike.radius,
+          true
+        );
+        this.canvas.style.cursor = 'crosshair';
+      }
+      return;
+    }
 
     // Reset previous hovered pad highlight
     if (this.hoveredPad) {
@@ -264,6 +308,14 @@ export class GameEngine {
 
     this.updatePointer(e);
     this.raycaster.setFromCamera(this.pointer, this.camera);
+
+    // 0. Cast Santa's Sleigh Strike if targeting
+    if (this.sleighTargeting) {
+      if (this.raycaster.ray.intersectPlane(this.groundPlane, this.sleighHitPoint)) {
+        this.castSleighStrike(this.sleighHitPoint.clone());
+      }
+      return;
+    }
 
     // 1. Check build pads first
     const padHits = this.raycaster.intersectObjects(this.padMeshes, false);
@@ -362,20 +414,43 @@ export class GameEngine {
   }
 
   upgradeInspectedTower() {
-    if (!this.inspectedTower || !this.inspectedTower.nextTier) return;
-    const cost = this.inspectedTower.nextTier.upgradeCost;
-    if (this.gold < cost) return;
+    if (!this.inspectedTower) return;
 
-    this.gold -= cost;
-    this.inspectedTower.upgrade();
-    this.sound.playUpgrade();
-    this.effects.spawnBurst(
-      this.inspectedTower.position.clone().add(new THREE.Vector3(0, 1.5, 0)),
-      0xfbbf24,
-      20,
-      4.8
-    );
-    this.effects.spawnShockwave(this.inspectedTower.position, 2.2, 0xfef08a);
+    if (this.inspectedTower.nextTier) {
+      const cost = this.inspectedTower.nextTier.upgradeCost;
+      if (this.gold < cost) return;
+      this.gold -= cost;
+      this.inspectedTower.upgrade();
+      this.sound.playUpgrade();
+      this.effects.spawnBurst(
+        this.inspectedTower.position.clone().add(new THREE.Vector3(0, 1.5, 0)),
+        0xfbbf24,
+        20,
+        4.8
+      );
+      this.effects.spawnShockwave(this.inspectedTower.position, 2.2, 0xfef08a);
+    } else if (this.inspectedTower.canOverclock) {
+      const cost = this.inspectedTower.overclockCost;
+      if (this.gold < cost) return;
+      this.gold -= cost;
+      this.inspectedTower.overclock();
+      this.sound.playUpgrade();
+      this.effects.spawnBurst(
+        this.inspectedTower.position.clone().add(new THREE.Vector3(0, 1.7, 0)),
+        0xc084fc,
+        26,
+        5.5
+      );
+      this.effects.spawnShockwave(this.inspectedTower.position, 2.8, 0xfbbf24);
+      this.spawnWorldPopup(
+        this.inspectedTower.position,
+        `OVERCLOCK +${this.inspectedTower.overclockRank}! ⚡`,
+        '#fde047'
+      );
+    } else {
+      return;
+    }
+
     this.showRangeRing(
       this.inspectedTower.position.x,
       this.inspectedTower.position.z,
@@ -383,6 +458,56 @@ export class GameEngine {
     );
     this.refreshHUD();
     this.ui.showInspector(this.inspectedTower, this.gold);
+  }
+
+  toggleSleighTargeting() {
+    if (!this.started || this.gameOver || this.sleighCooldown > 0) return;
+    this.sleighTargeting = !this.sleighTargeting;
+    if (this.sleighTargeting) {
+      this.selectedBuildId = null;
+      this.clearInspection();
+    } else {
+      this.hideRangeRing();
+      this.canvas.style.cursor = 'default';
+    }
+    this.refreshHUD();
+  }
+
+  castSleighStrike(impactPos) {
+    const cfg = GAME_CONFIG.sleighStrike;
+    const waveMult = this.waveManager.getWaveMultipliers(Math.max(1, this.waveManager.waveNumber));
+    const strikeDamage = Math.round(cfg.baseDamage * waveMult.hp);
+
+    this.sleighTargeting = false;
+    this.sleighCooldown = cfg.cooldown;
+    this.hideRangeRing();
+    this.canvas.style.cursor = 'default';
+
+    // Festive present carpet-bomb FX!
+    this.sound.playImpact('nutcracker');
+    this.effects.spawnShockwave(impactPos, cfg.radius, 0xf43f5e);
+    this.effects.spawnShockwave(impactPos, cfg.radius * 0.65, 0xfbbf24);
+    this.effects.spawnBurst(impactPos.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xef4444, 28, 7.0);
+    this.effects.spawnBurst(impactPos.clone().add(new THREE.Vector3(0, 1.5, 0)), 0x22c55e, 22, 6.2);
+    this.effects.spawnBurst(impactPos.clone().add(new THREE.Vector3(0, 1.8, 0)), 0xfbbf24, 20, 5.5);
+
+    let hits = 0;
+    for (const enemy of this.enemies) {
+      if (enemy.dead || enemy.reachedEnd) continue;
+      const d = Math.hypot(enemy.position.x - impactPos.x, enemy.position.z - impactPos.z);
+      if (d <= cfg.radius) {
+        hits++;
+        enemy.applyStun(cfg.stunDuration);
+        this.damageEnemy(enemy, strikeDamage, 0.5, null);
+      }
+    }
+
+    this.spawnWorldPopup(
+      impactPos,
+      hits > 0 ? `🎁 SLEIGH STRIKE! (${hits} hit)` : '🎁 SLEIGH STRIKE!',
+      '#fef08a'
+    );
+    this.refreshHUD();
   }
 
   sellInspectedTower() {
@@ -674,16 +799,46 @@ export class GameEngine {
     );
   }
 
-  triggerGameOver() {
+  async triggerGameOver() {
     this.gameOver = true;
+    this.sleighTargeting = false;
+    this.hideRangeRing();
     this.waveManager.active = false;
     this.saveBestRecord();
     const bestWave = Number(localStorage.getItem('sw_best_wave') || this.waveManager.waveNumber);
+    const wave = this.waveManager.waveNumber;
+    const score = this.score;
+
+    // Refresh Top 10 before deciding if player qualifies for Arcade Initials
+    const entries = await this.leaderboard.fetchTop10();
+    const qualifies = this.leaderboard.qualifiesForTop10(wave, score);
+
     this.ui.showGameOver({
+      wave,
+      score,
+      bestWave,
+      qualifies,
+      entries,
+      leaderboardError: this.leaderboard.error
+    });
+  }
+
+  async openLeaderboardModal() {
+    this.ui.openLeaderboardModal(this.leaderboard.entries, 'Loading scores...');
+    const entries = await this.leaderboard.fetchTop10();
+    this.ui.renderLeaderboard(entries, this.leaderboard.error);
+  }
+
+  async submitHighScore(initials) {
+    const result = await this.leaderboard.submitScore({
+      initials,
       wave: this.waveManager.waveNumber,
       score: this.score,
-      bestWave
+      mapName: ACTIVE_MAP.name,
+      patch: PATCH_INFO.version
     });
+    this.ui.renderLeaderboard(result.entries, null, result.id);
+    return result;
   }
 
   saveBestRecord() {
@@ -718,6 +873,8 @@ export class GameEngine {
     this.victoryShown = false;
     this.paused = false;
     this.gameSpeed = 1;
+    this.sleighCooldown = 0;
+    this.sleighTargeting = false;
     this.selectedBuildId = null;
     this.clearInspection();
 
@@ -728,7 +885,7 @@ export class GameEngine {
   }
 
   toggleSpeed() {
-    this.gameSpeed = this.gameSpeed === 1 ? 2 : 1;
+    this.gameSpeed = this.gameSpeed === 1 ? 2 : this.gameSpeed === 2 ? 3 : 1;
     this.ui.setSpeedButton(this.gameSpeed);
   }
 
@@ -757,7 +914,9 @@ export class GameEngine {
       endlessMode: this.waveManager.endlessMode,
       score: this.score,
       waveActive: this.waveManager.active,
-      selectedBuildId: this.selectedBuildId
+      selectedBuildId: this.selectedBuildId,
+      sleighCooldown: this.sleighCooldown,
+      sleighTargeting: this.sleighTargeting
     });
     if (this.inspectedTower) {
       this.ui.showInspector(this.inspectedTower, this.gold);
@@ -791,6 +950,15 @@ export class GameEngine {
     this.world.update(rawDt, this.elapsedTime);
 
     if (simDt > 0) {
+      // Tick Sleigh Strike cooldown
+      if (this.sleighCooldown > 0) {
+        const prevSec = Math.ceil(this.sleighCooldown);
+        this.sleighCooldown = Math.max(0, this.sleighCooldown - simDt);
+        if (Math.ceil(this.sleighCooldown) !== prevSec) {
+          this.ui.updateSleighButton(this.sleighCooldown, this.sleighTargeting);
+        }
+      }
+
       // Spawn enemies from active wave
       this.waveManager.update(simDt, (enemyType, mults) => {
         const enemy = new Enemy(enemyType, mults, this.scene);
