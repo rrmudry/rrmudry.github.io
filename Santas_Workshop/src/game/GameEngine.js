@@ -1238,8 +1238,9 @@ export class GameEngine {
     }
 
     if (simDt > 0) {
-      // Tick Sleigh Strike cooldown
-      if (this.sleighCooldown > 0) {
+      // Tick Sleigh Strike cooldown only while a wave is actively in progress (pauses between waves)
+      const inCombat = this.waveManager.waveActive || this.enemies.length > 0;
+      if (this.sleighCooldown > 0 && inCombat) {
         const prevSec = Math.ceil(this.sleighCooldown);
         this.sleighCooldown = Math.max(0, this.sleighCooldown - simDt);
         if (Math.ceil(this.sleighCooldown) !== prevSec) {
