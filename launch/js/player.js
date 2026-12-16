@@ -4,6 +4,12 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const db = firebase.firestore(), auth = firebase.auth();
+  const rtdb = typeof firebase.database === 'function' ? firebase.database() : null;
+  let liveCleanups = [];
+  const stopLiveController = () => {
+    liveCleanups.forEach((fn) => { try { fn(); } catch (e) {} });
+    liveCleanups = [];
+  };
   const ROOMS = 'launch_rooms';
   const GAMES = window.LaunchGames;
   const AVATARS = ['🚀', '🍎', '⚽', '🎢', '🧲', '🔋', '🌙', '⚡', '🛹', '🏀', '🎯', '🪐', '🦖', '🐙', '🦊', '🐢', '🌋', '🎸'];
@@ -100,6 +106,7 @@
     });
   }
   function leave(msg) {
+    stopLiveController();
     if (unsubRoom) unsubRoom(); if (unsubMe) unsubMe(); unsubRoom = unsubMe = null; joined = false; shownKey = '';
     clearInterval(staleInt); forget(); $('code').value = ''; room = null; history = { round: 0, shots: [], trails: [] };
     clearInterval(timerInt); $('timerbar').classList.add('hidden');
@@ -112,6 +119,7 @@
     const key = `${room.status}|${room.phase}|${room.roundId}|${room.round}`;
     if (key === shownKey && room.phase !== 'leaderboard' && room.phase !== 'final') return;   // keep the aim pad steady
     shownKey = key;
+    stopLiveController();
     clearInterval(timerInt); $('timerbar').classList.add('hidden');
     if (room.status === 'closed' || room.phase === 'ended') {
       forget();
@@ -127,6 +135,10 @@
       if (locked && me.shot) aim = { ...me.shot };
       startTimer(); aimScreen(); return;
     }
+    if (room.phase === 'live') {
+      liveTankScreen();
+      return;
+    }
     if (room.phase === 'launch') { screen(`<div class="card"><div class="readout">${G().icon}</div><h2>Look up at the big screen!</h2></div>`); return; }
     if (room.phase === 'results') {
       const r = (room.results || {})[uid], L = room.level;
@@ -136,13 +148,14 @@
         history.trails.push(...(room.trail || []));
       }
       const more = room.shot && room.shot < room.shots;
+      const isLive = L && L.live;
       screen(`<div class="card">
-        ${room.shots ? `<p class="status" style="margin:0">Shot ${room.shot} of ${room.shots}</p>` : ''}
+        ${room.shots && !isLive ? `<p class="status" style="margin:0">Shot ${room.shot} of ${room.shots}</p>` : ''}
         <div class="points ${r && r.pts ? '' : 'zero'}">${r && r.pts ? '+' + r.pts : '+0'}</div>
         <p class="qtext">${esc(G().feedback(L, r))}${r && r.closest ? ' 🏅 Closest!' : ''}${r && r.ring ? ' 🔥 Through the ring!' : ''}</p>
-        ${r ? `<canvas id="pad" style="width:100%"></canvas>${aimText() ? `<p class="status">Your shot: ${aimText()}</p>` : ''}` : ''}
+        ${r && !isLive ? `<canvas id="pad" style="width:100%"></canvas>${aimText() ? `<p class="status">Your shot: ${aimText()}</p>` : ''}` : ''}
         <p class="status">${more ? 'Same level next shot. Adjust!' : '💡 ' + esc(L.tip)}</p></div>`);
-      if (r) drawPad(false);
+      if (r && !isLive) drawPad(false);
       return;
     }
     if (room.phase === 'leaderboard' || room.phase === 'final') {
@@ -168,6 +181,130 @@
     bar.classList.remove('hidden');
     const step = () => { const left = Math.max(0, room.endsAt - Date.now()); bar.firstElementChild.style.width = `${(left / total) * 100}%`; };
     step(); timerInt = setInterval(step, 250);
+  }
+
+  // ---------- live Tank Royale controller (RTDB) ----------
+  function liveTankScreen() {
+    const L = room.level || {};
+    const myColor = window.LaunchTanks ? window.LaunchTanks.tankColor(uid) : '#ef4444';
+    screen(`<div class="card" style="padding:.85rem">
+      <div style="display:flex;align-items:center;justify-content:center;gap:.55rem;margin-bottom:.45rem">
+        <span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:${myColor};border:2.5px solid #1b1b1b"></span>
+        <b style="font-size:1.1rem">YOUR TANK</b>
+      </div>
+      <p class="status" style="margin:0 0 .7rem">Watch the big screen! Drag stick (or WASD) to drive · Tap FIRE (or Space)!</p>
+      <div style="display:flex;align-items:center;justify-content:space-around;gap:12px;margin:.4rem 0">
+        <div id="tankStick" style="position:relative;width:154px;height:154px;border-radius:50%;background:#1e293b;border:4px solid ${myColor};touch-action:none;user-select:none;box-shadow:inset 0 0 18px rgba(0,0,0,.55)">
+          <div id="tankKnob" style="position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:${myColor};border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none"></div>
+        </div>
+        <button type="button" id="btnTankFire" style="width:124px;height:124px;border-radius:50%;border:4px solid #fef08a;background:linear-gradient(145deg,#ef4444,#b91c1c);color:#fff;font-size:1.25rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(220,38,38,.45);touch-action:manipulation">
+          🔥<br>FIRE!
+        </button>
+      </div>
+    </div>`);
+
+    const liveInputRef = rtdb && code && uid ? rtdb.ref(`launch_live/${code}/${uid}`) : null;
+    let curX = 0, curY = 0, fireSeq = 0, lastSentAt = 0, pendingTimer = null;
+
+    const pushInput = (force = false) => {
+      if (!liveInputRef) return;
+      const now = Date.now();
+      const sendNow = () => {
+        lastSentAt = Date.now();
+        liveInputRef.set({
+          x: Math.round(curX * 100) / 100,
+          y: Math.round(curY * 100) / 100,
+          f: fireSeq
+        }).catch(() => {});
+      };
+      if (force || now - lastSentAt >= 68) {
+        clearTimeout(pendingTimer); pendingTimer = null;
+        sendNow();
+      } else if (!pendingTimer) {
+        pendingTimer = setTimeout(() => { pendingTimer = null; sendNow(); }, 68 - (now - lastSentAt));
+      }
+    };
+
+    const stick = $('tankStick');
+    const knob = $('tankKnob');
+    const maxR = 48;
+    let stickPtr = null;
+
+    const updateKnob = (nx, ny) => {
+      curX = nx; curY = ny;
+      knob.style.transform = `translate(${nx * maxR}px, ${ny * maxR}px)`;
+      pushInput(false);
+    };
+
+    const fromPointer = (e) => {
+      const r = stick.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy);
+      const clamped = Math.min(maxR, d);
+      const nx = d > 2 ? (dx / d) * (clamped / maxR) : 0;
+      const ny = d > 2 ? (dy / d) * (clamped / maxR) : 0;
+      updateKnob(nx, ny);
+    };
+
+    stick.addEventListener('pointerdown', (e) => {
+      stickPtr = e.pointerId;
+      stick.setPointerCapture(e.pointerId);
+      fromPointer(e);
+    });
+    stick.addEventListener('pointermove', (e) => {
+      if (stickPtr === e.pointerId) fromPointer(e);
+    });
+    const releaseStick = (e) => {
+      if (stickPtr === e.pointerId) {
+        stickPtr = null;
+        updateKnob(0, 0);
+        pushInput(true);
+      }
+    };
+    stick.addEventListener('pointerup', releaseStick);
+    stick.addEventListener('pointercancel', releaseStick);
+
+    const doFire = () => {
+      fireSeq++;
+      pushInput(true);
+      const btn = $('btnTankFire');
+      if (btn) {
+        btn.style.transform = 'scale(0.92)';
+        setTimeout(() => { if (btn) btn.style.transform = 'scale(1)'; }, 90);
+      }
+    };
+    $('btnTankFire').addEventListener('pointerdown', (e) => { e.preventDefault(); doFire(); });
+
+    // Chromebook keyboard controls (WASD / Arrow keys + Spacebar to fire)
+    const keys = new Set();
+    const syncKeys = () => {
+      const kx = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
+      const ky = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0);
+      const len = Math.hypot(kx, ky);
+      updateKnob(len ? kx / len : 0, len ? ky / len : 0);
+    };
+    const onKeyDown = (e) => {
+      const k = e.key.toLowerCase();
+      if (k === ' ') { e.preventDefault(); doFire(); return; }
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+        e.preventDefault();
+        if (!keys.has(k)) { keys.add(k); syncKeys(); }
+      }
+    };
+    const onKeyUp = (e) => {
+      const k = e.key.toLowerCase();
+      if (keys.has(k)) { keys.delete(k); syncKeys(); }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+
+    liveCleanups.push(() => {
+      clearTimeout(pendingTimer);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      if (liveInputRef) liveInputRef.set({ x: 0, y: 0, f: fireSeq }).catch(() => {});
+    });
   }
 
   // ---------- aiming ----------

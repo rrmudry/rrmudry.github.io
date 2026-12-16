@@ -112,10 +112,53 @@
   function GoogleAuthProvider() {}
   GoogleAuthProvider.prototype.setCustomParameters = function () {};
 
+  // Minimal mock of firebase.database() for testing real-time Tank Royale across tabs (?mock=1)
+  function makeRtdbRef(path) {
+    const clean = String(path || '').replace(/^\/+|\/+$/g, '');
+    const key = 'rtdb/' + clean;
+    return {
+      async set(val) { write(key, clone(val)); },
+      async remove() {
+        const pre = KEY + key;
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (k === pre || k.startsWith(pre + '/')) localStorage.removeItem(k);
+        }
+        notify();
+      },
+      on(ev, cb) {
+        const pre = KEY + key + '/';
+        const seen = new Map();
+        const l = {
+          fire: () => {
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (!k || !k.startsWith(pre)) continue;
+              const childKey = k.slice(pre.length);
+              if (childKey.includes('/')) continue;
+              const raw = localStorage.getItem(k);
+              if (seen.get(childKey) !== raw) {
+                const isNew = !seen.has(childKey);
+                seen.set(childKey, raw);
+                if ((ev === 'child_added' && isNew) || (ev === 'child_changed' && !isNew)) {
+                  cb({ key: childKey, val: () => JSON.parse(raw) });
+                }
+              }
+            }
+          }
+        };
+        listeners.add(l); l.fire();
+        return cb;
+      },
+      off() { /* mock cleanup */ }
+    };
+  }
+
   window.firebase = {
     apps: [{}],
     initializeApp() {},
     firestore: () => db,
+    database: () => ({ ref: makeRtdbRef }),
     auth: Object.assign(() => auth, { GoogleAuthProvider }),
   };
   console.info('[Launch Party] Using the mock Firebase as', auth.currentUser ? auth.currentUser.email : 'signed out');

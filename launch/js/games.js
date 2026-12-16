@@ -861,7 +861,29 @@
       tip: 'More crashes means more wobble. A slow top wobbles a lot, and a hard hit can knock it over.' }),
   };
 
-  const TYPES = { launch, shuffle: shuffle_, wreck, pool, spin };
+  const tanks = {
+    name: 'Tank Royale',
+    icon: '🛡️',
+    live: true,
+    defaultAim: () => ({ a: 0, p: 0 }),
+    pad: { hint: 'Drive with the stick and tap FIRE!', rows: [], draw() {}, input() {} },
+    drawBoard(ctx, L) {
+      ctx.fillStyle = (L && L.bg) || '#2b3326';
+      ctx.fillRect(0, 0, 960, 480);
+      return {};
+    },
+    drawMarks() {},
+    run() { return { tMax: 1, events: [], marks: [], results: {}, frame() {}, labelAt: () => [480, 240] }; },
+    feedback(L, r) {
+      if (!r) return 'Battle finished!';
+      const kTxt = r.kills ? ` · ${r.kills} blast${r.kills > 1 ? 's' : ''}!` : '';
+      if (r.place === 1) return `🏆 Champion Tank!${kTxt}`;
+      const ord = r.place === 2 ? '2nd' : r.place === 3 ? '3rd' : `${r.place}th`;
+      return `${ord} place${kTxt}`;
+    }
+  };
+
+  const TYPES = { launch, shuffle: shuffle_, wreck, pool, spin, tanks };
 
   const SHUFFLE_LEVELS = {
     wood: () => ({ game: 'shuffle', id: 'wood', title: 'Shuffleboard!', goal: 'Slide into the 1000 zone. Too hard and you fall off the end!', surface: 'wood', mu: 0.1,
@@ -885,6 +907,7 @@
     pool: () => Object.values(POOL_LEVELS),
     spin: () => Object.values(SPIN_LEVELS),
     wreck: () => Object.values(WRECK_LEVELS),
+    tanks: () => Object.values((window.LaunchTanks && window.LaunchTanks.ARENAS) || {}),
   };
 
   // Random game order: every block of five rounds has one of each game, never the same game twice in a row.

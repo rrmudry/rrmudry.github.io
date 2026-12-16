@@ -5,6 +5,8 @@
   const $ = (id) => document.getElementById(id);
   const LV = window.LaunchLevels, GAMES = window.LaunchGames;
   const db = firebase.firestore(), auth = firebase.auth();
+  const rtdb = typeof firebase.database === 'function' ? firebase.database() : null;
+  let liveRef = null, liveAddedCb = null, liveChangedCb = null;
   try { if (db.settings) db.settings({ ignoreUndefinedProperties: true, merge: true }); } catch (e) { /* already set */ }
   const ROOMS = 'launch_rooms';
   const LETTERS = 'ACDEFHJKMNPRTUVWXY';   // no look-alikes (B/8, I/1, O/0, S/5, G/6, L, Q, Z)
@@ -58,7 +60,17 @@
     $('topicChip').classList.toggle('hidden', !topic); $('topicChip').textContent = topic || '';
   };
   const timerText = (s) => { $('timer').classList.toggle('hidden', s === null); $('timer').textContent = s === null ? '' : s; $('timer').classList.toggle('low', s !== null && s <= 5); };
-  const stopTimers = () => { clearInterval(tick); tick = null; cancelAnimationFrame(raf); raf = null; clearInterval(autoNext); autoNext = null; };
+  const stopTimers = () => {
+    clearInterval(tick); tick = null;
+    cancelAnimationFrame(raf); raf = null;
+    clearInterval(autoNext); autoNext = null;
+    if (liveRef) {
+      if (liveAddedCb) liveRef.off('child_added', liveAddedCb);
+      if (liveChangedCb) liveRef.off('child_changed', liveChangedCb);
+      liveRef.remove().catch(() => {});
+      liveRef = null; liveAddedCb = null; liveChangedCb = null;
+    }
+  };
   const update = (data) => roomRef.update(data).catch((e) => { console.error(e); $('status').textContent = 'Connection problem: phones may be out of date.'; });
 
   const playerList = () => Object.entries(players).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
@@ -232,11 +244,68 @@
       LV.emoji(ctx, g.icon, 480, 205, 90);
       ctx.fillStyle = '#1b1b1b'; ctx.font = '900 46px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g.name, 480, 305);
       if (t >= SPIN) { ctx.fillStyle = '#fff'; ctx.font = '800 30px system-ui'; ctx.fillText(L.title, 480, 420); }
-      if (t < SPIN + 1.6) raf = requestAnimationFrame(frame); else { raf = null; nextShot(); }
+      if (t < SPIN + 1.6) raf = requestAnimationFrame(frame); else { raf = null; if (L.live) startLiveTanks(); else nextShot(); }
       if (t >= SPIN && lastIdx !== -2) { lastIdx = -2; sfx.hit(); }
     };
     raf = requestAnimationFrame(frame);
   }
+  // ---------- live real-time Tank Royale (Firebase Realtime Database) ----------
+  function startLiveTanks() {
+    stopTimers();
+    const L = game.L, G = GAMES.type(L);
+    Object.assign(game, { roundId: Date.now(), phase: 'live', shotNo: SHOTS, shots: [], results: {} });
+    const entries = playerList().map(([uid, p]) => ({ uid, name: p.name, avatar: p.avatar, bot: !!p.bot }));
+    const match = window.LaunchTanks.createMatch(L, entries, sfx);
+
+    show('vPlay');
+    $('prompt').innerHTML = `${G.icon} ${esc(L.title)} <span style="font-weight:600;color:#6b6457">${esc(L.goal)}</span>`;
+    chips(`Round ${game.idx + 1} of ${game.levels.length}`, 'LIVE BATTLE ROYALE');
+    $('below').innerHTML = `<div class="counter">🛡️ Drive on your phone or keyboard (WASD + Space) — Last tank standing wins!</div>`;
+
+    // Clear any stale inputs & attach RTDB listener for real-time phone controls
+    if (rtdb && code) {
+      liveRef = rtdb.ref('launch_live/' + code);
+      liveRef.remove().catch(() => {});
+      liveAddedCb = liveRef.on('child_added', (snap) => match.setInput(snap.key, snap.val()));
+      liveChangedCb = liveRef.on('child_changed', (snap) => match.setInput(snap.key, snap.val()));
+    }
+
+    update({ phase: 'live', round: game.idx + 1, total: game.levels.length, shot: 1, shots: 1, roundId: game.roundId, endsAt: 0, level: L, results: {} });
+
+    const finishLive = () => {
+      if (game.phase !== 'live') return;
+      stopTimers();
+      const { results, champ } = match.getResults();
+      game.results = results;
+      for (const e of entries) {
+        const r = results[e.uid];
+        if (!r) continue;
+        game.scores[e.uid] = (game.scores[e.uid] || 0) + r.pts;
+        game.levelGain[e.uid] = (game.levelGain[e.uid] || 0) + r.pts;
+      }
+      game.phase = 'results';
+      update({ phase: 'results', results: game.results, scores: game.scores, trail: [] });
+      match.draw(ctx);
+      sfx.hit();
+      const head = champ ? `🏆 Champion: ${esc(champ.avatar)} ${esc(champ.name)} (${champ.kills} blast${champ.kills === 1 ? '' : 's'})!` : 'Battle over!';
+      $('below').innerHTML = `<div class="counter">${head}</div><div class="status" style="font-size:1.2rem;color:#1b1b1b">💡 ${esc(L.tip)}</div>`;
+      footer('', { label: 'Leaderboard', onClick: toBoard });
+    };
+
+    footer('Phones & Chromebooks are driving LIVE!', { label: 'End battle now', onClick: finishLive });
+
+    let prev = performance.now();
+    const loop = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
+      prev = now;
+      match.step(dt);
+      match.draw(ctx);
+      if (match.isEnded()) { finishLive(); return; }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+
   function nextShot() {
     stopTimers(); closing = false;
     game.shotNo++;

@@ -59,7 +59,9 @@ const scopes = [
   'https://www.googleapis.com/auth/classroom.rosters.readonly',
   'https://www.googleapis.com/auth/classroom.profile.emails',
   // Read topic names so deploy-assignment.js can file new assignments under a unit topic (e.g. "Unit 3: Work and Energy")
-  'https://www.googleapis.com/auth/classroom.topics.readonly'
+  'https://www.googleapis.com/auth/classroom.topics.readonly',
+  // Post Stream announcements across all active Google Classroom periods
+  'https://www.googleapis.com/auth/classroom.announcements'
 ];
 
 // Generate the authorization URL
