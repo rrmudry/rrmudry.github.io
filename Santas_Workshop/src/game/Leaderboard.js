@@ -13,6 +13,7 @@ import {
   getDocs,
   addDoc
 } from 'firebase/firestore';
+import { ACTIVE_MAP } from './Config.js';
 
 const FIREBASE_CONFIG = {
   projectId: 'site-6e500',
@@ -123,19 +124,21 @@ export class LeaderboardService {
       const q = query(
         collection(firestore, COLLECTION_NAME),
         orderBy('rankKey', 'desc'),
-        limit(10)
+        limit(50)
       );
       const snap = await getDocs(q);
       const rows = [];
       snap.forEach((docSnap) => {
         const d = docSnap.data() || {};
+        const entryMap = String(d.mapName || 'Whispering Pines');
+        if (ACTIVE_MAP && ACTIVE_MAP.name && entryMap !== ACTIVE_MAP.name) return;
         rows.push({
           id: docSnap.id,
           initials: String(d.initials || 'ELF').toUpperCase().slice(0, 3),
           wave: Number(d.wave || 0),
           score: Number(d.score || 0),
           rankKey: Number(d.rankKey || computeRankKey(d.wave, d.score)),
-          mapName: String(d.mapName || 'Whispering Pines'),
+          mapName: entryMap,
           patch: String(d.patch || 'v1.1'),
           createdAt: Number(d.createdAt || 0)
         });
