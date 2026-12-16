@@ -151,24 +151,23 @@
   function kick(uid) {
     const p = players[uid]; if (!p) return;
     if (bots[uid]) { delete bots[uid]; delete players[uid]; delete game.scores[uid]; onPlayers(); return; }
-    if (!confirm(`Remove "${p.name}" from the game?`)) return;
-    game.kicked.push(uid); kickedNames[uid] = p; delete players[uid]; delete game.scores[uid];
+    if (!confirm('Remove this player from the game?')) return;
+    game.kicked.push(uid); delete players[uid]; delete game.scores[uid];
     update({ kicked: game.kicked, scores: game.scores });
     roomRef.collection('players').doc(uid).delete().catch(console.error);
     onPlayers();
   }
-  // Let a removed player back in (they rejoin with the same code).
-  const kickedNames = {};
-  function unkick(uid) {
-    const p = kickedNames[uid];
-    if (!confirm(`Let "${p ? p.name : 'this player'}" back in? They can join again with the code.`)) return;
-    game.kicked = game.kicked.filter((k) => k !== uid); delete kickedNames[uid];
-    update({ kicked: game.kicked });
+  // Clear the removed-players list without ever displaying kicked nicknames on the projector.
+  function clearKicked() {
+    if (!game.kicked.length) return;
+    if (!confirm('Let removed players rejoin with a new name?')) return;
+    game.kicked = [];
+    update({ kicked: [] });
     renderLobby();
   }
   document.addEventListener('click', (e) => {
     const c = e.target.closest('.pchip.kickable'); if (c) kick(c.dataset.uid);
-    const u = e.target.closest('.pchip.unkick'); if (u) unkick(u.dataset.uid);
+    const u = e.target.closest('.pchip.unkick-all'); if (u) clearKicked();
   });
 
   // Close this room and open a fresh one with a new code (old phones are told the game is over).
@@ -179,7 +178,6 @@
     if (unsubPlayers) unsubPlayers();
     sessionStorage.removeItem('launchHost');
     code = null; roomRef = null; players = {}; seen.clear(); game.kicked = [];
-    Object.keys(kickedNames).forEach((k) => delete kickedNames[k]);
     $('code').textContent = '····';
     start();
   }
@@ -195,8 +193,8 @@
     $('lobbyPlayers').innerHTML = list.map(([uid, p]) => chip(uid, p, 'kickable' + (seen.has(uid) ? '' : ' pop'))).join('');
     list.forEach(([uid]) => seen.add(uid));
     $('lobbyCount').textContent = list.length ? `${list.length} player${list.length > 1 ? 's' : ''} in` : 'Waiting for players…';
-    const gone = game.kicked.filter((k) => kickedNames[k]);
-    $('lobbyRemoved').innerHTML = gone.length ? `<span class="status">Removed (click to let back in):</span> ${gone.map((k) => chip(k, kickedNames[k], 'unkick waiting')).join('')}` : '';
+    const n = game.kicked.length;
+    $('lobbyRemoved').innerHTML = n ? `<span class="status">${n} removed</span> <span class="pchip unkick-all waiting" title="Allow removed players to rejoin with a new name">Clear removed list</span>` : '';
     footer('Click a name to remove it.', { label: 'Start game', disabled: !list.length, onClick: startGame }, { label: 'New room code', onClick: newRoom });
   }
 
