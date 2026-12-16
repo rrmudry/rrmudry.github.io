@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فصل ۳: آزمایش توان مکانیکی انسان</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: letter portrait;
+      margin: 0.30in 0.40in;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      font-family: "Vazirmatn", Tahoma, "Segoe UI", Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+      line-height: 1.32;
+      font-size: 8.6pt;
+      font-variant-numeric: normal;
+      font-feature-settings: "zero" 0;
+    }
+
+    @media screen {
+      body {
+        background: #cbd5e1;
+        padding: 18px 0;
+      }
+      .worksheet-page {
+        background: #ffffff;
+        width: 8.5in;
+        height: 10.95in;
+        max-height: 10.95in;
+        margin: 0 auto 20px auto;
+        padding: 0.30in 0.40in;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.22);
+      }
+      .print-toolbar {
+        max-width: 8.5in;
+        margin: 0 auto 12px auto;
+        display: flex;
+        justify-content: flex-start;
+      }
+      .print-btn {
+        background: #0f172a;
+        color: #ffffff;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 800;
+        font-size: 9.5pt;
+        cursor: pointer;
+        font-family: inherit;
+      }
+    }
+    @media print {
+      .print-toolbar { display: none !important; }
+      .worksheet-page {
+        width: 100%;
+        height: 10.35in;
+        max-height: 10.35in;
+        padding: 0;
+        margin: 0;
+      }
+    }
+
+    .worksheet-page {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .mvar {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+    }
+    sub, sup {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-style: normal;
+      font-weight: 700;
+      font-size: 0.72em;
+      line-height: 0;
+    }
+
+    .sheet-header {
+      border-bottom: 2.2px solid #0f172a;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .header-title {
+      font-size: 13.8pt;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 0;
+    }
+    .header-sub {
+      font-size: 7.7pt;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 2px;
+    }
+    .ngss-pill {
+      font-size: 7.8pt;
+      font-weight: 800;
+      border: 1.5px solid #0f172a;
+      background: #f8fafc;
+      padding: 2.5px 9px;
+      border-radius: 5px;
+      white-space: nowrap;
+      direction: ltr;
+      font-family: Arial, sans-serif;
+    }
+    .student-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 8.8pt;
+      font-weight: 700;
+    }
+    .meta-item {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .write-line {
+      display: inline-block;
+      border-bottom: 1.4px solid #0f172a;
+      height: 15px;
+      vertical-align: baseline;
+    }
+
+    .card {
+      border: 1.5px solid #0f172a;
+      border-radius: 7px;
+      background: #ffffff;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .card-header {
+      background: #f1f5f9;
+      border-bottom: 1.3px solid #0f172a;
+      padding: 3.5px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 8.9pt;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .card-tag {
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: #334155;
+      background: #ffffff;
+      border: 1.2px solid #475569;
+      padding: 1.5px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .card-body {
+      padding: 6px 9px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 2.85in;
+      gap: 10px;
+      align-items: center;
+    }
+    .bench-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .bench-box {
+      border: 1.3px solid #334155;
+      background: #fefce8;
+      border-radius: 5px;
+      padding: 4px 5px;
+      text-align: center;
+      font-size: 7.8pt;
+      font-weight: 700;
+    }
+    .bench-box strong {
+      display: block;
+      font-size: 8.8pt;
+      color: #0f172a;
+      direction: ltr;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    .measure-6grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 1px;
+    }
+    .measure-cell {
+      border: 1.3px solid #334155;
+      border-radius: 5px;
+      background: #f8fafc;
+      padding: 5px 8px;
+      font-size: 8.1pt;
+      font-weight: 700;
+    }
+    .measure-sub {
+      font-size: 7.2pt;
+      font-weight: 600;
+      color: #475569;
+      display: block;
+      margin-top: 1px;
+    }
+    .measure-val {
+      border-bottom: 1.4px solid #0f172a;
+      height: 21px;
+      margin-top: 3px;
+    }
+
+    table.cast-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.2pt;
+      text-align: center;
+    }
+    table.cast-table th {
+      background: #e2e8f0;
+      border: 1.3px solid #0f172a;
+      padding: 4px 5px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+    table.cast-table td {
+      border: 1.2px solid #334155;
+      padding: 7px 6px;
+      font-weight: 700;
+    }
+    table.cast-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .prompt-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 8.4pt;
+    }
+    .prompt-badge-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .step-pill {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 7.4pt;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .prompt-body {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.35;
+    }
+    .ruled-line {
+      border-bottom: 1.2px solid #64748b;
+      height: 18px;
+      width: 100%;
+    }
+    .work-box {
+      border: 1.2px dashed #64748b;
+      border-radius: 5px;
+      background: #ffffff;
+      height: 36px;
+      margin-top: 4px;
+      padding: 3px 7px;
+      font-size: 7.3pt;
+      color: #64748b;
+    }
+
+    .audit-banner {
+      border: 1.5px solid #0284c7;
+      background: #f0f9ff;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 7.7pt;
+      font-weight: 700;
+      color: #0c4a6e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .page-footer {
+      border-top: 1.2px solid #cbd5e1;
+      padding-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <button class="print-btn" onclick="window.print()">🖨️ چاپ / ذخیره فایل PDF یک‌صفحه‌ای</button>
+  </div>
+
+  <div class="worksheet-page">
+    <div>
+      <header class="sheet-header">
+        <div class="header-top">
+          <div>
+            <h1 class="header-title">فصل ۳: آزمایش توان مکانیکی انسان</h1>
+            <div class="header-sub">
+              آزمایش بالا رفتن از پله (<span class="ltr"><span class="mvar">P</span> = <span class="mvar">W</span> ÷ <span class="mvar">t</span></span>) · داده‌ها را روی کاغذ ثبت کنید، سپس آنلاین بررسی نمایید · ۱۴ دسامبر ۲۰۲۶
+            </div>
+          </div>
+          <div class="ngss-pill">HS-PS3-1 · g = 10 m/s²</div>
+        </div>
+        <div class="student-meta">
+          <div class="meta-item">نام و نام خانوادگی: <span class="write-line" style="width: 2.2in;"></span></div>
+          <div class="meta-item">هم‌گروهی (زمان‌سنج): <span class="write-line" style="width: 1.65in;"></span></div>
+          <div class="meta-item">کلاس (<span class="ltr">Per</span>): <span class="write-line" style="width: 0.55in;"></span></div>
+        </div>
+      </header>
+
+      <!-- DIAGRAM & BENCHMARKS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">هندسه پله، قوانین ایمنی و معیارهای توان (وات)</div>
+          <div class="card-tag"><span class="ltr">1 Watt (W) = 1 J/s · 1 Horsepower (hp) = 746 W</span></div>
+        </div>
+        <div class="card-body">
+          <div class="setup-grid">
+            <div style="font-size: 8.1pt; line-height: 1.42;">
+              <strong>قوانین ایمنی و روش کار:</strong>
+              <ul style="margin: 2px 0 2px 0; padding-right: 16px; padding-left: 0;">
+                <li><strong>هر بار فقط یک پله:</strong> هرگز پله‌ها را یکی در میان نپرید؛ در صعود تند یک دست را نزدیک نرده نگه دارید.</li>
+                <li><strong>انتخاب حریم خصوصی:</strong> از جرم خودتان استفاده کنید (<span class="ltr">lbs ÷ 2.2 = kg</span>) یا کارت مرجع استاندارد کلاس به جرم <span class="ltr"><strong>60.0 kg</strong></span> (<span class="ltr"><span class="mvar">F</span><sub>g</sub> = 600 N</span>) را انتخاب نمایید.</li>
+                <li><strong>فقط ارتفاع عمودی حساب می‌شود:</strong> ارتفاع عمودی ۱ پله را بر حسب <strong>متر</strong> اندازه بگیرید (<span class="ltr">cm ÷ 100</span>). عمق افقی کف پله کار اضافه‌ای (<span class="ltr">0 J</span>) به کار بالا بردن اضافه نمی‌کند.</li>
+              </ul>
+            </div>
+
+            <svg viewBox="0 0 296 122" width="100%" height="108" style="border: 1.2px solid #cbd5e1; border-radius: 5px; background: #f8fafc; direction: ltr;">
+              <polyline points="18,104 64,104 64,84 110,84 110,64 156,64 156,44 202,44 202,24 236,24" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+              <line x1="18" y1="104" x2="270" y2="104" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>
+              <line x1="258" y1="24" x2="258" y2="104" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,2"/>
+              <polygon points="258,24 254,31 262,31" fill="#0284c7"/>
+              <polygon points="258,104 254,97 262,97" fill="#0284c7"/>
+              <line x1="55" y1="84" x2="55" y2="104" stroke="#dc2626" stroke-width="1.6"/>
+              <text x="50" y="96" text-anchor="end" font-size="8.2" font-weight="900" fill="#dc2626" font-family="Arial, sans-serif">
+                h<tspan dy="2" font-size="75%">step</tspan>
+              </text>
+              <text x="87" y="79" text-anchor="middle" font-size="7" font-weight="800" fill="#475569" font-family="Arial, sans-serif">0 J tread</text>
+              <text x="252" y="16" text-anchor="end" font-size="8.6" font-weight="900" fill="#0284c7" font-family="Arial, sans-serif">
+                h<tspan dy="2" font-size="75%">total</tspan><tspan dy="-2"> = N · h</tspan><tspan dy="2" font-size="75%">step</tspan>
+              </text>
+              <line x1="179" y1="48" x2="179" y2="82" stroke="#059669" stroke-width="2"/>
+              <polygon points="179,86 175,78 183,78" fill="#059669"/>
+              <text x="186" y="70" text-anchor="start" font-size="8.4" font-weight="900" fill="#059669" font-family="Arial, sans-serif">
+                F<tspan dy="2" font-size="75%">g</tspan><tspan dy="-2"> = m · g</tspan>
+              </text>
+            </svg>
+          </div>
+
+          <div class="bench-grid">
+            <div class="bench-box">لامپ LED کلاس<strong>10 W</strong></div>
+            <div class="bench-box">مخلوط‌کن آشپزخانه<strong>300 W</strong></div>
+            <div class="bench-box">اسب کاری (<span class="ltr">1 hp</span>)<strong>746 W = 1.0 hp</strong></div>
+            <div class="bench-box">سشوار (درجه بالا)<strong>1,500 W</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 1: MEASUREMENTS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">بخش ۱: اندازه‌گیری‌های پیش از صعود و کار عمودی</div>
+          <div class="card-tag">پیش از زمان‌گیری ثبت و محاسبه کنید</div>
+        </div>
+        <div class="card-body">
+          <div class="measure-6grid">
+            <div class="measure-cell">
+              ۱. جرم <span class="ltr"><span class="mvar">m</span> (kg)</span>
+              <span class="measure-sub"><span class="ltr">lbs ÷ 2.2</span> یا کارت <span class="ltr">60.0 kg</span></span>
+              <div class="measure-val"></div>
+            </div>
+            <div class="measure-cell">
+              ۲. وزن <span class="ltr"><span class="mvar">F</span><sub>g</sub> = <span class="mvar">m</span> · 10 (N)</span>
+              <span class="measure-sub"><span class="ltr">g = 10 m/s²</span></span>
+              <div class="measure-val"></div>
+            </div>
+            <div class="measure-cell">
+              ۳. ارتفاع ۱ پله <span class="ltr"><span class="mvar">h</span><sub>step</sub> (m)</span>
+              <span class="measure-sub">تبدیل <span class="ltr">cm ÷ 100 → m</span></span>
+              <div class="measure-val"></div>
+            </div>
+            <div class="measure-cell">
+              ۴. تعداد پله‌ها (<span class="ltr"><span class="mvar">N</span></span>)
+              <span class="measure-sub">شمارش کل ارتفاع‌های عمودی</span>
+              <div class="measure-val"></div>
+            </div>
+            <div class="measure-cell">
+              ۵. ارتفاع کل <span class="ltr"><span class="mvar">h</span><sub>total</sub> (m)</span>
+              <span class="measure-sub"><span class="ltr">N · h<sub>step</sub></span></span>
+              <div class="measure-val"></div>
+            </div>
+            <div class="measure-cell">
+              ۶. کار عمودی <span class="ltr"><span class="mvar">W</span> (J)</span>
+              <span class="measure-sub"><span class="ltr">F<sub>g</sub> · h<sub>total</sub></span></span>
+              <div class="measure-val"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLE 1: POWER LOG -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">جدول ۱: ثبت داده‌های ۳ آزمایش توان مکانیکی پله</div>
+          <div class="card-tag"><span class="ltr">Power P = W ÷ t · Horsepower = P ÷ 746</span></div>
+        </div>
+        <div class="card-body">
+          <table class="cast-table">
+            <thead>
+              <tr>
+                <th style="width: 28%;">آزمایش سرعت صعود</th>
+                <th style="width: 18%;">کار عمودی <span class="ltr"><span class="mvar">W</span> (J)</span></th>
+                <th style="width: 17%;">زمان صعود <span class="ltr"><span class="mvar">t</span> (s)</span></th>
+                <th style="width: 20%;">توان <span class="ltr"><span class="mvar">P</span> = <span class="mvar">W</span> ÷ <span class="mvar">t</span> (W)</span></th>
+                <th style="width: 17%;">اسب بخار (<span class="ltr">hp</span>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="text-align:right;"><strong>آزمایش ۱: راه رفتن آهسته و پیوسته</strong></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td style="text-align:right;"><strong>آزمایش ۲: بالا رفتن عادی و تند</strong></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td style="text-align:right;"><strong>آزمایش ۳: بالا رفتن سریع و ایمن</strong></td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PART 2: LAB ANALYSIS -->
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+          <div class="card-title">بخش ۲: پرسش‌های تحلیل آزمایش توان</div>
+          <div class="card-tag">از داده‌های آزمایش ۱ و آزمایش ۳ استفاده کنید</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-line">
+            <span class="prompt-badge-group"><span class="step-pill">۱. مقایسه</span></span>
+            <div class="prompt-body">
+              <strong>کار کل (<span class="ltr">J</span>)</strong> و <strong>توان مکانیکی (<span class="ltr">W</span>)</strong> خود را بین راه رفتن آهسته (آزمایش ۱) و صعود سریع (آزمایش ۳) مقایسه کنید. توضیح دهید چرا یکی به شدت تغییر کرد در حالی که دیگری ثابت ماند:
+              <div class="ruled-line"></div>
+              <div class="ruled-line"></div>
+              <div class="ruled-line"></div>
+            </div>
+          </div>
+          <div class="prompt-line" style="margin-bottom: 0;">
+            <span class="prompt-badge-group"><span class="step-pill">۲. معیار توان</span></span>
+            <div class="prompt-body">
+              توان آزمایش ۳ شما برابر با چند <strong>لامپ ۱۰ واتی LED</strong> است (<span class="ltr"><span class="mvar">P</span><sub>3</sub> ÷ 10</span>)؟ محاسبه خود را زیر بنویسید. <em>(بخش اختیاری: سرعت عمودی <span class="ltr"><span class="mvar">v</span><sub>y</sub> = <span class="mvar">h</span><sub>total</sub> ÷ <span class="mvar">t</span><sub>3</sub></span> را نیز پیدا کنید و بررسی نمایید که <span class="ltr"><span class="mvar">F</span><sub>g</sub> · <span class="mvar">v</span><sub>y</sub></span> برابر با توان آزمایش ۳ شما است!)</em>
+              <div class="work-box">مراحل حل را بنویسید: فرمول، جایگذاری اعداد و پاسخ همراه با یکا</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="audit-banner">
+        <span>💻 <strong>گام بعدی — بررسی آنلاین داده‌ها:</strong> اندازه‌گیری‌های بخش ۱، آزمایش‌های جدول ۱ و پاسخ‌های بخش ۲ را در صفحه وب <strong>Staircase Power Lab Audit</strong> وارد کنید تا خطاهای داده یا محاسبه بررسی و ثبت شوند!</span>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>فیزیک · فصل ۳: کار و انرژی · صفحه ۱ از ۱</span>
+      <span class="ltr">Formulas: F<sub>g</sub> = m · g · h<sub>total</sub> = N · h<sub>step</sub> · W = F<sub>g</sub> · h<sub>total</sub> · P = W ÷ t · 1 hp = 746 W</span>
+    </div>
+  </div>
+</body>
+</html>
