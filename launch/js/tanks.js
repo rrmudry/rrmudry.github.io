@@ -147,6 +147,7 @@
         color: tankColor(p.uid),
         x: sx,
         y: sy,
+        bodyAngle: Math.atan2(H / 2 - sy, W / 2 - sx),
         angle: Math.atan2(H / 2 - sy, W / 2 - sx),
         hp: 3,
         maxHp: 3,
@@ -269,6 +270,7 @@
       const spd = TANK_SPEED * 0.78 * (bot.speedBoost > 0 ? 1.35 : 1);
       bot.x += bot.botDirX * spd * dt;
       bot.y += bot.botDirY * spd * dt;
+      bot.bodyAngle = Math.atan2(bot.botDirY, bot.botDirX);
 
       if (nearest && bestD < 340) {
         const desired = Math.atan2(nearest.y - bot.y, nearest.x - bot.x);
@@ -290,7 +292,8 @@
       inputs[uid] = {
         x: clamp(Number(val.x) || 0, -1, 1),
         y: clamp(Number(val.y) || 0, -1, 1),
-        f: Number(val.f) || 0
+        f: Number(val.f) || 0,
+        a: typeof val.a === 'number' && Number.isFinite(val.a) ? val.a : null
       };
     }
 
@@ -339,11 +342,26 @@
               const spd = TANK_SPEED * (t.speedBoost > 0 ? 1.38 : 1);
               t.x += nx * spd * safeDt;
               t.y += ny * spd * safeDt;
-              const targetAngle = Math.atan2(ny, nx);
-              let diff = targetAngle - t.angle;
+              const moveAngle = Math.atan2(ny, nx);
+              let bDiff = moveAngle - t.bodyAngle;
+              while (bDiff > Math.PI) bDiff -= Math.PI * 2;
+              while (bDiff < -Math.PI) bDiff += Math.PI * 2;
+              t.bodyAngle += bDiff * Math.min(1, safeDt * 12);
+
+              // If no independent mouse aim is sent (single-stick mobile), turret follows drive direction
+              if (inp.a === null) {
+                let diff = moveAngle - t.angle;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                t.angle += diff * Math.min(1, safeDt * 14);
+              }
+            }
+            // Independent mouse / turret aim!
+            if (inp.a !== null) {
+              let diff = inp.a - t.angle;
               while (diff > Math.PI) diff -= Math.PI * 2;
               while (diff < -Math.PI) diff += Math.PI * 2;
-              t.angle += diff * Math.min(1, safeDt * 14);
+              t.angle += diff * Math.min(1, safeDt * 20);
             }
             if (inp.f > t.lastFireSeq) {
               t.lastFireSeq = inp.f;
@@ -551,14 +569,14 @@
         }
         ctx.save();
         ctx.translate(t.x, t.y);
-        ctx.rotate(t.angle);
 
-        // Tank treads
+        // Hull & treads rotated by bodyAngle
+        ctx.save();
+        ctx.rotate(t.bodyAngle);
         ctx.fillStyle = '#111827';
         ctx.fillRect(-16, -15, 32, 6);
         ctx.fillRect(-16, 9, 32, 6);
 
-        // Tank hull
         ctx.fillStyle = t.hitFlash > 0 ? '#ffffff' : t.color;
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 2.5;
@@ -566,13 +584,16 @@
         ctx.roundRect(-14, -11, 28, 22, 5);
         ctx.fill();
         ctx.stroke();
+        ctx.restore();
 
-        // Turret barrel
+        // Turret dome & barrel rotated independently by aim angle!
+        ctx.rotate(t.angle);
         ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
         ctx.fillRect(4, -3.5, 19, 7);
         ctx.strokeRect(4, -3.5, 19, 7);
 
-        // Turret dome
         ctx.fillStyle = t.hitFlash > 0 ? '#fef08a' : t.color;
         ctx.beginPath();
         ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
