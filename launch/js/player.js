@@ -305,18 +305,22 @@
         aimFromPoint(e.clientX, e.clientY);
       }
     };
+    const onMouseDown = (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (e.target.closest('#btnLeave, #tankStick, #btnTankFire')) return;
+      aimFromPoint(e.clientX, e.clientY);
+      doFire();
+    };
     window.addEventListener('pointermove', onMouseMove);
+    window.addEventListener('pointerdown', onMouseDown);
 
-    // Touch dragging on the Aim Dial also aims the turret; clicking it shoots!
+    // Touch dragging on the Aim Dial also aims the turret!
     let aimPtr = null;
     aimDial.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return; // handled by window onMouseDown
       aimFromPoint(e.clientX, e.clientY);
-      if (e.pointerType === 'mouse') {
-        doFire();
-      } else {
-        aimPtr = e.pointerId;
-        aimDial.setPointerCapture(e.pointerId);
-      }
+      aimPtr = e.pointerId;
+      aimDial.setPointerCapture(e.pointerId);
     });
     aimDial.addEventListener('pointermove', (e) => {
       if (aimPtr === e.pointerId) aimFromPoint(e.clientX, e.clientY);
@@ -351,6 +355,7 @@
     liveCleanups.push(() => {
       clearTimeout(pendingTimer);
       window.removeEventListener('pointermove', onMouseMove);
+      window.removeEventListener('pointerdown', onMouseDown);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       if (liveInputRef) liveInputRef.set({ x: 0, y: 0, f: fireSeq }).catch(() => {});
