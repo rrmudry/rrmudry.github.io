@@ -306,8 +306,8 @@ export function getActiveMap() {
     // non-browser context
   }
   const day = new Date().getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
-  const dayToKey = ['fri', 'mon', 'tue', 'wed', 'thu', 'fri', 'tue'];
-  return DAILY_MAPS[dayToKey[day]] || DAILY_MAPS.mon;
+  const dayToKey = ['fri', 'mon', 'wed', 'wed', 'thu', 'fri', 'wed'];
+  return DAILY_MAPS[dayToKey[day]] || DAILY_MAPS.wed;
 }
 
 export const ACTIVE_MAP = getActiveMap();
