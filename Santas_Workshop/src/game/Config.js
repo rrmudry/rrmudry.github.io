@@ -1,13 +1,12 @@
 export const PATCH_INFO = {
-  version: 'v1.1',
-  dateLabel: 'Midnight Drop #1',
-  title: 'Arcade Edition & Daily Maps',
+  version: 'v1.2',
+  dateLabel: 'Midnight Drop #2',
+  title: 'New Path, Power-Up Relics & Overclock Decay',
   highlights: [
-    '🏆 Global Top-10 Arcade Leaderboard (3-letter initials!)',
-    '🗺️ New Map Every Day — today: dynamic winter layout & lighting',
-    '⚡ Endless Overclock (+1 to +8) on maxed Tier-3 towers to break Wave 23!',
-    '⚖️ Rebalanced Tier 2/3 upgrade costs & Endless economy',
-    '🛷 New Active Ability: Santa\'s Sleigh Strike (Q) + 3× Speed'
+    '🗺️ Brand-New Path: Frostbite Canyon — sweeping glacial switchbacks & central chokepoints!',
+    '🎁 Tower Power-Up Accessories: Draft 1 of 3 physical 3D relics after every 3rd round and mount it onto any tower!',
+    '⚡ Dynamic Overclock Decay: Overclock power gradually cools down during combat — boost again anytime to stay surged!',
+    '🏆 Global Top-10 Arcade Leaderboard & Santa\'s Sleigh Strike (Q)'
   ]
 };
 
@@ -17,12 +16,20 @@ export const GAME_CONFIG = {
   sellRefundRatio: 0.75,
   earlyWaveBonusPerSec: 2,
   maxStandardWaves: 10,
+  powerups: {
+    everyNRounds: 3,
+    choicesCount: 3,
+    maxPerTower: 3
+  },
   overclock: {
-    baseCost: 900,
-    costMult: 1.75,
-    dmgBonusPerRank: 0.22,
-    rateBonusPerRank: 0.07,
-    maxRank: 8
+    baseCost: 850,
+    costMult: 1.65,
+    dmgBonusPerRank: 0.20,
+    rateBonusPerRank: 0.06,
+    maxRank: 8,
+    boostAmount: 1.0,
+    decayPerSec: 0.032,
+    holdSeconds: 3.0
   },
   sleighStrike: {
     testNoCooldown: false,
@@ -163,11 +170,11 @@ export const DAILY_MAPS = {
     ]
   },
   wed: {
-    id: 'frostbite-spiral',
+    id: 'frostbite-canyon',
     dayKey: 'wed',
     dayLabel: 'Wednesday Map',
-    name: 'Frostbite Spiral',
-    subtitle: 'Glacial Island Chokepoint',
+    name: 'Frostbite Canyon',
+    subtitle: 'Glacial Switchback & Central Chokepoint',
     theme: {
       skyColor: 0x061b2e,
       fogColor: 0x082238,
@@ -176,32 +183,30 @@ export const DAILY_MAPS = {
       groundColor: 0xe0f5ff
     },
     waypoints: [
-      { x: -20, z: 8 },
-      { x: -13, z: 8 },
-      { x: -13, z: -10 },
-      { x: 11, z: -10 },
-      { x: 11, z: 8 },
-      { x: -4, z: 8 },
-      { x: -4, z: -2 },
-      { x: 4, z: -2 },
-      { x: 4, z: 3.5 },
-      { x: 18.5, z: 3.5 }
+      { x: -20, z: 6 },
+      { x: -13, z: 6 },
+      { x: -13, z: -9 },
+      { x: 10, z: -9 },
+      { x: 10, z: -2 },
+      { x: -5, z: -2 },
+      { x: -5, z: 6 },
+      { x: 18.5, z: 6 }
     ],
     pads: [
-      { id: 0, x: -17.0, z: 3.0 },
-      { id: 1, x: -17.0, z: -4.0 },
-      { id: 2, x: -8.5, z: -5.5 },
-      { id: 3, x: -8.5, z: 2.5 },
-      { id: 4, x: -8.5, z: 11.5 },
-      { id: 5, x: 0.0, z: -6.0 },
-      { id: 6, x: 7.2, z: -6.0 },
-      { id: 7, x: 0.0, z: 2.2 },
-      { id: 8, x: 7.5, z: -0.2 },
-      { id: 9, x: 0.5, z: 11.5 },
-      { id: 10, x: 7.5, z: 11.5 },
-      { id: 11, x: 14.8, z: -4.5 },
-      { id: 12, x: 14.8, z: 8.0 },
-      { id: 13, x: -2.0, z: -13.5 }
+      { id: 0, x: -17.0, z: 0.5 },
+      { id: 1, x: -17.0, z: -5.5 },
+      { id: 2, x: -9.0, z: -5.5 },
+      { id: 3, x: -1.5, z: -5.5 },
+      { id: 4, x: 5.5, z: -5.5 },
+      { id: 5, x: -9.0, z: 2.0 },
+      { id: 6, x: -1.0, z: 2.0 },
+      { id: 7, x: 5.5, z: 2.0 },
+      { id: 8, x: 12.0, z: 2.0 },
+      { id: 9, x: -9.0, z: 9.8 },
+      { id: 10, x: 0.5, z: 10.0 },
+      { id: 11, x: 8.0, z: 10.0 },
+      { id: 12, x: 14.2, z: -5.5 },
+      { id: 13, x: -1.5, z: -12.8 }
     ]
   },
   thu: {
@@ -434,7 +439,7 @@ export const TOWER_TYPES = {
       },
       {
         name: 'Starlight Obelisk',
-        desc: 'Grand Bethlehem star arcs high-voltage light to 7 foes',
+        desc: 'Grand North Star arcs high-voltage light to 7 foes',
         upgradeCost: 680,
         damage: 68,
         range: 9.0,
@@ -541,6 +546,97 @@ export const TOWER_TYPES = {
 };
 
 export const TOWER_ORDER = ['snowball', 'candycane', 'tinsel', 'snowglobe', 'nutcracker'];
+
+export const TOWER_POWERUPS = {
+  scope: {
+    id: 'scope',
+    name: 'Peppermint Rangefinder',
+    icon: '🎯',
+    badge: 'OPTICS',
+    accent: '#38bdf8',
+    colorHex: 0x38bdf8,
+    summary: '+18% Range · +10% Damage',
+    desc: 'Mounts a brass holiday spyglass & cyan telemetry lens to lock onto distant Krampus raiders.',
+    modifiers: {
+      rangeMult: 0.18,
+      damageMult: 0.10
+    }
+  },
+  rapidGear: {
+    id: 'rapidGear',
+    name: 'Elf Clockwork Turbo',
+    icon: '⚙️',
+    badge: 'SPEED',
+    accent: '#4ade80',
+    colorHex: 0x4ade80,
+    summary: '+20% Fire Rate',
+    desc: 'Bolts a spinning golden toy-making flywheel onto the tower for faster rapid fire.',
+    modifiers: {
+      fireRateMult: 0.20
+    }
+  },
+  yuleCore: {
+    id: 'yuleCore',
+    name: 'Yule Furnace Core',
+    icon: '🔥',
+    badge: 'POWER',
+    accent: '#fb923c',
+    colorHex: 0xfb923c,
+    summary: '+22% Damage · +18% Armor Pierce',
+    desc: 'Equips a blazing Yule ember brazier that melts through Coal Golem & Krampus armor.',
+    modifiers: {
+      damageMult: 0.22,
+      armorPierceAdd: 0.18
+    }
+  },
+  frostCrystal: {
+    id: 'frostCrystal',
+    name: 'Glacial Cryo-Lens',
+    icon: '❄️',
+    badge: 'CHILL',
+    accent: '#67e8f9',
+    colorHex: 0x67e8f9,
+    summary: '+12% Damage · Frost Chill on Hit',
+    desc: 'Attaches an ice-crystal spire that chills every struck foe (-25% speed for 1.8s).',
+    modifiers: {
+      damageMult: 0.12,
+      bonusSlowFactor: 0.75,
+      bonusSlowDuration: 1.8
+    }
+  },
+  starAmplifier: {
+    id: 'starAmplifier',
+    name: 'North Star Prism',
+    icon: '🌟',
+    badge: 'AMPLIFY',
+    accent: '#fde047',
+    colorHex: 0xfde047,
+    summary: '+14% Dmg · +18% Splash / +1 Chain / +8% Crit',
+    desc: 'Crowns the tower with a radiant North Star prism that boosts AoE blasts, lightning & crits.',
+    modifiers: {
+      damageMult: 0.14,
+      splashMult: 0.18,
+      chainAdd: 1,
+      critChanceAdd: 0.08
+    }
+  },
+  mintMagnet: {
+    id: 'mintMagnet',
+    name: 'Candy Gold Mint',
+    icon: '🍬',
+    badge: 'GREED',
+    accent: '#f472b6',
+    colorHex: 0xf472b6,
+    summary: '+10% Fire Rate · +20% Gold on Kills',
+    desc: 'Attaches a gilded peppermint mint emblem that spins out bonus Candy Gold on eliminations.',
+    modifiers: {
+      fireRateMult: 0.10,
+      goldBonusMult: 0.20
+    }
+  }
+};
+
+export const POWERUP_ORDER = ['scope', 'rapidGear', 'yuleCore', 'frostCrystal', 'starAmplifier', 'mintMagnet'];
 
 export const ENEMY_TYPES = {
   imp: {

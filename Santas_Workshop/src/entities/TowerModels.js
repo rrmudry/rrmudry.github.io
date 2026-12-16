@@ -1275,3 +1275,239 @@ export function animateTowerIdle(
     }
   }
 }
+
+let SHARED_PEPPERMINT_MAT = null;
+function getPeppermintFaceMat() {
+  if (SHARED_PEPPERMINT_MAT) return SHARED_PEPPERMINT_MAT;
+  if (typeof document === 'undefined') return MATS.snow();
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  const cx = size / 2;
+  const cy = size / 2;
+  const rad = size * 0.48;
+
+  // Glossy peppermint white candy base
+  ctx.fillStyle = '#fff8f8';
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 6 classic curved crimson peppermint pinwheel swirls
+  const arms = 6;
+  ctx.fillStyle = '#dc2626';
+  for (let i = 0; i < arms; i++) {
+    const baseA = (i / arms) * Math.PI * 2;
+    const sweep = (Math.PI * 2) / (arms * 2.15);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    const steps = 16;
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps;
+      const r = t * rad;
+      const twist = t * 1.35;
+      const a = baseA + twist;
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    for (let s = steps; s >= 1; s--) {
+      const t = s / steps;
+      const r = t * rad;
+      const twist = t * 1.35;
+      const a = baseA + twist + sweep * (0.55 + 0.55 * t);
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Soft glossy candy specular highlight
+  const sheen = ctx.createRadialGradient(cx - rad * 0.28, cy - rad * 0.28, 2, cx, cy, rad);
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.48)');
+  sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.08)');
+  sheen.addColorStop(1, 'rgba(185, 28, 28, 0.12)');
+  ctx.fillStyle = sheen;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  const mat = new THREE.MeshLambertMaterial({ map: tex });
+  mat.userData.shared = true;
+  SHARED_PEPPERMINT_MAT = mat;
+  return mat;
+}
+
+/**
+ * Builds a physical 3D Power-Up Accessory mesh to mount onto a tower.
+ * Returns { root, spinner, bobPhase }
+ */
+export function buildAccessoryModel(powerupId) {
+  const root = new THREE.Group();
+  let spinner = null;
+  let bobTarget = null;
+
+  // Grounded octagonal iron/brass socket base bolted flush onto the tower pad rim (y = 0)
+  const socketFlange = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.29, 0.10, 8),
+    MATS.darkIron()
+  );
+  socketFlange.position.y = 0.05;
+  socketFlange.castShadow = true;
+  root.add(socketFlange);
+
+  const mountBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.22, 0.14, 8),
+    MATS.brass()
+  );
+  mountBase.position.y = 0.16;
+  mountBase.castShadow = true;
+  root.add(mountBase);
+
+  if (powerupId === 'scope') {
+    // Peppermint Rangefinder: brass spyglass mounted on a short turret post
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.28, 8), MATS.brass());
+    post.position.y = 0.34;
+    root.add(post);
+
+    const pivot = new THREE.Group();
+    pivot.position.y = 0.50;
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.56, 10), MATS.red());
+    tube.rotation.x = Math.PI / 2;
+    pivot.add(tube);
+
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.12, 10), MATS.gold());
+    band.rotation.x = Math.PI / 2;
+    pivot.add(band);
+
+    const lens = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), MATS.starCyan());
+    lens.position.z = 0.28;
+    lens.scale.set(1, 1, 0.5);
+    pivot.add(lens);
+
+    const dish = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 6, 16), MATS.gold());
+    dish.position.z = 0.22;
+    pivot.add(dish);
+
+    root.add(pivot);
+    spinner = pivot;
+  } else if (powerupId === 'rapidGear') {
+    // Elf Clockwork Turbo: grounded brass axle housing + spinning golden cogwheel
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, 0.16), MATS.darkIron());
+    housing.position.y = 0.36;
+    root.add(housing);
+
+    const gear = new THREE.Group();
+    gear.position.y = 0.52;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 6, 16), MATS.gold());
+    gear.add(rim);
+    const hub = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), MATS.green());
+    gear.add(hub);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.13, 0.09), MATS.brass());
+      tooth.position.set(Math.cos(a) * 0.29, Math.sin(a) * 0.29, 0);
+      tooth.rotation.z = a;
+      gear.add(tooth);
+    }
+    root.add(gear);
+    spinner = gear;
+  } else if (powerupId === 'yuleCore') {
+    // Yule Furnace Core: grounded iron brazier bowl + glowing molten ember crystal
+    const cage = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.18, 0.24, 8), MATS.darkIron());
+    cage.position.y = 0.32;
+    root.add(cage);
+
+    const ember = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), MATS.ember());
+    ember.position.y = 0.58;
+    ember.scale.set(0.95, 1.25, 0.95);
+    root.add(ember);
+
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.035, 6, 16), MATS.gold());
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.44;
+    root.add(ring);
+    spinner = ember;
+    bobTarget = ember;
+  } else if (powerupId === 'frostCrystal') {
+    // Glacial Cryo-Lens: grounded crystal emitter base + spinning ice cluster
+    const cluster = new THREE.Group();
+    cluster.position.y = 0.54;
+    const mainShard = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), MATS.starCyan());
+    mainShard.scale.set(0.75, 1.55, 0.75);
+    cluster.add(mainShard);
+
+    for (const sx of [-0.16, 0.16]) {
+      const mini = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), MATS.crystal());
+      mini.position.set(sx, -0.06, 0.06);
+      mini.rotation.z = sx * -2.2;
+      mini.scale.set(0.7, 1.35, 0.7);
+      cluster.add(mini);
+    }
+
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.03, 6, 18), MATS.ice());
+    halo.rotation.x = Math.PI / 2.6;
+    cluster.add(halo);
+    root.add(cluster);
+    spinner = cluster;
+    bobTarget = cluster;
+  } else if (powerupId === 'starAmplifier') {
+    // North Star Prism: grounded brass spire + radiant 3D golden star
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.11, 0.26, 8), MATS.gold());
+    spire.position.y = 0.32;
+    root.add(spire);
+
+    const star = new THREE.Group();
+    star.position.y = 0.62;
+    const s1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), MATS.starGold());
+    s1.scale.set(1.0, 1.45, 0.45);
+    star.add(s1);
+    const s2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), MATS.starGold());
+    s2.rotation.z = Math.PI / 2;
+    s2.scale.set(1.0, 1.45, 0.45);
+    star.add(s2);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 6, 18), MATS.gold());
+    ring.rotation.x = Math.PI / 2;
+    star.add(ring);
+    root.add(star);
+    spinner = star;
+    bobTarget = star;
+  } else {
+    // Candy Gold Mint: grounded pedestal + classic red-and-white swirling peppermint disc with golden rim
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.22, 8), MATS.gold());
+    post.position.y = 0.30;
+    root.add(post);
+
+    const coin = new THREE.Group();
+    coin.position.y = 0.56;
+    const mintBody = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.085, 20), MATS.snow());
+    mintBody.rotation.x = Math.PI / 2;
+    coin.add(mintBody);
+
+    const pepMat = getPeppermintFaceMat();
+    const faceGeo = new THREE.CircleGeometry(0.245, 20);
+    const frontFace = new THREE.Mesh(faceGeo, pepMat);
+    frontFace.position.z = 0.045;
+    coin.add(frontFace);
+
+    const backFace = new THREE.Mesh(faceGeo, pepMat);
+    backFace.rotation.y = Math.PI;
+    backFace.position.z = -0.045;
+    coin.add(backFace);
+
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.036, 8, 20), MATS.gold());
+    coin.add(rim);
+    root.add(coin);
+    spinner = coin;
+  }
+
+  return {
+    root,
+    spinner,
+    bobTarget,
+    bobBaseY: bobTarget ? bobTarget.position.y : 0,
+    bobPhase: Math.random() * Math.PI * 2
+  };
+}

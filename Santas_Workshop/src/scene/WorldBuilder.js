@@ -23,14 +23,14 @@ export class WorldBuilder {
     this.lowQuality = !!isLow;
     if (this.snowSystem) {
       const total = this.snowSystem.userData.count;
-      this.activeSnowCount = this.lowQuality ? Math.min(110, total) : total;
+      this.activeSnowCount = this.lowQuality ? Math.min(60, total) : total;
       this.snowSystem.geometry.setDrawRange(0, this.activeSnowCount);
     }
-    this.portalEmbers.forEach((e, idx) => {
-      e.visible = !this.lowQuality || idx % 3 === 0;
+    this.portalEmbers.forEach((e) => {
+      e.visible = !this.lowQuality;
     });
-    this.smokePuffs.forEach((p, idx) => {
-      p.visible = !this.lowQuality || idx % 2 === 0;
+    this.smokePuffs.forEach((p) => {
+      p.visible = !this.lowQuality;
     });
   }
 
@@ -178,19 +178,21 @@ export class WorldBuilder {
     ground.receiveShadow = true;
     this.scene.add(ground);
 
-    // Frozen reflective ice pond in bottom-left scenic corner
-    const pondGeo = new THREE.CircleGeometry(4.4, 24);
-    pondGeo.rotateX(-Math.PI / 2);
-    const pondMat = new THREE.MeshLambertMaterial({
-      color: 0x7dd3fc,
-      emissive: 0x0c4a6e,
-      emissiveIntensity: 0.25
-    });
-    const pond = new THREE.Mesh(pondGeo, pondMat);
-    pond.position.set(-16.5, 0.04, 11.2);
-    pond.scale.set(1.25, 1, 0.85);
-    pond.receiveShadow = true;
-    this.scene.add(pond);
+    // Frozen reflective ice pond in bottom-left scenic corner (only when clear of path & pads)
+    if (this.isClearOfMap(-16.5, 11.8, 3.6, 3.0)) {
+      const pondGeo = new THREE.CircleGeometry(4.2, 24);
+      pondGeo.rotateX(-Math.PI / 2);
+      const pondMat = new THREE.MeshLambertMaterial({
+        color: 0x7dd3fc,
+        emissive: 0x0c4a6e,
+        emissiveIntensity: 0.25
+      });
+      const pond = new THREE.Mesh(pondGeo, pondMat);
+      pond.position.set(-16.5, 0.04, 11.8);
+      pond.scale.set(1.2, 1, 0.82);
+      pond.receiveShadow = true;
+      this.scene.add(pond);
+    }
   }
 
   buildPath() {
@@ -291,14 +293,11 @@ export class WorldBuilder {
   }
 
   buildBuildPads() {
-    const baseMat = new THREE.MeshStandardMaterial({
-      color: 0x6b4423,
-      roughness: 0.85
+    const baseMat = new THREE.MeshLambertMaterial({
+      color: 0x6b4423
     });
-    const trimMat = new THREE.MeshStandardMaterial({
-      color: 0xd97706,
-      roughness: 0.45,
-      metalness: 0.35
+    const trimMat = new THREE.MeshLambertMaterial({
+      color: 0xd97706
     });
 
     BUILD_PADS.forEach((pad) => {
@@ -316,12 +315,10 @@ export class WorldBuilder {
       group.add(slab);
 
       // Festive glowing ring indicator
-      const ringMat = new THREE.MeshStandardMaterial({
+      const ringMat = new THREE.MeshLambertMaterial({
         color: 0x38bdf8,
         emissive: 0x0284c7,
-        emissiveIntensity: 0.55,
-        roughness: 0.35,
-        metalness: 0.2
+        emissiveIntensity: 0.55
       });
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(1.05, 0.075, 8, 24),
@@ -369,26 +366,23 @@ export class WorldBuilder {
     ws.position.set(lastWp.x + (dx / len) * 2.9, 0, lastWp.z + (dz / len) * 2.9);
     ws.rotation.y = Math.atan2(-dx, -dz); // Face the incoming path
 
-    const logMat = new THREE.MeshStandardMaterial({ color: 0x7c3f1d, roughness: 0.82 });
-    const redPaintMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.55 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 });
-    const snowRoofMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
-    const goldMat = new THREE.MeshStandardMaterial({
-      color: 0xfbbf24,
-      roughness: 0.3,
-      metalness: 0.75
+    const logMat = new THREE.MeshLambertMaterial({ color: 0x7c3f1d });
+    const redPaintMat = new THREE.MeshLambertMaterial({ color: 0xb91c1c });
+    const trimMat = new THREE.MeshLambertMaterial({ color: 0xfef3c7 });
+    const snowRoofMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+    const goldMat = new THREE.MeshLambertMaterial({
+      color: 0xfbbf24
     });
-    const windowGlowMat = new THREE.MeshStandardMaterial({
+    const windowGlowMat = new THREE.MeshLambertMaterial({
       color: 0xfef08a,
       emissive: 0xf59e0b,
-      emissiveIntensity: 1.5,
-      roughness: 0.2
+      emissiveIntensity: 1.5
     });
 
     // Stone foundation
     const foundation = new THREE.Mesh(
       new THREE.BoxGeometry(6.8, 0.7, 5.4),
-      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 })
+      new THREE.MeshLambertMaterial({ color: 0x64748b })
     );
     foundation.position.y = 0.35;
     foundation.castShadow = true;
@@ -435,7 +429,7 @@ export class WorldBuilder {
     // Golden wreath above the door
     const wreath = new THREE.Mesh(
       new THREE.TorusGeometry(0.55, 0.16, 8, 18),
-      new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 })
+      new THREE.MeshLambertMaterial({ color: 0x15803d })
     );
     wreath.position.set(0, 3.25, 2.52);
     ws.add(wreath);
@@ -457,7 +451,7 @@ export class WorldBuilder {
     // Brick chimney with snow lip
     const chimney = new THREE.Mesh(
       new THREE.BoxGeometry(1.0, 2.8, 1.0),
-      new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.85 })
+      new THREE.MeshLambertMaterial({ color: 0x991b1b })
     );
     chimney.position.set(1.8, 5.8, -0.8);
     chimney.castShadow = true;
@@ -501,7 +495,7 @@ export class WorldBuilder {
     // North Pole Candy-Cane Signpost beside the door
     const pole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.11, 0.11, 3.2, 10),
-      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 })
+      new THREE.MeshLambertMaterial({ color: 0xef4444 })
     );
     pole.position.set(-3.7, 1.6, 2.2);
     pole.castShadow = true;
@@ -516,7 +510,7 @@ export class WorldBuilder {
       const size = 0.45 + (i % 3) * 0.16;
       const gift = new THREE.Mesh(
         new THREE.BoxGeometry(size, size, size),
-        new THREE.MeshStandardMaterial({ color: giftColors[i % giftColors.length], roughness: 0.5 })
+        new THREE.MeshLambertMaterial({ color: giftColors[i % giftColors.length] })
       );
       gift.position.set(2.9 + (i % 3) * 0.65, size / 2 + 0.02, 2.0 + Math.floor(i / 3) * 0.65);
       gift.rotation.y = i * 0.6;
@@ -558,38 +552,31 @@ export class WorldBuilder {
     portal.position.set(firstWp.x - (dx / len) * 1.6, 0, firstWp.z - (dz / len) * 1.6);
     portal.rotation.y = Math.atan2(dx, dz);
 
-    const obsidianMat = new THREE.MeshStandardMaterial({
+    const obsidianMat = new THREE.MeshLambertMaterial({
       color: 0x16121a,
-      roughness: 0.72,
-      metalness: 0.3,
       flatShading: true
     });
-    const charredMat = new THREE.MeshStandardMaterial({
-      color: 0x0f0c12,
-      roughness: 0.95
+    const charredMat = new THREE.MeshLambertMaterial({
+      color: 0x0f0c12
     });
-    const magmaMat = new THREE.MeshStandardMaterial({
+    const magmaMat = new THREE.MeshLambertMaterial({
       color: 0xff6b00,
       emissive: 0xff2a00,
-      emissiveIntensity: 2.5,
-      roughness: 0.25
+      emissiveIntensity: 2.5
     });
-    const hellGlowMat = new THREE.MeshStandardMaterial({
+    const hellGlowMat = new THREE.MeshLambertMaterial({
       color: 0xffaa00,
       emissive: 0xff4500,
-      emissiveIntensity: 2.8,
-      roughness: 0.2
+      emissiveIntensity: 2.8
     });
-    const ironMat = new THREE.MeshStandardMaterial({
-      color: 0x334155,
-      metalness: 0.85,
-      roughness: 0.35
+    const ironMat = new THREE.MeshLambertMaterial({
+      color: 0x334155
     });
 
     // 1. Scorched obsidian crater & glowing molten magma cracks melting the snow!
     const scorchGround = new THREE.Mesh(
       new THREE.CircleGeometry(4.8, 16),
-      new THREE.MeshStandardMaterial({ color: 0x141016, roughness: 0.96 })
+      new THREE.MeshLambertMaterial({ color: 0x141016 })
     );
     scorchGround.rotation.x = -Math.PI / 2;
     scorchGround.position.set(0, 0.08, 0.6);
@@ -888,14 +875,14 @@ export class WorldBuilder {
     const group = new THREE.Group();
     const trunk = new THREE.Mesh(
       new THREE.CylinderGeometry(0.18, 0.28, 1.1, 7),
-      new THREE.MeshStandardMaterial({ color: 0x4b2e19, roughness: 0.95 })
+      new THREE.MeshLambertMaterial({ color: 0x4b2e19 })
     );
     trunk.position.y = 0.55;
     trunk.castShadow = true;
     group.add(trunk);
 
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.85 });
-    const snowMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.78 });
+    const leafMat = new THREE.MeshLambertMaterial({ color: 0x14532d });
+    const snowMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
 
     const tiers = [
       { y: 1.55, r: 1.35, h: 1.65 },
@@ -923,10 +910,8 @@ export class WorldBuilder {
 
   createLamppost() {
     const group = new THREE.Group();
-    const ironMat = new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
-      roughness: 0.5,
-      metalness: 0.7
+    const ironMat = new THREE.MeshLambertMaterial({
+      color: 0x1e293b
     });
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 2.7, 8), ironMat);
     post.position.y = 1.35;
@@ -935,7 +920,7 @@ export class WorldBuilder {
 
     const lantern = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.24, 0),
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshLambertMaterial({
         color: 0xfef08a,
         emissive: 0xf59e0b,
         emissiveIntensity: 2.0
@@ -963,8 +948,8 @@ export class WorldBuilder {
 
   createCandyCaneProp() {
     const group = new THREE.Group();
-    const redMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.35 });
-    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
+    const redMat = new THREE.MeshLambertMaterial({ color: 0xe11d48 });
+    const whiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
 
     for (let i = 0; i < 6; i++) {
       const seg = new THREE.Mesh(

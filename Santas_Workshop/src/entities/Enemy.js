@@ -163,6 +163,7 @@ export class Enemy {
 
   takeDamage(rawDamage, armorPierce = 0, sourceTower = null) {
     if (this.dead || this.reachedEnd) return 0;
+    if (sourceTower) this.lastHitTower = sourceTower;
 
     const effectiveArmor = Math.max(0, this.armor * (1 - armorPierce));
     const dmg = Math.max(1, rawDamage * (1 - effectiveArmor));

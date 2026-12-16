@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { GAME_CONFIG, TOWER_TYPES, TOWER_ORDER, ACTIVE_MAP, PATCH_INFO } from './Config.js';
+import { GAME_CONFIG, TOWER_TYPES, TOWER_ORDER, TOWER_POWERUPS, POWERUP_ORDER, ACTIVE_MAP, PATCH_INFO } from './Config.js';
 import { WorldBuilder } from '../scene/WorldBuilder.js';
 import { Tower } from '../entities/Tower.js';
 import { Enemy } from '../entities/Enemy.js';
@@ -26,31 +26,50 @@ export class GameEngine {
     this.defaultCamTarget = new THREE.Vector3(0, 0, -1);
     this.camera.position.copy(this.defaultCamPos);
 
-    // Auto-detect Chromebooks / low-core laptops for Fast Mode by default
+    // Auto-detect Chromebooks, low-RAM (<=8GB) school laptops, or integrated/software WebGL GPUs
     const savedQuality = localStorage.getItem('sw_quality');
-    const isChromebook =
+    const isChromebookOrLowSpec =
       /CrOS/i.test(navigator.userAgent || '') ||
-      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
-    this.lowQuality = savedQuality ? savedQuality === 'low' : !!isChromebook;
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 8);
+    this.lowQuality = savedQuality ? savedQuality === 'low' : !!isChromebookOrLowSpec;
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: !this.lowQuality,
-      powerPreference: 'high-performance'
+      stencil: false,
+      depth: true,
+      powerPreference: this.lowQuality ? 'low-power' : 'high-performance'
     });
+    // Also detect software / low-VRAM integrated GPUs directly from WebGL renderer string
+    if (!savedQuality && !this.lowQuality) {
+      try {
+        const gl = this.renderer.getContext();
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        const gpuName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+        if (/SwiftShader|llvmpipe|WARP|Intel.*(UHD|HD|Iris)|Mali|Adreno|Mesa/i.test(gpuName)) {
+          this.lowQuality = true;
+        }
+      } catch {
+        // ignore WebGL debug info restrictions
+      }
+    }
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio || 1, this.lowQuality ? 0.9 : 1.25)
+      Math.min(window.devicePixelRatio || 1, this.lowQuality ? 0.65 : 1.25)
     );
     this.renderer.shadowMap.enabled = !this.lowQuality;
     this.renderer.shadowMap.autoUpdate = !this.lowQuality;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMapping = this.lowQuality ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
 
     // Adaptive Chromebook performance guard (steps down quality automatically if FPS stays low)
     this.perfLowFrames = 0;
     this.perfDegraded = this.lowQuality;
+    this.hudDirty = false;
+    this.hudFlushAccum = 0;
+    this.lastPointerRaycast = 0;
 
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.target.copy(this.defaultCamTarget);
@@ -97,6 +116,12 @@ export class GameEngine {
     this.inspectedTower = null;
     this.hoveredPad = null;
 
+    // Power-Up Accessories state (drafted every 3rd wave)
+    this.pendingAccessories = []; // Stashed accessory IDs waiting to be equipped
+    this.equippingAccessoryId = null; // Currently active accessory being placed on a tower
+    this.powerupModalOpen = false;
+    this.inspectorRefreshAccum = 0;
+
     // 3D Range preview ring & Sleigh bombing-run strip
     this.rangeRing = this.createRangeRing();
     this.scene.add(this.rangeRing);
@@ -123,6 +148,9 @@ export class GameEngine {
       onUpgradeTower: () => this.upgradeInspectedTower(),
       onSellTower: () => this.sellInspectedTower(),
       onChangeTargetMode: (mode) => this.changeTargetMode(mode),
+      onSelectPowerup: (powerupId) => this.onPowerupDrafted(powerupId),
+      onToggleEquipPending: () => this.toggleEquipPendingAccessory(),
+      onEquipToInspected: () => this.equipPendingToInspectedTower(),
       onContinueEndless: () => this.enterEndlessMode(),
       onRestart: () => this.restartGame(),
       onOpenLeaderboard: () => this.openLeaderboardModal(),
@@ -313,10 +341,11 @@ export class GameEngine {
     });
     this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
     this.canvas.addEventListener('contextmenu', (e) => {
-      if (this.selectedBuildId || this.sleighTargeting) {
+      if (this.selectedBuildId || this.sleighTargeting || this.equippingAccessoryId) {
         e.preventDefault();
         this.selectedBuildId = null;
         this.sleighTargeting = false;
+        this.equippingAccessoryId = null;
         this.hideRangeRing();
         this.refreshHUD();
       }
@@ -336,16 +365,19 @@ export class GameEngine {
         else this.previewer.open(this.inspectedTower ? this.inspectedTower.typeId : null);
         return;
       }
-      if (!this.started || this.gameOver || this.previewer.isOpen) return;
+      if (!this.started || this.gameOver || this.previewer.isOpen || this.powerupModalOpen) return;
       const idx = ['1', '2', '3', '4', '5'].indexOf(e.key);
       if (idx !== -1) {
         this.sleighTargeting = false;
+        this.equippingAccessoryId = null;
         this.selectBuildTower(TOWER_ORDER[idx]);
       } else if (e.key.toLowerCase() === 'q') {
+        this.equippingAccessoryId = null;
         this.toggleSleighTargeting();
       } else if (e.key === 'Escape') {
         this.selectedBuildId = null;
         this.sleighTargeting = false;
+        this.equippingAccessoryId = null;
         this.clearInspection();
         this.refreshHUD();
       } else if (e.key === ' ') {
@@ -367,6 +399,9 @@ export class GameEngine {
 
   onPointerMove(e) {
     if (!this.started) return;
+    const now = performance.now();
+    if (now - this.lastPointerRaycast < 32) return;
+    this.lastPointerRaycast = now;
     this.updatePointer(e);
     this.raycaster.setFromCamera(this.pointer, this.camera);
 
@@ -394,6 +429,18 @@ export class GameEngine {
       const padId = hit.userData.padId;
       const occupied = this.padOccupied.has(padId);
       this.hoveredPad = hit;
+
+      if (this.equippingAccessoryId && occupied) {
+        const tower = this.padOccupied.get(padId);
+        const canEquip = tower && tower.canAddAccessory();
+        hit.userData.ringMat.color.setHex(canEquip ? 0x4ade80 : 0xf43f5e);
+        hit.userData.ringMat.emissiveIntensity = 1.6;
+        if (tower) {
+          this.showRangeRing(tower.position.x, tower.position.z, tower.stats.range);
+        }
+        this.canvas.style.cursor = canEquip ? 'pointer' : 'not-allowed';
+        return;
+      }
 
       if (this.selectedBuildId && !occupied) {
         hit.userData.ringMat.color.setHex(0x4ade80);
@@ -438,6 +485,10 @@ export class GameEngine {
       const existingTower = this.padOccupied.get(padId);
 
       if (existingTower) {
+        if (this.equippingAccessoryId) {
+          this.tryEquipAccessoryOnTower(existingTower, this.equippingAccessoryId);
+          return;
+        }
         this.selectedBuildId = null;
         this.inspectTower(existingTower);
         this.refreshHUD();
@@ -456,6 +507,10 @@ export class GameEngine {
     if (towerHits.length > 0) {
       const tower = towerHits[0].object.userData.tower;
       if (tower) {
+        if (this.equippingAccessoryId) {
+          this.tryEquipAccessoryOnTower(tower, this.equippingAccessoryId);
+          return;
+        }
         this.selectedBuildId = null;
         this.inspectTower(tower);
         this.refreshHUD();
@@ -593,6 +648,9 @@ export class GameEngine {
     this.sleighLevel = 0;
     this.sleighCooldown = 0;
     this.sleighTargeting = false;
+    this.pendingAccessories = [];
+    this.equippingAccessoryId = null;
+    this.powerupModalOpen = false;
     this.started = true;
     this.sound.init();
     this.sound.startAmbience();
@@ -642,7 +700,7 @@ export class GameEngine {
   inspectTower(tower) {
     this.inspectedTower = tower;
     this.showRangeRing(tower.position.x, tower.position.z, tower.stats.range);
-    this.ui.showInspector(tower, this.gold);
+    this.ui.showInspector(tower, this.gold, this.pendingAccessories);
   }
 
   clearInspection() {
@@ -682,7 +740,7 @@ export class GameEngine {
       this.effects.spawnShockwave(this.inspectedTower.position, 2.8, 0xfbbf24);
       this.spawnWorldPopup(
         this.inspectedTower.position,
-        `OVERCLOCK +${this.inspectedTower.overclockRank}! ⚡`,
+        `OVERCLOCK ⚡ ${this.inspectedTower.overclockLevel.toFixed(1)}!`,
         '#fde047'
       );
     } else {
@@ -695,7 +753,90 @@ export class GameEngine {
       this.inspectedTower.stats.range
     );
     this.refreshHUD();
-    this.ui.showInspector(this.inspectedTower, this.gold);
+    this.ui.showInspector(this.inspectedTower, this.gold, this.pendingAccessories);
+  }
+
+  /* ============================================================
+     TOWER POWER-UP ACCESSORIES (DRAFT EVERY 3RD WAVE)
+     ============================================================ */
+  triggerPowerupDraft(waveNumber) {
+    const pool = [...POWERUP_ORDER];
+    // Fisher-Yates shuffle to pick 3 distinct power-up accessories
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const choicesCount = GAME_CONFIG.powerups?.choicesCount ?? 3;
+    const choices = pool.slice(0, choicesCount).map((id) => TOWER_POWERUPS[id]);
+    this.powerupModalOpen = true;
+    this.ui.showPowerupDraft(waveNumber, choices);
+  }
+
+  onPowerupDrafted(powerupId) {
+    if (!TOWER_POWERUPS[powerupId]) return;
+    this.powerupModalOpen = false;
+    this.pendingAccessories.push(powerupId);
+    this.equippingAccessoryId = powerupId;
+    this.selectedBuildId = null;
+    this.sleighTargeting = false;
+    this.clearInspection();
+    this.sound.playUpgrade();
+
+    const pu = TOWER_POWERUPS[powerupId];
+    this.ui.showBanner(
+      `${pu.icon} ${pu.name.toUpperCase()}`,
+      'Click any placed tower to mount this accessory!'
+    );
+    this.refreshHUD();
+  }
+
+  toggleEquipPendingAccessory() {
+    if (this.pendingAccessories.length === 0) return;
+    if (this.equippingAccessoryId) {
+      this.equippingAccessoryId = null;
+    } else {
+      this.equippingAccessoryId = this.pendingAccessories[0];
+      this.selectedBuildId = null;
+      this.sleighTargeting = false;
+      this.clearInspection();
+    }
+    this.refreshHUD();
+  }
+
+  equipPendingToInspectedTower() {
+    if (!this.inspectedTower || this.pendingAccessories.length === 0) return;
+    const nextId = this.equippingAccessoryId || this.pendingAccessories[0];
+    this.tryEquipAccessoryOnTower(this.inspectedTower, nextId);
+  }
+
+  tryEquipAccessoryOnTower(tower, powerupId) {
+    const pu = TOWER_POWERUPS[powerupId];
+    if (!pu) return false;
+    if (!tower.canAddAccessory()) {
+      const max = GAME_CONFIG.powerups?.maxPerTower ?? 3;
+      this.spawnWorldPopup(tower.position, `Max ${max} Accessories!`, '#f87171');
+      return false;
+    }
+
+    tower.addAccessory(powerupId);
+    const idx = this.pendingAccessories.indexOf(powerupId);
+    if (idx !== -1) this.pendingAccessories.splice(idx, 1);
+
+    // Automatically arm next stashed accessory if player has more waiting, else exit equip mode
+    this.equippingAccessoryId = this.pendingAccessories.length > 0 ? this.pendingAccessories[0] : null;
+
+    this.sound.playUpgrade();
+    this.effects.spawnBurst(
+      tower.position.clone().add(new THREE.Vector3(0, 1.7, 0)),
+      pu.colorHex,
+      24,
+      5.0
+    );
+    this.effects.spawnShockwave(tower.position, 2.5, pu.colorHex);
+    this.spawnWorldPopup(tower.position, `${pu.icon} +${pu.name}!`, pu.accent);
+    this.inspectTower(tower);
+    this.refreshHUD();
+    return true;
   }
 
   toggleSleighTargeting() {
@@ -817,7 +958,7 @@ export class GameEngine {
   changeTargetMode(mode) {
     if (!this.inspectedTower) return;
     this.inspectedTower.targetMode = mode;
-    this.ui.showInspector(this.inspectedTower, this.gold);
+    this.ui.showInspector(this.inspectedTower, this.gold, this.pendingAccessories);
   }
 
   triggerNextWave() {
@@ -859,7 +1000,7 @@ export class GameEngine {
             );
             if (d <= stats.splashRadius) {
               const falloff = 1 - (d / stats.splashRadius) * 0.35;
-              this.damageEnemy(enemy, stats.damage * falloff, 0, tower);
+              this.damageEnemy(enemy, stats.damage * falloff, stats.armorPierce, tower);
               enemy.applySlow(stats.slowFactor, stats.slowDuration);
             }
           }
@@ -883,7 +1024,10 @@ export class GameEngine {
             this.spawnWorldPopup(impactPos, `CRIT ${Math.round(dmg)}!`, '#fef08a');
           }
           if (!target.dead && !target.reachedEnd) {
-            this.damageEnemy(target, dmg, 0.15, tower);
+            this.damageEnemy(target, dmg, Math.min(1, 0.15 + stats.armorPierce), tower);
+            if (stats.slowFactor < 1 && stats.slowDuration > 0) {
+              target.applySlow(stats.slowFactor, stats.slowDuration);
+            }
           }
         }
       });
@@ -924,7 +1068,10 @@ export class GameEngine {
       let idx = 0;
       for (const e of hitSet) {
         const mult = Math.pow(0.88, idx++);
-        this.damageEnemy(e, stats.damage * mult, 0.25, tower);
+        this.damageEnemy(e, stats.damage * mult, Math.min(1, 0.25 + stats.armorPierce), tower);
+        if (stats.slowFactor < 1 && stats.slowDuration > 0) {
+          e.applySlow(stats.slowFactor, stats.slowDuration);
+        }
       }
     } else if (tower.typeId === 'snowglobe') {
       // AoE Frost Pulse + Frozen Ground Glaze around the Snowglobe
@@ -938,7 +1085,7 @@ export class GameEngine {
         if (d <= stats.range) {
           const alreadyChilled = enemy.slowTimer > 0;
           const bonus = alreadyChilled && stats.shatterBonus ? stats.shatterBonus : 1.0;
-          this.damageEnemy(enemy, stats.damage * bonus, 0.2, tower);
+          this.damageEnemy(enemy, stats.damage * bonus, Math.min(1, 0.2 + stats.armorPierce), tower);
           enemy.applySlow(stats.slowFactor, stats.slowDuration);
         }
       }
@@ -965,6 +1112,9 @@ export class GameEngine {
               this.damageEnemy(enemy, stats.damage * falloff, stats.armorPierce, tower);
               if (stats.burnDps > 0) {
                 enemy.applyBurn(stats.burnDps, stats.burnDuration);
+              }
+              if (stats.slowFactor < 1 && stats.slowDuration > 0) {
+                enemy.applySlow(stats.slowFactor, stats.slowDuration);
               }
             }
           }
@@ -993,8 +1143,12 @@ export class GameEngine {
       return;
     }
 
-    if (Number.isFinite(enemy.reward)) {
-      this.gold += enemy.reward;
+    const goldBonusMult = enemy.lastHitTower?.stats?.goldBonusMult || 0;
+    const totalReward = Number.isFinite(enemy.reward)
+      ? Math.round(enemy.reward * (1 + goldBonusMult))
+      : 0;
+    if (totalReward > 0) {
+      this.gold += totalReward;
     }
     this.score += enemy.scoreValue;
     this.sound.playKill();
@@ -1034,11 +1188,16 @@ export class GameEngine {
         enemy.isBoss ? 32 : 12,
         enemy.isBoss ? 6.5 : 4.0
       );
-      this.spawnWorldPopup(enemy.position, `+${enemy.reward} 🍬`, '#fef08a');
+      this.spawnWorldPopup(
+        enemy.position,
+        goldBonusMult > 0 ? `+${totalReward} 🍬✨` : `+${totalReward} 🍬`,
+        goldBonusMult > 0 ? '#f472b6' : '#fef08a'
+      );
     }
 
     enemy.destroy();
-    this.refreshHUD();
+    // Defer HUD DOM updates to a ~6.5Hz throttle so rapid AoE kills never thrash browser layout
+    this.hudDirty = true;
   }
 
   spawnWorldPopup(worldPos, text, color) {
@@ -1079,6 +1238,10 @@ export class GameEngine {
         `WAVE ${this.waveManager.waveNumber} CLEARED!`,
         `Workshop Bonus: +${waveBonus} Candy Gold`
       );
+      const everyN = GAME_CONFIG.powerups?.everyNRounds ?? 3;
+      if (this.waveManager.waveNumber > 0 && this.waveManager.waveNumber % everyN === 0) {
+        this.triggerPowerupDraft(this.waveManager.waveNumber);
+      }
     }
 
     this.ui.updateWaveIntel(this.waveManager.getNextWavePreview());
@@ -1173,6 +1336,10 @@ export class GameEngine {
     this.sleighCooldown = 0;
     this.sleighTargeting = false;
     this.selectedBuildId = null;
+    this.pendingAccessories = [];
+    this.equippingAccessoryId = null;
+    this.powerupModalOpen = false;
+    this.ui.hidePowerupDraft();
     this.clearInspection();
 
     this.ui.setSpeedButton(1);
@@ -1209,10 +1376,11 @@ export class GameEngine {
       localStorage.setItem('sw_quality', this.lowQuality ? 'low' : 'high');
     }
     this.renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio || 1, this.lowQuality ? 0.9 : 1.25)
+      Math.min(window.devicePixelRatio || 1, this.lowQuality ? 0.65 : 1.25)
     );
     this.renderer.shadowMap.enabled = !this.lowQuality;
     this.renderer.shadowMap.autoUpdate = !this.lowQuality;
+    this.renderer.toneMapping = this.lowQuality ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
     if (!this.lowQuality) {
       this.renderer.shadowMap.needsUpdate = true;
     }
@@ -1237,10 +1405,12 @@ export class GameEngine {
       selectedBuildId: this.selectedBuildId,
       sleighCooldown: this.sleighCooldown,
       sleighTargeting: this.sleighTargeting,
-      sleighLevel: this.sleighLevel
+      sleighLevel: this.sleighLevel,
+      pendingAccessories: this.pendingAccessories,
+      equippingAccessoryId: this.equippingAccessoryId
     });
     if (this.inspectedTower) {
-      this.ui.showInspector(this.inspectedTower, this.gold);
+      this.ui.showInspector(this.inspectedTower, this.gold, this.pendingAccessories);
     }
   }
 
@@ -1249,9 +1419,9 @@ export class GameEngine {
 
     const frameDt = this.clock.getDelta();
     if (!this.perfDegraded && this.started && !this.paused && !document.hidden) {
-      if (frameDt > 0.042) { // < ~24 FPS
+      if (frameDt > 0.038) { // < ~26 FPS
         this.perfLowFrames++;
-        if (this.perfLowFrames >= 30) {
+        if (this.perfLowFrames >= 15) {
           this.applyQualityMode(true, false);
         }
       } else if (this.perfLowFrames > 0) {
@@ -1289,8 +1459,8 @@ export class GameEngine {
     }
 
     if (simDt > 0) {
-      // Tick Sleigh Strike cooldown only while a wave is actively in progress (pauses between waves)
-      const inCombat = this.waveManager.waveActive || this.enemies.length > 0;
+      // Tick Sleigh Strike cooldown & Overclock decay only while a wave is actively in progress (pauses between waves)
+      const inCombat = this.waveManager.active || this.enemies.length > 0;
       if (this.sleighCooldown > 0 && inCombat) {
         const prevSec = Math.ceil(this.sleighCooldown);
         this.sleighCooldown = Math.max(0, this.sleighCooldown - simDt);
@@ -1305,11 +1475,18 @@ export class GameEngine {
         this.enemies.push(enemy);
       });
 
+      // Pre-collect speed-aura enemies once per frame (O(N) instead of O(N²) across all enemies)
+      const auraEnemies = [];
+      for (let i = 0; i < this.enemies.length; i++) {
+        const e = this.enemies[i];
+        if (!e.dead && e.config.auraSpeedBoost) auraEnemies.push(e);
+      }
+
       // Update enemies
       for (let i = this.enemies.length - 1; i >= 0; i--) {
         const enemy = this.enemies[i];
         const wasDead = enemy.dead;
-        enemy.update(simDt, this.elapsedTime, this.camera, this.enemies);
+        enemy.update(simDt, this.elapsedTime, this.camera, auraEnemies);
 
         if (!wasDead && enemy.dead) {
           this.onEnemyKilled(enemy);
@@ -1340,15 +1517,34 @@ export class GameEngine {
         }
       }
 
-      // Update towers
+      // Update towers (pass inCombat so Overclock decays gradually during waves and pauses between waves)
       for (const tower of this.towers) {
         tower.update(simDt, this.elapsedTime, this.enemies, {
           onTowerFire: (t, target, all) => this.onTowerFire(t, target, all)
-        });
+        }, inCombat);
+      }
+
+      // Smoothly refresh inspected tower's live Overclock decay bar (~4x/sec during combat)
+      if (this.inspectedTower && inCombat && this.inspectedTower.overclockLevel >= 0) {
+        this.inspectorRefreshAccum += rawDt;
+        if (this.inspectorRefreshAccum >= 0.25) {
+          this.inspectorRefreshAccum = 0;
+          this.ui.showInspector(this.inspectedTower, this.gold, this.pendingAccessories);
+        }
       }
 
       // Update projectiles, lightning, particles
       this.effects.update(simDt);
+
+      // Flush throttled HUD updates (prevents DOM layout thrashing during rapid AoE kills)
+      if (this.hudDirty) {
+        this.hudFlushAccum += rawDt;
+        if (this.hudFlushAccum >= 0.15) {
+          this.hudFlushAccum = 0;
+          this.hudDirty = false;
+          this.refreshHUD();
+        }
+      }
 
       // Check wave clear
       this.checkWaveCompletion();

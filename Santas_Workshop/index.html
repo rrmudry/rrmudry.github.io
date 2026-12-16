@@ -59,6 +59,9 @@
         <button id="btn-sleigh-upgrade" class="btn-festive btn-sleigh-up" title="Upgrade Santa's Sleigh Strike">
           ⬆ <span id="sleigh-up-text">Lv.2 · 350g</span>
         </button>
+        <button id="btn-pending-powerup" class="btn-festive btn-powerup-pill hidden" title="Click to equip your drafted Power-Up Accessory onto a tower">
+          🎁 <span id="pending-powerup-text">Equip Relic</span>
+        </button>
         <button id="btn-speed" class="btn-festive btn-icon-only" title="Toggle Game Speed (1x / 2x / 3x)">1x</button>
         <button id="btn-pause" class="btn-festive btn-icon-only" title="Pause / Resume (Space)">⏸</button>
         <button id="btn-camera" class="btn-festive btn-icon-only" title="Reset Camera (R)">🎥</button>
@@ -117,6 +120,27 @@
           <button class="target-btn active" data-target="first">First</button>
           <button class="target-btn" data-target="strong">Strong</button>
           <button class="target-btn" data-target="close">Closest</button>
+        </div>
+      </div>
+
+      <div id="insp-accessories-box" class="insp-accessories-box">
+        <div class="insp-acc-header">
+          <span class="insp-stat-lbl">Power-Up Accessories</span>
+          <span id="insp-acc-count" class="insp-acc-count">0 / 3</span>
+        </div>
+        <div id="insp-acc-list" class="insp-acc-list"></div>
+        <button id="btn-equip-inspected" class="btn-festive btn-equip-insp hidden" type="button">
+          🎁 Equip Accessory Here
+        </button>
+      </div>
+
+      <div id="insp-overclock-meter" class="insp-overclock-meter hidden">
+        <div class="oc-meter-header">
+          <span id="oc-meter-label" class="oc-meter-label">⚡ Overclock: 0.0 / 8.0</span>
+          <span id="oc-meter-status" class="oc-meter-status">Cooling Down</span>
+        </div>
+        <div class="oc-bar-track">
+          <div id="oc-bar-fill" class="oc-bar-fill" style="width: 0%"></div>
         </div>
       </div>
 
@@ -262,9 +286,10 @@
         </div>
         <div class="controls-grid">
           <div class="control-item"><strong>Build (1–5):</strong> Pick a festive tower &amp; click a glowing snow pad</div>
-          <div class="control-item"><strong>Upgrade &amp; Overclock:</strong> Click placed towers to reach Tier 3 &amp; Endless Overclock (+1 to +8)</div>
+          <div class="control-item"><strong>Power-Up Accessories:</strong> Draft 1 of 3 physical 3D relics after every 3rd wave and mount it onto any tower (up to 3 per tower)!</div>
+          <div class="control-item"><strong>Dynamic Overclock:</strong> Maxed Tier 3 towers can be Overclocked (+1.0 up to 8.0). Charge gradually decays in combat — boost again anytime!</div>
           <div class="control-item"><strong>Sleigh Strike (Q):</strong> Call in a path-parallel present bombing run — upgradeable to Lv.4!</div>
-          <div class="control-item"><strong>Daily Maps:</strong> A brand-new North Pole map rotates every midnight!</div>
+          <div class="control-item"><strong>Daily Maps:</strong> A brand-new North Pole path rotates every midnight!</div>
         </div>
       </div>
     </div>
@@ -325,6 +350,18 @@
           </div>
           <div id="preview-info-stats" class="preview-info-stats"></div>
         </div>
+      </div>
+    </div>
+
+    <!-- Power-Up Accessory Draft Modal (Every 3rd Round) -->
+    <div id="powerup-overlay" class="modal-overlay hidden">
+      <div class="modal-card powerup-draft-card">
+        <div class="modal-badge badge-patch" id="powerup-draft-badge">🎁 WAVE 3 REWARD</div>
+        <h2 class="modal-heading">Choose a Tower Accessory</h2>
+        <p class="powerup-draft-sub">
+          Select 1 physical 3D power-up relic, then click any placed tower to bolt it on!
+        </p>
+        <div id="powerup-choices-grid" class="powerup-choices-grid"></div>
       </div>
     </div>
 

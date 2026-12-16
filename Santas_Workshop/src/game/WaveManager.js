@@ -168,17 +168,17 @@ export class WaveManager {
     if (waveNum <= 1) return { hp: 1.0, speed: 1.0, reward: 1.0 };
     if (waveNum <= 10) {
       return {
-        hp: 1 + (waveNum - 1) * 0.14,
-        speed: 1 + (waveNum - 1) * 0.018,
-        reward: 1 + (waveNum - 1) * 0.04
+        hp: Number((1 + (waveNum - 1) * 0.24 + Math.pow(Math.max(0, waveNum - 3), 1.55) * 0.08).toFixed(2)),
+        speed: Number((1 + (waveNum - 1) * 0.026).toFixed(3)),
+        reward: Number((1 + (waveNum - 1) * 0.03).toFixed(3))
       };
     }
     const extra = waveNum - 10;
     return {
-      hp: 2.26 * Math.pow(1.16, extra),
-      speed: Math.min(1.55, 1.16 + extra * 0.02),
+      hp: Number((4.80 * Math.pow(1.20, extra)).toFixed(2)),
+      speed: Math.min(1.65, Number((1.234 + extra * 0.024).toFixed(3))),
       // Tapered Endless economy so upgrades & Overclocks require real strategy
-      reward: Math.min(1.35, 0.95 + extra * 0.025)
+      reward: Math.min(1.25, Number((0.90 + extra * 0.02).toFixed(3)))
     };
   }
 

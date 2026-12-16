@@ -78,8 +78,11 @@ export class EffectsManager {
     this.geos.plane.rotateX(-Math.PI / 2);
     this.geos.quad.rotateX(-Math.PI / 2);
 
-    // High-detail painted procedural CanvasTexture for Sleigh Strike blast craters
+    // High-detail painted procedural CanvasTextures for Sleigh Strike & Nutcracker blast craters
     this.sleighBlastTex = this.createSleighBlastTexture();
+    const { baseTex, emberTex } = this.createNutcrackerCraterTextures();
+    this.craterBaseTex = baseTex;
+    this.craterEmberTex = emberTex;
 
     // Shared projectile materials (reused across all shots, lightweight Lambert/Basic shading)
     this.projMats = {
@@ -100,19 +103,19 @@ export class EffectsManager {
   setLowQuality(isLow) {
     this.lowQuality = !!isLow;
     if (this.lowQuality) {
-      this.maxGroundDecals = 6;
-      this.maxParticles = 65;
-      this.maxProjectiles = 35;
-      this.maxFlashes = 8;
-      this.maxRings = 8;
-      this.maxBoltGroups = 8;
+      this.maxGroundDecals = 4;
+      this.maxParticles = 26;
+      this.maxProjectiles = 28;
+      this.maxFlashes = 5;
+      this.maxRings = 5;
+      this.maxBoltGroups = 5;
     } else {
-      this.maxGroundDecals = 16;
-      this.maxParticles = 200;
-      this.maxProjectiles = 55;
-      this.maxFlashes = 18;
-      this.maxRings = 16;
-      this.maxBoltGroups = 14;
+      this.maxGroundDecals = 14;
+      this.maxParticles = 140;
+      this.maxProjectiles = 50;
+      this.maxFlashes = 16;
+      this.maxRings = 14;
+      this.maxBoltGroups = 12;
     }
   }
 
@@ -336,7 +339,7 @@ export class EffectsManager {
 
     this.spawnDebrisBurst(impactPos, 0xff6b00, 8 + tierIndex * 3, 6.2, true);
     this.spawnBurst(impactPos, 0xfef08a, 6 + tierIndex * 2, 5.4);
-    this.spawnGroundDecal(impactPos, 'crater', Math.max(1.25, splashRadius * 0.72), 12 + tierIndex * 2);
+    this.spawnGroundDecal(impactPos, 'crater', Math.min(1.65, Math.max(0.95, splashRadius * 0.56)), 10 + tierIndex * 2);
   }
 
   spawnCandyImpact(impactPos, isCrit = false) {
@@ -363,14 +366,12 @@ export class EffectsManager {
   }
 
   spawnDebrisBurst(pos, color, count, speed, glowing = false) {
-    for (let i = 0; i < count; i++) {
-      const mat = new THREE.MeshStandardMaterial({
+    const actualCount = this.lowQuality ? Math.max(1, Math.ceil(count * 0.3)) : count;
+    for (let i = 0; i < actualCount; i++) {
+      const mat = new THREE.MeshBasicMaterial({
         color,
-        emissive: glowing ? color : 0x000000,
-        emissiveIntensity: glowing ? 1.4 : 0,
-        roughness: 0.4,
         transparent: true,
-        opacity: 1
+        opacity: glowing ? 0.95 : 0.85
       });
       const mesh = new THREE.Mesh(this.geos.dodeca, mat);
       const baseScale = 0.1 + Math.random() * 0.06;
@@ -518,6 +519,180 @@ export class EffectsManager {
     return tex;
   }
 
+  /**
+   * Paints a realistic scorched-earth blast crater (base rocky bowl + separate additive fiery ember/fissure overlay)
+   * inspired by deep terraced impact craters with smoldering rim pockets and radial fire cracks.
+   */
+  createNutcrackerCraterTextures() {
+    const size = 256;
+    const cx = size / 2;
+    const cy = size / 2;
+
+    // --- 1. BASE CRATER TEXTURE (charred soot, jagged radial ridges, terraced dark rocky bowl) ---
+    const baseCanvas = document.createElement('canvas');
+    baseCanvas.width = size;
+    baseCanvas.height = size;
+    const bctx = baseCanvas.getContext('2d');
+
+    // Soft feathered outer ash/soot halo
+    const soot = bctx.createRadialGradient(cx, cy, 24, cx, cy, 124);
+    soot.addColorStop(0.0, 'rgba(12, 10, 10, 0.96)');
+    soot.addColorStop(0.38, 'rgba(26, 20, 18, 0.86)');
+    soot.addColorStop(0.64, 'rgba(38, 30, 26, 0.45)');
+    soot.addColorStop(0.86, 'rgba(42, 34, 28, 0.14)');
+    soot.addColorStop(1.0, 'rgba(42, 34, 28, 0)');
+    bctx.fillStyle = soot;
+    bctx.fillRect(0, 0, size, size);
+
+    // Feathered radial blast-ejecta streaks
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2 + (Math.random() - 0.5) * 0.18;
+      const rEnd = 82 + Math.random() * 42;
+      const g = bctx.createLinearGradient(cx, cy, cx + Math.cos(a) * rEnd, cy + Math.sin(a) * rEnd);
+      g.addColorStop(0, 'rgba(10, 8, 8, 0.62)');
+      g.addColorStop(0.55, 'rgba(36, 28, 22, 0.28)');
+      g.addColorStop(1, 'rgba(36, 28, 22, 0)');
+      bctx.strokeStyle = g;
+      bctx.lineWidth = 3 + Math.random() * 9;
+      bctx.lineCap = 'round';
+      bctx.beginPath();
+      bctx.moveTo(cx + Math.cos(a) * 18, cy + Math.sin(a) * 18);
+      bctx.lineTo(cx + Math.cos(a) * rEnd, cy + Math.sin(a) * rEnd);
+      bctx.stroke();
+    }
+
+    // Irregular jagged outer crater rim ridge (rocky earthen lip)
+    const drawJaggedPoly = (ctx, rBase, jitter, pts, fillStyle, strokeStyle, lineW = 0) => {
+      ctx.beginPath();
+      for (let i = 0; i <= pts; i++) {
+        const a = (i / pts) * Math.PI * 2;
+        const r = rBase + (Math.sin(i * 3.7) * 0.5 + Math.cos(i * 5.3) * 0.5) * jitter;
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+      if (strokeStyle && lineW > 0) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineW; ctx.stroke(); }
+    };
+
+    // Raised dusty ash-brown lip around the crater rim
+    const rimGrad = bctx.createRadialGradient(cx + 8, cy + 8, 30, cx, cy, 62);
+    rimGrad.addColorStop(0, 'rgba(18, 14, 12, 0.95)');
+    rimGrad.addColorStop(0.62, 'rgba(72, 58, 48, 0.85)');
+    rimGrad.addColorStop(0.84, 'rgba(54, 44, 38, 0.52)');
+    rimGrad.addColorStop(1, 'rgba(24, 20, 18, 0)');
+    drawJaggedPoly(bctx, 56, 5.5, 28, rimGrad, 'rgba(15, 12, 10, 0.75)', 2.5);
+
+    // Deep terraced inner crater bowl (dark shadow + lighter eroded inner terrace + central rock nub)
+    const bowlGrad = bctx.createRadialGradient(cx - 5, cy - 5, 6, cx, cy, 44);
+    bowlGrad.addColorStop(0.0, 'rgba(64, 54, 48, 0.95)');
+    bowlGrad.addColorStop(0.28, 'rgba(42, 34, 30, 0.96)');
+    bowlGrad.addColorStop(0.62, 'rgba(22, 18, 16, 0.98)');
+    bowlGrad.addColorStop(0.88, 'rgba(10, 8, 8, 0.96)');
+    bowlGrad.addColorStop(1.0, 'rgba(10, 8, 8, 0)');
+    drawJaggedPoly(bctx, 43, 3.8, 24, bowlGrad, 'rgba(82, 68, 58, 0.45)', 1.8);
+
+    // Inner rocky shelf terrace
+    drawJaggedPoly(bctx, 25, 2.5, 18, 'rgba(34, 28, 25, 0.72)', 'rgba(12, 10, 10, 0.78)', 2.0);
+    // Central fractured impact bump
+    drawJaggedPoly(bctx, 11, 1.8, 12, 'rgba(58, 50, 44, 0.85)', 'rgba(12, 10, 10, 0.7)', 1.5);
+
+    // Radial erosion grooves & dark rock fissures inside the bowl
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+      bctx.strokeStyle = i % 2 === 0 ? 'rgba(8, 6, 6, 0.72)' : 'rgba(92, 76, 64, 0.35)';
+      bctx.lineWidth = 1.4 + Math.random() * 1.4;
+      bctx.beginPath();
+      bctx.moveTo(cx + Math.cos(a) * 11, cy + Math.sin(a) * 11);
+      bctx.lineTo(cx + Math.cos(a + 0.08) * 44, cy + Math.sin(a + 0.08) * 44);
+      bctx.stroke();
+    }
+
+    // --- 2. ADDITIVE FIERY EMBER & FISSURE OVERLAY (cools down smoothly over time!) ---
+    const emberCanvas = document.createElement('canvas');
+    emberCanvas.width = size;
+    emberCanvas.height = size;
+    const ectx = emberCanvas.getContext('2d');
+
+    const drawFirePocket = (x, y, rad, intensity = 1) => {
+      const g = ectx.createRadialGradient(x, y, 0.5, x, y, rad);
+      g.addColorStop(0.0, `rgba(255, 252, 210, ${0.95 * intensity})`);
+      g.addColorStop(0.28, `rgba(255, 165, 24, ${0.85 * intensity})`);
+      g.addColorStop(0.62, `rgba(234, 68, 12, ${0.42 * intensity})`);
+      g.addColorStop(1.0, 'rgba(180, 28, 0, 0)');
+      ectx.fillStyle = g;
+      ectx.beginPath();
+      ectx.arc(x, y, rad, 0, Math.PI * 2);
+      ectx.fill();
+    };
+
+    const drawLavaCrack = (x0, y0, angle, len, width, depth) => {
+      if (depth <= 0 || len < 5) return;
+      const segs = 4;
+      let px = x0, py = y0, curA = angle;
+      for (let s = 0; s < segs; s++) {
+        curA += (Math.random() - 0.5) * 0.62;
+        const step = len / segs;
+        const nx = px + Math.cos(curA) * step;
+        const ny = py + Math.sin(curA) * step;
+
+        // Soft orange-red heat aura
+        ectx.strokeStyle = 'rgba(249, 88, 12, 0.45)';
+        ectx.lineWidth = width * 3.4;
+        ectx.lineCap = 'round';
+        ectx.beginPath(); ectx.moveTo(px, py); ectx.lineTo(nx, ny); ectx.stroke();
+
+        // Molten bright yellow-white core
+        ectx.strokeStyle = 'rgba(255, 244, 175, 0.96)';
+        ectx.lineWidth = width;
+        ectx.beginPath(); ectx.moveTo(px, py); ectx.lineTo(nx, ny); ectx.stroke();
+
+        if (depth > 1 && s >= 1 && Math.random() < 0.72) {
+          drawLavaCrack(nx, ny, curA + (Math.random() < 0.5 ? 0.65 : -0.65), len * 0.55, width * 0.62, depth - 1);
+        }
+        px = nx; py = ny;
+      }
+    };
+
+    // 4 smoldering inner-bowl ember pockets tucked near the crater wall (just like the reference!)
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.4 + (Math.random() - 0.5) * 0.4;
+      const r = 24 + Math.random() * 11;
+      drawFirePocket(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 9 + Math.random() * 6, 0.95);
+    }
+
+    // 9 outer rim burning hotspots + jagged radial fire fissures fanning into the scorched earth
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+      const rStart = 54 + Math.random() * 18;
+      const sx = cx + Math.cos(a) * rStart;
+      const sy = cy + Math.sin(a) * rStart;
+      drawFirePocket(sx, sy, 12 + Math.random() * 12, 0.9);
+      drawLavaCrack(sx, sy, a + (Math.random() - 0.5) * 0.3, 22 + Math.random() * 24, 2.0, 2);
+    }
+
+    // Scattered tiny glowing ember sparks around the scorched perimeter
+    for (let i = 0; i < 85; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 34 + Math.random() * 78;
+      const ex = cx + Math.cos(a) * r;
+      const ey = cy + Math.sin(a) * r;
+      const es = 1.0 + Math.random() * 2.2;
+      ectx.fillStyle = i % 3 === 0 ? 'rgba(255, 248, 190, 0.95)' : 'rgba(255, 130, 24, 0.85)';
+      ectx.beginPath();
+      ectx.arc(ex, ey, es, 0, Math.PI * 2);
+      ectx.fill();
+    }
+
+    const baseTex = new THREE.CanvasTexture(baseCanvas);
+    baseTex.needsUpdate = true;
+    const emberTex = new THREE.CanvasTexture(emberCanvas);
+    emberTex.needsUpdate = true;
+    return { baseTex, emberTex };
+  }
+
   /* ============================================================
      PERSISTENT / FADING EARTH SURFACE DECALS (SHARED GEOMETRIES)
      ============================================================ */
@@ -536,39 +711,47 @@ export class EffectsManager {
     let emberMat = null;
 
     const makeFlatMat = (opts) => {
-      const m = new THREE.MeshStandardMaterial({
+      const { roughness, metalness, ...cleanOpts } = opts;
+      const m = new THREE.MeshLambertMaterial({
         transparent: true,
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -2,
-        ...opts
+        ...cleanOpts
       });
       mats.push(m);
       return m;
     };
 
     if (type === 'crater') {
-      const rimMat = makeFlatMat({ color: 0x475569, roughness: 0.95, opacity: 0.85 });
-      const rim = new THREE.Mesh(this.geos.craterTorus, rimMat);
-      rim.scale.set(radius, radius * 0.35, radius);
-      group.add(rim);
-
-      const scorchMat = makeFlatMat({ color: 0x0f172a, roughness: 1.0, opacity: 0.92 });
-      const scorch = new THREE.Mesh(this.geos.circle, scorchMat);
-      scorch.scale.setScalar(radius * 0.82);
-      group.add(scorch);
-
-      emberMat = makeFlatMat({
-        color: 0xff6b00,
-        emissive: 0xff4500,
-        emissiveIntensity: 2.2,
-        roughness: 0.4,
-        opacity: 0.9
+      // Painted realistic scorched-earth blast crater + cooling additive ember/fissure overlay
+      const baseMat = new THREE.MeshBasicMaterial({
+        map: this.craterBaseTex,
+        transparent: true,
+        opacity: 0.94,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2
       });
-      const embers = new THREE.Mesh(this.geos.emberRing, emberMat);
-      embers.scale.setScalar(radius);
-      embers.position.y = 0.01;
-      group.add(embers);
+      mats.push(baseMat);
+      const baseQuad = new THREE.Mesh(this.geos.quad, baseMat);
+      baseQuad.scale.setScalar(radius);
+      group.add(baseQuad);
+
+      emberMat = new THREE.MeshBasicMaterial({
+        map: this.craterEmberTex,
+        transparent: true,
+        opacity: 0.96,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -3
+      });
+      mats.push(emberMat);
+      const emberQuad = new THREE.Mesh(this.geos.quad, emberMat);
+      emberQuad.scale.setScalar(radius);
+      emberQuad.position.y = 0.008;
+      group.add(emberQuad);
     } else if (type === 'sleighBlast') {
       // Smooth painted 256x256 radial crater + branching golden ember cracks + dusted glitter
       const decalMat = new THREE.MeshBasicMaterial({
@@ -867,7 +1050,8 @@ export class EffectsManager {
   }
 
   spawnBurst(pos, color = 0xffffff, count = 10, speed = 4.2) {
-    for (let i = 0; i < count; i++) {
+    const actualCount = this.lowQuality ? Math.max(1, Math.ceil(count * 0.35)) : count;
+    for (let i = 0; i < actualCount; i++) {
       const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 });
       const pMesh = new THREE.Mesh(this.geos.sphereLow, mat);
       pMesh.scale.setScalar(0.11);
@@ -914,18 +1098,20 @@ export class EffectsManager {
         p.mesh.position.y += Math.sin(t * Math.PI) * p.arcHeight;
       }
 
-      p.trailTimer -= dt;
-      if (p.trailTimer <= 0 && this.particles.length < this.maxParticles * 0.85) {
-        if (p.style === 'nutcracker') {
-          p.trailTimer = 0.045;
-          this.spawnSmokePuff(p.mesh.position, 0x475569, 0.16, null, 0);
-          this.spawnBurst(p.mesh.position, 0xff7b00, 1, 1.2);
-        } else if (p.style === 'snowball') {
-          p.trailTimer = 0.055;
-          this.spawnSmokePuff(p.mesh.position, 0xe0f2fe, 0.15, null, 0);
-        } else if (p.style === 'candycane') {
-          p.trailTimer = 0.045;
-          this.spawnBurst(p.mesh.position, 0xfb7185, 1, 0.6);
+      if (!this.lowQuality) {
+        p.trailTimer -= dt;
+        if (p.trailTimer <= 0 && this.particles.length < this.maxParticles * 0.85) {
+          if (p.style === 'nutcracker') {
+            p.trailTimer = 0.055;
+            this.spawnSmokePuff(p.mesh.position, 0x475569, 0.16, null, 0);
+            this.spawnBurst(p.mesh.position, 0xff7b00, 1, 1.2);
+          } else if (p.style === 'snowball') {
+            p.trailTimer = 0.065;
+            this.spawnSmokePuff(p.mesh.position, 0xe0f2fe, 0.15, null, 0);
+          } else if (p.style === 'candycane') {
+            p.trailTimer = 0.055;
+            this.spawnBurst(p.mesh.position, 0xfb7185, 1, 0.6);
+          }
         }
       }
 
@@ -1050,9 +1236,15 @@ export class EffectsManager {
 
       const lifeRatio = d.life / d.maxLife;
       if (d.emberMat) {
-        d.emberMat.emissiveIntensity = Math.max(0, 2.2 * Math.pow(lifeRatio, 1.8));
+        if ('emissiveIntensity' in d.emberMat) {
+          d.emberMat.emissiveIntensity = Math.max(0, 2.2 * Math.pow(lifeRatio, 1.8));
+        } else {
+          // Smoothly cool & subtly flicker additive ember/lava cracks over the crater's lifetime
+          const flicker = 0.86 + 0.14 * Math.sin(d.life * 14 + d.group.rotation.y * 5);
+          d.emberMat.opacity = Math.max(0, 0.96 * Math.pow(lifeRatio, 1.35) * flicker);
+        }
       }
-      if (d.type === 'crater' && lifeRatio > 0.55 && this.particles.length < this.maxParticles * 0.7) {
+      if (!this.lowQuality && d.type === 'crater' && lifeRatio > 0.55 && this.particles.length < this.maxParticles * 0.7) {
         d.smokeTimer -= dt;
         if (d.smokeTimer <= 0) {
           d.smokeTimer = 0.65 + Math.random() * 0.5;
@@ -1208,12 +1400,12 @@ export class EffectsManager {
     dir.normalize();
     const perp = new THREE.Vector3(-dir.z, 0, dir.x);
 
-    const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.25, roughness: 0.4 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.45, metalness: 0.65, roughness: 0.25 });
-    const brownMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 });
-    const deerMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.75 });
-    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
-    const rudolphNoseMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xff1e1e, emissiveIntensity: 2.6 });
+    const redMat = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
+    const goldMat = new THREE.MeshLambertMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.45 });
+    const brownMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+    const deerMat = new THREE.MeshLambertMaterial({ color: 0x92400e });
+    const whiteMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+    const rudolphNoseMat = new THREE.MeshLambertMaterial({ color: 0xef4444, emissive: 0xff1e1e, emissiveIntensity: 2.6 });
 
     // Sleigh hull
     const hull = new THREE.Mesh(this.geos.box, redMat);
@@ -1350,8 +1542,8 @@ export class EffectsManager {
   spawnFallingPresent(startPos, targetPos, idx, level = 1, onLand) {
     const palette = [0xef4444, 0x22c55e, 0x3b82f6, 0xf59e0b, 0xec4899, 0x10b981, 0xe11d48];
     const wrapColor = palette[idx % palette.length];
-    const wrapMat = new THREE.MeshStandardMaterial({ color: wrapColor, roughness: 0.4, metalness: 0.1 });
-    const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfbbf24, emissiveIntensity: 0.5 });
+    const wrapMat = new THREE.MeshLambertMaterial({ color: wrapColor });
+    const ribbonMat = new THREE.MeshLambertMaterial({ color: 0xfef08a, emissive: 0xfbbf24, emissiveIntensity: 0.5 });
 
     const group = new THREE.Group();
     const box = new THREE.Mesh(this.geos.box, wrapMat);

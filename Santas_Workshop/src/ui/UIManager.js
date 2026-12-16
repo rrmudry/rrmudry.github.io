@@ -1,4 +1,5 @@
-import { TOWER_TYPES, TOWER_ORDER, GAME_CONFIG, ACTIVE_MAP, PATCH_INFO } from '../game/Config.js';
+import { TOWER_TYPES, TOWER_ORDER, TOWER_POWERUPS, GAME_CONFIG, ACTIVE_MAP, PATCH_INFO } from '../game/Config.js';
+import { getOverclockSpectrumHue } from '../entities/Tower.js';
 import { validateInitials } from '../game/Leaderboard.js';
 
 export class UIManager {
@@ -24,6 +25,8 @@ export class UIManager {
     this.elSleighText = document.getElementById('sleigh-text');
     this.btnSleighUp = document.getElementById('btn-sleigh-upgrade');
     this.elSleighUpText = document.getElementById('sleigh-up-text');
+    this.btnPendingPowerup = document.getElementById('btn-pending-powerup');
+    this.elPendingPowerupText = document.getElementById('pending-powerup-text');
     this.btnSpeed = document.getElementById('btn-speed');
     this.btnPause = document.getElementById('btn-pause');
     this.btnCamera = document.getElementById('btn-camera');
@@ -64,6 +67,13 @@ export class UIManager {
     this.elInspKills = document.getElementById('insp-kills');
     this.elInspUpgradeBox = document.getElementById('insp-upgrade-box');
     this.elInspMaxedBox = document.getElementById('insp-maxed-box');
+    this.elInspAccCount = document.getElementById('insp-acc-count');
+    this.elInspAccList = document.getElementById('insp-acc-list');
+    this.btnEquipInspected = document.getElementById('btn-equip-inspected');
+    this.elInspOcMeter = document.getElementById('insp-overclock-meter');
+    this.elOcMeterLabel = document.getElementById('oc-meter-label');
+    this.elOcMeterStatus = document.getElementById('oc-meter-status');
+    this.elOcBarFill = document.getElementById('oc-bar-fill');
     this.elInspNextName = document.getElementById('insp-next-name');
     this.elInspNextDesc = document.getElementById('insp-next-desc');
     this.elInspUpgradeCost = document.getElementById('insp-upgrade-cost');
@@ -74,6 +84,9 @@ export class UIManager {
 
     // Modals
     this.elStartOverlay = document.getElementById('start-overlay');
+    this.elPowerupOverlay = document.getElementById('powerup-overlay');
+    this.elPowerupBadge = document.getElementById('powerup-draft-badge');
+    this.elPowerupGrid = document.getElementById('powerup-choices-grid');
     this.elVictoryOverlay = document.getElementById('victory-overlay');
     this.elGameOverOverlay = document.getElementById('gameover-overlay');
     this.elBestRecord = document.getElementById('best-record');
@@ -152,6 +165,8 @@ export class UIManager {
     this.btnNextWave.addEventListener('click', () => this.callbacks.onStartWave());
     this.btnSleigh?.addEventListener('click', () => this.callbacks.onToggleSleighStrike());
     this.btnSleighUp?.addEventListener('click', () => this.callbacks.onUpgradeSleigh?.());
+    this.btnPendingPowerup?.addEventListener('click', () => this.callbacks.onToggleEquipPending?.());
+    this.btnEquipInspected?.addEventListener('click', () => this.callbacks.onEquipToInspected?.());
 
     // Start screen Patch Notes & How to Play popup modals
     const patchOv = document.getElementById('patch-notes-overlay');
@@ -285,7 +300,7 @@ export class UIManager {
     }
   }
 
-  updateHUD({ health, maxHealth, gold, wave, endlessMode, score, waveActive, selectedBuildId, sleighCooldown = 0, sleighTargeting = false, sleighLevel = 0 }) {
+  updateHUD({ health, maxHealth, gold, wave, endlessMode, score, waveActive, selectedBuildId, sleighCooldown = 0, sleighTargeting = false, sleighLevel = 0, pendingAccessories = [], equippingAccessoryId = null }) {
     this.elHealth.textContent = `${health} / ${maxHealth}`;
     this.elGold.textContent = gold.toLocaleString();
     this.elScore.textContent = score.toLocaleString();
@@ -306,6 +321,23 @@ export class UIManager {
     this.updateSleighButton(sleighCooldown, sleighTargeting, sleighLevel);
     this.updateSleighUpgradeButton(sleighLevel, gold);
 
+    // Pending Power-Up Accessory HUD pill
+    if (this.btnPendingPowerup && this.elPendingPowerupText) {
+      if (pendingAccessories.length > 0) {
+        const activeId = equippingAccessoryId || pendingAccessories[0];
+        const pu = TOWER_POWERUPS[activeId];
+        this.btnPendingPowerup.classList.remove('hidden');
+        this.btnPendingPowerup.classList.toggle('active-toggle', !!equippingAccessoryId);
+        const countBadge = pendingAccessories.length > 1 ? ` (${pendingAccessories.length})` : '';
+        this.elPendingPowerupText.textContent = equippingAccessoryId
+          ? `Click Tower: ${pu.icon}${countBadge}`
+          : `Equip ${pu.icon} ${pu.name.split(' ')[0]}${countBadge}`;
+      } else {
+        this.btnPendingPowerup.classList.add('hidden');
+        this.btnPendingPowerup.classList.remove('active-toggle');
+      }
+    }
+
     // Update tower card affordability & selection
     for (const id of TOWER_ORDER) {
       const card = this.cardElements[id];
@@ -314,13 +346,16 @@ export class UIManager {
       card.classList.toggle('selected', selectedBuildId === id);
     }
 
-    if (sleighTargeting) {
+    if (equippingAccessoryId && TOWER_POWERUPS[equippingAccessoryId]) {
+      const pu = TOWER_POWERUPS[equippingAccessoryId];
+      this.elDockHint.textContent = `${pu.icon} EQUIPPING ${pu.name.toUpperCase()} (${pu.summary}) — Click any placed tower to bolt it on! (Esc to stash)`;
+    } else if (sleighTargeting) {
       this.elDockHint.textContent = '🛷 SLEIGH STRIKE READY — Click anywhere on the battlefield to drop explosive presents! (Right-click or Esc to cancel)';
     } else if (selectedBuildId) {
       const cfg = TOWER_TYPES[selectedBuildId];
       this.elDockHint.textContent = `Placing ${cfg.tiers[0].name} (🍬 ${cfg.baseCost}) — Click a glowing snow pad · Right-click or Esc to cancel`;
     } else {
-      this.elDockHint.textContent = 'Select a festive defense (1–5) · Click placed towers to upgrade/overclock · Press Q for Sleigh Strike';
+      this.elDockHint.textContent = 'Select a festive defense (1–5) · Power-Up Relic every 3rd wave · Click towers to upgrade/boost Overclock';
     }
   }
 
@@ -367,14 +402,15 @@ export class UIManager {
     }
   }
 
-  showInspector(tower, currentGold) {
+  showInspector(tower, currentGold, pendingAccessories = []) {
     this.elInspector.classList.remove('hidden');
     const tier = tower.tierIndex + 1;
-    const ocBadge = tower.overclockRank > 0 ? ` ⚡+${tower.overclockRank}` : '';
+    const ocLevel = tower.overclockLevel || 0;
+    const ocBadge = ocLevel > 0.05 ? ` ⚡+${ocLevel.toFixed(1)}` : '';
     this.elInspStars.textContent = '★'.repeat(tier) + '☆'.repeat(3 - tier) + ocBadge;
     this.elInspName.textContent = tower.stats.name;
-    this.elInspRole.textContent = tower.overclockRank > 0
-      ? `${tower.config.role} · Overclock +${tower.overclockRank}`
+    this.elInspRole.textContent = ocLevel > 0.05
+      ? `${tower.config.role} · Overclock +${ocLevel.toFixed(1)}`
       : `${tower.config.role} · Tier ${tier}`;
 
     this.elInspDmg.textContent = tower.stats.damage;
@@ -388,6 +424,63 @@ export class UIManager {
       btn.classList.toggle('active', btn.dataset.target === tower.targetMode);
     });
 
+    // Equipped Power-Up Accessories display (up to 3 slots)
+    const maxAcc = GAME_CONFIG.powerups?.maxPerTower ?? 3;
+    if (this.elInspAccCount) {
+      this.elInspAccCount.textContent = `${tower.accessories.length} / ${maxAcc}`;
+    }
+    if (this.elInspAccList) {
+      this.elInspAccList.innerHTML = '';
+      for (let i = 0; i < maxAcc; i++) {
+        const accId = tower.accessories[i];
+        const chip = document.createElement('div');
+        if (accId && TOWER_POWERUPS[accId]) {
+          const pu = TOWER_POWERUPS[accId];
+          chip.className = 'insp-acc-chip filled';
+          chip.style.borderColor = pu.accent;
+          chip.title = `${pu.name}: ${pu.summary}`;
+          chip.innerHTML = `<span>${pu.icon}</span><span>${pu.name.split(' ')[0]}</span>`;
+        } else {
+          chip.className = 'insp-acc-chip empty';
+          chip.textContent = 'Empty Slot';
+        }
+        this.elInspAccList.appendChild(chip);
+      }
+    }
+    if (this.btnEquipInspected) {
+      if (pendingAccessories.length > 0 && tower.canAddAccessory()) {
+        const nextPu = TOWER_POWERUPS[pendingAccessories[0]];
+        this.btnEquipInspected.textContent = `🎁 Equip ${nextPu.icon} ${nextPu.name} Here`;
+        this.btnEquipInspected.classList.remove('hidden');
+      } else {
+        this.btnEquipInspected.classList.add('hidden');
+      }
+    }
+
+    // Live Overclock Charge & Gradual Decay Meter (visible for Tier 3 towers)
+    const maxOc = GAME_CONFIG.overclock.maxRank;
+    if (this.elInspOcMeter) {
+      if (tower.tierIndex === tower.config.tiers.length - 1 && ocLevel > 0.01) {
+        this.elInspOcMeter.classList.remove('hidden');
+        this.elOcMeterLabel.textContent = `⚡ Overclock: ${ocLevel.toFixed(1)} / ${maxOc.toFixed(1)}`;
+        const pct = Math.min(100, (ocLevel / maxOc) * 100);
+        const hueDeg = Math.round(getOverclockSpectrumHue(ocLevel, maxOc) * 360);
+        const hueDeg2 = Math.min(295, hueDeg + 28);
+        this.elOcBarFill.style.width = `${pct.toFixed(1)}%`;
+        this.elOcBarFill.style.background = `linear-gradient(90deg, hsl(${hueDeg}, 95%, 54%), hsl(${hueDeg2}, 96%, 64%))`;
+        this.elOcBarFill.style.boxShadow = `0 0 10px hsla(${hueDeg}, 95%, 58%, 0.75)`;
+        if (tower.overclockHoldTimer > 0.1) {
+          this.elOcMeterStatus.textContent = `Peak Hold (${Math.ceil(tower.overclockHoldTimer)}s)`;
+          this.elOcMeterStatus.className = 'oc-meter-status hold';
+        } else {
+          this.elOcMeterStatus.textContent = 'Decaying · Re-Boostable';
+          this.elOcMeterStatus.className = 'oc-meter-status decaying';
+        }
+      } else {
+        this.elInspOcMeter.classList.add('hidden');
+      }
+    }
+
     if (tower.nextTier) {
       this.elInspUpgradeBox.classList.remove('hidden');
       this.elInspMaxedBox.classList.add('hidden');
@@ -397,20 +490,54 @@ export class UIManager {
       this.btnUpgrade.querySelector('span').textContent = '⬆ Upgrade';
       this.btnUpgrade.disabled = currentGold < tower.nextTier.upgradeCost;
     } else if (tower.canOverclock) {
-      const nextRank = tower.overclockRank + 1;
+      const targetLevel = Math.min(maxOc, ocLevel + (GAME_CONFIG.overclock.boostAmount || 1.0));
       const cost = tower.overclockCost;
       this.elInspUpgradeBox.classList.remove('hidden');
       this.elInspMaxedBox.classList.add('hidden');
-      this.elInspNextName.textContent = `Endless Overclock +${nextRank}`;
-      this.elInspNextDesc.textContent = '+22% Damage, +7% Fire Rate & Golden Aura';
+      this.elInspNextName.textContent = ocLevel > 0.05
+        ? `Re-Boost Overclock → ${targetLevel.toFixed(1)}`
+        : `Overclock Surge → +1.0`;
+      this.elInspNextDesc.textContent = '+20% Dmg & +6% Rate per rank · Decays gradually in combat — boost again anytime!';
       this.elInspUpgradeCost.textContent = `🍬 ${cost.toLocaleString()}`;
-      this.btnUpgrade.querySelector('span').textContent = '⚡ Overclock';
+      this.btnUpgrade.querySelector('span').textContent = ocLevel > 0.05 ? '⚡ Re-Boost' : '⚡ Overclock';
       this.btnUpgrade.disabled = currentGold < cost;
     } else {
       this.elInspUpgradeBox.classList.add('hidden');
       this.elInspMaxedBox.classList.remove('hidden');
-      this.elInspMaxedBox.textContent = '⚡ MAX OVERCLOCK MASTERPIECE ⚡';
+      this.elInspMaxedBox.textContent = '⚡ PEAK OVERCLOCK (8.0) — RE-BOOST AS IT COOLS ⚡';
     }
+  }
+
+  showPowerupDraft(waveNumber, choices) {
+    if (!this.elPowerupOverlay || !this.elPowerupGrid) return;
+    if (this.elPowerupBadge) {
+      this.elPowerupBadge.textContent = `🎁 WAVE ${waveNumber} MILESTONE REWARD`;
+    }
+    this.elPowerupGrid.innerHTML = '';
+    for (const pu of choices) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'powerup-choice-card';
+      card.style.setProperty('--pu-accent', pu.accent);
+      card.innerHTML = `
+        <span class="pu-badge">${pu.badge}</span>
+        <span class="pu-icon">${pu.icon}</span>
+        <span class="pu-name">${pu.name}</span>
+        <span class="pu-summary">${pu.summary}</span>
+        <span class="pu-desc">${pu.desc}</span>
+        <span class="pu-cta">Select &amp; Mount →</span>
+      `;
+      card.addEventListener('click', () => {
+        this.hidePowerupDraft();
+        this.callbacks.onSelectPowerup?.(pu.id);
+      });
+      this.elPowerupGrid.appendChild(card);
+    }
+    this.elPowerupOverlay.classList.remove('hidden');
+  }
+
+  hidePowerupDraft() {
+    this.elPowerupOverlay?.classList.add('hidden');
   }
 
   hideInspector() {
