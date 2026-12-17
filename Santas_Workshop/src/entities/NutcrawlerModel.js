@@ -17,6 +17,7 @@ const TREAD_HALF = 1.08;
 const LINKS = 22;
 const TREAD_LEN = TREAD_HALF * 4 + Math.PI * 2 * TREAD_R;
 export const RIDE_HEIGHT = 1.02;
+const ROLL_BAR_Z = -0.92; // Just behind the rear passengers, so their weapons can swing freely
 
 const GUMDROPS = [0xef4444, 0x22c55e, 0xfacc15, 0xa855f7, 0xf97316];
 
@@ -160,7 +161,7 @@ export function buildNutcrawler(crew) {
   b.add(new THREE.BoxGeometry(1.06, 0.05, 0.05), GOLD, { p: [0, 0.82, 0.42] });
   for (const sx of [-1, 1]) b.add(new THREE.BoxGeometry(0.05, 0.44, 0.05), GOLD, { p: [sx * 0.51, 0.62, 0.46], r: [-0.18, 0, 0] });
   b.add(new THREE.BoxGeometry(1.06, 0.12, 0.1), WOOD, { p: [0, 0.44, 0.48] });
-  b.caneRod([[-0.56, 0.05, -0.26], [-0.56, 1.1, -0.26], [-0.38, 1.46, -0.26], [0.38, 1.46, -0.26], [0.56, 1.1, -0.26], [0.56, 0.05, -0.26]], 0.05, 0.15);
+  b.caneRod([[-0.56, 0.05, ROLL_BAR_Z], [-0.56, 1.1, ROLL_BAR_Z], [-0.38, 1.46, ROLL_BAR_Z], [0.38, 1.46, ROLL_BAR_Z], [0.56, 1.1, ROLL_BAR_Z], [0.56, 0.05, ROLL_BAR_Z]], 0.05, 0.15);
   // Gift crate stack and peppermint spare at the back
   b.add(new THREE.BoxGeometry(0.7, 0.4, 0.46), WOOD, { p: [0, 0.27, -1.08] });
   b.add(new THREE.BoxGeometry(0.74, 0.06, 0.5), GOLD, { p: [0, 0.48, -1.08] });
@@ -169,6 +170,13 @@ export function buildNutcrawler(crew) {
     const a = (i / 6) * Math.PI * 2;
     b.add(new THREE.BoxGeometry(0.1, 0.26, 0.02), RED, { p: [Math.sin(a) * 0.17, 0.28 + Math.cos(a) * 0.17, -1.52], r: [0, 0, -a + 0.35] });
   }
+  // Stack of gifts for a seat: lifts the front gunner so the bazooka clears the windshield frame
+  b.add(new THREE.BoxGeometry(0.34, 0.32, 0.34), RED, { p: [-0.28, 0.49, -0.04] });
+  b.add(new THREE.BoxGeometry(0.08, 0.325, 0.35), WHITE, { p: [-0.28, 0.49, -0.04] });
+  b.add(new THREE.BoxGeometry(0.35, 0.325, 0.08), WHITE, { p: [-0.28, 0.49, -0.04] });
+  b.add(new THREE.BoxGeometry(0.42, 0.28, 0.42), paint(0x7c3aed), { p: [-0.28, 0.2, -0.04] });
+  b.add(new THREE.BoxGeometry(0.1, 0.285, 0.43), GOLD, { p: [-0.28, 0.2, -0.04] });
+  b.add(new THREE.BoxGeometry(0.43, 0.285, 0.1), GOLD, { p: [-0.28, 0.2, -0.04] });
   body.add(b.build());
 
   // Steering wheel
@@ -208,10 +216,10 @@ export function buildNutcrawler(crew) {
   body.add(driver.root);
 
   const seats = [
-    { p: [-0.28, 0.16, 0.02], look: { tunic: 0x15803d, hat: 0x15803d, goggles: true } },
+    { p: [-0.28, 0.64, -0.04], look: { tunic: 0x15803d, hat: 0x15803d, goggles: true, legs: true, hair: 0xa8481c } }, // Nutmeg
     { p: [0.3, 0.16, -0.62], look: { tunic: 0xdc2626, hat: 0xfbbf24 } },
     { p: [-0.3, 0.16, -0.62], look: { tunic: 0x7c3aed, hat: 0x15803d, beard: true, grin: false } },
-    { p: [0, 0.52, -1.08], look: { tunic: 0x15803d, hat: 0xdc2626, goggles: true } }
+    { p: [0, 0.52, -1.08], look: { tunic: 0x15803d, hat: 0xdc2626, goggles: true, legs: true } }
   ];
   const gunners = crew.map((weaponId, i) => {
     const seat = seats[i];
@@ -220,7 +228,14 @@ export function buildNutcrawler(crew) {
     elf.root.position.set(...seat.p);
     body.add(elf.root);
     const weapon = buildWeapon(weaponId);
-    weapon.group.position.set(0, 0.46, 0.16);
+    if (weaponId === 'bazooka') {
+      // Carried on the shoulder, beside the head, with both hands on it
+      weapon.group.position.set(0.35, 0.5, 0.16);
+      elf.rightArm.rotation.y = 0.42;
+      elf.leftArm.rotation.set(-0.1, 1.05, 0);
+    } else {
+      weapon.group.position.set(0, 0.46, 0.16);
+    }
     elf.torso.add(weapon.group);
     return { elf, weapon, weaponId, seatY: seat.p[1], recoil: 0, cooldown: 0.4 + i * 0.22, phase: i * 1.7 };
   });

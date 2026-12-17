@@ -496,10 +496,16 @@ export class Nutcrawler {
       const e = g.elf;
       const jig = Math.sin(elapsed * 11 + g.phase);
       e.root.position.y = g.seatY + bounce + Math.max(0, jig) * 0.03;
-      e.torso.rotation.set(-0.06 - g.recoil * 0.22 - this.pitch * 0.6, 0, -this.roll * 0.8 * Math.cos(e.root.rotation.y));
+      // The front gunner never leans below level, so the bazooka stays above the windshield frame
+      const front = g === m.gunners[0];
+      const lean = -0.06 - g.recoil * 0.22 - this.pitch * 0.6;
+      e.torso.rotation.set(front ? Math.min(lean, -0.06) : lean, 0, -this.roll * (front ? 0.3 : 0.8) * Math.cos(e.root.rotation.y));
       e.head.rotation.x = -Math.min(1, (e.shout || 0) * 2) * 0.45;
       e.head.rotation.z = Math.sin(elapsed * 7 + g.phase) * 0.1;
       e.hat.rotation.set(-0.3 + this.heaveV * 0.08, 0, this.whip * Math.cos(e.root.rotation.y));
+      if (e.legs) e.legs.rotation.y = -e.root.rotation.y * 0.75; // Stay seated while the torso swivels
+      // Long hair streams out behind with speed and swings with the body
+      e.hair?.rotation.set(0.12 + clamp(this.v * 0.05, 0, 0.6) + jig * 0.07 - this.heaveV * 0.06, 0, this.whip * 0.6 * Math.cos(e.root.rotation.y));
       g.weapon.group.position.z = 0.16 - g.recoil * 0.13;
     }
   }
