@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getCrewGunMuzzle } from '../entities/NavalGunModels.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TOWER_TYPES, TOWER_ORDER, ENEMY_TYPES, GAME_CONFIG } from '../game/Config.js';
 import { buildTowerModel, animateCrewRig, animateTowerIdle } from '../entities/TowerModels.js';
@@ -328,7 +329,7 @@ export class ModelPreviewer {
           const ped = this.createPedestal(xs[t], 1.18);
           this.showcaseGroup.add(ped);
 
-          const parts = buildTowerModel(this.selectedId, t);
+          const parts = buildTowerModel(this.selectedId, t, false);
           parts.root.position.set(xs[t], 0.24, 0);
           this.showcaseGroup.add(parts.root);
           this.displayedEntries.push({
@@ -355,7 +356,7 @@ export class ModelPreviewer {
         const ped = this.createPedestal(0, 1.35);
         this.showcaseGroup.add(ped);
 
-        const parts = buildTowerModel(this.selectedId, this.selectedTier);
+        const parts = buildTowerModel(this.selectedId, this.selectedTier, false);
         parts.root.position.set(0, 0.24, 0);
         this.showcaseGroup.add(parts.root);
         this.displayedEntries.push({
@@ -451,7 +452,7 @@ export class ModelPreviewer {
         ? entry.parts.muzzleOffset.clone()
         : new THREE.Vector3(0, 1.5, 1.0);
       offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), totalYaw);
-      const muzzle = entry.pos.clone().add(offset);
+      const muzzle = entry.parts.crewGun ? getCrewGunMuzzle(entry.parts) : entry.pos.clone().add(offset);
       const forwardDir = new THREE.Vector3(Math.sin(totalYaw), 0.16, Math.cos(totalYaw)).normalize();
       const impactTarget = {
         position: entry.pos.clone().add(new THREE.Vector3(Math.sin(totalYaw) * 3.4, 0, Math.cos(totalYaw) * 3.4)),
@@ -568,7 +569,7 @@ export class ModelPreviewer {
           } else if (entry.parts.spinner) {
             entry.parts.spinner.rotation.z += dt * 18;
           }
-        } else if (entry.parts.turret) {
+        } else if (entry.parts.turret && !entry.parts.crewGun) {
           entry.parts.turret.scale.setScalar(1 + kickEase * 0.25);
         }
       } else {

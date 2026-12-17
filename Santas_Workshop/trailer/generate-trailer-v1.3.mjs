@@ -846,7 +846,6 @@ async function renderFrames({ fps, totalFrames, preview, BAR }) {
     Math.random = realRandom;
     delete game.enemies.push;
     game.nutcrawler.cancel();
-    for (const e of game.enemies) e.destroy();
     game.enemies.length = 0;
     game.effects.clear();
   }
@@ -879,7 +878,6 @@ async function renderFrames({ fps, totalFrames, preview, BAR }) {
   }
   const horde = (types, from, gap, opt) => types.forEach((t, i) => enemyAt(t, from + i * gap, opt));
   function clearStage({ towers = false } = {}) {
-    for (const e of game.enemies) e.destroy();
     game.enemies.length = 0;
     game.effects.clear();
     if (towers) {
@@ -1620,7 +1618,7 @@ async function renderFrames({ fps, totalFrames, preview, BAR }) {
     visible = drawNow;
     // Health bars block faces in the hero close-ups
     const closeup = bar < 4 || (bar >= 8 && bar < 10) || (bar >= 28 && bar < 29);
-    for (const e of game.enemies) e.hpBarGroup.visible = !closeup && e.hp < e.maxHp;
+    for (const e of game.enemies) e.hpBar.visible = !closeup && e.hp < e.maxHp;
     const end = shot[1] > 90 ? total / BAR : shot[1];
     shot[2]((bar - shot[0]) / (end - shot[0]), shot !== lastShot);
     lastShot = shot;
@@ -1703,7 +1701,7 @@ async function main() {
     // The trailer never needs the leaderboard
     await page.setRequestInterception(true);
     page.on('request', (r) => (/firestore\.googleapis/.test(r.url()) ? r.abort() : r.continue()));
-    await page.goto(`${url}?map=thu`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.goto(`${url}?map=thu&towers=old`, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForFunction(() => Boolean(window.__game), { timeout: 20000 });
 
     const { DAILY_MAPS, GAME_CONFIG } = await import(path.join(PROJECT_DIR, 'src/game/Config.js'));

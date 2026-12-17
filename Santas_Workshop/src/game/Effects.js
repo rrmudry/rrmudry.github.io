@@ -941,24 +941,40 @@ export class EffectsManager {
   /* ============================================================
      THICK HIGH-ENERGY 3D LIGHTNING CHAINS (SHARED CYLINDER GEO)
      ============================================================ */
-  _addBoltSegment(group, p1, p2, radius, mat) {
+  /** Queue one stick of a bolt. Sticks are drawn all together by _buildBolt. */
+  _addBoltSegment(sticks, p1, p2, radius) {
     const dir = new THREE.Vector3().subVectors(p2, p1);
     const len = dir.length();
     if (len < 0.01) return;
 
-    const mesh = new THREE.Mesh(this.geos.boltCyl, mat);
-    mesh.scale.set(radius, len, radius);
-    mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
-    mesh.quaternion.setFromUnitVectors(UP_AXIS, dir.normalize());
+    sticks.push(
+      new THREE.Matrix4().compose(
+        new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5),
+        new THREE.Quaternion().setFromUnitVectors(UP_AXIS, dir.normalize()),
+        new THREE.Vector3(radius, len, radius)
+      )
+    );
+  }
+
+  _addCopies(group, geo, mat, matrices) {
+    if (!matrices.length) return;
+    const mesh = new THREE.InstancedMesh(geo, mat, matrices.length);
+    matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+    mesh.frustumCulled = false;
     group.add(mesh);
+  }
+
+  _removeBolt(b) {
+    this.scene.remove(b.group);
+    b.group.children.forEach((mesh) => mesh.dispose());
+    b.coreMat.dispose();
+    b.glowMat.dispose();
   }
 
   spawnLightningChain(points, tierIndex = 0) {
     if (this.boltGroups.length >= this.maxBoltGroups) {
       const oldest = this.boltGroups.shift();
-      this.scene.remove(oldest.group);
-      oldest.coreMat.dispose();
-      oldest.glowMat.dispose();
+      this._removeBolt(oldest);
     }
 
     const preset = LIGHTNING_TIERS[Math.min(tierIndex, LIGHTNING_TIERS.length - 1)];
@@ -983,12 +999,14 @@ export class EffectsManager {
       this.spawnMuzzleFlash(points[0], preset.glowColor, 0.55 + tierIndex * 0.2);
     }
 
+    const coreSticks = [];
+    const glowSticks = [];
+    const coreNodes = [];
+    const glowNodes = [];
     const nodeR = preset.glowRadius * 1.45;
     points.forEach((pt, idx) => {
-      const node = new THREE.Mesh(this.geos.sphereLow, idx === 0 ? coreMat : glowMat);
-      node.position.copy(pt);
-      node.scale.setScalar(idx === 0 ? nodeR * 1.4 : nodeR);
-      group.add(node);
+      const size = idx === 0 ? nodeR * 1.4 : nodeR;
+      (idx === 0 ? coreNodes : glowNodes).push(new THREE.Matrix4().makeScale(size, size, size).setPosition(pt));
 
       if (idx > 0 && idx <= 3) {
         const groundPt = new THREE.Vector3(pt.x, 0.14, pt.z);
@@ -997,10 +1015,10 @@ export class EffectsManager {
           pt.y * 0.5,
           pt.z + (Math.random() - 0.5) * 0.35
         );
-        this._addBoltSegment(group, pt, midPt, preset.coreRadius * 0.65, coreMat);
-        this._addBoltSegment(group, midPt, groundPt, preset.coreRadius * 0.55, coreMat);
-        this._addBoltSegment(group, pt, midPt, preset.glowRadius * 0.7, glowMat);
-        this._addBoltSegment(group, midPt, groundPt, preset.glowRadius * 0.65, glowMat);
+        this._addBoltSegment(coreSticks, pt, midPt, preset.coreRadius * 0.65);
+        this._addBoltSegment(coreSticks, midPt, groundPt, preset.coreRadius * 0.55);
+        this._addBoltSegment(glowSticks, pt, midPt, preset.glowRadius * 0.7);
+        this._addBoltSegment(glowSticks, midPt, groundPt, preset.glowRadius * 0.65);
 
         this.spawnGroundDecal(groundPt, 'electric', 0.8 + tierIndex * 0.2, 6.5, preset.glowColor);
       }
@@ -1024,8 +1042,8 @@ export class EffectsManager {
       }
 
       for (let s = 0; s < segs; s++) {
-        this._addBoltSegment(group, verts[s], verts[s + 1], preset.coreRadius, coreMat);
-        this._addBoltSegment(group, verts[s], verts[s + 1], preset.glowRadius, glowMat);
+        this._addBoltSegment(coreSticks, verts[s], verts[s + 1], preset.coreRadius);
+        this._addBoltSegment(glowSticks, verts[s], verts[s + 1], preset.glowRadius);
 
         if (preset.forks > 0 && s > 0 && s < segs - 1 && Math.random() < 0.55) {
           for (let f = 0; f < preset.forks; f++) {
@@ -1038,13 +1056,18 @@ export class EffectsManager {
                   (Math.random() - 0.5) * 1.4
                 )
               );
-            this._addBoltSegment(group, verts[s], branchEnd, preset.coreRadius * 0.45, coreMat);
-            this._addBoltSegment(group, verts[s], branchEnd, preset.glowRadius * 0.55, glowMat);
+            this._addBoltSegment(coreSticks, verts[s], branchEnd, preset.coreRadius * 0.45);
+            this._addBoltSegment(glowSticks, verts[s], branchEnd, preset.glowRadius * 0.55);
           }
         }
       }
     }
 
+    // Four drawing steps per bolt instead of sixty or more
+    this._addCopies(group, this.geos.sphereLow, coreMat, coreNodes);
+    this._addCopies(group, this.geos.sphereLow, glowMat, glowNodes);
+    this._addCopies(group, this.geos.boltCyl, coreMat, coreSticks);
+    this._addCopies(group, this.geos.boltCyl, glowMat, glowSticks);
     this.scene.add(group);
     this.boltGroups.push({
       group,
@@ -1233,9 +1256,7 @@ export class EffectsManager {
       const b = this.boltGroups[i];
       b.life -= dt;
       if (b.life <= 0) {
-        this.scene.remove(b.group);
-        b.coreMat.dispose();
-        b.glowMat.dispose();
+        this._removeBolt(b);
         this.boltGroups.splice(i, 1);
       } else {
         const ratio = b.life / b.maxLife;
@@ -1682,11 +1703,7 @@ export class EffectsManager {
 
   clear() {
     this.projectiles.forEach((p) => this.scene.remove(p.mesh));
-    this.boltGroups.forEach((b) => {
-      this.scene.remove(b.group);
-      b.coreMat.dispose();
-      b.glowMat.dispose();
-    });
+    this.boltGroups.forEach((b) => this._removeBolt(b));
     this.flashes.forEach((f) => {
       this.scene.remove(f.mesh);
       f.mat.dispose();

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { combineMeshes } from './CombineMeshes.js';
+import { simplifyGeometry } from './BakedMesh.js';
+import { usingFastModels } from './ModelDetail.js';
 
 const ENEMY_PROTOTYPE_CACHE = new Map();
 
@@ -27,120 +29,37 @@ function toFastMaterial(mat) {
   });
 }
 
-function materialKey(mat) {
-  const c = mat.color ? mat.color.getHexString() : 'ffffff';
-  const e = mat.emissive ? mat.emissive.getHexString() : '000000';
-  const ei = (mat.emissiveIntensity ?? 1).toFixed(2);
-  return `${mat.type}|${c}|${e}|${ei}|${mat.transparent ? 1 : 0}|${(mat.opacity ?? 1).toFixed(2)}|${mat.side}|${mat.flatShading ? 1 : 0}|${mat.depthWrite ? 1 : 0}|${mat.blending}`;
-}
+/** Fold an enemy into as few pieces as possible: one body, plus one per wing. */
+function optimizeEnemyPrototype(built, simple) {
+  const { root, wingLeft = null, wingRight = null } = built;
+  const fastMats = new Map();
+  root.traverse((obj) => {
+    if (!obj.isMesh) return;
+    if (!fastMats.has(obj.material)) fastMats.set(obj.material, toFastMaterial(obj.material));
+    obj.material = fastMats.get(obj.material);
+    if (simple) obj.geometry = simplifyGeometry(obj.geometry) || obj.geometry;
+  });
+  combineMeshes(root, new Set([wingLeft, wingRight].filter(Boolean)), { bakeLonePieces: true });
+  if (wingLeft) wingLeft.name = '__wingLeft';
+  if (wingRight) wingRight.name = '__wingRight';
 
-function normalizeGeoForMerge(geo, matrix) {
-  const g = geo.index ? geo.toNonIndexed() : geo.clone();
-  g.applyMatrix4(matrix);
-  // Keep only position and normal so all primitives merge cleanly
-  for (const attr of Object.keys(g.attributes)) {
-    if (attr !== 'position' && attr !== 'normal') {
-      g.deleteAttribute(attr);
-    }
-  }
-  if (!g.attributes.normal) g.computeVertexNormals();
-  return g;
-}
-
-function isDescendantOf(obj, ancestor) {
-  if (!ancestor) return false;
-  let cur = obj;
-  while (cur) {
-    if (cur === ancestor) return true;
-    cur = cur.parent;
-  }
-  return false;
-}
-
-function mergeGroupMeshes(rootGroup, excludeSubtrees = []) {
-  rootGroup.updateMatrixWorld(true);
-  const invRoot = new THREE.Matrix4().copy(rootGroup.matrixWorld).invert();
-  const buckets = new Map();
-  const toDispose = [];
-
-  rootGroup.traverse((obj) => {
-    if (!obj.isMesh || !obj.geometry || !obj.material) return;
-    if (excludeSubtrees.some((sub) => isDescendantOf(obj, sub))) return;
-
-    const fastMat = toFastMaterial(obj.material);
-    const key = materialKey(fastMat);
-    let bucket = buckets.get(key);
-    if (!bucket) {
-      bucket = { mat: fastMat, geos: [], castShadow: false };
-      buckets.set(key, bucket);
-    }
-    const relMatrix = new THREE.Matrix4().multiplyMatrices(invRoot, obj.matrixWorld);
-    bucket.geos.push(normalizeGeoForMerge(obj.geometry, relMatrix));
-    if (obj.castShadow) bucket.castShadow = true;
-    toDispose.push(obj);
+  const pieces = [];
+  root.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.userData.sharedAsset = true;
+    const joint = obj.parent === wingLeft ? 'wingLeft' : obj.parent === wingRight ? 'wingRight' : 'meshRoot';
+    pieces.push({ joint, geometry: obj.geometry, material: obj.material });
   });
 
-  const mergedGroup = new THREE.Group();
-  for (const bucket of buckets.values()) {
-    const mergedGeo = mergeGeometries(bucket.geos, false);
-    bucket.geos.forEach((g) => g.dispose());
-    if (!mergedGeo) continue;
-    const mesh = new THREE.Mesh(mergedGeo, bucket.mat);
-    mesh.castShadow = bucket.castShadow;
-    mesh.receiveShadow = false;
-    mesh.userData.sharedAsset = true;
-    mergedGroup.add(mesh);
-  }
-
-  // Dispose original unmerged geometries/materials from the temporary build
-  const seenG = new Set();
-  const seenM = new Set();
-  for (const obj of toDispose) {
-    if (obj.geometry && !seenG.has(obj.geometry)) {
-      obj.geometry.dispose();
-      seenG.add(obj.geometry);
-    }
-    if (obj.material && !seenM.has(obj.material)) {
-      obj.material.dispose();
-      seenM.add(obj.material);
-    }
-  }
-  return mergedGroup;
-}
-
-function optimizeEnemyPrototype(built) {
-  const wingExcludes = [];
-  if (built.wingLeft) wingExcludes.push(built.wingLeft);
-  if (built.wingRight) wingExcludes.push(built.wingRight);
-
-  const optimizedRoot = mergeGroupMeshes(built.root, wingExcludes);
-
-  let hasWings = false;
-  if (built.wingLeft) {
-    hasWings = true;
-    const mergedLeft = mergeGroupMeshes(built.wingLeft);
-    mergedLeft.position.copy(built.wingLeft.position);
-    mergedLeft.rotation.copy(built.wingLeft.rotation);
-    mergedLeft.scale.copy(built.wingLeft.scale);
-    mergedLeft.name = '__wingLeft';
-    optimizedRoot.add(mergedLeft);
-  }
-  if (built.wingRight) {
-    hasWings = true;
-    const mergedRight = mergeGroupMeshes(built.wingRight);
-    mergedRight.position.copy(built.wingRight.position);
-    mergedRight.rotation.copy(built.wingRight.rotation);
-    mergedRight.scale.copy(built.wingRight.scale);
-    mergedRight.name = '__wingRight';
-    optimizedRoot.add(mergedRight);
-  }
-
   return {
-    root: optimizedRoot,
+    root,
+    pieces,
+    wingLeft,
+    wingRight,
     height: built.height,
     isFloating: !!built.isFloating,
     flapSpeed: built.flapSpeed || 10,
-    hasWings
+    hasWings: !!(wingLeft || wingRight)
   };
 }
 
@@ -233,12 +152,20 @@ function buildRawEnemyModel(typeId) {
   }
 }
 
-export function buildEnemyModel(typeId) {
-  let proto = ENEMY_PROTOTYPE_CACHE.get(typeId);
+/** The finished shape of an enemy type, built once and shared by every copy. */
+export function getEnemyBlueprint(typeId, simple = usingFastModels()) {
+  const key = `${typeId}|${simple}`;
+  let proto = ENEMY_PROTOTYPE_CACHE.get(key);
   if (!proto) {
-    proto = optimizeEnemyPrototype(buildRawEnemyModel(typeId));
-    ENEMY_PROTOTYPE_CACHE.set(typeId, proto);
+    proto = optimizeEnemyPrototype(buildRawEnemyModel(typeId), simple);
+    ENEMY_PROTOTYPE_CACHE.set(key, proto);
   }
+  return proto;
+}
+
+/** A standalone full-detail copy, for the Armory */
+export function buildEnemyModel(typeId) {
+  const proto = getEnemyBlueprint(typeId, false);
   const root = proto.root.clone(true);
   return {
     root,

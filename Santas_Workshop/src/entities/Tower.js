@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getCrewGunMuzzle } from './NavalGunModels.js';
 import { TOWER_TYPES, TOWER_POWERUPS, GAME_CONFIG } from '../game/Config.js';
 import { buildTowerModel, buildAccessoryModel, animateCrewRig, animateTowerIdle } from './TowerModels.js';
 
@@ -349,6 +350,13 @@ export class Tower {
     this.buildPop = 0.35;
   }
 
+  /** Swap to the model that suits the current graphics quality */
+  refreshDetail() {
+    const pop = this.buildPop;
+    this.rebuildModel();
+    this.buildPop = Math.min(pop, 0.99);
+  }
+
   upgrade() {
     if (!this.nextTier) return false;
     this.totalInvested += this.nextTier.upgradeCost;
@@ -359,6 +367,7 @@ export class Tower {
   }
 
   getMuzzleWorldPos() {
+    if (this.modelParts.crewGun) return getCrewGunMuzzle(this.modelParts);
     const offset = this.modelParts.muzzleOffset.clone();
     if (this.modelParts.turret) {
       offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.modelParts.turret.rotation.y);
@@ -490,6 +499,18 @@ export class Tower {
           this.modelParts.turret.scale.setScalar(1);
         }
       }
+    }
+
+    if (this.modelParts.crewGun) {
+      // Tip up for flying or close-by foes, down for distant ones
+      const { aim } = this.modelParts.crewRig;
+      let elevation = null;
+      if (target?.isFlying && aim.air) elevation = aim.air;
+      else if (target) {
+        const reach = Math.hypot(target.position.x - this.position.x, target.position.z - this.position.z) / this.stats.range;
+        elevation = THREE.MathUtils.lerp(aim.near, aim.far, Math.min(1, reach));
+      }
+      this.modelParts.crewRig.targetElevation = elevation;
     }
 
     // Animate crew gunner (Elf, Snowman, or Nutcracker) operating weapon controls

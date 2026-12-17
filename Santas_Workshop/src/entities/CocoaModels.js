@@ -175,6 +175,7 @@ export function buildCocoaTower(tier = 0) {
     floaters,
     steam,
     steamBaseY: mugH + (tier === 2 ? 0.75 : 0.15),
+    stillInFastMode: [...floaters, elf.head, elf.leftArm, elf.rightArm, crank, lever],
     crewRig: {
       kind: 'elf',
       torso: elf.torso,

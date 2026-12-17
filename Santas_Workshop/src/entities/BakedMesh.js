@@ -1,30 +1,64 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { PAINTED, paintGeometry, normalizeGeometry } from './CombineMeshes.js';
 
 /**
- * Collapses a group of simple colored primitives into at most two draw calls
- * (one lit, one glowing) by baking material colors into vertex colors.
- * Keeps detailed props cheap enough for Chromebooks.
+ * Collapses a group of simple colored primitives into one draw call by painting
+ * their colors onto the vertices. Keeps detailed props cheap enough for Chromebooks.
  */
 const BAKED_LIT = new THREE.MeshLambertMaterial({ vertexColors: true });
 BAKED_LIT.userData.shared = true;
-const BAKED_GLOW = new THREE.MeshBasicMaterial({ vertexColors: true });
-BAKED_GLOW.userData.shared = true;
+const BLACK = new THREE.Color(0);
 
 // Paint swatches: plain objects so a prop can be described without allocating real materials
 export const paint = (color, glow = false) => ({ color, glow });
 
+// Fast mode: rebuild each primitive with fewer sides and skip specks too small to see
+let simpleShapes = false;
+export function withSimpleShapes(on, build) {
+  const before = simpleShapes;
+  simpleShapes = on;
+  try {
+    return build();
+  } finally {
+    simpleShapes = before;
+  }
+}
+const fewer = (n, least) => Math.min(n, Math.max(least, Math.round(n * 0.5)));
+
+/** Same shape with about half the sides, or null when it is already simple. */
+export function simplifyGeometry(geo) {
+  const q = geo.parameters;
+  switch (geo.type) {
+    case 'CylinderGeometry':
+      return new THREE.CylinderGeometry(q.radiusTop, q.radiusBottom, q.height, fewer(q.radialSegments, 5), 1, q.openEnded, q.thetaStart, q.thetaLength);
+    case 'ConeGeometry':
+      return new THREE.ConeGeometry(q.radius, q.height, fewer(q.radialSegments, 4), 1, q.openEnded, q.thetaStart, q.thetaLength);
+    case 'SphereGeometry':
+      return new THREE.SphereGeometry(q.radius, fewer(q.widthSegments, 5), fewer(q.heightSegments, 3), q.phiStart, q.phiLength, q.thetaStart, q.thetaLength);
+    case 'TorusGeometry':
+      return new THREE.TorusGeometry(q.radius, q.tube, 3, fewer(q.tubularSegments, 7), q.arc);
+    case 'TubeGeometry':
+      return new THREE.TubeGeometry(q.path, fewer(q.tubularSegments, 4), q.radius, 3, q.closed);
+    case 'CapsuleGeometry':
+      return new THREE.CapsuleGeometry(q.radius, q.length, 1, 5);
+    default:
+      return null;
+  }
+}
+
 export class PropBuilder {
   constructor() {
-    this.lit = [];
-    this.glow = [];
+    this.pieces = [];
   }
 
   /** Add a primitive. `swatch` comes from paint(); transforms are applied immediately. */
   add(geo, swatch, { p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1] } = {}) {
-    const g = geo.index ? geo.toNonIndexed() : geo.clone();
-    for (const name of Object.keys(g.attributes)) {
-      if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
+    let g = geo;
+    if (simpleShapes) {
+      geo.computeBoundingSphere();
+      if (geo.boundingSphere.radius * Math.max(...[].concat(s)) < 0.03) return this;
+      g = simplifyGeometry(geo) || geo;
     }
     const m = new THREE.Matrix4().compose(
       new THREE.Vector3(...p),
@@ -33,16 +67,10 @@ export class PropBuilder {
     );
     g.applyMatrix4(m);
     const c = new THREE.Color(swatch.color);
-    const n = g.attributes.position.count;
-    const arr = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      arr[i * 3] = c.r;
-      arr[i * 3 + 1] = c.g;
-      arr[i * 3 + 2] = c.b;
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
-    (swatch.glow ? this.glow : this.lit).push(g);
-    geo.dispose();
+    // Glowing pieces ignore the lights, so their color counts only as glow
+    paintGeometry(g, swatch.glow ? BLACK : c, swatch.glow ? c : BLACK);
+    normalizeGeometry(g, ['position', 'normal', 'color', 'paintGlow']);
+    this.pieces.push(g);
     return this;
   }
 
@@ -60,7 +88,9 @@ export class PropBuilder {
         new THREE.Quaternion().setFromUnitVectors(up, dir.normalize())
       );
       const mid = p0.add(p1).multiplyScalar(0.5);
-      this.add(new THREE.CylinderGeometry(radius, radius, len * 1.12, 8), i % 2 ? a : b, {
+      // Every other stripe is a hair thicker so overlapping ends don't flicker
+      const rad = i % 2 ? radius * 1.035 : radius;
+      this.add(new THREE.CylinderGeometry(rad, rad, len * 1.12, 8), i % 2 ? a : b, {
         p: [mid.x, mid.y, mid.z],
         r: [e.x, e.y, e.z]
       });
@@ -70,23 +100,19 @@ export class PropBuilder {
 
   build({ shadow = true } = {}) {
     const group = new THREE.Group();
-    const pack = (list, mat) => {
-      if (!list.length) return;
-      const mesh = new THREE.Mesh(mergeGeometries(list, false), mat);
-      list.forEach((g) => g.dispose());
+    if (this.pieces.length) {
+      const mesh = new THREE.Mesh(mergeGeometries(this.pieces, false), PAINTED);
+      this.pieces.forEach((g) => g.dispose());
       mesh.castShadow = shadow;
       group.add(mesh);
-    };
-    pack(this.lit, BAKED_LIT);
-    pack(this.glow, BAKED_GLOW);
+    }
     return group;
   }
 
   /** Geometry only (for shared projectile meshes) */
   buildGeometry() {
-    const all = [...this.lit, ...this.glow];
-    const geo = mergeGeometries(all, false);
-    all.forEach((g) => g.dispose());
+    const geo = mergeGeometries(this.pieces, false);
+    this.pieces.forEach((g) => g.dispose());
     return geo;
   }
 }

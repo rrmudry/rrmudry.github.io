@@ -1,28 +1,16 @@
 import * as THREE from 'three';
 import { ENEMY_TYPES, PATH_WAYPOINTS } from '../game/Config.js';
-import { buildEnemyModel } from './EnemyModels.js';
+import { getEnemyBlueprint } from './EnemyModels.js';
 
-// Shared geometries & materials across all Enemy instances (zero per-spawn buffer allocation)
-const SHARED_FLYING_SHADOW_GEO = new THREE.RingGeometry(0.32, 0.56, 12);
-const SHARED_FLYING_SHADOW_MAT = new THREE.MeshBasicMaterial({
-  color: 0x0f172a,
-  transparent: true,
-  opacity: 0.45,
-  side: THREE.DoubleSide,
-  depthWrite: false
-});
-const SHARED_HP_BG_MAT = new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide });
-const SHARED_HP_BG_GEO_NORM = new THREE.PlaneGeometry(1.18, 0.20);
-const SHARED_HP_FILL_GEO_NORM = new THREE.PlaneGeometry(1.1, 0.14);
-const SHARED_HP_BG_GEO_BOSS = new THREE.PlaneGeometry(2.48, 0.28);
-const SHARED_HP_FILL_GEO_BOSS = new THREE.PlaneGeometry(2.4, 0.22);
-
+/**
+ * One marching enemy: its path, health and pose. It is never added to the scene itself;
+ * EnemyCrowd draws all enemies together using each one's `meshRoot` and wing positions.
+ */
 export class Enemy {
-  constructor(typeId, waveMultiplier, scene) {
+  constructor(typeId, waveMultiplier) {
     this.typeId = typeId;
     this.config = ENEMY_TYPES[typeId];
     this.waveMultiplier = waveMultiplier;
-    this.scene = scene;
 
     const speedJitter = this.config.isBoss ? 1.0 : 0.94 + Math.random() * 0.12;
     const scaleJitter = this.config.isBoss ? 1.0 : 0.93 + Math.random() * 0.14;
@@ -75,30 +63,28 @@ export class Enemy {
     this.group = new THREE.Group();
     this.group.position.copy(this.position);
 
-    const modelData = buildEnemyModel(typeId);
-    this.meshRoot = modelData.root;
+    const modelData = getEnemyBlueprint(typeId);
+    this.meshRoot = new THREE.Group();
     this.meshRoot.scale.setScalar(this.visualScale);
-    this.isFloating = !!modelData.isFloating;
-    this.wingLeft = modelData.wingLeft || null;
-    this.wingRight = modelData.wingRight || null;
-    this.flapSpeed = modelData.flapSpeed || 10;
+    this.isFloating = modelData.isFloating;
+    this.flapSpeed = modelData.flapSpeed;
+    this.wingLeft = this.addJoint(modelData.wingLeft);
+    this.wingRight = this.addJoint(modelData.wingRight);
     this.group.add(this.meshRoot);
 
-    // Subtle ground shadow ring beneath flying enemies so their track position is always readable
-    this.groundShadow = null;
-    if (this.isFlying) {
-      this.groundShadow = new THREE.Mesh(SHARED_FLYING_SHADOW_GEO, SHARED_FLYING_SHADOW_MAT);
-      this.groundShadow.userData.sharedAsset = true;
-      this.groundShadow.rotation.x = -Math.PI / 2;
-      this.groundShadow.position.set(start.x, 0.14, start.z);
-      this.scene.add(this.groundShadow);
-    }
-
-    // Floating 3D health bar above enemy
+    // Floating health bar above enemy
     this.hpBarHeight = modelData.height * this.config.scale * 0.8 + 0.35;
-    this.buildHealthBar();
+    this.hpBar = { visible: this.isBoss, ratio: 1, width: this.isBoss ? 2.4 : 1.1 };
+  }
 
-    this.scene.add(this.group);
+  addJoint(model) {
+    if (!model) return null;
+    const joint = new THREE.Group();
+    joint.position.copy(model.position);
+    joint.rotation.copy(model.rotation);
+    joint.scale.copy(model.scale);
+    this.meshRoot.add(joint);
+    return joint;
   }
 
   getHitPoint() {
@@ -107,36 +93,6 @@ export class Enemy {
       this.isFlying ? this.flyHeight + 0.65 : 0.9,
       this.position.z + this.currentLateral.y
     );
-  }
-
-  buildHealthBar() {
-    const width = this.isBoss ? 2.4 : 1.1;
-    this.hpBarWidth = width;
-
-    this.hpBarGroup = new THREE.Group();
-    this.hpBarGroup.position.y = this.hpBarHeight;
-
-    const bg = new THREE.Mesh(
-      this.isBoss ? SHARED_HP_BG_GEO_BOSS : SHARED_HP_BG_GEO_NORM,
-      SHARED_HP_BG_MAT
-    );
-    bg.userData.sharedAsset = true;
-    this.hpBarGroup.add(bg);
-
-    this.hpFillMat = new THREE.MeshBasicMaterial({
-      color: this.isBoss ? 0xef4444 : 0x4ade80,
-      side: THREE.DoubleSide
-    });
-    this.hpFill = new THREE.Mesh(
-      this.isBoss ? SHARED_HP_FILL_GEO_BOSS : SHARED_HP_FILL_GEO_NORM,
-      this.hpFillMat
-    );
-    this.hpFill.userData.sharedGeoOnly = true;
-    this.hpFill.position.z = 0.01;
-    this.hpBarGroup.add(this.hpFill);
-
-    this.hpBarGroup.visible = this.isBoss;
-    this.group.add(this.hpBarGroup);
   }
 
   applySlow(factor, duration) {
@@ -217,18 +173,11 @@ export class Enemy {
 
   updateHealthBar() {
     const ratio = Math.max(0, this.hp / this.maxHp);
-    this.hpBarGroup.visible = this.isBoss || ratio < 0.999;
-    this.hpFill.scale.x = Math.max(0.001, ratio);
-    this.hpFill.position.x = -(1 - ratio) * (this.hpBarWidth / 2);
-
-    if (!this.isBoss) {
-      if (ratio > 0.55) this.hpFillMat.color.setHex(0x4ade80);
-      else if (ratio > 0.25) this.hpFillMat.color.setHex(0xfacc15);
-      else this.hpFillMat.color.setHex(0xef4444);
-    }
+    this.hpBar.visible = this.isBoss || ratio < 0.999;
+    this.hpBar.ratio = ratio;
   }
 
-  update(dt, elapsedTime, camera, allEnemies) {
+  update(dt, elapsedTime, allEnemies) {
     if (this.dead || this.reachedEnd) return;
 
     // Slow timer
@@ -287,9 +236,6 @@ export class Enemy {
         this.group.position.y = this.isFlying ? this.group.position.y : 0.1;
       }
       this.meshRoot.rotation.z = Math.sin(elapsedTime * 28 + this.animOffset) * 0.14;
-      if (this.hpBarGroup.visible && camera) {
-        this.hpBarGroup.quaternion.copy(camera.quaternion);
-      }
       return;
     }
 
@@ -360,15 +306,6 @@ export class Enemy {
     const worldZ = this.position.z + this.currentLateral.y;
     this.group.position.set(worldX, yPos, worldZ);
 
-    if (this.groundShadow) {
-      this.groundShadow.position.set(worldX, 0.14, worldZ);
-    }
-
-    // Billboard health bar toward camera
-    if (this.hpBarGroup.visible && camera) {
-      this.hpBarGroup.quaternion.copy(camera.quaternion);
-    }
-
     // Visual tint for hit flash / slow / burn
     if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
     const scalePulse = this.hitFlash > 0 ? 1.07 : 1.0;
@@ -378,17 +315,5 @@ export class Enemy {
       wide * (1 - this.meltShrink),
       wide * (1 - this.meltShrink * 0.45)
     );
-  }
-
-  destroy() {
-    this.scene.remove(this.group);
-    if (this.hpFillMat) {
-      this.hpFillMat.dispose();
-      this.hpFillMat = null;
-    }
-    if (this.groundShadow) {
-      this.scene.remove(this.groundShadow);
-      this.groundShadow = null;
-    }
   }
 }

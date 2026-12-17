@@ -4,6 +4,8 @@ import { GAME_CONFIG, TOWER_TYPES, TOWER_ORDER, TOWER_POWERUPS, POWERUP_ORDER, A
 import { WorldBuilder } from '../scene/WorldBuilder.js';
 import { Tower } from '../entities/Tower.js';
 import { Enemy } from '../entities/Enemy.js';
+import { EnemyCrowd } from '../entities/EnemyCrowd.js';
+import { setFastModels } from '../entities/ModelDetail.js';
 import { Nutcrawler } from '../entities/Nutcrawler.js';
 import { WaveManager } from './WaveManager.js';
 import { EffectsManager } from './Effects.js';
@@ -133,6 +135,7 @@ export class GameEngine {
 
     this.towers = [];
     this.enemies = [];
+    this.enemyCrowd = new EnemyCrowd(this.scene, () => this.enemies);
     this.selectedBuildId = null;
     this.inspectedTower = null;
     this.hoveredPad = null;
@@ -571,10 +574,10 @@ export class GameEngine {
     // Spawn an initial marching squad so action is immediate on load
     const starters = ['imp', 'gingerbread', 'imp', 'wraith', 'gingerbread'];
     starters.forEach((type, idx) => {
-      const e = new Enemy(type, { hp: 1.4, speed: 1.0, reward: 0 }, this.scene);
+      const e = new Enemy(type, { hp: 1.4, speed: 1.0, reward: 0 });
       // Pre-advance along path so enemies are visibly fighting right away
       for (let s = 0; s < idx * 14; s++) {
-        e.update(0.08, 0, this.camera, this.enemies);
+        e.update(0.08, 0, this.enemies);
       }
       this.enemies.push(e);
     });
@@ -585,7 +588,6 @@ export class GameEngine {
     this.attractActive = false;
 
     this.towers.forEach((t) => t.destroy());
-    this.enemies.forEach((e) => e.destroy());
     this.nutcrawler.cancel();
     this.effects.clear();
     this.towers = [];
@@ -614,7 +616,7 @@ export class GameEngine {
       this.attractSpawnTimer = 0.85;
       const pool = ['imp', 'imp', 'gingerbread', 'wraith', 'acolyte'];
       const pick = pool[Math.floor(Math.random() * pool.length)];
-      this.enemies.push(new Enemy(pick, { hp: 1.5, speed: 1.05, reward: 0 }, this.scene));
+      this.enemies.push(new Enemy(pick, { hp: 1.5, speed: 1.05, reward: 0 }));
     }
 
     // Periodic dramatic Santa's Sleigh Strike flyover across the background battle!
@@ -657,10 +659,9 @@ export class GameEngine {
     // Update attract enemies
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i];
-      e.update(dt, this.elapsedTime, this.camera, this.enemies);
+      e.update(dt, this.elapsedTime, this.enemies);
       if (e.dead || e.reachedEnd) {
         if (e.dead) this.effects.spawnBurst(e.position, 0xfef08a, 8, 3.8);
-        e.destroy();
         this.enemies.splice(i, 1);
       }
     }
@@ -1275,7 +1276,6 @@ export class GameEngine {
         10,
         3.8
       );
-      enemy.destroy();
       return;
     }
 
@@ -1313,7 +1313,7 @@ export class GameEngine {
         const spawnPos = enemy.position.clone().add(
           new THREE.Vector3(Math.cos(angle) * 0.65, 0, Math.sin(angle) * 0.65)
         );
-        const mini = new Enemy(enemy.splitType, enemy.waveMultiplier, this.scene);
+        const mini = new Enemy(enemy.splitType, enemy.waveMultiplier);
         mini.setPathState(spawnPos, enemy.waypointIndex, enemy.pathProgress);
         this.enemies.push(mini);
       }
@@ -1331,7 +1331,6 @@ export class GameEngine {
       );
     }
 
-    enemy.destroy();
     // Defer HUD DOM updates to a ~6.5Hz throttle so rapid AoE kills never thrash browser layout
     this.hudDirty = true;
   }
@@ -1460,7 +1459,6 @@ export class GameEngine {
 
   restartGame() {
     this.towers.forEach((t) => t.destroy());
-    this.enemies.forEach((e) => e.destroy());
     this.nutcrawler.cancel();
     this.effects.clear();
 
@@ -1535,6 +1533,7 @@ export class GameEngine {
       this.renderer.shadowMap.needsUpdate = true;
     }
     this.world.setLowQuality(this.lowQuality);
+    if (setFastModels(this.lowQuality)) this.towers.forEach((t) => t.refreshDetail());
     this.effects.setLowQuality(this.lowQuality);
     this.ui.setQualityButton(this.lowQuality);
   }
@@ -1638,7 +1637,7 @@ export class GameEngine {
 
       // Spawn enemies from active wave
       this.waveManager.update(simDt, (enemyType, mults) => {
-        const enemy = new Enemy(enemyType, mults, this.scene);
+        const enemy = new Enemy(enemyType, mults);
         this.enemies.push(enemy);
       });
 
@@ -1653,7 +1652,7 @@ export class GameEngine {
       for (let i = this.enemies.length - 1; i >= 0; i--) {
         const enemy = this.enemies[i];
         const wasDead = enemy.dead;
-        enemy.update(simDt, this.elapsedTime, this.camera, auraEnemies);
+        enemy.update(simDt, this.elapsedTime, auraEnemies);
 
         if (!wasDead && enemy.dead) {
           this.onEnemyKilled(enemy);
@@ -1673,7 +1672,6 @@ export class GameEngine {
             `-${enemy.workshopDamage} 🏠`,
             '#f87171'
           );
-          enemy.destroy();
           this.enemies.splice(i, 1);
           this.refreshHUD();
 

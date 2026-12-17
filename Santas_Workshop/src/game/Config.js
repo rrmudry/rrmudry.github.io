@@ -431,7 +431,7 @@ export const TOWER_TYPES = {
     tiers: [
       {
         name: 'Snowball Mortar',
-        desc: 'Lobbed frost snowballs with splash damage',
+        desc: 'Two snowmen lob frosty bombs with splash damage',
         upgradeCost: 0,
         damage: 26,
         range: 7.5,
@@ -443,7 +443,7 @@ export const TOWER_TYPES = {
       },
       {
         name: 'Snow General Cannon',
-        desc: 'Brass ice-mortar with wider chilly blast',
+        desc: 'Wheeled field mortar with a wider chilly blast',
         upgradeCost: 185,
         damage: 48,
         range: 8.6,
@@ -455,7 +455,7 @@ export const TOWER_TYPES = {
       },
       {
         name: 'Yeti Blizzard Fortress',
-        desc: 'Twin gilded crystal mortars with huge blizzard AoE',
+        desc: 'Giant siege mortar loaded by a yeti. Huge blizzard AoE',
         upgradeCost: 540,
         damage: 92,
         range: 9.8,
@@ -501,7 +501,7 @@ export const TOWER_TYPES = {
       },
       {
         name: 'Royal Candy Gatling',
-        desc: 'Tri-barrel festive repeater shredding bosses & swarms',
+        desc: 'Six-barrel candy repeater shredding bosses & swarms',
         upgradeCost: 500,
         damage: 46,
         range: 9.6,
@@ -609,7 +609,7 @@ export const TOWER_TYPES = {
     tiers: [
       {
         name: 'Nutcracker Howitzer',
-        desc: 'Long-range roasted chestnut & hot-coal cannon',
+        desc: 'Long-range twin guns firing roasted chestnuts & hot coal',
         upgradeCost: 0,
         damage: 64,
         range: 9.5,
@@ -622,7 +622,7 @@ export const TOWER_TYPES = {
       },
       {
         name: 'Nutcracker Captain',
-        desc: 'Ember-loaded gilded cannon ignites targets over time',
+        desc: 'Ember-loaded twin guns ignite targets over time',
         upgradeCost: 270,
         damage: 118,
         range: 11.0,
@@ -635,7 +635,7 @@ export const TOWER_TYPES = {
       },
       {
         name: 'King Nutcracker Siege',
-        desc: 'Royal furnace bombard launches explosive Yule-fire shells',
+        desc: 'Royal five-nutcracker battery fires explosive Yule-fire shells',
         upgradeCost: 780,
         damage: 215,
         range: 12.8,

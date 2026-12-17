@@ -1,5 +1,11 @@
 import * as THREE from 'three';
 import { buildCocoaTower, animateCocoaMug } from './CocoaModels.js';
+import { withSimpleShapes } from './BakedMesh.js';
+import { combineMeshes, findMovingParts } from './CombineMeshes.js';
+import { usingFastModels, NEW_TOWERS } from './ModelDetail.js';
+import { buildCandyBallista, animateBallistaRig } from './BallistaModels.js';
+import { buildMortarTeam, animateMortarRig } from './MortarTeamModels.js';
+import { buildTwinNavalTower, animateNavalRig } from './NavalGunModels.js';
 
 function sharedLambert(opts) {
   const m = new THREE.MeshLambertMaterial(opts);
@@ -84,20 +90,35 @@ function createArtilleryWheel(radius, rimMat, hubMat) {
 
 /**
  * Builds a detailed 3D procedural model for a tower at tier 0, 1, or 2.
- * Returns { root, turret, barrel, ornamentRing, muzzleOffset }
+ * Returns { root, turret, barrel, ornamentRing, muzzleOffset }. Any 3D object in that result
+ * can be moved by the animations; every other piece gets folded together.
+ * `simple` is the Fast-mode version: models may list `stillInFastMode` parts that stop moving.
  */
-export function buildTowerModel(typeId, tierIndex = 0) {
+export function buildTowerModel(typeId, tierIndex = 0, simple = usingFastModels()) {
+  const parts = withSimpleShapes(simple, () => buildRawTowerModel(typeId, tierIndex));
+  const { stillInFastMode, ...rest } = parts;
+  const moving = findMovingParts(rest);
+  if (simple && stillInFastMode) {
+    // Settle the crew into their working pose before fixing them in place
+    animateCrewRig(parts.crewRig, 0.0001, 0, 0);
+    stillInFastMode.forEach((part) => moving.delete(part));
+  }
+  combineMeshes(parts.root, moving);
+  return parts;
+}
+
+function buildRawTowerModel(typeId, tierIndex) {
   switch (typeId) {
     case 'snowball':
-      return buildSnowballTower(tierIndex);
+      return NEW_TOWERS ? buildMortarTeam(tierIndex) : buildSnowballTower(tierIndex);
     case 'candycane':
-      return buildCandyCaneTower(tierIndex);
+      return NEW_TOWERS ? buildCandyBallista(tierIndex) : buildCandyCaneTower(tierIndex);
     case 'tinsel':
       return buildTinselTreeTower(tierIndex);
     case 'snowglobe':
       return buildSnowglobeTower(tierIndex);
     case 'nutcracker':
-      return buildNutcrackerTower(tierIndex);
+      return NEW_TOWERS ? buildTwinNavalTower(tierIndex) : buildNutcrackerTower(tierIndex);
     case 'cocoa':
       return buildCocoaTower(tierIndex);
     default:
@@ -1099,6 +1120,18 @@ function buildNutcrackerTower(tier) {
  */
 export function animateCrewRig(rig, dt, elapsedTime, recoil) {
   if (!rig) return;
+  if (rig.kind === 'naval') {
+    animateNavalRig(rig, dt, elapsedTime, recoil);
+    return;
+  }
+  if (rig.kind === 'mortar') {
+    animateMortarRig(rig, dt, elapsedTime, recoil);
+    return;
+  }
+  if (rig.kind === 'ballista') {
+    animateBallistaRig(rig, dt, elapsedTime, recoil);
+    return;
+  }
   const firing = recoil > 0;
   const fireKick = Math.sin(recoil * Math.PI);
 
@@ -1516,6 +1549,7 @@ export function buildAccessoryModel(powerupId) {
     spinner = coin;
   }
 
+  combineMeshes(root, new Set([spinner, bobTarget].filter(Boolean)));
   return {
     root,
     spinner,

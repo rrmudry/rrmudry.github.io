@@ -1,5 +1,57 @@
 import * as THREE from 'three';
+import { combineMeshes, PAINTED } from '../entities/CombineMeshes.js';
 import { ACTIVE_MAP, PATH_WAYPOINTS, BUILD_PADS } from '../game/Config.js';
+
+/**
+ * The glowing rings on the build pads, all drawn in one step.
+ * add() hands back a stand-in for each ring's material so the game can recolor one ring at a time.
+ */
+class PadRings {
+  constructor(count) {
+    const geo = new THREE.TorusGeometry(1.05, 0.075, 8, 24);
+    geo.rotateX(Math.PI / 2);
+    this.colors = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3);
+    this.glows = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3);
+    geo.setAttribute('color', this.colors);
+    geo.setAttribute('paintGlow', this.glows);
+    this.mesh = new THREE.InstancedMesh(geo, PAINTED, count);
+    this.mesh.frustumCulled = false;
+    this.next = 0;
+  }
+
+  add(x, z) {
+    const i = this.next++;
+    const { colors, glows } = this;
+    const color = new THREE.Color();
+    const glowColor = new THREE.Color(0x0284c7);
+    this.mesh.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 0.27, z));
+    const ring = {
+      color: {
+        setHex(hex) {
+          color.setHex(hex);
+          colors.setXYZ(i, color.r, color.g, color.b);
+          colors.needsUpdate = true;
+        }
+      },
+      set emissiveIntensity(v) {
+        glows.setXYZ(i, glowColor.r * v, glowColor.g * v, glowColor.b * v);
+        glows.needsUpdate = true;
+      }
+    };
+    ring.color.setHex(0x38bdf8);
+    ring.emissiveIntensity = 0.55;
+    return ring;
+  }
+}
+
+// Shared by every lamppost so their glows can be drawn together
+const LAMP_HALO_MAT = new THREE.MeshBasicMaterial({
+  color: 0xffcf70,
+  transparent: true,
+  opacity: 0.22,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
 
 export class WorldBuilder {
   constructor(scene) {
@@ -47,9 +99,28 @@ export class WorldBuilder {
     this.buildKrampusPortal();
     this.buildScenery();
     this.buildSnowfall();
+    this.combineScenery();
     return {
       padMeshes: this.padMeshes
     };
+  }
+
+  /** Fold everything that never moves into a few big pieces (about 220 drawing steps down to 50) */
+  combineScenery() {
+    combineMeshes(
+      this.scene,
+      new Set([
+        this.garageDoor,
+        this.workshopGear,
+        this.portalRing,
+        this.portalInnerRing,
+        this.portalCore,
+        ...this.portalFlames,
+        ...this.portalEmbers,
+        ...this.smokePuffs,
+        ...this.auroras
+      ])
+    );
   }
 
   setupLighting() {
@@ -143,6 +214,7 @@ export class WorldBuilder {
     const aurora2 = new THREE.Mesh(ribbonGeo2, auroraMat2);
     this.scene.add(aurora2);
 
+    this.auroras = [aurora1, aurora2];
     this.animatedObjects.push((t) => {
       aurora1.position.y = Math.sin(t * 0.45) * 1.2;
       aurora2.position.y = Math.cos(t * 0.35) * 1.1;
@@ -393,6 +465,9 @@ export class WorldBuilder {
       color: 0xd97706
     });
 
+    const rings = new PadRings(BUILD_PADS.length);
+    this.scene.add(rings.mesh);
+
     BUILD_PADS.forEach((pad) => {
       const group = new THREE.Group();
       group.position.set(pad.x, 0, pad.z);
@@ -407,19 +482,7 @@ export class WorldBuilder {
       slab.castShadow = true;
       group.add(slab);
 
-      // Festive glowing ring indicator
-      const ringMat = new THREE.MeshLambertMaterial({
-        color: 0x38bdf8,
-        emissive: 0x0284c7,
-        emissiveIntensity: 0.55
-      });
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(1.05, 0.075, 8, 24),
-        ringMat
-      );
-      ring.rotation.x = Math.PI / 2;
-      ring.position.y = 0.27;
-      group.add(ring);
+      const ringMat = rings.add(pad.x, pad.z);
 
       // Corner brass rivets
       for (let i = 0; i < 4; i++) {
@@ -1043,13 +1106,7 @@ export class WorldBuilder {
     // Lightweight warm halo instead of expensive per-lamppost PointLight (saves 5 lights across every PBR pixel!)
     const halo = new THREE.Mesh(
       new THREE.SphereGeometry(0.65, 8, 8),
-      new THREE.MeshBasicMaterial({
-        color: 0xffcf70,
-        transparent: true,
-        opacity: 0.22,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      })
+      LAMP_HALO_MAT
     );
     halo.position.y = 2.85;
     group.add(halo);
