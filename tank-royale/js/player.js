@@ -50,12 +50,26 @@
   };
   $('code').oninput = () => { $('code').value = $('code').value.toUpperCase().replace(/[^A-Z]/g, ''); };
   $('btnJoin').onclick = join;
+  let leaveArmedTimer = null;
+  const resetLeaveBtn = () => {
+    clearTimeout(leaveArmedTimer);
+    leaveArmedTimer = null;
+    const b = $('btnLeave');
+    if (b) { b.classList.remove('armed'); b.textContent = 'Leave'; }
+  };
   $('btnLeave').onclick = () => {
-    if (confirm('Leave this game?')) {
-      const ref = meRef;
-      leave('');
-      if (ref) ref.delete().catch(() => {});
+    const b = $('btnLeave');
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed');
+      b.textContent = 'Tap again to leave';
+      clearTimeout(leaveArmedTimer);
+      leaveArmedTimer = setTimeout(resetLeaveBtn, 3000);
+      return;
     }
+    resetLeaveBtn();
+    const ref = meRef;
+    leave('');
+    if (ref) ref.delete().catch(() => {});
   };
   $('name').onkeydown = (e) => { if (e.key === 'Enter') join(); };
 
@@ -136,6 +150,7 @@
 
   function leave(msg) {
     stopLiveController();
+    resetLeaveBtn();
     if (unsubRoom) unsubRoom();
     if (unsubMe) unsubMe();
     unsubRoom = unsubMe = null;
@@ -167,6 +182,9 @@
     shownKey = key;
 
     stopLiveController();
+    resetLeaveBtn();
+    // Hide the Leave button completely during live battles so eyes-up players never click it by accident
+    $('btnLeave').classList.toggle('hidden', room.phase === 'live' || room.phase === 'ended' || room.status === 'closed');
 
     if (room.status === 'closed' || room.phase === 'ended') {
       forget();
