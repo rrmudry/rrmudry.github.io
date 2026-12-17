@@ -465,6 +465,30 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Standalone Tank Royale game (tank-royale/). Host is admin; phones sign in anonymously and
+    // can only create/update/delete their own player doc while the room is open and not kicked.
+    function tankRoom(code) {
+      return get(/databases/$(database)/documents/tank_rooms/$(code)).data;
+    }
+    function isValidTankPlayer(data) {
+      return data.keys().hasOnly(['name', 'avatar', 'joinedAt', 'rolePref']) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 14 &&
+             data.avatar is string && data.avatar.size() <= 16 &&
+             data.joinedAt is int &&
+             (!('rolePref' in data) || data.rolePref in ['any', 'driver', 'gunner']);
+    }
+    match /tank_rooms/{code} {
+      allow get: if request.auth != null;
+    }
+    match /tank_rooms/{code}/players/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid &&
+                               isValidTankPlayer(request.resource.data) &&
+                               tankRoom(code).status == 'open' &&
+                               !(uid in tankRoom(code).kicked);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     // 18. Stuffy Adoption Raffle (stuffy-raffle/)
     function isRaffleOpen() {
       return !exists(/databases/$(database)/documents/stuffy_raffle_config/settings) ||

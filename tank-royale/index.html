@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff8e7">
+  <title>Tank Royale!</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      databaseURL: "https://site-6e500-default-rtdb.firebaseio.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    if (new URLSearchParams(location.search).has('mock')) document.write('<script src="js/mock-firebase.js"><\/script>');
+  </script>
+</head>
+<body>
+<div class="phone"><div class="wrap">
+  <div class="logo">🛡️ Tank <span>Royale!</span></div>
+
+  <!-- Join -->
+  <section id="vJoin">
+    <div class="card" style="display:flex;flex-direction:column;gap:.9rem;text-align:left">
+      <div>
+        <label for="code">Room code (on the big screen)</label>
+        <input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="ABCD">
+      </div>
+      <div>
+        <label for="name">Nickname</label>
+        <input type="text" id="name" maxlength="14" autocomplete="off" placeholder="Your name">
+      </div>
+      <div>
+        <label>Pick a picture</label>
+        <div class="avatars" id="avatars"></div>
+      </div>
+      <div>
+        <label>Co-op role preference <span style="font-weight:600;color:#475569">(if playing Co-op)</span></label>
+        <div class="rolepick" id="rolePick">
+          <button type="button" data-role="any" class="on">🎲 Either</button>
+          <button type="button" data-role="driver">🚗 Driver</button>
+          <button type="button" data-role="gunner">🎯 Shooter</button>
+        </div>
+      </div>
+      <div class="err" id="joinErr"></div>
+      <button class="btn" id="btnJoin">Join Battle</button>
+    </div>
+    <p class="status">No sign-in needed. Nothing here counts for a grade.</p>
+    <p class="status" style="margin-top:-.35rem;font-size:.9rem"><a href="host.html" style="color:#475569;font-weight:800">Teacher? Host on the big screen →</a></p>
+  </section>
+
+  <!-- In-game -->
+  <section id="vIn" class="hidden" style="display:flex;flex-direction:column;gap:.85rem">
+    <div class="me" id="me"></div>
+    <div id="screen"></div>
+    <button type="button" class="linkbtn" id="btnLeave">Leave this game</button>
+  </section>
+</div></div>
+<script src="js/tanks.js"></script>
+<script src="js/player.js"></script>
+</body>
+</html>

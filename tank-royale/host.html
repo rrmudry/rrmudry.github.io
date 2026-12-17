@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tank Royale! (Big Screen Host)</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      databaseURL: "https://site-6e500-default-rtdb.firebaseio.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    if (new URLSearchParams(location.search).has('mock')) document.write('<script src="js/mock-firebase.js"><\/script>');
+  </script>
+</head>
+<body>
+<div class="host">
+  <header>
+    <div class="logo">🛡️ Tank <span>Royale!</span></div>
+    <span class="chip hidden" id="modeChip"></span>
+    <span class="chip hidden" id="roundChip"></span>
+    <div class="grow"></div>
+    <div class="joinhint hidden" id="joinHint">Join at <u>rrmudry.github.io/tank-royale</u> · code <b id="codeSmall"></b></div>
+    <button class="chip" id="btnSound" title="Sound on/off" style="cursor:pointer;background:#fff">🔊</button>
+  </header>
+
+  <main>
+    <!-- Teacher Sign-In Gate -->
+    <section class="center" id="vGate">
+      <div class="logo" style="font-size:4.6rem">🛡️ Tank <span>Royale!</span></div>
+      <p style="font-size:1.35rem;max-width:44ch;margin:0">
+        Real-time Battle Royale tanks on the big screen! Play <b>Solo Free-for-All</b> or <b>Co-op Crews</b> where two players share one tank — one drives, one aims &amp; fires!
+      </p>
+      <button class="btn blue" id="btnSignIn">Sign in with the teacher Google account</button>
+      <div class="err" id="gateErr"></div>
+    </section>
+
+    <!-- Lobby -->
+    <section class="center hidden" id="vLobby">
+      <div class="url">On your phone or Chromebook, go to <u>rrmudry.github.io/tank-royale</u></div>
+      <div class="bigcode" id="code">····</div>
+
+      <!-- Mode Switcher -->
+      <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;justify-content:center">
+        <div class="modebar" role="group" aria-label="Game Mode">
+          <button type="button" id="btnModeSolo" class="on">⚔️ Solo Royale</button>
+          <button type="button" id="btnModeCoop">🤝 Co-op Crew (Driver + Shooter)</button>
+        </div>
+        <button type="button" class="btn ghost hidden" id="btnShuffle" style="font-size:.98rem;padding:.42rem .85rem">🔀 Shuffle Teams</button>
+      </div>
+
+      <div class="players" id="lobbyPlayers"></div>
+      <div class="teamgrid hidden" id="lobbyTeams"></div>
+      <div class="counter" id="lobbyCount">Waiting for players…</div>
+      <div class="players" id="lobbyRemoved"></div>
+
+      <div class="settings">
+        <label>Rounds
+          <select id="setRounds">
+            <option value="1">1</option>
+            <option value="3" selected>3</option>
+            <option value="5">5</option>
+            <option value="7">7</option>
+          </select>
+        </label>
+        <label>Map
+          <select id="setMap">
+            <option value="">🎲 Random mix</option>
+            <option value="bunker">🧱 Bunker Bash</option>
+            <option value="ricochet">⚡ Ricochet Arena (2× bounce)</option>
+            <option value="desert">🌪️ Storm Showdown</option>
+            <option value="crossroads">🏰 Crossroads Fortress</option>
+            <option value="factory">🏭 Factory Maze (2× bounce)</option>
+          </select>
+        </label>
+        <label>Practice bots
+          <select id="setBots">
+            <option value="0">None</option>
+            <option value="3">3</option>
+            <option value="7">7</option>
+            <option value="11">11</option>
+          </select>
+        </label>
+        <label id="swapWrap" class="hidden">
+          <input type="checkbox" id="chkSwapRoles" checked style="width:18px;height:18px;accent-color:#dc2626">
+          Swap Driver/Shooter each round
+        </label>
+      </div>
+    </section>
+
+    <!-- Live Arena -->
+    <section class="hidden" id="vPlay" style="display:flex;flex-direction:column;gap:.55rem;flex:1;min-height:0">
+      <div class="prompt" id="prompt"></div>
+      <div class="canvaswrap" style="flex:1;min-height:0"><canvas id="scene" width="960" height="480"></canvas></div>
+      <div id="below"></div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section class="center hidden" id="vBoard">
+      <h2 style="font-size:2.4rem;margin:0" id="boardTitle">Leaderboard</h2>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- Final Podium -->
+    <section class="center hidden" id="vFinal">
+      <h2 style="font-size:2.8rem;margin:0">🏆 Final Results</h2>
+      <div class="podium" id="podium"></div>
+      <div class="board" id="finalRest"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="grow" id="status"></div>
+    <button class="btn ghost hidden" id="btnAlt"></button>
+    <button class="btn hidden" id="btnMain"></button>
+  </footer>
+</div>
+<script src="js/tanks.js"></script>
+<script src="js/host.js"></script>
+</body>
+</html>

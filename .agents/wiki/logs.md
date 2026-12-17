@@ -3,6 +3,14 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-17 — Standalone Tank Royale (`tank-royale/`) with 3s Countdown & Co-op Crew Mode
+**Patterns Added**: `tank-royale.md`.
+**Files Added/Updated**: `tank-royale/index.html`, `tank-royale/host.html`, `tank-royale/css/style.css`, `tank-royale/js/tanks.js`, `tank-royale/js/host.js`, `tank-royale/js/player.js`, `tank-royale/js/mock-firebase.js`, `firestore.rules`, `database.rules.json`, `games.html`, `partials/footer.html`, `.agents/wiki/patterns/tank-royale.md`, `.agents/wiki/index.md`.
+**Notes**:
+- Spun Tank Royale out of `launch/` into its own standalone classroom game (`tank-royale/`) with dedicated `tank_rooms` (Firestore) and `tank_live` (RTDB) rules deployed to `site-6e500`.
+- Added a 3-second map-load countdown (`3 → 2 → 1 → GO!`) with pulsing spotlight rings around human tanks and live turret-wiggle preview while locking movement/firing until GO.
+- Built 2-player Co-op Crew mode (1 Driver + 1 Shooter per tank) with role-preference matching, lobby team cards & Shuffle Teams, Bot Co-Pilot fallback for odd player counts, automatic Driver ↔ Shooter role swapping between rounds, and dedicated single-purpose Driver/Shooter controllers.
+
 ## 2026-12-15 — Santa's Workshop (`Santas_Workshop/`) Chromebook Performance Optimization
 **Files Updated**: `Santas_Workshop/src/styles/main.css`, `Santas_Workshop/src/entities/EnemyModels.js`, `Santas_Workshop/src/entities/Enemy.js`, `Santas_Workshop/src/entities/TowerModels.js`, `Santas_Workshop/src/entities/Tower.js`, `Santas_Workshop/src/scene/WorldBuilder.js`, `Santas_Workshop/src/game/Effects.js`, `Santas_Workshop/src/game/GameEngine.js`, `Santas_Workshop/src/ui/UIManager.js`, `Santas_Workshop/index.html`, `Santas_Workshop/dist/`.
 **Notes**:
