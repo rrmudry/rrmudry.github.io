@@ -124,7 +124,7 @@ export class LeaderboardService {
       const q = query(
         collection(firestore, COLLECTION_NAME),
         orderBy('rankKey', 'desc'),
-        limit(50)
+        limit(200)
       );
       const snap = await getDocs(q);
       const rows = [];

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { TOWER_TYPES, TOWER_ORDER, ENEMY_TYPES } from '../game/Config.js';
+import { TOWER_TYPES, TOWER_ORDER, ENEMY_TYPES, GAME_CONFIG } from '../game/Config.js';
 import { buildTowerModel, animateCrewRig, animateTowerIdle } from '../entities/TowerModels.js';
 import { buildEnemyModel } from '../entities/EnemyModels.js';
 import { EffectsManager } from '../game/Effects.js';
+import { Nutcrawler } from '../entities/Nutcrawler.js';
 
 const ENEMY_ORDER = [
   'imp',
@@ -19,10 +20,12 @@ const ENEMY_ORDER = [
 ];
 
 export class ModelPreviewer {
-  constructor(onOpenChange) {
+  constructor(onOpenChange, sound) {
     this.onOpenChange = onOpenChange;
+    this.sound = sound;
+    this.jeep = null; // Nutcrawler on display, if any
     this.isOpen = false;
-    this.category = 'towers'; // 'towers' | 'enemies'
+    this.category = 'towers'; // 'towers' | 'enemies' | 'nutcrawler'
     this.selectedId = 'snowball';
     this.selectedTier = 0; // 0, 1, 2
     this.sideBySide = false;
@@ -62,7 +65,7 @@ export class ModelPreviewer {
     document.querySelectorAll('.preview-cat-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.category = btn.dataset.cat;
-        this.selectedId = this.category === 'towers' ? 'snowball' : 'krampus';
+        this.selectedId = { towers: 'snowball', enemies: 'krampus', nutcrawler: 1 }[this.category];
         this.selectedTier = 0;
         this.sideBySide = false;
         this.syncControlsUI();
@@ -202,7 +205,7 @@ export class ModelPreviewer {
     const isTowers = this.category === 'towers';
     this.elTierRow.classList.toggle('hidden', !isTowers);
     this.btnSideBySide.classList.toggle('hidden', !isTowers);
-    this.btnTestFire.classList.toggle('hidden', !isTowers);
+    this.btnTestFire.classList.toggle('hidden', this.category === 'enemies');
     this.btnSideBySide.classList.toggle('active-toggle', this.sideBySide);
     this.btnAutoSpin.classList.toggle('active-toggle', this.autoSpin);
 
@@ -214,21 +217,64 @@ export class ModelPreviewer {
 
   rebuildTabs() {
     this.elTabs.innerHTML = '';
+    if (this.category === 'nutcrawler') {
+      for (const tier of GAME_CONFIG.nutcrawler.tiers) {
+        this.addTab(tier.level, `Lv.${tier.level}`, tier.name);
+      }
+      return;
+    }
     const list = this.category === 'towers' ? TOWER_ORDER : ENEMY_ORDER;
     for (const id of list) {
       const cfg = this.category === 'towers' ? TOWER_TYPES[id] : ENEMY_TYPES[id];
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'preview-tab-btn' + (id === this.selectedId ? ' active' : '');
-      const label = this.category === 'towers' ? cfg.tiers[0].name.split(' ')[0] : cfg.name;
-      btn.innerHTML = `<span>${cfg.icon}</span><span>${label}</span>`;
-      btn.addEventListener('click', () => {
-        this.selectedId = id;
-        this.rebuildTabs();
-        this.loadCurrentModel();
-      });
-      this.elTabs.appendChild(btn);
+      const label = this.category === 'towers' ? cfg.shortName || cfg.tiers[0].name.split(' ')[0] : cfg.name;
+      this.addTab(id, cfg.icon, label);
     }
+  }
+
+  addTab(id, icon, label) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preview-tab-btn' + (id === this.selectedId ? ' active' : '');
+    btn.innerHTML = `<span>${icon}</span><span>${label}</span>`;
+    btn.addEventListener('click', () => {
+      this.selectedId = id;
+      this.rebuildTabs();
+      this.loadCurrentModel();
+    });
+    this.elTabs.appendChild(btn);
+  }
+
+  loadNutcrawler() {
+    const cfg = GAME_CONFIG.nutcrawler;
+    const tier = cfg.tiers[this.selectedId - 1];
+    this.showcaseGroup.add(this.createPedestal(0, 2.1));
+    const nothing = () => {};
+    this.jeep = new Nutcrawler(this.scene, {
+      effects: this.effects,
+      sound: this.sound,
+      damage: nothing,
+      splash: nothing,
+      popup: nothing,
+      shake: nothing,
+      setGarage: nothing
+    });
+    this.jeep.showroom(tier, 0.24);
+
+    this.camera.position.set(3.5, 3.1, 5.2);
+    this.controls.target.set(0, 1.35, 0);
+    this.controls.update();
+
+    const counts = {};
+    for (const w of tier.crew) counts[w] = (counts[w] || 0) + 1;
+    const crew = Object.entries(counts).map(([w, n]) => cfg.weapons[w].label + (n > 1 ? ` ×${n}` : ''));
+    this.elInfoTitle.textContent = `🚙 ${tier.name} (Lv.${tier.level})`;
+    this.elInfoSub.textContent = `1 driver + ${tier.crew.length} gunners: ${crew.join(', ')}`;
+    this.elInfoStats.innerHTML = `
+      <div class="pstat"><span>Ram Damage</span><strong>${tier.ramDamage}</strong></div>
+      <div class="pstat"><span>Weapon Power</span><strong>×${tier.weaponMult}</strong></div>
+      <div class="pstat"><span>Cooldown</span><strong>${tier.cooldown}s</strong></div>
+      <div class="pstat"><span>${tier.cost ? 'Upgrade' : 'Unlocks'}</span><strong>${tier.cost ? `🍬 ${tier.cost}` : `Wave ${cfg.unlockWave}`}</strong></div>
+    `;
   }
 
   createPedestal(xPos = 0, radius = 1.25) {
@@ -264,6 +310,13 @@ export class ModelPreviewer {
     }
     this.effects.clear();
     this.displayedEntries = [];
+    this.jeep?.closeShowroom();
+    this.jeep = null;
+
+    if (this.category === 'nutcrawler') {
+      this.loadNutcrawler();
+      return;
+    }
 
     if (this.category === 'towers') {
       const cfg = TOWER_TYPES[this.selectedId];
@@ -360,15 +413,15 @@ export class ModelPreviewer {
       this.elInfoSub.textContent = cfg.isBoss
         ? 'Boss Demon — Appears every 5th wave!'
         : cfg.isFlying
-        ? '🪽 Flying Enemy — Evades Ground-Only Snowball Mortars! (+35% dmg from Candy Cane Ballista)'
+        ? '🪽 Flying Enemy — Evades Ground-Only Snowball Mortars! (+35% dmg from Candy Cane Ballista)' + (cfg.frozen ? ' Frozen: weak to Hot Cocoa ☕' : '')
         : cfg.splitType
         ? 'Fractures at 50% HP into 2 fast Mini Coal Golems!'
         : cfg.id === 'coalMini'
         ? 'Fast ember-core fragment split from a damaged Coal Golem'
         : cfg.id === 'evilSnowman'
-        ? 'Ice-spiked frost juggernaut — Immune to frost slows!'
+        ? 'Ice-spiked frost juggernaut — Immune to frost slows, but melts in Hot Cocoa ☕'
         : cfg.slowImmune
-        ? 'Immune to frost slows'
+        ? 'Immune to frost slows, but melts in Hot Cocoa ☕'
         : cfg.regenPerSec
         ? 'Regenerates health over time'
         : cfg.auraSpeedBoost
@@ -385,6 +438,7 @@ export class ModelPreviewer {
   }
 
   triggerTestFire() {
+    this.jeep?.showroomFire();
     if (this.category !== 'towers') return;
 
     for (const entry of this.displayedEntries) {
@@ -425,6 +479,17 @@ export class ModelPreviewer {
           style: 'nutcracker',
           onImpact: (pos) => this.effects.spawnNutcrackerImpact(pos, 1.9 + entry.tier * 0.3, entry.tier)
         });
+      } else if (this.selectedId === 'cocoa') {
+        this.effects.spawnCannonFiringFX(muzzle, forwardDir, 'cocoa', entry.tier);
+        this.effects.spawnProjectile({
+          startPos: muzzle,
+          target: impactTarget,
+          tower: { tierIndex: entry.tier },
+          speed: 11,
+          arcHeight: 1.4,
+          style: 'cocoa',
+          onImpact: (pos) => this.effects.spawnCocoaImpact(pos, 1.7 + entry.tier * 0.4, entry.tier)
+        });
       } else if (this.selectedId === 'snowball') {
         this.effects.spawnCannonFiringFX(muzzle, forwardDir, 'snowball', entry.tier);
         this.effects.spawnProjectile({
@@ -458,6 +523,11 @@ export class ModelPreviewer {
     const dt = Math.min(this.clock.getDelta(), 0.05);
     this.elapsed += dt;
     this.controls.update();
+
+    if (this.jeep) {
+      if (this.autoSpin) this.jeep.yaw += dt * 0.55;
+      this.jeep.updateShowroom(dt, this.elapsed);
+    }
 
     for (const entry of this.displayedEntries) {
       if (this.autoSpin) {

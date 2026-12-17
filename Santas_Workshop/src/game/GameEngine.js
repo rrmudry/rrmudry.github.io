@@ -4,6 +4,7 @@ import { GAME_CONFIG, TOWER_TYPES, TOWER_ORDER, TOWER_POWERUPS, POWERUP_ORDER, A
 import { WorldBuilder } from '../scene/WorldBuilder.js';
 import { Tower } from '../entities/Tower.js';
 import { Enemy } from '../entities/Enemy.js';
+import { Nutcrawler } from '../entities/Nutcrawler.js';
 import { WaveManager } from './WaveManager.js';
 import { EffectsManager } from './Effects.js';
 import { SoundManager } from '../audio/SoundManager.js';
@@ -105,6 +106,26 @@ export class GameEngine {
     this.sleighLevel = 0;
     this.sleighCooldown = 0;
     this.sleighTargeting = false;
+
+    // Call-in: the Nutcrawler elf war-jeep
+    this.nutLevel = 0;
+    this.nutCooldown = 0;
+    this.nutcrawler = new Nutcrawler(this.scene, {
+      effects: this.effects,
+      sound: this.sound,
+      damage: (enemy, dmg, pierce) => this.damageEnemy(enemy, dmg, pierce, null),
+      splash: (pos, radius, dmg, pierce) => this.splashDamage(pos, radius, dmg, pierce),
+      popup: (pos, text, color) => {
+        if (!this.attractActive) this.spawnWorldPopup(pos, text, color);
+      },
+      shake: (amt) => {
+        if (!this.attractActive) this.shakeIntensity = Math.max(this.shakeIntensity, amt);
+      },
+      setGarage: (open) => {
+        this.world.garageOpen = open;
+      },
+      onDone: () => this.refreshHUD()
+    });
     this.shakeIntensity = 0;
     this.shakeOffset = new THREE.Vector3();
     this.groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -144,6 +165,8 @@ export class GameEngine {
       onToggleMute: () => this.toggleMute(),
       onToggleSleighStrike: () => this.toggleSleighTargeting(),
       onUpgradeSleigh: () => this.upgradeSleighStrike(),
+      onLaunchNutcrawler: () => this.launchNutcrawler(),
+      onUpgradeNutcrawler: () => this.upgradeNutcrawler(),
       onCloseInspector: () => this.clearInspection(),
       onUpgradeTower: () => this.upgradeInspectedTower(),
       onSellTower: () => this.sellInspectedTower(),
@@ -172,7 +195,7 @@ export class GameEngine {
         this.pausedByPreview = false;
       }
       this.ui.setPauseButton(this.paused);
-    });
+    }, this.sound);
 
     const openArmory = () => {
       const initialId = this.inspectedTower ? this.inspectedTower.typeId : null;
@@ -366,7 +389,7 @@ export class GameEngine {
         return;
       }
       if (!this.started || this.gameOver || this.previewer.isOpen || this.powerupModalOpen) return;
-      const idx = ['1', '2', '3', '4', '5'].indexOf(e.key);
+      const idx = TOWER_ORDER.findIndex((id) => TOWER_TYPES[id].hotkey === e.key);
       if (idx !== -1) {
         this.sleighTargeting = false;
         this.equippingAccessoryId = null;
@@ -374,6 +397,8 @@ export class GameEngine {
       } else if (e.key.toLowerCase() === 'q') {
         this.equippingAccessoryId = null;
         this.toggleSleighTargeting();
+      } else if (e.key.toLowerCase() === 'e') {
+        this.launchNutcrawler();
       } else if (e.key === 'Escape') {
         this.selectedBuildId = null;
         this.sleighTargeting = false;
@@ -529,6 +554,7 @@ export class GameEngine {
     this.attractActive = true;
     this.attractSpawnTimer = 0.2;
     this.attractSleighTimer = 4.0;
+    this.attractNutTimer = 1.6;
 
     // Place 5 showcase Tier-2 towers across spread-out pads on today's map
     const pads = ACTIVE_MAP.pads;
@@ -560,6 +586,7 @@ export class GameEngine {
 
     this.towers.forEach((t) => t.destroy());
     this.enemies.forEach((e) => e.destroy());
+    this.nutcrawler.cancel();
     this.effects.clear();
     this.towers = [];
     this.enemies = [];
@@ -617,6 +644,16 @@ export class GameEngine {
       });
     }
 
+    // ...and the Nutcrawler tearing through the crowd
+    const prevMute = this.sound.muted;
+    this.sound.muted = true;
+    this.attractNutTimer -= dt;
+    if (this.attractNutTimer <= 0 && !this.nutcrawler.active) {
+      this.attractNutTimer = 24;
+      this.nutcrawler.launch(GAME_CONFIG.nutcrawler.tiers[1], 1.2);
+    }
+    this.nutcrawler.update(dt, this.elapsedTime, this.enemies);
+
     // Update attract enemies
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i];
@@ -629,8 +666,6 @@ export class GameEngine {
     }
 
     // Update showcase towers silently (mute audio during pre-start attract mode)
-    const prevMute = this.sound.muted;
-    this.sound.muted = true;
     for (const tower of this.towers) {
       tower.update(dt, this.elapsedTime, this.enemies, {
         onTowerFire: (t, target, all) => this.onTowerFire(t, target, all)
@@ -648,6 +683,8 @@ export class GameEngine {
     this.sleighLevel = 0;
     this.sleighCooldown = 0;
     this.sleighTargeting = false;
+    this.nutLevel = 0;
+    this.nutCooldown = 0;
     this.pendingAccessories = [];
     this.equippingAccessoryId = null;
     this.powerupModalOpen = false;
@@ -934,6 +971,67 @@ export class GameEngine {
     this.refreshHUD();
   }
 
+  /* ============================================================
+     THE NUTCRAWLER (ELF WAR-JEEP CALL-IN)
+     ============================================================ */
+  get nutUnlocked() {
+    return this.waveManager.waveNumber >= GAME_CONFIG.nutcrawler.unlockWave;
+  }
+
+  get inCombat() {
+    return this.waveManager.active || this.enemies.length > 0;
+  }
+
+  getNutTier() {
+    const tiers = GAME_CONFIG.nutcrawler.tiers;
+    return tiers[Math.min(this.nutLevel, tiers.length - 1)];
+  }
+
+  launchNutcrawler() {
+    if (!this.started || this.paused || this.gameOver || !this.nutUnlocked) return;
+    if (this.nutcrawler.active || this.nutCooldown > 0 || !this.inCombat) return;
+    const tier = this.getNutTier();
+    const waveMult = this.waveManager.getWaveMultipliers(Math.max(1, this.waveManager.waveNumber));
+    if (!this.nutcrawler.launch(tier, waveMult.hp)) return;
+    this.nutCooldown = tier.cooldown;
+    this.ui.showBanner(`🚙 ${tier.name.toUpperCase()}!`, `${tier.crew.length + 1} elves. Zero driving lessons.`);
+    this.refreshHUD();
+  }
+
+  upgradeNutcrawler() {
+    if (!this.started || this.gameOver || !this.nutUnlocked) return;
+    const next = GAME_CONFIG.nutcrawler.tiers[this.nutLevel + 1];
+    if (!next || this.gold < next.cost) return;
+    this.gold -= next.cost;
+    this.nutLevel += 1;
+    this.sound.playUpgrade();
+    this.ui.showBanner(
+      `🚙 NUTCRAWLER LV.${next.level}: ${next.name.toUpperCase()}`,
+      next.crew.map((w) => GAME_CONFIG.nutcrawler.weapons[w].label).join(' · ')
+    );
+    this.refreshHUD();
+  }
+
+  splashDamage(pos, radius, dmg, pierce) {
+    for (const enemy of this.enemies) {
+      if (enemy.dead || enemy.reachedEnd) continue;
+      const d = Math.hypot(enemy.position.x - pos.x, enemy.position.z - pos.z);
+      if (d <= radius) this.damageEnemy(enemy, dmg * (1 - (d / radius) * 0.4), pierce, null);
+    }
+  }
+
+  /* ============================================================
+     CANDY BANK INTEREST
+     ============================================================ */
+  /** Interest the current savings will earn when this wave (or the next one) is cleared */
+  getBankInterest() {
+    const cfg = GAME_CONFIG.interest;
+    const wave = Math.max(1, this.waveManager.waveNumber + (this.waveManager.active ? 0 : 1));
+    const cap = cfg.capBase + cfg.capPerWave * wave;
+    const raw = Math.floor(this.gold * cfg.rate);
+    return { amount: Math.min(cap, raw), cap, capped: raw >= cap };
+  }
+
   sellInspectedTower() {
     if (!this.inspectedTower) return;
     const tower = this.inspectedTower;
@@ -966,9 +1064,10 @@ export class GameEngine {
     const waveInfo = this.waveManager.startNextWave();
     this.sound.setBossMode(waveInfo.isBossWave);
     this.sound.playWaveStart(waveInfo.isBossWave);
+    const garageOpens = waveInfo.waveNumber === GAME_CONFIG.nutcrawler.unlockWave;
     this.ui.showBanner(
       `WAVE ${waveInfo.waveNumber}`,
-      waveInfo.title,
+      garageOpens ? `${waveInfo.title} · 🚙 The garage is open: press E!` : waveInfo.title,
       waveInfo.isBossWave
     );
     this.refreshHUD();
@@ -1089,6 +1188,43 @@ export class GameEngine {
           enemy.applySlow(stats.slowFactor, stats.slowDuration);
         }
       }
+    } else if (tower.typeId === 'cocoa') {
+      this.effects.spawnCannonFiringFX(muzzle, forwardDir, 'cocoa', tower.tierIndex);
+      this.effects.spawnProjectile({
+        startPos: muzzle,
+        target,
+        tower,
+        speed: 17,
+        arcHeight: target.isFlying ? 0.5 : 1.8,
+        style: 'cocoa',
+        onImpact: (impactPos) => {
+          this.sound.playImpact('cocoa');
+          this.effects.spawnCocoaImpact(impactPos, stats.splashRadius, tower.tierIndex);
+          let melted = false;
+          for (const enemy of enemies) {
+            if (enemy.dead || enemy.reachedEnd) continue;
+            const d = Math.hypot(
+              enemy.position.x - impactPos.x,
+              enemy.position.z - impactPos.z
+            );
+            if (d > stats.splashRadius) continue;
+            const falloff = enemy === target ? 1.0 : 1 - (d / stats.splashRadius) * 0.35;
+            const frozenMult = enemy.frozen ? stats.frozenMult : 1;
+            if (enemy.frozen) {
+              melted = melted || enemy.meltTimer <= 0;
+              enemy.applyMelt(stats.meltDuration);
+            }
+            enemy.applyBurn(stats.burnDps * frozenMult, stats.burnDuration);
+            if (stats.slowFactor < 1 && stats.slowDuration > 0) {
+              enemy.applySlow(stats.slowFactor, stats.slowDuration);
+            }
+            this.damageEnemy(enemy, stats.damage * falloff * frozenMult, stats.armorPierce, tower);
+          }
+          if (melted && !this.attractActive && Math.random() < 0.5) {
+            this.spawnWorldPopup(impactPos, 'MELTING! ☕', '#fdba74');
+          }
+        }
+      });
     } else if (tower.typeId === 'nutcracker') {
       this.effects.spawnCannonFiringFX(muzzle, forwardDir, 'nutcracker', tower.tierIndex);
       this.effects.spawnProjectile({
@@ -1219,7 +1355,17 @@ export class GameEngine {
     this.waveManager.active = false;
     this.sound.setBossMode(false);
     const waveBonus = 30 + this.waveManager.waveNumber * 12;
-    this.gold += waveBonus;
+    // Interest is paid on savings before the wave bonus lands (wave is already inactive, so use its own cap)
+    const interestCfg = GAME_CONFIG.interest;
+    const interest = Math.min(
+      interestCfg.capBase + interestCfg.capPerWave * this.waveManager.waveNumber,
+      Math.floor(this.gold * interestCfg.rate)
+    );
+    this.gold += waveBonus + interest;
+    if (interest > 0) {
+      this.sound.playInterest();
+      this.ui.popInterest(interest);
+    }
     this.score += 100 * this.waveManager.waveNumber;
     this.saveBestRecord();
 
@@ -1236,7 +1382,7 @@ export class GameEngine {
     } else {
       this.ui.showBanner(
         `WAVE ${this.waveManager.waveNumber} CLEARED!`,
-        `Workshop Bonus: +${waveBonus} Candy Gold`
+        `Workshop Bonus: +${waveBonus}` + (interest > 0 ? ` · 🏦 Bank Interest: +${interest}` : ' Candy Gold')
       );
       const everyN = GAME_CONFIG.powerups?.everyNRounds ?? 3;
       if (this.waveManager.waveNumber > 0 && this.waveManager.waveNumber % everyN === 0) {
@@ -1262,6 +1408,7 @@ export class GameEngine {
     this.gameOver = true;
     this.sleighTargeting = false;
     this.hideRangeRing();
+    this.sound.updateEngine(0);
     this.waveManager.active = false;
     this.saveBestRecord();
     const bestWave = Number(localStorage.getItem('sw_best_wave') || this.waveManager.waveNumber);
@@ -1314,6 +1461,7 @@ export class GameEngine {
   restartGame() {
     this.towers.forEach((t) => t.destroy());
     this.enemies.forEach((e) => e.destroy());
+    this.nutcrawler.cancel();
     this.effects.clear();
 
     this.towers = [];
@@ -1335,6 +1483,8 @@ export class GameEngine {
     this.sleighLevel = 0;
     this.sleighCooldown = 0;
     this.sleighTargeting = false;
+    this.nutLevel = 0;
+    this.nutCooldown = 0;
     this.selectedBuildId = null;
     this.pendingAccessories = [];
     this.equippingAccessoryId = null;
@@ -1406,12 +1556,24 @@ export class GameEngine {
       sleighCooldown: this.sleighCooldown,
       sleighTargeting: this.sleighTargeting,
       sleighLevel: this.sleighLevel,
+      interest: this.getBankInterest(),
+      nut: this.getNutHudState(),
       pendingAccessories: this.pendingAccessories,
       equippingAccessoryId: this.equippingAccessoryId
     });
     if (this.inspectedTower) {
       this.ui.showInspector(this.inspectedTower, this.gold, this.pendingAccessories);
     }
+  }
+
+  getNutHudState() {
+    return {
+      level: this.nutLevel,
+      cooldown: this.nutCooldown,
+      active: this.nutcrawler.active,
+      unlocked: this.nutUnlocked,
+      inCombat: this.inCombat
+    };
   }
 
   animate() {
@@ -1460,7 +1622,12 @@ export class GameEngine {
 
     if (simDt > 0) {
       // Tick Sleigh Strike cooldown & Overclock decay only while a wave is actively in progress (pauses between waves)
-      const inCombat = this.waveManager.active || this.enemies.length > 0;
+      const inCombat = this.inCombat;
+      if (this.nutCooldown > 0 && inCombat && !this.nutcrawler.active) {
+        const prevSec = Math.ceil(this.nutCooldown);
+        this.nutCooldown = Math.max(0, this.nutCooldown - simDt);
+        if (Math.ceil(this.nutCooldown) !== prevSec) this.ui.updateNutButton(this.getNutHudState());
+      }
       if (this.sleighCooldown > 0 && inCombat) {
         const prevSec = Math.ceil(this.sleighCooldown);
         this.sleighCooldown = Math.max(0, this.sleighCooldown - simDt);
@@ -1517,6 +1684,8 @@ export class GameEngine {
         }
       }
 
+      this.nutcrawler.update(simDt, this.elapsedTime, this.enemies);
+
       // Update towers (pass inCombat so Overclock decays gradually during waves and pauses between waves)
       for (const tower of this.towers) {
         tower.update(simDt, this.elapsedTime, this.enemies, {
@@ -1549,6 +1718,9 @@ export class GameEngine {
       // Check wave clear
       this.checkWaveCompletion();
     }
+
+    // Motor noise follows the Nutcrawler (and cuts out while paused)
+    this.sound.updateEngine(simDt > 0 ? this.nutcrawler.speedNorm : 0, this.nutcrawler.active && !this.nutcrawler.grounded);
 
     this.renderer.render(this.scene, this.camera);
   }

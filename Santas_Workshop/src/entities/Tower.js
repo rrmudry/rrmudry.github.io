@@ -393,6 +393,9 @@ export class Tower {
         metric = -dSq;
       }
 
+      // Cocoa crews always pour on frozen foes first
+      if (this.config.prefersFrozen && enemy.frozen) metric += 100000;
+
       if (metric > bestMetric) {
         bestMetric = metric;
         best = enemy;

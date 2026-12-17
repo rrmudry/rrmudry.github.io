@@ -63,13 +63,15 @@ Original `v1.0` numbers (`src/game/Config.js` & `src/game/WaveManager.js`):
 - **❄️ Active Ability #2: North Pole Blizzard** (60s cooldown): Freezes the entire map for 3.5s and slows even `slowImmune` Frost Wraiths & Abominable Snowmen by 35%.
 - **🎯 New Target Modes:** Add **"Air First"** and **"Armored"** to the tower inspector so players can counter late-game Blighted Raven swarms and Coal Golems.
 
-### ⬜ Night 3 — Thu Dec 17, 12:00 AM (`v1.3` — *New Endless Threats & Risk/Reward*)
-- **🗺️ Day 3 Map Rotation:** Switches automatically to *Twin-Bridge Canyon* (`?map=thu`).
-- **👹 2 New Endless Threats:**
-  - **Soot Saboteur** (fast chimney-imp that briefly jams the nearest tower's fire rate by 30% until eliminated).
-  - **Toybox Piñata Golem** (armored mini-boss that bursts into a shower of bonus Candy Gold on death).
-- **⚡ Early-Wave Risk/Reward:** Clicking **Next Wave** while enemies are still alive grants a Candy Gold & Score multiplier — rewarding aggressive leaderboard climbers.
-- **🌟 Golden Wonder Aura:** Any tower pushed to **Overclock +3** gains a golden crown/particle aura and a signature passive perk (e.g., extra lightning chain or wider splash).
+### ✅ Night 3 — Thu Dec 17, 12:00 AM (`v1.3` — *Hot Cocoa, High Interest & The Nutcrawler*)
+- [x] **☕ Tower #6: Hot Cocoa Cannon (`6`):** splash + scald tower, `2.4× / 2.7× / 3×` damage to `frozen` foes (Frost Wraith, Blizzard Bat, Abominable Snowman). Melted foes shrink, lose half their armor and can be slowed. (Replaces the support-aura cauldron idea above.)
+- [x] **🚙 Call-In #2: The Nutcrawler (`E`):** elf war-jeep, unlocked on Wave 3, 4 levels, drives workshop → portal → home.
+- [x] **🏦 Candy Bank Interest:** 8% of saved Candy Gold at each wave clear, capped at `60 + 25 × wave`.
+- [x] **🎀 New Thursday map:** *Peppermint Crossroads* (`?map=thu`). *Twin-Bridge Canyon* is unused and still previewable at `?map=twin`.
+- [x] **🔥 Burn fix:** burn damage no longer depends on frame rate (Candy Cane Ballista burn retuned to `40 / 60` to keep its strength).
+- [x] **🎬 Trailer:** `trailer/generate-trailer-v1.3.mjs`.
+
+**Moved to the backlog:** Soot Saboteur, Toybox Piñata Golem, early-wave bonus, Golden Wonder Aura, Blizzard ability, "Air First"/"Armored" target modes.
 
 ### ⬜ Night 4 — Fri Dec 18, 12:00 AM (`v1.4` — *Friday Championship Finale*)
 - **🗺️ Day 4 Map Rotation:** Switches automatically to *Krampus Gauntlet* (`?map=fri`).

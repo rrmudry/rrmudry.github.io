@@ -15,6 +15,9 @@ export class WorldBuilder {
     this.portalEmbers = [];
     this.portalFlames = [];
     this.workshopGear = null;
+    this.garageDoor = null;
+    this.garageOpen = false;
+    this.workshopRoot = null;
     this.lowQuality = false;
     this.activeSnowCount = 360;
   }
@@ -207,6 +210,9 @@ export class WorldBuilder {
     });
 
     const pathWidth = 2.55;
+    const crossing = ACTIVE_MAP.crossing || null;
+    const onPlaza = (x, z) =>
+      !!crossing && Math.hypot(x - crossing.x, z - crossing.z) < crossing.radius;
     const stoneTransforms = [];
     const curbTransforms = [];
 
@@ -219,7 +225,17 @@ export class WorldBuilder {
       const angle = Math.atan2(dx, dz);
 
       // Main cobblestone strip
-      const segGeo = new THREE.BoxGeometry(pathWidth, 0.14, len + pathWidth * 0.72);
+      // (diagonal maps get round joints; square overlaps would stick out as spikes)
+      const segGeo = new THREE.BoxGeometry(pathWidth, 0.14, crossing ? len : len + pathWidth * 0.72);
+      if (crossing) {
+        const joint = new THREE.Mesh(
+          new THREE.CylinderGeometry(pathWidth / 2, pathWidth / 2, 0.14, 28),
+          pathMat
+        );
+        joint.position.set(b.x, 0.04, b.z);
+        joint.receiveShadow = true;
+        this.scene.add(joint);
+      }
       const seg = new THREE.Mesh(segGeo, pathMat);
       seg.position.set((a.x + b.x) / 2, 0.04, (a.z + b.z) / 2);
       seg.rotation.y = angle;
@@ -235,6 +251,7 @@ export class WorldBuilder {
         const nx = -dz / len;
         const nz = dx / len;
 
+        if (onPlaza(px, pz)) continue;
         stoneTransforms.push({
           x: px + (s % 2 === 0 ? 0.35 : -0.35) * nx,
           y: 0.09,
@@ -244,6 +261,12 @@ export class WorldBuilder {
 
         if (s % 2 === 0) {
           for (const side of [-1, 1]) {
+            if (crossing && this.isOnOtherSegment(
+              px + side * (pathWidth * 0.58) * nx,
+              pz + side * (pathWidth * 0.58) * nz,
+              i,
+              pathWidth * 0.5
+            )) continue;
             curbTransforms.push({
               x: px + side * (pathWidth * 0.58) * nx,
               y: 0.12,
@@ -253,6 +276,8 @@ export class WorldBuilder {
         }
       }
     }
+
+    if (crossing) this.buildPeppermintPlaza(crossing);
 
     const dummy = new THREE.Object3D();
     if (stoneTransforms.length) {
@@ -290,6 +315,74 @@ export class WorldBuilder {
       curbMesh.instanceMatrix.needsUpdate = true;
       this.scene.add(curbMesh);
     }
+  }
+
+  /** True when a point sits on the road surface of any segment other than `ownIndex` */
+  isOnOtherSegment(x, z, ownIndex, halfWidth) {
+    for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
+      if (i === ownIndex) continue;
+      const a = PATH_WAYPOINTS[i];
+      const b = PATH_WAYPOINTS[i + 1];
+      const vx = b.x - a.x;
+      const vz = b.z - a.z;
+      const t = Math.max(0, Math.min(1, ((x - a.x) * vx + (z - a.z) * vz) / (vx * vx + vz * vz || 1)));
+      if (Math.hypot(x - a.x - t * vx, z - a.z - t * vz) < halfWidth) return true;
+    }
+    return false;
+  }
+
+  /** Giant painted peppermint where a daily map's road crosses itself */
+  buildPeppermintPlaza({ x, z, radius }) {
+    const size = 512;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const mid = size / 2;
+    g.fillStyle = '#fff5f5';
+    g.beginPath();
+    g.arc(mid, mid, mid, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#d4213d';
+    const arms = 8;
+    for (let i = 0; i < arms; i++) {
+      const a0 = (i / arms) * Math.PI * 2;
+      const span = Math.PI / arms;
+      g.beginPath();
+      g.moveTo(mid, mid);
+      for (let s = 0; s <= 24; s++) {
+        const r = (s / 24) * mid * 0.93;
+        const a = a0 + (s / 24) * 0.9;
+        g.lineTo(mid + Math.cos(a) * r, mid + Math.sin(a) * r);
+      }
+      for (let s = 24; s >= 0; s--) {
+        const r = (s / 24) * mid * 0.93;
+        const a = a0 + span + (s / 24) * 0.9;
+        g.lineTo(mid + Math.cos(a) * r, mid + Math.sin(a) * r);
+      }
+      g.closePath();
+      g.fill();
+    }
+    g.lineWidth = 16;
+    g.strokeStyle = '#f5c451';
+    g.beginPath();
+    g.arc(mid, mid, mid - 10, 0, Math.PI * 2);
+    g.stroke();
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+
+    const disc = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius, radius * 1.06, 0.1, 40),
+      [
+        new THREE.MeshLambertMaterial({ color: 0xb91c1c }),
+        new THREE.MeshLambertMaterial({ map: tex, color: 0xe8e2e6 }),
+        new THREE.MeshLambertMaterial({ color: 0xb91c1c })
+      ]
+    );
+    disc.position.set(x, 0.075, z);
+    disc.receiveShadow = true;
+    this.scene.add(disc);
   }
 
   buildBuildPads() {
@@ -422,9 +515,27 @@ export class WorldBuilder {
     ws.add(fascia);
 
     // Arched front workshop door
-    const door = new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.1, 0.25), logMat);
-    door.position.set(0, 1.65, 2.42);
-    ws.add(door);
+    // (swings up like a garage door when the Nutcrawler rolls out)
+    const garageGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(1.95, 1.95, 0.06),
+      new THREE.MeshBasicMaterial({ color: 0xffc267 })
+    );
+    garageGlow.position.set(0, 1.68, 2.4);
+    ws.add(garageGlow);
+    const doorHinge = new THREE.Group();
+    doorHinge.position.set(0, 2.7, 2.46);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.05, 0.16), logMat);
+    door.position.y = -1.02;
+    doorHinge.add(door);
+    for (const py of [-0.4, -1.02, -1.64]) {
+      const plank = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.1, 0.2), trimMat);
+      plank.position.y = py;
+      doorHinge.add(plank);
+    }
+    ws.add(doorHinge);
+    this.garageDoor = doorHinge;
+    this.garageOpen = false;
+    this.workshopRoot = ws;
 
     // Golden wreath above the door
     const wreath = new THREE.Mesh(
@@ -999,6 +1110,12 @@ export class WorldBuilder {
   update(dt, elapsedTime) {
     // Animate aurora
     for (const fn of this.animatedObjects) fn(elapsedTime);
+
+    // Garage door swings up for the Nutcrawler
+    if (this.garageDoor) {
+      const target = this.garageOpen ? -1.75 : 0;
+      this.garageDoor.rotation.x += (target - this.garageDoor.rotation.x) * Math.min(1, dt * 11);
+    }
 
     // Spin workshop clockwork gear
     if (this.workshopGear) {

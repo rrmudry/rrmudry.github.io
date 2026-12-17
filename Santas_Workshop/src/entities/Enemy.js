@@ -42,6 +42,7 @@ export class Enemy {
     this.isFlying = !!this.config.isFlying;
     this.flyHeight = this.config.flyHeight || 0;
     this.slowImmune = !!this.config.slowImmune;
+    this.frozen = !!this.config.frozen; // Takes bonus damage from hot cocoa
     this.regenPerSec = this.config.regenPerSec || 0;
     this.splitAtHpRatio = this.config.splitAtHpRatio || 0;
     this.splitType = this.config.splitType || null;
@@ -56,6 +57,10 @@ export class Enemy {
     this.burnDps = 0;
     this.burnTimer = 0;
     this.hitFlash = 0;
+    this.meltTimer = 0; // Cocoa melt: removes slow immunity, softens armor, shrinks the model
+    this.meltShrink = 0;
+    this.bonkTimer = 0; // Airborne tumble after being hit by the Nutcrawler
+    this.bonkDuration = 1;
 
     // Path tracking
     this.waypointIndex = 1;
@@ -135,7 +140,7 @@ export class Enemy {
   }
 
   applySlow(factor, duration) {
-    if (this.slowImmune) return;
+    if (this.slowImmune && this.meltTimer <= 0) return;
     if (factor < this.slowFactor || this.slowTimer <= 0) {
       this.slowFactor = Math.min(this.slowFactor, factor);
     }
@@ -146,6 +151,20 @@ export class Enemy {
     if (dps <= 0 || duration <= 0) return;
     this.burnDps = Math.max(this.burnDps, dps);
     this.burnTimer = Math.max(this.burnTimer, duration);
+  }
+
+  applyMelt(duration) {
+    if (!this.frozen || duration <= 0) return;
+    this.meltTimer = Math.max(this.meltTimer, duration);
+  }
+
+  /** Sent flying by the Nutcrawler (visual tumble + stun). Bosses only flinch. */
+  applyBonk(stunDuration) {
+    this.applyStun(stunDuration);
+    if (this.isBoss || this.isFlying) return;
+    this.bonkDuration = Math.min(0.85, stunDuration);
+    this.bonkTimer = this.bonkDuration;
+    this.bonkSpin = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 2));
   }
 
   applyStun(duration) {
@@ -161,12 +180,14 @@ export class Enemy {
     this.group.position.copy(this.position);
   }
 
-  takeDamage(rawDamage, armorPierce = 0, sourceTower = null) {
+  takeDamage(rawDamage, armorPierce = 0, sourceTower = null, isTick = false) {
     if (this.dead || this.reachedEnd) return 0;
     if (sourceTower) this.lastHitTower = sourceTower;
 
-    const effectiveArmor = Math.max(0, this.armor * (1 - armorPierce));
-    const dmg = Math.max(1, rawDamage * (1 - effectiveArmor));
+    const armor = this.meltTimer > 0 ? this.armor * 0.5 : this.armor;
+    const effectiveArmor = Math.max(0, armor * (1 - armorPierce));
+    // Per-frame burn ticks skip the 1-damage minimum, or burn would scale with frame rate
+    const dmg = Math.max(isTick ? 0 : 1, rawDamage * (1 - effectiveArmor));
     this.hp -= dmg;
     this.hitFlash = 0.14;
 
@@ -218,10 +239,17 @@ export class Enemy {
       }
     }
 
+    // Cocoa melt: frozen foes visibly slump & shrink while they drip
+    if (this.meltTimer > 0) {
+      this.meltTimer = Math.max(0, this.meltTimer - dt);
+      const maxShrink = 0.12 + 0.26 * (1 - this.hp / this.maxHp);
+      this.meltShrink += (maxShrink - this.meltShrink) * Math.min(1, dt * 3);
+    }
+
     // Burn DoT
     if (this.burnTimer > 0) {
       this.burnTimer -= dt;
-      this.takeDamage(this.burnDps * dt, 0.5);
+      this.takeDamage(this.burnDps * dt, 0.5, null, true);
       if (this.dead) return;
       if (this.burnTimer <= 0) this.burnDps = 0;
     }
@@ -248,11 +276,26 @@ export class Enemy {
     if (this.stunTimer > 0) {
       this.stunTimer = Math.max(0, this.stunTimer - dt);
       if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+      if (this.bonkTimer > 0) {
+        // Cartoon tumble through the air
+        this.bonkTimer = Math.max(0, this.bonkTimer - dt);
+        const u = 1 - this.bonkTimer / this.bonkDuration;
+        this.group.position.y = 0.1 + Math.sin(u * Math.PI) * 2.1;
+        this.meshRoot.rotation.x = u * Math.PI * 2 * this.bonkSpin;
+        if (this.bonkTimer <= 0) this.meshRoot.rotation.x = 0;
+      } else {
+        this.group.position.y = this.isFlying ? this.group.position.y : 0.1;
+      }
       this.meshRoot.rotation.z = Math.sin(elapsedTime * 28 + this.animOffset) * 0.14;
       if (this.hpBarGroup.visible && camera) {
         this.hpBarGroup.quaternion.copy(camera.quaternion);
       }
       return;
+    }
+
+    if (this.bonkTimer > 0) {
+      this.bonkTimer = 0;
+      this.meshRoot.rotation.x = 0;
     }
 
     // Move along path with smooth staggered lane offset
@@ -329,7 +372,12 @@ export class Enemy {
     // Visual tint for hit flash / slow / burn
     if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
     const scalePulse = this.hitFlash > 0 ? 1.07 : 1.0;
-    this.meshRoot.scale.setScalar(this.visualScale * scalePulse);
+    const wide = this.visualScale * scalePulse;
+    this.meshRoot.scale.set(
+      wide * (1 - this.meltShrink * 0.45),
+      wide * (1 - this.meltShrink),
+      wide * (1 - this.meltShrink * 0.45)
+    );
   }
 
   destroy() {

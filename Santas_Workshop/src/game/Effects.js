@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PropBuilder, paint, bakedLitMaterial } from '../entities/BakedMesh.js';
 
 const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
@@ -96,7 +97,35 @@ export class EffectsManager {
       }),
       nutcracker: new THREE.MeshBasicMaterial({
         color: 0xff6b1a
-      })
+      }),
+      cocoa: new THREE.MeshLambertMaterial({ color: 0x8a4a22, emissive: 0x5a2a0e, emissiveIntensity: 0.6 }),
+      gumdrops: [0xef4444, 0x22c55e, 0xfacc15, 0xa855f7, 0xf97316].map(
+        (color) => new THREE.MeshBasicMaterial({ color })
+      )
+    };
+    this.gumdropIdx = 0;
+
+    // Shared vertex-colored ammo for the cocoa tower & Nutcrawler elves
+    const cane = new PropBuilder();
+    cane.caneRod([[0, -0.5, 0], [0, 0, 0], [0, 0.42, 0], [0, 0.6, 0.1], [0, 0.6, 0.28], [0, 0.46, 0.36]], 0.085, 0.13);
+    const cake = new PropBuilder();
+    cake.add(new THREE.BoxGeometry(0.56, 0.36, 0.4), paint(0x7a3f1a));
+    cake.add(new THREE.BoxGeometry(0.58, 0.08, 0.42), paint(0xfff1e0), { p: [0, 0.2, 0] });
+    [0xef4444, 0x22c55e, 0xfacc15, 0xef4444].forEach((c, i) => {
+      cake.add(new THREE.SphereGeometry(0.07, 6, 5), paint(c), { p: [-0.2 + i * 0.13, 0.27, i % 2 ? 0.08 : -0.08] });
+    });
+    const bauble = new PropBuilder();
+    bauble.add(new THREE.SphereGeometry(0.24, 12, 10), paint(0x38bdf8));
+    bauble.add(new THREE.TorusGeometry(0.24, 0.035, 5, 16), paint(0xfde047), { r: [Math.PI / 2, 0, 0] });
+    bauble.add(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 7), paint(0xfbbf24), { p: [0, 0.27, 0] });
+    const mallow = new PropBuilder();
+    mallow.add(new THREE.CylinderGeometry(0.75, 0.75, 0.95, 9), paint(0xfffaf3), { p: [0, 0.85, 0] });
+    mallow.add(new THREE.SphereGeometry(1, 9, 7), paint(0x8a4a22));
+    this.ammoGeos = {
+      bazooka: cane.buildGeometry(),
+      fruitcake: cake.buildGeometry(),
+      ornament: bauble.buildGeometry(),
+      cocoa: mallow.buildGeometry()
     };
   }
 
@@ -144,6 +173,14 @@ export class EffectsManager {
     } else if (style === 'candycane') {
       mesh = new THREE.Mesh(this.geos.boltCap, this.projMats.candycane);
       mesh.rotation.x = Math.PI / 2;
+    } else if (style === 'cocoa') {
+      mesh = new THREE.Mesh(this.ammoGeos.cocoa, bakedLitMaterial);
+      mesh.scale.setScalar(0.2 + tower.tierIndex * 0.04);
+    } else if (style === 'gumdrop') {
+      mesh = new THREE.Mesh(this.geos.sphereLow, this.projMats.gumdrops[this.gumdropIdx++ % 5]);
+      mesh.scale.setScalar(0.13);
+    } else if (this.ammoGeos[style]) {
+      mesh = new THREE.Mesh(this.ammoGeos[style], bakedLitMaterial);
     } else {
       mesh = new THREE.Mesh(this.geos.dodeca, this.projMats.nutcracker);
       mesh.scale.setScalar(0.28 + tower.tierIndex * 0.05);
@@ -199,6 +236,13 @@ export class EffectsManager {
         this.spawnSmokePuff(pPos, 0xe0f2fe, 0.22 + Math.random() * 0.12, dir, 2.2);
       }
       this.spawnDirectionalSparks(muzzlePos, dir, 0x7dd3fc, 4 + tierIndex, 5.5, 0.36);
+    } else if (style === 'cocoa') {
+      this.spawnMuzzleFlash(muzzlePos, 0xffd9a8, 0.3 + tierIndex * 0.07);
+      for (let i = 0; i < 2 + tierIndex; i++) {
+        const pPos = muzzlePos.clone().addScaledVector(dir, 0.1 + Math.random() * 0.4);
+        this.spawnSmokePuff(pPos, 0xfff1e0, 0.17 + Math.random() * 0.1, dir, 1.5);
+      }
+      this.spawnDirectionalSparks(muzzlePos, dir, 0xb4692f, 3 + tierIndex, 4.6, 0.4);
     } else if (style === 'candycane') {
       this.spawnMuzzleFlash(muzzlePos, 0xfb7185, 0.28 + tierIndex * 0.06);
       this.spawnDirectionalSparks(muzzlePos, dir, 0xfef08a, 3, 5.0, 0.26);
@@ -348,6 +392,43 @@ export class EffectsManager {
     if (isCrit) {
       this.spawnMuzzleFlash(impactPos, 0xfef08a, 0.45);
       this.spawnShockwave(impactPos, 1.4, 0xfef08a);
+    }
+  }
+
+  spawnCocoaImpact(impactPos, splashRadius, tierIndex = 0) {
+    this.spawnShockwave(impactPos, splashRadius, 0xd08a4e);
+    if (tierIndex >= 1) this.spawnShockwave(impactPos, splashRadius * 0.6, 0xfff1e0);
+    this.spawnDebrisBurst(impactPos, 0x7a3f1a, 7 + tierIndex * 3, 3.6, false);
+    this.spawnDebrisBurst(impactPos, 0xfffaf3, 2 + tierIndex * 2, 3.8, false);
+    for (let i = 0; i < 3 + tierIndex; i++) {
+      const off = new THREE.Vector3((Math.random() - 0.5) * splashRadius * 0.7, 0.25, (Math.random() - 0.5) * splashRadius * 0.7);
+      this.spawnSmokePuff(impactPos.clone().add(off), 0xfff3e6, 0.26 + tierIndex * 0.05, null, 0);
+    }
+    this.spawnGroundDecal(impactPos, 'cocoa', splashRadius * 0.62, 6 + tierIndex);
+  }
+
+  /** Elf-crew ordnance from the Nutcrawler */
+  spawnElfWeaponImpact(type, pos, radius) {
+    if (type === 'bazooka') {
+      this.spawnFlash(pos.clone().setY(0.8), 0xffe4e6, 0.75, 0.16);
+      this.spawnShockwave(pos, radius * 1.1, 0xf43f5e);
+      this.spawnShockwave(pos, radius * 0.65, 0xffffff);
+      this.spawnDebrisBurst(pos, 0xdc2626, 7, 5.6, false);
+      this.spawnDebrisBurst(pos, 0xfff7f7, 7, 5.2, false);
+      for (let i = 0; i < 3; i++) this.spawnSmokePuff(pos.clone().setY(0.4 + i * 0.25), 0xfda4af, 0.36, null, 0);
+      this.spawnGroundDecal(pos, 'soot', radius * 0.5, 4);
+    } else if (type === 'ornament') {
+      this.spawnShockwave(pos, radius, 0x38bdf8);
+      this.spawnGlitterShower(pos.clone().setY(0.6), 12, 2.6, 3.4);
+      this.spawnDebrisBurst(pos, 0x7dd3fc, 8, 5.4, true);
+    } else {
+      // Fruitcake: the dense one
+      this.spawnFlash(pos.clone().setY(0.6), 0xfef3c7, 0.9, 0.2);
+      this.spawnShockwave(pos, radius * 1.15, 0xfbbf24);
+      this.spawnDebrisBurst(pos, 0x7a3f1a, 12, 5.8, false);
+      this.spawnDebrisBurst(pos, 0xef4444, 4, 6.4, true);
+      this.spawnDebrisBurst(pos, 0x22c55e, 4, 6.4, true);
+      this.spawnGroundDecal(pos, 'crater', Math.min(1.4, radius * 0.55), 7);
     }
   }
 
@@ -801,6 +882,16 @@ export class EffectsManager {
           group.add(spike);
         }
       }
+    } else if (type === 'cocoa') {
+      const rimMat = makeFlatMat({ color: 0xc98b58, opacity: 0.75 });
+      const rim = new THREE.Mesh(this.geos.circle, rimMat);
+      rim.scale.set(radius * 1.1, 1, radius * 0.96);
+      group.add(rim);
+      const poolMat = makeFlatMat({ color: 0x6b3417, opacity: 0.92, polygonOffsetFactor: -3 });
+      const pool = new THREE.Mesh(this.geos.circle, poolMat);
+      pool.scale.set(radius * 0.94, 1, radius * 0.82);
+      pool.position.y = 0.006;
+      group.add(pool);
     } else if (type === 'electric') {
       const burnMat = makeFlatMat({ color: 0x1e293b, roughness: 0.95, opacity: 0.82 });
       const burn = new THREE.Mesh(this.geos.circle, burnMat);
@@ -1108,6 +1199,13 @@ export class EffectsManager {
           } else if (p.style === 'snowball') {
             p.trailTimer = 0.065;
             this.spawnSmokePuff(p.mesh.position, 0xe0f2fe, 0.15, null, 0);
+          } else if (p.style === 'cocoa') {
+            p.trailTimer = 0.07;
+            this.spawnBurst(p.mesh.position, 0x8a4a22, 1, 0.5);
+            this.spawnSmokePuff(p.mesh.position, 0xfff1e0, 0.11, null, 0);
+          } else if (p.style === 'bazooka') {
+            p.trailTimer = 0.03;
+            this.spawnSmokePuff(p.mesh.position, 0xfecdd3, 0.17, null, 0);
           } else if (p.style === 'candycane') {
             p.trailTimer = 0.055;
             this.spawnBurst(p.mesh.position, 0xfb7185, 1, 0.6);
@@ -1115,7 +1213,7 @@ export class EffectsManager {
         }
       }
 
-      if (p.style === 'candycane') {
+      if (p.style === 'candycane' || p.style === 'bazooka') {
         p.mesh.lookAt(p.lastTargetPos);
         p.mesh.rotateX(Math.PI / 2);
       } else {

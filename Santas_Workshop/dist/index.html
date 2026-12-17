@@ -2,13 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    // The short address from the trailers (/Santas_Workshop/) serves this source page: send players to the built game
+    if (location.hostname.endsWith('github.io') && !location.pathname.includes('/dist/')) {
+      location.replace('/Santas_Workshop/dist/index.html' + location.search);
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Santa's Workshop: Siege of Krampus</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./assets/index-DvFyGl1f.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-6zpmL20P.css">
+  <script type="module" crossorigin src="./assets/index-ojN4wxQK.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DLmYNTh3.css">
 </head>
 <body>
   <div id="game-container">
@@ -31,7 +37,7 @@
           <span class="stat-icon">🍬</span>
           <div class="stat-text">
             <span class="stat-label">CANDY GOLD</span>
-            <span id="hud-gold" class="stat-value">240</span>
+            <span class="stat-gold-row"><span id="hud-gold" class="stat-value">240</span><span id="hud-interest" class="stat-interest">🏦 +0</span></span>
           </div>
         </div>
         <div class="stat-pill stat-wave" title="Current Wave">
@@ -54,12 +60,6 @@
         <button id="btn-next-wave" class="btn-festive btn-primary">
           <span class="btn-icon">🔔</span>
           <span id="btn-wave-text">Start Wave 1</span>
-        </button>
-        <button id="btn-sleigh-strike" class="btn-festive btn-sleigh" title="Santa's Sleigh Strike (Q) — Path-Parallel Present Bombing Run + Stun">
-          🛷 <span id="sleigh-text">Sleigh (Q)</span>
-        </button>
-        <button id="btn-sleigh-upgrade" class="btn-festive btn-sleigh-up" title="Upgrade Santa's Sleigh Strike">
-          ⬆ <span id="sleigh-up-text">Lv.2 · 350g</span>
         </button>
         <button id="btn-pending-powerup" class="btn-festive btn-powerup-pill hidden" title="Click to equip your drafted Power-Up Accessory onto a tower">
           🎁 <span id="pending-powerup-text">Equip Relic</span>
@@ -168,9 +168,26 @@
     </aside>
 
     <!-- Bottom Tower Build Dock -->
+    <!-- CALL-INS: SLEIGH STRIKE + NUTCRAWLER -->
+    <div id="call-ins" class="hud-panel call-ins hidden">
+      <div class="call-ins-title">Call-Ins</div>
+      <button id="btn-sleigh-strike" class="btn-festive btn-sleigh" title="Santa's Sleigh Strike (Q) — Path-Parallel Present Bombing Run + Stun">
+        🛷 <span id="sleigh-text">Sleigh (Q)</span>
+      </button>
+      <button id="btn-sleigh-upgrade" class="btn-festive btn-sleigh-up" title="Upgrade Santa's Sleigh Strike">
+        ⬆ <span id="sleigh-up-text">Lv.2 · 350g</span>
+      </button>
+      <button id="btn-nutcrawler" class="btn-festive btn-nut" title="The Nutcrawler elf war-jeep (E)">
+        🚙 <span id="nut-text">🔒 Wave 3</span>
+      </button>
+      <button id="btn-nut-upgrade" class="btn-festive btn-sleigh-up hidden" title="Upgrade the Nutcrawler">
+        ⬆ <span id="nut-up-text">Lv.2 · 450g</span>
+      </button>
+    </div>
+
     <nav id="build-dock" class="hud-panel build-dock hidden">
       <div class="dock-top-row">
-        <div class="dock-hint" id="dock-hint">Pick a defense (1–5) &amp; click a snow pad</div>
+        <div class="dock-hint" id="dock-hint">Pick a defense (1–6) &amp; click a snow pad</div>
         <button id="btn-toggle-dock" class="btn-dock-min" title="Minimize / Expand Dock">▾</button>
       </div>
       <div class="tower-cards" id="tower-cards"></div>
@@ -287,10 +304,13 @@
           <button id="btn-close-how-to-play" class="btn-close" title="Close">✕</button>
         </div>
         <div class="controls-grid">
-          <div class="control-item"><strong>Build (1–5):</strong> Pick a festive tower &amp; click a glowing snow pad</div>
+          <div class="control-item"><strong>Build (1–6):</strong> Pick a festive tower &amp; click a glowing snow pad</div>
           <div class="control-item"><strong>Power-Up Accessories:</strong> Draft 1 of 3 physical 3D relics after every 3rd wave and mount it onto any tower (up to 3 per tower)!</div>
           <div class="control-item"><strong>Dynamic Overclock:</strong> Maxed Tier 3 towers can be Overclocked (+1.0 up to 8.0). Charge gradually decays in combat — boost again anytime!</div>
           <div class="control-item"><strong>Sleigh Strike (Q):</strong> Call in a path-parallel present bombing run — upgradeable to Lv.4!</div>
+          <div class="control-item"><strong>The Nutcrawler (E):</strong> From Wave 3, send a jeep full of armed elves down the road and back. It bonks whatever it hits!</div>
+          <div class="control-item"><strong>Hot Cocoa (6):</strong> Melts frozen foes (marked 🧊) for up to 3× damage and lets frost slow them.</div>
+          <div class="control-item"><strong>Candy Bank 🏦:</strong> Unspent Candy Gold earns 8% interest each time you clear a wave, up to a limit that grows every wave.</div>
           <div class="control-item"><strong>Daily Maps:</strong> A brand-new North Pole path rotates every midnight!</div>
         </div>
       </div>
@@ -321,6 +341,7 @@
             <div class="preview-cat-group">
               <button class="btn-festive preview-cat-btn active-toggle" data-cat="towers">🏰 Towers</button>
               <button class="btn-festive preview-cat-btn" data-cat="enemies">👹 Enemies</button>
+              <button class="btn-festive preview-cat-btn" data-cat="nutcrawler">🚙 Nutcrawler</button>
             </div>
           </div>
           <button id="btn-close-preview" class="btn-close" title="Close (Esc)">✕</button>
@@ -429,6 +450,6 @@
       </div>
     </div>
   </div>
-
+
 </body>
 </html>

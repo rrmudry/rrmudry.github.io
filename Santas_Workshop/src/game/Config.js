@@ -1,12 +1,12 @@
 export const PATCH_INFO = {
-  version: 'v1.2',
-  dateLabel: 'Midnight Drop #2',
-  title: 'New Path, Power-Up Relics & Overclock Decay',
+  version: 'v1.3',
+  dateLabel: 'Midnight Drop #3',
+  title: 'Hot Cocoa, High Interest & The Nutcrawler',
   highlights: [
-    '🗺️ Brand-New Path: Frostbite Canyon — sweeping glacial switchbacks & central chokepoints!',
-    '🎁 Tower Power-Up Accessories: Draft 1 of 3 physical 3D relics after every 3rd round and mount it onto any tower!',
-    '⚡ Dynamic Overclock Decay: Overclock power gradually cools down during combat — boost again anytime to stay surged!',
-    '🏆 Global Top-10 Arcade Leaderboard & Santa\'s Sleigh Strike (Q)'
+    '☕ New Tower #6: Hot Cocoa Cannon — up to 3× damage to frozen foes! Melts Abominable Snowmen, Frost Wraiths & Blizzard Bats, and strips their slow immunity.',
+    '🚙 New Call-In: The Nutcrawler (E) — a tank-treaded elf war-jeep with candy cane bazookas. The garage opens on Wave 3!',
+    '🏦 Candy Bank Interest: the Candy Gold you save earns 8% after every wave you clear. Spend it or grow it?',
+    '🎀 New Thursday Path: Peppermint Crossroads — a giant gift-bow loop where the road crosses itself!'
   ]
 };
 
@@ -16,6 +16,12 @@ export const GAME_CONFIG = {
   sellRefundRatio: 0.75,
   earlyWaveBonusPerSec: 2,
   maxStandardWaves: 10,
+  // Candy Bank: saved gold earns interest each time a wave is cleared
+  interest: {
+    rate: 0.08,
+    capBase: 60,
+    capPerWave: 25
+  },
   powerups: {
     everyNRounds: 3,
     choicesCount: 3,
@@ -87,6 +93,62 @@ export const GAME_CONFIG = {
         reindeer: 6
       }
     ]
+  },
+  // Call-in: tank-treaded elf war-jeep that tears out of the workshop and back
+  nutcrawler: {
+    unlockWave: 3,
+    tiers: [
+      {
+        level: 1,
+        name: 'The Nutcrawler',
+        cost: 0,
+        crew: ['bazooka', 'gumdrop', 'ornament'],
+        cooldown: 70,
+        speed: 10.5,
+        ramDamage: 85,
+        weaponMult: 1.0,
+        stunDuration: 0.9
+      },
+      {
+        level: 2,
+        name: 'Fruitcake Edition',
+        cost: 450,
+        crew: ['bazooka', 'gumdrop', 'ornament', 'fruitcake'],
+        cooldown: 62,
+        speed: 11.0,
+        ramDamage: 130,
+        weaponMult: 1.35,
+        stunDuration: 1.1
+      },
+      {
+        level: 3,
+        name: 'Double Espresso',
+        cost: 950,
+        crew: ['bazooka', 'gumdrop', 'bazooka', 'fruitcake'],
+        cooldown: 54,
+        speed: 11.8,
+        ramDamage: 200,
+        weaponMult: 1.9,
+        stunDuration: 1.3
+      },
+      {
+        level: 4,
+        name: 'Sugar Rush Supreme',
+        cost: 1700,
+        crew: ['bazooka', 'gumdrop', 'bazooka', 'gumdrop'],
+        cooldown: 45,
+        speed: 12.6,
+        ramDamage: 320,
+        weaponMult: 2.7,
+        stunDuration: 1.6
+      }
+    ],
+    weapons: {
+      bazooka: { label: 'Candy Cane Bazooka', damage: 62, splash: 1.9, rate: 0.95, range: 9.0, speed: 17, arc: 0.6, pierce: 0.45 },
+      gumdrop: { label: 'Gumdrop Gatling', damage: 9, splash: 0, rate: 8.0, range: 7.5, speed: 30, arc: 0.1, pierce: 0.2 },
+      ornament: { label: 'Ornament Launcher', damage: 40, splash: 2.1, rate: 0.9, range: 8.0, speed: 14, arc: 1.8, pierce: 0.3 },
+      fruitcake: { label: 'Fruitcake Mortar', damage: 105, splash: 2.4, rate: 0.5, range: 10.0, speed: 12, arc: 3.2, pierce: 0.8 }
+    }
   }
 };
 
@@ -210,9 +272,52 @@ export const DAILY_MAPS = {
     ]
   },
   thu: {
-    id: 'twin-bridge-canyon',
+    id: 'peppermint-crossroads',
     dayKey: 'thu',
     dayLabel: 'Thursday Map',
+    name: 'Peppermint Crossroads',
+    subtitle: 'The Gift-Bow Loop',
+    theme: {
+      skyColor: 0x1b0f26,
+      fogColor: 0x23132f,
+      aurora1: 0xfb7185,
+      aurora2: 0x34d399,
+      groundColor: 0xfbeef2
+    },
+    // The road crosses itself here: marked with a giant peppermint plaza
+    crossing: { x: -5, z: 0, radius: 2.5 },
+    waypoints: [
+      { x: -20, z: 8 },
+      { x: -13, z: 8 },
+      { x: 3, z: -8 },
+      { x: -13, z: -8 },
+      { x: 3, z: 8 },
+      { x: 11, z: 8 },
+      { x: 11, z: -4 },
+      { x: 18.5, z: -4 }
+    ],
+    pads: [
+      { id: 0, x: -5.0, z: -4.9 },
+      { id: 1, x: -9.6, z: 0.0 },
+      { id: 2, x: -13.6, z: -3.2 },
+      { id: 3, x: -14.0, z: 3.0 },
+      { id: 4, x: -5.0, z: 5.0 },
+      { id: 5, x: -6.0, z: 9.6 },
+      { id: 6, x: -0.4, z: 0.0 },
+      { id: 7, x: 3.9, z: -3.4 },
+      { id: 8, x: 4.0, z: 2.6 },
+      { id: 9, x: 7.4, z: -0.6 },
+      { id: 10, x: 7.6, z: 4.4 },
+      { id: 11, x: 7.4, z: -7.2 },
+      { id: 12, x: 14.6, z: 1.0 },
+      { id: 13, x: 14.4, z: -7.4 }
+    ]
+  },
+  // Not in the daily rotation yet. Preview with ?map=twin
+  twin: {
+    id: 'twin-bridge-canyon',
+    dayKey: 'twin',
+    dayLabel: 'Bonus Map',
     name: 'Twin-Bridge Canyon',
     subtitle: 'Emerald Aurora Crossing',
     theme: {
@@ -523,7 +628,7 @@ export const TOWER_TYPES = {
         range: 11.0,
         fireRate: 0.68,
         armorPierce: 0.75,
-        burnDps: 14,
+        burnDps: 40,
         burnDuration: 3.5,
         splashRadius: 1.8,
         special: '75% Pierce + Burn'
@@ -536,16 +641,73 @@ export const TOWER_TYPES = {
         range: 12.8,
         fireRate: 0.82,
         armorPierce: 1.0,
-        burnDps: 30,
+        burnDps: 60,
         burnDuration: 4.5,
         splashRadius: 2.6,
         special: 'True Pierce + Yule Fire'
       }
     ]
+  },
+  cocoa: {
+    id: 'cocoa',
+    hotkey: '6',
+    icon: '☕',
+    color: '#d9a066',
+    shortName: 'Cocoa',
+    role: 'Melts Frozen Foes',
+    baseCost: 100,
+    prefersFrozen: true,
+    tiers: [
+      {
+        name: 'Hot Cocoa Cannon',
+        desc: 'Scalding cocoa splash that melts snowmen, wraiths & bats',
+        upgradeCost: 0,
+        damage: 19,
+        range: 7.2,
+        fireRate: 0.95,
+        splashRadius: 1.7,
+        burnDps: 5,
+        burnDuration: 2.5,
+        frozenMult: 2.4,
+        meltDuration: 3.5,
+        armorPierce: 0.1,
+        special: '2.4× vs Frozen'
+      },
+      {
+        name: 'Marshmallow Barista',
+        desc: 'Bigger mug, hotter pour & exploding marshmallows',
+        upgradeCost: 220,
+        damage: 34,
+        range: 8.2,
+        fireRate: 1.1,
+        splashRadius: 2.2,
+        burnDps: 11,
+        burnDuration: 3.0,
+        frozenMult: 2.7,
+        meltDuration: 4.5,
+        armorPierce: 0.15,
+        special: '2.7× vs Frozen'
+      },
+      {
+        name: 'Grand Cocoa Geyser',
+        desc: 'Triple-spout whipped-cream volcano. Snowmen fear brunch.',
+        upgradeCost: 620,
+        damage: 62,
+        range: 9.4,
+        fireRate: 1.3,
+        splashRadius: 2.8,
+        burnDps: 24,
+        burnDuration: 3.5,
+        frozenMult: 3.0,
+        meltDuration: 6.0,
+        armorPierce: 0.25,
+        special: '3× vs Frozen'
+      }
+    ]
   }
 };
 
-export const TOWER_ORDER = ['snowball', 'candycane', 'tinsel', 'snowglobe', 'nutcracker'];
+export const TOWER_ORDER = ['snowball', 'candycane', 'tinsel', 'snowglobe', 'nutcracker', 'cocoa'];
 
 export const TOWER_POWERUPS = {
   scope: {
@@ -668,6 +830,7 @@ export const ENEMY_TYPES = {
   },
   wraith: {
     id: 'wraith',
+    frozen: true,
     name: 'Frost Wraith',
     icon: '👻',
     hp: 115,
@@ -724,6 +887,7 @@ export const ENEMY_TYPES = {
   },
   snowBat: {
     id: 'snowBat',
+    frozen: true,
     name: 'Blizzard Bat-Imp',
     icon: '🦇',
     hp: 95,
@@ -754,6 +918,7 @@ export const ENEMY_TYPES = {
   },
   evilSnowman: {
     id: 'evilSnowman',
+    frozen: true,
     name: 'Abominable Snowman',
     icon: '☃️',
     hp: 460,

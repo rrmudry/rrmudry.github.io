@@ -1,3 +1,36 @@
+/**
+ * Elf hollers for a tiny singing synth. Each syllable slides through pitches (Hz) while the
+ * mouth shape slides between two vowels. `h` is a breathy "h" in front of the syllable.
+ */
+const VOWELS = {
+  oo: [370, 950, 2500],
+  oh: [520, 1000, 2600],
+  ah: [880, 1400, 2900],
+  ee: [340, 2600, 3400]
+};
+const HOLLERS = {
+  yeehaw: [
+    { d: 0.3, f: [430, 640, 690], v: ['ee', 'ee'] },
+    { d: 0.55, f: [760, 700, 400], v: ['ah', 'oh'], h: true }
+  ],
+  woohoo: [
+    { d: 0.24, f: [420, 590, 560], v: ['oo', 'oo'] },
+    { d: 0.5, f: [640, 860, 520], v: ['oo', 'oo'], h: true }
+  ],
+  whee: [{ d: 0.85, f: [520, 980, 700], v: ['oo', 'ee'], vib: 1.5 }],
+  whoa: [{ d: 0.8, f: [480, 660, 330], v: ['oo', 'oh'], vib: 3 }],
+  hoot: [
+    { d: 0.13, f: [520, 640, 600], v: ['oo', 'oo'], h: true },
+    { d: 0.13, f: [520, 640, 600], v: ['oo', 'oo'], h: true },
+    { d: 0.26, f: [560, 800, 640], v: ['oo', 'oo'], h: true }
+  ],
+  yip: [{ d: 0.17, f: [560, 960, 800], v: ['ee', 'ah'] }],
+  giggle: [0, 1, 2, 3].map((i) => ({ d: 0.09, f: [780 - i * 45, 820 - i * 45, 640 - i * 45], v: ['ee', 'ee'], h: true }))
+};
+
+// Evens out loudness: closed "oo" and "ee" mouths come out much quieter than open "ah"
+const HOLLER_GAIN = { woohoo: 1.7, whee: 1.9, hoot: 2, giggle: 2.4 };
+
 export class SoundManager {
   constructor() {
     this.ctx = null;
@@ -11,6 +44,8 @@ export class SoundManager {
     this.musicTimer = null;
     this.musicStep = 0;
     this.bossMode = false;
+    this.engine = null; // Nutcrawler motor loop
+    this.hollerEnds = []; // When each elf currently shouting will finish
   }
 
   init() {
@@ -306,12 +341,12 @@ export class SoundManager {
 
     // Canyon / snowy-valley feedback echo bus (240 ms delay, warm lowpass decay)
     const delay = this.ctx.createDelay(1.0);
-    delay.delayTime.setValueAtTime(0.24, t0);
+    delay.delayTime.value = 0.24;
     const echoFilter = this.ctx.createBiquadFilter();
     echoFilter.type = 'lowpass';
     echoFilter.frequency.setValueAtTime(340, t0);
     const fbGain = this.ctx.createGain();
-    fbGain.gain.setValueAtTime(0.54, t0);
+    fbGain.gain.value = 0.54;
     const wetGain = this.ctx.createGain();
     wetGain.gain.setValueAtTime(0.65, t0);
 
@@ -594,6 +629,25 @@ export class SoundManager {
         type: 'sine',
         volume: 0.032
       });
+    } else if (towerType === 'cocoa') {
+      // Wet GLOOP out of a brass pipe + a hiss of steam
+      this.playBody({
+        startFreq: this.jitter(120 - tierIndex * 8),
+        endFreq: 310,
+        duration: 0.11,
+        type: 'sine',
+        volume: 0.13
+      });
+      this.playNoise({
+        duration: 0.24,
+        filterType: 'highpass',
+        startFreq: this.jitter(3400),
+        endFreq: 5200,
+        q: 0.8,
+        volume: 0.035,
+        attack: 0.05,
+        delay: 0.03
+      });
     } else if (towerType === 'nutcracker') {
       // Dirty black-powder artillery cannon BOOM + roaring coal smoke tail
       this.playBody({
@@ -620,7 +674,11 @@ export class SoundManager {
      IMPACT & FRACTURE SOUNDS
      ============================================================ */
   playImpact(style) {
-    if (style === 'snowball') {
+    if (style === 'cocoa') {
+      // Splat + sizzle on ice
+      this.playNoise({ duration: 0.12, filterType: 'lowpass', startFreq: this.jitter(900), endFreq: 240, q: 1.4, volume: 0.11 });
+      this.playNoise({ duration: 0.4, filterType: 'highpass', startFreq: 5200, endFreq: 3600, q: 0.7, volume: 0.028, attack: 0.03, delay: 0.04 });
+    } else if (style === 'snowball') {
       // Heavy wet snowpack CRUMP + brittle ice crunch
       this.playNoise({
         duration: 0.18,
@@ -657,6 +715,179 @@ export class SoundManager {
         distort: true
       });
     }
+  }
+
+  /* ============================================================
+     THE NUTCRAWLER (ENGINE, HORN, CREW WEAPONS)
+     ============================================================ */
+  /** Call every frame. level 0..1 = motor speed, 0 = off (also used while paused). */
+  updateEngine(level = 0, airborne = false) {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const on = level > 0.01 && !this.muted;
+    if (!this.engine) {
+      if (!on) return;
+      const mix = this.ctx.createGain();
+      mix.gain.value = 0.0001;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 700;
+      const saw = this.ctx.createOscillator();
+      saw.type = 'sawtooth';
+      const sq = this.ctx.createOscillator();
+      sq.type = 'square';
+      // Lumpy toy-motor chug
+      const chug = this.ctx.createGain();
+      chug.gain.value = 0.7;
+      const lfo = this.ctx.createOscillator();
+      lfo.frequency.value = 17;
+      const lfoGain = this.ctx.createGain();
+      lfoGain.gain.value = 0.3;
+      lfo.connect(lfoGain);
+      lfoGain.connect(chug.gain);
+      saw.connect(lp);
+      sq.connect(lp);
+      lp.connect(chug);
+      chug.connect(mix);
+      mix.connect(this.ctx.destination);
+      saw.start();
+      sq.start();
+      lfo.start();
+      this.engine = { mix, lp, saw, sq, lfo };
+    }
+    const t = this.ctx.currentTime;
+    const e = this.engine;
+    const rev = airborne ? 1.4 : 1;
+    const f = (46 + level * 62) * rev;
+    e.saw.frequency.setTargetAtTime(f, t, 0.06);
+    e.sq.frequency.setTargetAtTime(f * 0.5, t, 0.06);
+    e.lfo.frequency.setTargetAtTime(10 + level * 16, t, 0.08);
+    e.lp.frequency.setTargetAtTime(380 + level * 900 * rev, t, 0.06);
+    e.mix.gain.setTargetAtTime(on ? 0.05 + level * 0.04 : 0.0001, t, on ? 0.05 : 0.1);
+  }
+
+  /** Novelty truck horn: the first bar of Jingle Bells */
+  playNutcrawlerHorn() {
+    const notes = [[0, 0.11], [0.15, 0.11], [0.3, 0.24], [0.6, 0.11], [0.75, 0.11], [0.9, 0.3]];
+    for (const [delay, duration] of notes) {
+      this.playBody({ startFreq: 659, endFreq: 655, duration, type: 'square', volume: 0.05, delay });
+      this.playBody({ startFreq: 523, endFreq: 520, duration, type: 'sawtooth', volume: 0.045, delay });
+    }
+  }
+
+  /**
+   * One elf shouting. kind: a key of HOLLERS, pitch: voice size (0.7 = big elf, 1.3 = tiny elf).
+   * At most 3 elves shout at once, so fast-forward never turns into a wall of noise.
+   */
+  playElfHoller(kind, pitch = 1, delay = 0, volume = 1) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx || !this.noiseBuffer) return;
+    const ctx = this.ctx;
+    const begin = ctx.currentTime + delay;
+    this.hollerEnds = this.hollerEnds.filter((end) => end > ctx.currentTime);
+    if (this.hollerEnds.length >= 3) return;
+
+    const size = this.jitter(pitch, 0.05);
+    const out = ctx.createGain();
+    out.gain.value = 0.3 * volume * (HOLLER_GAIN[kind] || 1);
+    out.connect(ctx.destination);
+
+    let t = begin;
+    for (const syl of HOLLERS[kind]) {
+      if (syl.h) {
+        this.playNoise({ duration: 0.08, filterType: 'bandpass', startFreq: 1500 * size, endFreq: 1100 * size, q: 1, volume: 0.035 * volume, attack: 0.02, delay: t - ctx.currentTime });
+        t += 0.045;
+      }
+      const end = t + syl.d;
+      const [f0, f1, f2] = syl.f;
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f0 * size, t);
+      osc.frequency.linearRampToValueAtTime(f1 * size, t + syl.d * 0.45);
+      osc.frequency.linearRampToValueAtTime(f2 * size, end);
+      const vib = ctx.createOscillator();
+      vib.frequency.value = 7.5;
+      const vibAmt = ctx.createGain();
+      vibAmt.gain.value = 11 * (syl.vib || 1) * size;
+      vib.connect(vibAmt);
+      vibAmt.connect(osc.frequency);
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(1, t + Math.min(0.04, syl.d * 0.3));
+      env.gain.setValueAtTime(1, t + syl.d * 0.6);
+      env.gain.linearRampToValueAtTime(0.0001, end);
+      env.connect(out);
+
+      // Three mouth resonances make the buzz sound like a vowel. Small elf, small head: shifted up.
+      const head = 0.85 + size * 0.2;
+      [1, 0.6, 0.22].forEach((amp, i) => {
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.value = [3.5, 6, 8][i];
+        bp.frequency.setValueAtTime(VOWELS[syl.v[0]][i] * head, t);
+        bp.frequency.linearRampToValueAtTime(VOWELS[syl.v[1]][i] * head, t + syl.d * 0.7);
+        const g = ctx.createGain();
+        g.gain.value = amp;
+        osc.connect(bp);
+        bp.connect(g);
+        g.connect(env);
+      });
+      osc.start(t);
+      vib.start(t);
+      osc.stop(end + 0.02);
+      vib.stop(end + 0.02);
+      t = end + 0.015;
+    }
+    this.hollerEnds.push(t);
+  }
+
+  playSkid() {
+    this.playNoise({ duration: 0.65, filterType: 'bandpass', startFreq: 1900, endFreq: 1150, q: 7, volume: 0.17, attack: 0.04, distort: true });
+    this.playNoise({ duration: 0.5, filterType: 'lowpass', startFreq: 900, endFreq: 260, q: 0.9, volume: 0.09 });
+  }
+
+  playSuspensionThump(intensity = 1) {
+    const v = Math.min(1.2, intensity);
+    this.playBody({ startFreq: 100, endFreq: 36, duration: 0.16, type: 'sine', volume: 0.15 * v, distort: true });
+    // Boingy springs
+    this.playBody({ startFreq: this.jitter(230), endFreq: 470, duration: 0.15, type: 'triangle', volume: 0.04 * v, delay: 0.05 });
+    this.playBody({ startFreq: 430, endFreq: 250, duration: 0.15, type: 'triangle', volume: 0.028 * v, delay: 0.18 });
+  }
+
+  playBonk() {
+    this.playBody({ startFreq: this.jitter(520, 0.2), endFreq: 170, duration: 0.12, type: 'triangle', volume: 0.15 });
+    this.playNoise({ duration: 0.06, filterType: 'bandpass', startFreq: 1500, endFreq: 700, q: 2, volume: 0.1 });
+  }
+
+  playElfWeapon(type) {
+    if (type === 'gumdrop') {
+      this.playBody({ startFreq: this.jitter(880, 0.15), endFreq: 420, duration: 0.045, type: 'triangle', volume: 0.045 });
+    } else if (type === 'bazooka') {
+      this.playNoise({ duration: 0.34, filterType: 'bandpass', startFreq: this.jitter(700), endFreq: 2300, q: 1.1, volume: 0.14, distort: true });
+      this.playBody({ startFreq: 170, endFreq: 48, duration: 0.17, type: 'sine', volume: 0.15, distort: true });
+    } else {
+      this.playBody({ startFreq: this.jitter(type === 'fruitcake' ? 110 : 190), endFreq: 60, duration: 0.14, type: 'sine', volume: 0.15, distort: true });
+    }
+  }
+
+  playElfImpact(type) {
+    if (type === 'ornament') {
+      // Glass smash
+      this.playNoise({ duration: 0.2, filterType: 'highpass', startFreq: 4200, endFreq: 6800, q: 1.2, volume: 0.07 });
+      [2350, 3120, 2790].forEach((f, i) =>
+        this.playBody({ startFreq: this.jitter(f), endFreq: f * 0.97, duration: 0.15, type: 'sine', volume: 0.018, delay: i * 0.03 })
+      );
+    } else {
+      this.playImpact('nutcracker');
+    }
+  }
+
+  /** Candy Bank interest: quick rising coin run */
+  playInterest() {
+    [988, 1175, 1319, 1568].forEach((f, i) =>
+      this.playBody({ startFreq: f, endFreq: f * 1.005, duration: 0.14, type: 'sine', volume: 0.05, delay: 0.25 + i * 0.07 })
+    );
   }
 
   playSplit() {

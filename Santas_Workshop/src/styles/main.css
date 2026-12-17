@@ -820,6 +820,11 @@ body,
   font-size: 0.82rem;
 }
 
+.preview-modal .btn-festive.active-toggle {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: var(--gold);
+}
+
 .preview-entity-tabs {
   display: flex;
   gap: 7px;
@@ -1040,6 +1045,88 @@ body,
   border-color: rgba(134, 239, 172, 0.65);
   color: #dcfce7;
   opacity: 0.92;
+}
+
+.call-ins {
+  position: fixed;
+  left: 14px;
+  bottom: 8px;
+  z-index: 20;
+  width: 172px;
+  padding: 8px 10px 10px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: rgba(11, 22, 44, 0.72);
+}
+
+.call-ins .btn-festive {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.call-ins-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bae6fd;
+}
+
+/* Not enough room beside the tower dock: sit above it */
+@media (max-width: 1335px) {
+  .call-ins { bottom: 136px; }
+}
+
+.btn-nut {
+  background: linear-gradient(135deg, #166534, #15803d);
+  border-color: rgba(253, 224, 71, 0.55);
+}
+
+.btn-nut:hover:not(:disabled) {
+  background: linear-gradient(135deg, #15803d, #22a04b);
+}
+
+.btn-nut.active-toggle {
+  opacity: 1;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  animation: nutRumble 0.16s linear infinite;
+}
+
+@keyframes nutRumble {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-1.5px) rotate(1.2deg); }
+}
+
+.stat-gold-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.stat-interest {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #86efac;
+  white-space: nowrap;
+}
+
+.stat-gold.interest-pop {
+  animation: interestPop 0.7s ease-out;
+}
+
+@keyframes interestPop {
+  0% { transform: scale(1); box-shadow: 0 0 0 rgba(134, 239, 172, 0); }
+  30% { transform: scale(1.13); box-shadow: 0 0 26px rgba(134, 239, 172, 0.75); }
+  100% { transform: scale(1); box-shadow: 0 0 0 rgba(134, 239, 172, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-nut.active-toggle,
+  .stat-gold.interest-pop { animation: none; }
 }
 
 .map-sub-subtitle {

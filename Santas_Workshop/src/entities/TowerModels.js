@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildCocoaTower, animateCocoaMug } from './CocoaModels.js';
 
 function sharedLambert(opts) {
   const m = new THREE.MeshLambertMaterial(opts);
@@ -97,6 +98,8 @@ export function buildTowerModel(typeId, tierIndex = 0) {
       return buildSnowglobeTower(tierIndex);
     case 'nutcracker':
       return buildNutcrackerTower(tierIndex);
+    case 'cocoa':
+      return buildCocoaTower(tierIndex);
     default:
       return buildSnowballTower(tierIndex);
   }
@@ -1195,6 +1198,9 @@ export function animateTowerIdle(
     return;
   }
 
+  // Cocoa mug always steams and bobs its marshmallows, even in combat
+  if (typeId === 'cocoa') animateCocoaMug(modelParts, t);
+
   if (hasTarget || isFiring) {
     // Reset idle angular velocities when combat takes over so aiming stays crisp
     if (modelParts._idlePhys) {
@@ -1257,6 +1263,13 @@ export function animateTowerIdle(
       const revSpeed = revPhase > 0.72 ? Math.sin(((revPhase - 0.72) / 0.28) * Math.PI) * 9.5 : 0.25;
       modelParts.spinner.rotation.z += dt * revSpeed;
     }
+    return;
+  }
+
+  // 6. HOT COCOA CANNON: lazy barista swivel, sloshing as it turns
+  if (typeId === 'cocoa') {
+    springYaw(baseYaw + Math.sin(t * 0.5) * 0.3, 9, 3);
+    modelParts.turret.rotation.z = Math.max(-0.1, Math.min(0.1, -phys.yawVel * 0.12));
     return;
   }
 

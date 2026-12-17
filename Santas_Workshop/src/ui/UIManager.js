@@ -1,4 +1,4 @@
-import { TOWER_TYPES, TOWER_ORDER, TOWER_POWERUPS, GAME_CONFIG, ACTIVE_MAP, PATCH_INFO } from '../game/Config.js';
+import { TOWER_TYPES, TOWER_ORDER, ENEMY_TYPES, TOWER_POWERUPS, GAME_CONFIG, ACTIVE_MAP, PATCH_INFO } from '../game/Config.js';
 import { getOverclockSpectrumHue } from '../entities/Tower.js';
 import { validateInitials } from '../game/Leaderboard.js';
 
@@ -25,6 +25,12 @@ export class UIManager {
     this.elSleighText = document.getElementById('sleigh-text');
     this.btnSleighUp = document.getElementById('btn-sleigh-upgrade');
     this.elSleighUpText = document.getElementById('sleigh-up-text');
+    this.btnNut = document.getElementById('btn-nutcrawler');
+    this.elNutText = document.getElementById('nut-text');
+    this.btnNutUp = document.getElementById('btn-nut-upgrade');
+    this.elNutUpText = document.getElementById('nut-up-text');
+    this.elInterest = document.getElementById('hud-interest');
+    this.elGoldPill = document.querySelector('.stat-gold');
     this.btnPendingPowerup = document.getElementById('btn-pending-powerup');
     this.elPendingPowerupText = document.getElementById('pending-powerup-text');
     this.btnSpeed = document.getElementById('btn-speed');
@@ -143,6 +149,7 @@ export class UIManager {
       this.elStartOverlay.classList.add('hidden');
       this.elTopHud.classList.remove('hidden');
       this.elBuildDock.classList.remove('hidden');
+      document.getElementById('call-ins')?.classList.remove('hidden');
       this.elWaveIntel.classList.remove('hidden');
       this.callbacks.onStartGame();
     });
@@ -165,6 +172,8 @@ export class UIManager {
     this.btnNextWave.addEventListener('click', () => this.callbacks.onStartWave());
     this.btnSleigh?.addEventListener('click', () => this.callbacks.onToggleSleighStrike());
     this.btnSleighUp?.addEventListener('click', () => this.callbacks.onUpgradeSleigh?.());
+    this.btnNut?.addEventListener('click', () => this.callbacks.onLaunchNutcrawler?.());
+    this.btnNutUp?.addEventListener('click', () => this.callbacks.onUpgradeNutcrawler?.());
     this.btnPendingPowerup?.addEventListener('click', () => this.callbacks.onToggleEquipPending?.());
     this.btnEquipInspected?.addEventListener('click', () => this.callbacks.onEquipToInspected?.());
 
@@ -300,10 +309,18 @@ export class UIManager {
     }
   }
 
-  updateHUD({ health, maxHealth, gold, wave, endlessMode, score, waveActive, selectedBuildId, sleighCooldown = 0, sleighTargeting = false, sleighLevel = 0, pendingAccessories = [], equippingAccessoryId = null }) {
+  updateHUD({ health, maxHealth, gold, wave, endlessMode, score, waveActive, selectedBuildId, sleighCooldown = 0, sleighTargeting = false, sleighLevel = 0, interest = null, nut = null, pendingAccessories = [], equippingAccessoryId = null }) {
     this.elHealth.textContent = `${health} / ${maxHealth}`;
     this.elGold.textContent = gold.toLocaleString();
     this.elScore.textContent = score.toLocaleString();
+    if (this.elInterest && interest) {
+      this.elInterest.textContent = interest.capped ? `🏦 +${interest.amount} MAX` : `🏦 +${interest.amount}`;
+      this.elGoldPill.title = `Candy Bank: saved gold earns ${Math.round(GAME_CONFIG.interest.rate * 100)}% interest when the wave is cleared (max +${interest.cap} this wave)`;
+    }
+    if (nut) {
+      this.updateNutButton(nut);
+      this.updateNutUpgradeButton(nut, gold);
+    }
 
     if (endlessMode) {
       this.elWaveLabel.textContent = 'ENDLESS';
@@ -355,8 +372,48 @@ export class UIManager {
       const cfg = TOWER_TYPES[selectedBuildId];
       this.elDockHint.textContent = `Placing ${cfg.tiers[0].name} (🍬 ${cfg.baseCost}) — Click a glowing snow pad · Right-click or Esc to cancel`;
     } else {
-      this.elDockHint.textContent = 'Select a festive defense (1–5) · Power-Up Relic every 3rd wave · Click towers to upgrade/boost Overclock';
+      this.elDockHint.textContent = 'Select a festive defense (1–6) · ☕ Cocoa melts 🧊 frozen foes · Power-Up Relic every 3rd wave · Click towers to upgrade/boost Overclock';
     }
+  }
+
+  updateNutButton({ level, cooldown, active, unlocked, inCombat }) {
+    if (!this.btnNut) return;
+    const cfg = GAME_CONFIG.nutcrawler;
+    const tier = cfg.tiers[Math.min(level, cfg.tiers.length - 1)];
+    this.btnNut.disabled = !unlocked || active || cooldown > 0 || !inCombat;
+    this.btnNut.classList.toggle('active-toggle', active);
+    this.elNutText.textContent = !unlocked
+      ? `🔒 Wave ${cfg.unlockWave}`
+      : active
+      ? 'YEEHAW!'
+      : cooldown > 0
+      ? `${Math.ceil(cooldown)}s`
+      : `Jeep Lv.${tier.level} (E)`;
+    this.btnNut.title = unlocked
+      ? `The Nutcrawler Lv.${tier.level} (E): ${tier.crew.map((w) => cfg.weapons[w].label).join(', ')}. Launch it during a wave!`
+      : `The Nutcrawler elf war-jeep: the garage opens on Wave ${cfg.unlockWave}`;
+  }
+
+  updateNutUpgradeButton({ level, unlocked }, gold) {
+    if (!this.btnNutUp) return;
+    const next = GAME_CONFIG.nutcrawler.tiers[level + 1];
+    this.btnNutUp.classList.toggle('hidden', !unlocked);
+    this.btnNutUp.classList.toggle('maxed', !next);
+    this.btnNutUp.disabled = !next || gold < next.cost;
+    this.elNutUpText.textContent = next ? `Lv.${next.level} · ${next.cost}g` : 'MAX';
+    this.btnNutUp.title = next
+      ? `Upgrade to ${next.name} for ${next.cost}g: ${next.crew.length} gunners, ${next.cooldown}s cooldown`
+      : 'The Nutcrawler is fully upgraded!';
+  }
+
+  /** Little gold pill bounce + rising label when the Candy Bank pays out */
+  popInterest(amount) {
+    if (!this.elGoldPill) return;
+    const r = this.elGoldPill.getBoundingClientRect();
+    this.spawnFloatingText(r.left + r.width / 2, r.bottom + 26, `🏦 +${amount} interest!`, '#86efac');
+    this.elGoldPill.classList.remove('interest-pop');
+    void this.elGoldPill.offsetWidth; // restart the animation
+    this.elGoldPill.classList.add('interest-pop');
   }
 
   updateSleighButton(cooldown, targeting, level = 0) {
@@ -397,7 +454,8 @@ export class UIManager {
     for (const entry of preview.entries) {
       const chip = document.createElement('span');
       chip.className = 'intel-chip' + (entry.type === 'krampus' ? ' boss-chip' : '');
-      chip.textContent = `${entry.icon} ${entry.count}× ${entry.name}`;
+      chip.textContent = `${entry.icon} ${entry.count}× ${entry.name}${ENEMY_TYPES[entry.type].frozen ? ' 🧊' : ''}`;
+      if (ENEMY_TYPES[entry.type].frozen) chip.title = 'Frozen foe: weak to Hot Cocoa ☕';
       this.elWaveIntelList.appendChild(chip);
     }
   }
