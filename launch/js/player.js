@@ -191,20 +191,8 @@
         <span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:${myColor};border:2.5px solid #1b1b1b"></span>
         <b style="font-size:1.1rem">YOUR TANK</b>
       </div>
-      <p class="status" style="margin:0 0 .65rem"><b>WASD</b> (or left stick) to drive · <b>Move Mouse</b> to aim turret · <b>Space</b> (or tap FIRE) to shoot!</p>
-      <div style="display:flex;align-items:center;justify-content:space-around;gap:12px;margin:.4rem 0">
-        <div id="tankStick" style="position:relative;width:144px;height:144px;border-radius:50%;background:#1e293b;border:4px solid ${myColor};touch-action:none;user-select:none;box-shadow:inset 0 0 18px rgba(0,0,0,.55)">
-          <div id="tankKnob" style="position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:${myColor};border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none"></div>
-          <span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:.65rem;font-weight:800;color:#94a3b8;pointer-events:none">DRIVE</span>
-        </div>
-        <div id="tankAimDial" style="position:relative;width:144px;height:144px;border-radius:50%;background:#0f172a;border:4px solid #fef08a;cursor:crosshair;touch-action:none;user-select:none;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 20px rgba(0,0,0,.6)">
-          <div id="tankTurretNeedle" style="position:absolute;left:50%;top:50%;width:58px;height:10px;margin-top:-5px;transform-origin:0 50%;background:#fef08a;border-radius:0 6px 6px 0;box-shadow:0 0 10px rgba(254,240,138,.65);pointer-events:none"></div>
-          <button type="button" id="btnTankFire" style="position:relative;z-index:2;width:72px;height:72px;border-radius:50%;border:3px solid #fef08a;background:linear-gradient(145deg,#ef4444,#b91c1c);color:#fff;font-size:.95rem;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(220,38,38,.55);touch-action:manipulation">
-            🔥<br>FIRE
-          </button>
-          <span style="position:absolute;bottom:7px;left:0;right:0;text-align:center;font-size:.62rem;font-weight:800;color:#fde68a;pointer-events:none">AIM / CLICK</span>
-        </div>
-      </div>
+      <p class="status" style="margin:0 0 .65rem"><b>WASD</b> or left stick to drive · Mouse: click to lock it, then move to aim · Hold <b>Space</b>, click or <b>FIRE</b> to shoot</p>
+      <div id="tankPad"></div>
     </div>`);
 
     const liveInputRef = rtdb && code && uid ? rtdb.ref(`launch_live/${code}/${uid}`) : null;
@@ -231,133 +219,19 @@
       }
     };
 
-    const stick = $('tankStick');
-    const knob = $('tankKnob');
-    const aimDial = $('tankAimDial');
-    const needle = $('tankTurretNeedle');
-    const maxR = 44;
-    let stickPtr = null;
-
-    const updateKnob = (nx, ny) => {
-      curX = nx; curY = ny;
-      knob.style.transform = `translate(${nx * maxR}px, ${ny * maxR}px)`;
-      pushInput(false);
-    };
-
-    const setTurretAim = (rad) => {
-      curAim = rad;
-      if (needle) needle.style.transform = `rotate(${rad}rad)`;
-      pushInput(false);
-    };
-
-    const fromPointer = (e) => {
-      const r = stick.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
-      const d = Math.hypot(dx, dy);
-      const clamped = Math.min(maxR, d);
-      const nx = d > 2 ? (dx / d) * (clamped / maxR) : 0;
-      const ny = d > 2 ? (dy / d) * (clamped / maxR) : 0;
-      updateKnob(nx, ny);
-    };
-
-    stick.addEventListener('pointerdown', (e) => {
-      stickPtr = e.pointerId;
-      stick.setPointerCapture(e.pointerId);
-      fromPointer(e);
+    const ROLE = 'solo';
+    const pad = window.TankPad.mount($('tankPad'), {
+      role: ROLE,
+      color: myColor,
+      onChange: (s, urgent) => {
+        curX = s.x; curY = s.y; curAim = s.a; fireSeq = s.f;
+        pushInput(urgent);
+      }
     });
-    stick.addEventListener('pointermove', (e) => {
-      if (stickPtr === e.pointerId) fromPointer(e);
-    });
-    const releaseStick = (e) => {
-      if (stickPtr === e.pointerId) {
-        stickPtr = null;
-        updateKnob(0, 0);
-        pushInput(true);
-      }
-    };
-    stick.addEventListener('pointerup', releaseStick);
-    stick.addEventListener('pointercancel', releaseStick);
-
-    const doFire = () => {
-      fireSeq++;
-      pushInput(true);
-      const btn = $('btnTankFire');
-      if (btn) {
-        btn.style.transform = 'scale(0.90)';
-        setTimeout(() => { if (btn) btn.style.transform = 'scale(1)'; }, 90);
-      }
-    };
-    $('btnTankFire').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); doFire(); });
-
-    // Mouse aiming anywhere on the page aims the turret relative to the Aim Dial center!
-    const aimFromPoint = (clientX, clientY) => {
-      if (!aimDial) return;
-      const r = aimDial.getBoundingClientRect();
-      const dx = clientX - (r.left + r.width / 2);
-      const dy = clientY - (r.top + r.height / 2);
-      if (Math.hypot(dx, dy) > 8) {
-        setTurretAim(Math.atan2(dy, dx));
-      }
-    };
-    const onMouseMove = (e) => {
-      if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
-        aimFromPoint(e.clientX, e.clientY);
-      }
-    };
-    const onMouseDown = (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      if (e.target.closest('#btnLeave, #tankStick, #btnTankFire')) return;
-      aimFromPoint(e.clientX, e.clientY);
-      doFire();
-    };
-    window.addEventListener('pointermove', onMouseMove);
-    window.addEventListener('pointerdown', onMouseDown);
-
-    // Touch dragging on the Aim Dial also aims the turret!
-    let aimPtr = null;
-    aimDial.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse') return; // handled by window onMouseDown
-      aimFromPoint(e.clientX, e.clientY);
-      aimPtr = e.pointerId;
-      aimDial.setPointerCapture(e.pointerId);
-    });
-    aimDial.addEventListener('pointermove', (e) => {
-      if (aimPtr === e.pointerId) aimFromPoint(e.clientX, e.clientY);
-    });
-    const releaseAim = (e) => { if (aimPtr === e.pointerId) aimPtr = null; };
-    aimDial.addEventListener('pointerup', releaseAim);
-    aimDial.addEventListener('pointercancel', releaseAim);
-
-    // Chromebook / Desktop keyboard controls: WASD or Arrow keys to drive, Spacebar to shoot
-    const keys = new Set();
-    const syncKeys = () => {
-      const kx = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
-      const ky = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0);
-      const len = Math.hypot(kx, ky);
-      updateKnob(len ? kx / len : 0, len ? ky / len : 0);
-    };
-    const onKeyDown = (e) => {
-      const k = e.key.toLowerCase();
-      if (k === ' ') { e.preventDefault(); doFire(); return; }
-      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
-        e.preventDefault();
-        if (!keys.has(k)) { keys.add(k); syncKeys(); }
-      }
-    };
-    const onKeyUp = (e) => {
-      const k = e.key.toLowerCase();
-      if (keys.has(k)) { keys.delete(k); syncKeys(); }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
 
     liveCleanups.push(() => {
       clearTimeout(pendingTimer);
-      window.removeEventListener('pointermove', onMouseMove);
-      window.removeEventListener('pointerdown', onMouseDown);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
+      pad.destroy();
       if (liveInputRef) liveInputRef.set({ x: 0, y: 0, f: fireSeq }).catch(() => {});
     });
   }
