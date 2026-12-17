@@ -1063,7 +1063,7 @@ export class GameEngine {
   triggerNextWave() {
     if (this.waveManager.active || this.gameOver) return;
     const waveInfo = this.waveManager.startNextWave();
-    this.sound.setBossMode(waveInfo.isBossWave);
+    this.sound.setWaveActive(true, waveInfo.isBossWave);
     this.sound.playWaveStart(waveInfo.isBossWave);
     const garageOpens = waveInfo.waveNumber === GAME_CONFIG.nutcrawler.unlockWave;
     this.ui.showBanner(
@@ -1352,7 +1352,7 @@ export class GameEngine {
 
     // Wave cleared!
     this.waveManager.active = false;
-    this.sound.setBossMode(false);
+    this.sound.setWaveActive(false);
     const waveBonus = 30 + this.waveManager.waveNumber * 12;
     // Interest is paid on savings before the wave bonus lands (wave is already inactive, so use its own cap)
     const interestCfg = GAME_CONFIG.interest;
@@ -1408,6 +1408,7 @@ export class GameEngine {
     this.sleighTargeting = false;
     this.hideRangeRing();
     this.sound.updateEngine(0);
+    this.sound.setWaveActive(false);
     this.waveManager.active = false;
     this.saveBestRecord();
     const bestWave = Number(localStorage.getItem('sw_best_wave') || this.waveManager.waveNumber);
@@ -1471,6 +1472,7 @@ export class GameEngine {
     });
 
     this.waveManager.reset();
+    this.sound.setWaveActive(false);
     this.health = GAME_CONFIG.startingHealth;
     this.gold = GAME_CONFIG.startingGold;
     this.score = 0;

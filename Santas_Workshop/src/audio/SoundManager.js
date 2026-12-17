@@ -41,8 +41,13 @@ export class SoundManager {
     // Atmosphere & Music layer
     this.ambienceStarted = false;
     this.ambienceMaster = null;
+    this.musicBus = null;
+    this.sidechainBus = null;
+    this.reverbSend = null;
     this.musicTimer = null;
     this.musicStep = 0;
+    this.nextNoteTime = 0;
+    this.waveActive = false;
     this.bossMode = false;
     this.engine = null; // Nutcrawler motor loop
     this.hollerEnds = []; // When each elf currently shouting will finish
@@ -96,8 +101,20 @@ export class SoundManager {
     this.bossMode = !!isBoss;
   }
 
+  setWaveActive(active, isBoss = this.bossMode) {
+    const wasActive = this.waveActive;
+    this.waveActive = !!active;
+    this.bossMode = active ? !!isBoss : false;
+    if (this.waveActive && !wasActive && !this.muted && this.ctx && this.musicBus && this.ctx.state === 'running') {
+      // Drop impact right when a wave launches so the beat slams in like the trailer
+      this.playDropImpact(this.ctx.currentTime + 0.02, this.bossMode ? 0.88 : 0.62);
+    }
+  }
+
   /**
-   * Starts subtle continuous Arctic wind ambience + a gentle D-minor winter music-box & pad soundtrack.
+   * Starts subtle Arctic wind ambience + the 128 BPM Festival EDM Carol of the Bells soundtrack
+   * modeled after trailer/dubstep-score.wav (four-on-the-floor kick, sidechain pump, octave bass,
+   * pumping supersaw chords, soaring synth lead, festival claps, sleigh-bell offbeats & carillon bells).
    */
   startAmbience() {
     if (this.ambienceStarted) return;
@@ -107,32 +124,32 @@ export class SoundManager {
 
     const now = this.ctx.currentTime;
     this.ambienceMaster = this.ctx.createGain();
-    this.ambienceMaster.gain.setValueAtTime(this.muted ? 0.0001 : 0.0001, now);
+    this.ambienceMaster.gain.setValueAtTime(0.0001, now);
     if (!this.muted) {
-      this.ambienceMaster.gain.linearRampToValueAtTime(1.0, now + 2.2);
+      this.ambienceMaster.gain.linearRampToValueAtTime(1.0, now + 1.2);
     }
     this.ambienceMaster.connect(this.ctx.destination);
 
-    // 1. Swirling Arctic Wind (looped noise -> LFO-modulated bandpass)
+    // 1. Subtle Swirling Arctic Wind (kept light so the EDM mix stays punchy & clean)
     const windSrc = this.ctx.createBufferSource();
     windSrc.buffer = this.noiseBuffer;
     windSrc.loop = true;
 
     const windFilter = this.ctx.createBiquadFilter();
     windFilter.type = 'bandpass';
-    windFilter.frequency.setValueAtTime(340, now);
+    windFilter.frequency.setValueAtTime(360, now);
     windFilter.Q.setValueAtTime(2.6, now);
 
     const windLfo = this.ctx.createOscillator();
     windLfo.type = 'sine';
-    windLfo.frequency.setValueAtTime(0.09, now); // Slow ~11s Arctic gust swell
+    windLfo.frequency.setValueAtTime(0.09, now);
     const windLfoGain = this.ctx.createGain();
-    windLfoGain.gain.setValueAtTime(170, now);
+    windLfoGain.gain.setValueAtTime(150, now);
     windLfo.connect(windLfoGain);
     windLfoGain.connect(windFilter.frequency);
 
     const windGain = this.ctx.createGain();
-    windGain.gain.setValueAtTime(0.032, now);
+    windGain.gain.setValueAtTime(0.014, now);
 
     windSrc.connect(windFilter);
     windFilter.connect(windGain);
@@ -140,163 +157,409 @@ export class SoundManager {
     windSrc.start(now);
     windLfo.start(now);
 
-    // 2. Deep Low Winter Night Bed (gives warmth & depth so the scene never feels hollow)
-    const bedSrc = this.ctx.createBufferSource();
-    bedSrc.buffer = this.noiseBuffer;
-    bedSrc.loop = true;
+    // 2. Festival EDM Music Bus: musicBus -> Compressor -> ambienceMaster
+    const musicComp = this.ctx.createDynamicsCompressor();
+    musicComp.threshold.setValueAtTime(-12, now);
+    musicComp.knee.setValueAtTime(10, now);
+    musicComp.ratio.setValueAtTime(4.5, now);
+    musicComp.attack.setValueAtTime(0.003, now);
+    musicComp.release.setValueAtTime(0.11, now);
 
-    const bedFilter = this.ctx.createBiquadFilter();
-    bedFilter.type = 'lowpass';
-    bedFilter.frequency.setValueAtTime(115, now);
+    this.musicBus = this.ctx.createGain();
+    this.musicBus.gain.setValueAtTime(0.36, now);
+    this.musicBus.connect(musicComp);
+    musicComp.connect(this.ambienceMaster);
 
-    const bedGain = this.ctx.createGain();
-    bedGain.gain.setValueAtTime(0.045, now);
+    // Sidechain-pumped bus (ducks cleanly on every four-on-the-floor kick)
+    this.sidechainBus = this.ctx.createGain();
+    this.sidechainBus.gain.setValueAtTime(1.0, now);
+    this.sidechainBus.connect(this.musicBus);
 
-    bedSrc.connect(bedFilter);
-    bedFilter.connect(bedGain);
-    bedGain.connect(this.ambienceMaster);
-    bedSrc.start(now);
+    // Concert Hall Shimmer Reverb Bus (1.4s stereo decaying impulse response)
+    const sampleRate = this.ctx.sampleRate;
+    const reverbLen = Math.floor(sampleRate * 1.4);
+    const reverbBuf = this.ctx.createBuffer(2, reverbLen, sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = reverbBuf.getChannelData(ch);
+      for (let i = 0; i < reverbLen; i++) {
+        const decay = Math.pow(1 - i / reverbLen, 2.7);
+        data[i] = (Math.random() * 2 - 1) * decay * 0.42;
+      }
+    }
+    const convolver = this.ctx.createConvolver();
+    convolver.buffer = reverbBuf;
+    this.reverbSend = this.ctx.createGain();
+    this.reverbSend.gain.setValueAtTime(0.24, now);
+    this.reverbSend.connect(convolver);
+    convolver.connect(this.sidechainBus);
 
-    // 3. Subtle Festive-Gothic Winter Music Sequencer (~86 BPM eighth-note pulse)
+    // 3. Lookahead 128 BPM Festival EDM Sequencer (sample-accurate eighth-note scheduling)
     this.musicStep = 0;
-    this.musicTimer = setInterval(() => this.tickMusic(), 345);
+    this.nextNoteTime = now + 0.08;
+    this.musicTimer = setInterval(() => this.scheduleMusic(), 45);
   }
 
-  tickMusic() {
-    if (this.muted || !this.ctx || !this.ambienceMaster || this.ctx.state !== 'running') return;
-
-    // 4-bar D-minor winter carillon progression: Dm -> Bb -> C -> A (8 steps per bar = 32 steps)
-    const step = this.musicStep % 32;
-    const bar = Math.floor(step / 8);
-    const beatInBar = step % 8;
-
-    // Warm resonant low tubular chime + subtle pad on the downbeat of each bar
-    if (beatInBar === 0) {
-      const barRoots = [146.83, 116.54, 130.81, 110.0]; // D3, Bb2, C3, A2
-      const chords = [
-        [146.83, 220.0, 293.66], // Dm
-        [116.54, 174.61, 233.08], // Bb
-        [130.81, 196.0, 261.63], // C
-        [110.0, 164.81, 220.0]   // A
-      ];
-      // Deep church/carillon bass bell tolling softly on bar downbeats
-      this.playBellNote(barRoots[bar] * 2, 2.5, 0.022, true);
-      chords[bar].forEach((freq) => this.playPadNote(freq, 2.7, 0.011));
+  scheduleMusic() {
+    if (!this.ctx || !this.musicBus || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    if (this.muted) {
+      // Keep clock synced while muted so unmuting resumes cleanly without a burst
+      this.nextNoteTime = now + 0.08;
+      return;
+    }
+    // If the browser tab was backgrounded, snap forward instead of firing a backlog of notes
+    if (this.nextNoteTime < now - 0.45) {
+      this.nextNoteTime = now + 0.05;
     }
 
-    // Haunting festive winter carillon bell motif (cascading Carol-of-the-Bells style)
-    const motif = [
-      // Bar 0 (Dm)
-      587.33, 523.25, 587.33, 440.0, 587.33, 523.25, 587.33, 440.0,
-      // Bar 1 (Bb)
-      587.33, 523.25, 466.16, 440.0, 587.33, 523.25, 466.16, 0,
-      // Bar 2 (C)
-      523.25, 466.16, 523.25, 392.0, 523.25, 466.16, 523.25, 392.0,
-      // Bar 3 (A)
-      440.0, 392.0, 349.23, 329.63, 440.0, 0, 523.25, 0
+    const eighth = 60 / 128 / 2; // 0.234375s (128 BPM eighth notes, matching dubstep-score.wav)
+    const lookahead = 0.14;
+    while (this.nextNoteTime < now + lookahead) {
+      this.tickMusic(this.nextNoteTime);
+      this.nextNoteTime += eighth;
+    }
+  }
+
+  duckSidechain(time, depth = 0.24, release = 0.16) {
+    if (!this.sidechainBus) return;
+    const g = this.sidechainBus.gain;
+    g.cancelScheduledValues(Math.max(0, time - 0.002));
+    g.setValueAtTime(1.0, Math.max(0, time - 0.002));
+    g.linearRampToValueAtTime(depth, time + 0.006);
+    g.exponentialRampToValueAtTime(1.0, time + release);
+  }
+
+  tickMusic(time) {
+    const BEAT = 60 / 128;      // 0.46875s
+    const EIGHTH = BEAT / 2;    // 0.234375s
+    const BAR = BEAT * 4;       // 1.875s
+
+    // 4-bar D-minor progression matching dubstep-score.wav: Dm -> C -> Bb -> A
+    const PROG = [
+      { root: 73.42, chord: [146.83, 220.0, 293.66, 349.23] },  // Dm
+      { root: 65.41, chord: [130.81, 196.0, 261.63, 329.63] },  // C
+      { root: 58.27, chord: [116.54, 174.61, 233.08, 293.66] }, // Bb
+      { root: 55.00, chord: [110.0, 164.81, 220.0, 277.18] }    // A
     ];
+    const CAROL_LOW = [587.33, 523.25, 587.33, 440.0];
+    const CAROL_MID = [698.46, 659.25, 698.46, 587.33];
+    const CAROL_HIGH = [880.0, 783.99, 880.0, 698.46];
+    const CAROL_PEAK = [1046.5, 987.77, 880.0, 783.99];
 
-    const noteFreq = motif[step];
-    if (noteFreq > 0) {
-      const accent = beatInBar === 0 || beatInBar === 4 ? 1.15 : 0.85;
-      this.playBellNote(noteFreq, 1.9, 0.024 * accent, false);
-    }
+    const step = this.musicStep;
+    const barTotal = Math.floor(step / 8);
+    const barIdx = barTotal % 4;
+    const phraseBar = barTotal % 8; // 8-bar phrasing for natural musical lifts & fills
+    const sub = step % 8;
+    const prog = PROG[barIdx];
 
-    // Delicate distant sleigh-bell shimmer on beat 4 of each bar
-    if (beatInBar === 4) {
-      this.playSleighShimmer(0.014);
-    }
+    const isBoss = this.bossMode;
+    const isActive = this.waveActive;
 
-    // Subtle low heartbeat war-drum pulse during Krampus boss waves
-    if (this.bossMode && (beatInBar === 0 || beatInBar === 3 || beatInBar === 6)) {
-      this.playBossPulse(beatInBar === 0 ? 0.065 : 0.038);
+    if (isActive) {
+      // FULL 128 BPM FESTIVAL EDM DROP (mirrors dubstep-score.wav main drops & finale)
+      const isLiftHalf = phraseBar >= 4; // Second 4 bars lift up an octave like Drop 2
+
+      // Four-on-the-floor Festival Kick on every quarter note (sub 0, 2, 4, 6)
+      if (sub % 2 === 0) {
+        this.playFestivalKick(time, isBoss ? 0.76 : 0.68, true);
+      }
+
+      // Crisp Festival Clap on beats 2 & 4 (sub 2, 6), plus hype pickup fill at end of 8-bar phrase
+      if (sub === 2 || sub === 6) {
+        this.playFestivalClap(time, isBoss ? 0.46 : 0.40, false);
+      } else if (phraseBar === 7 && sub === 7) {
+        this.playFestivalClap(time, 0.34, true);
+        this.playFestivalClap(time + EIGHTH * 0.5, 0.40, true);
+      }
+
+      // Sparkling offbeat sleigh bells & downbeat hi-hat
+      if (sub % 2 === 1) {
+        this.playHatOrSleigh(time, 0.105, true);
+      } else {
+        this.playHatOrSleigh(time, 0.048, false);
+      }
+
+      // Driving octave-bouncing Festival Bassline (clean sub + detuned saw pluck)
+      const bassNote = sub % 2 === 1 ? prog.root * 2.0 : prog.root;
+      this.playFestivalBass(time, bassNote, EIGHTH * 0.92, isBoss ? 0.40 : 0.34);
+
+      // Euphoric pumping supersaw chords on bar downbeat (+ beat 3 during boss waves)
+      if (sub === 0 || (isBoss && sub === 4)) {
+        this.playSupersawPad(
+          time,
+          prog.chord,
+          isBoss ? BEAT * 1.95 : BAR * 0.96,
+          isBoss ? 0.062 : 0.050,
+          isBoss ? 3100 : 2300
+        );
+      }
+
+      // Soaring Carol of the Bells Festival Synth Lead + bright Carillon Bells
+      const motif = isBoss
+        ? (barIdx === 3 ? CAROL_PEAK : CAROL_HIGH)
+        : isLiftHalf
+          ? (barIdx >= 2 ? CAROL_HIGH : CAROL_MID)
+          : CAROL_MID;
+      const leadFreq = motif[sub % 4];
+      this.playFestivalLead(time, leadFreq, EIGHTH * 0.92, isBoss ? 0.145 : 0.115);
+      this.playCarillonBell(time, leadFreq, 0.45, 0.08, true);
+    } else {
+      // BREEZY 128 BPM FESTIVAL BREAKDOWN between waves (mirrors Review 1 breakdown in dubstep-score.wav)
+      if (sub === 0) {
+        this.playSupersawPad(time, prog.chord, BAR * 0.96, 0.044, 1250);
+        this.playFestivalKick(time, 0.48, true);
+      } else if (sub === 4) {
+        this.playFestivalKick(time, 0.38, true);
+        this.playHatOrSleigh(time, 0.085, true);
+      } else if (sub % 2 === 1) {
+        this.playHatOrSleigh(time, 0.055, true);
+      }
+
+      // Light octave-bouncing bass groove so prep time still feels energetic & cohesive
+      if (sub % 2 === 0 || sub === 3 || sub === 7) {
+        const bassNote = sub % 2 === 1 ? prog.root * 2.0 : prog.root;
+        this.playFestivalBass(time, bassNote, EIGHTH * 0.85, 0.21);
+      }
+
+      // Crisp Carol of the Bells carillon melody
+      const motif = phraseBar >= 4 ? CAROL_MID : CAROL_LOW;
+      this.playCarillonBell(time, motif[sub % 4], 0.85, 0.082, false);
     }
 
     this.musicStep++;
   }
 
-  playPadNote(freq, duration, volume) {
-    const t0 = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, t0);
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(380, t0);
-
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(volume, t0 + 0.65);
-    gain.gain.exponentialRampToValueAtTime(0.0006, t0 + duration);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.ambienceMaster);
-    osc.start(t0);
-    osc.stop(t0 + duration + 0.05);
+  playCarillonBell(time, freq, dur, vol, bright = false) {
+    const partials = [
+      [1.0, 1.0, 1.0],
+      [2.0, 0.48, 0.55],
+      [3.0, 0.18, 0.32]
+    ];
+    for (const [ratio, rg, df] of partials) {
+      const osc = this.ctx.createOscillator();
+      osc.type = bright && ratio === 1.0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq * ratio, time);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * rg, time + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0002, time + dur * df);
+      osc.connect(g);
+      g.connect(this.musicBus);
+      if (this.reverbSend) g.connect(this.reverbSend);
+      osc.start(time);
+      osc.stop(time + dur * df + 0.03);
+    }
   }
 
-  /**
-   * Authentic cast/carillon metal bell synthesis using inharmonic bell partials + clapper strike.
-   */
-  playBellNote(freq, duration, volume, isDeepBell = false) {
-    const t0 = this.ctx.currentTime;
+  playFestivalBass(time, freq, dur, vol = 0.35) {
+    const sub = this.ctx.createOscillator();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(freq * 0.5, time);
+    const subG = this.ctx.createGain();
+    subG.gain.setValueAtTime(0.0001, time);
+    subG.gain.linearRampToValueAtTime(vol * 0.9, time + 0.008);
+    subG.gain.exponentialRampToValueAtTime(0.0004, time + dur);
+    sub.connect(subG);
+    subG.connect(this.sidechainBus);
+    sub.start(time);
+    sub.stop(time + dur + 0.02);
 
-    // Classic cast-bell partial ratios: [ratio, relativeGain, decayFraction]
-    const partials = isDeepBell
-      ? [
-        [0.5, 0.45, 1.0],
-        [1.0, 1.0, 0.95],
-        [1.183, 0.32, 0.65],
-        [1.506, 0.28, 0.55],
-        [2.0, 0.4, 0.45],
-        [2.756, 0.16, 0.22]
-      ]
-      : [
-        [1.0, 1.0, 1.0],
-        [2.0, 0.52, 0.62],
-        [2.756, 0.26, 0.34],
-        [3.0, 0.18, 0.25],
-        [4.07, 0.12, 0.14]
-      ];
-
-    for (const [ratio, relGain, decayFrac] of partials) {
+    // Crisp detuned saw pluck bass
+    for (const det of [-6, 6]) {
       const osc = this.ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq * ratio, t0);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, time);
+      osc.detune.setValueAtTime(det, time);
+
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1650, time);
+      lp.frequency.exponentialRampToValueAtTime(280, time + dur * 0.85);
+      lp.Q.setValueAtTime(1.4, time);
 
       const g = this.ctx.createGain();
-      const peak = volume * relGain;
-      const dur = duration * decayFrac;
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(peak, t0 + 0.005);
-      g.gain.exponentialRampToValueAtTime(0.0004, t0 + dur);
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.36, time + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0004, time + dur);
 
-      osc.connect(g);
-      g.connect(this.ambienceMaster);
-      osc.start(t0);
-      osc.stop(t0 + dur + 0.03);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(this.sidechainBus);
+      osc.start(time);
+      osc.stop(time + dur + 0.02);
     }
+  }
 
-    // Crisp metallic clapper strike transient (18ms high-frequency ping)
+  playFestivalLead(time, freq, dur, vol = 0.12) {
+    for (const det of [-9, 0, 9]) {
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, time);
+      osc.detune.setValueAtTime(det, time);
+
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(4800, time);
+      lp.frequency.exponentialRampToValueAtTime(1800, time + dur);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.42, time + 0.008);
+      g.gain.setValueAtTime(vol * 0.36, time + dur * 0.65);
+      g.gain.exponentialRampToValueAtTime(0.0003, time + dur);
+
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(this.sidechainBus);
+      if (this.reverbSend) g.connect(this.reverbSend);
+      osc.start(time);
+      osc.stop(time + dur + 0.03);
+    }
+  }
+
+  playSupersawPad(time, freqs, dur, vol, bright = 2200) {
+    for (const freq of freqs) {
+      for (const det of [-12, 12]) {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+        osc.detune.setValueAtTime(det, time);
+
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(bright * 0.55, time);
+        filt.frequency.linearRampToValueAtTime(bright, time + Math.min(0.22, dur * 0.3));
+        filt.frequency.linearRampToValueAtTime(bright * 0.75, time + dur);
+
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(vol, time + 0.04);
+        g.gain.setValueAtTime(vol * 0.85, time + dur * 0.72);
+        g.gain.exponentialRampToValueAtTime(0.0002, time + dur);
+
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(this.sidechainBus);
+        if (this.reverbSend) g.connect(this.reverbSend);
+        osc.start(time);
+        osc.stop(time + dur + 0.04);
+      }
+    }
+  }
+
+  playFestivalKick(time, vol = 0.70, duck = true) {
+    if (duck) this.duckSidechain(time, 0.22, 0.16);
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(165, time);
+    osc.frequency.exponentialRampToValueAtTime(44, time + 0.11);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(vol, time + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0004, time + 0.26);
+    osc.connect(g);
+    g.connect(this.musicBus);
+    osc.start(time);
+    osc.stop(time + 0.28);
+
     if (this.noiseBuffer) {
-      const src = this.ctx.createBufferSource();
-      src.buffer = this.noiseBuffer;
+      const click = this.ctx.createBufferSource();
+      click.buffer = this.noiseBuffer;
       const bp = this.ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(Math.min(7200, freq * 5.2), t0);
-      bp.Q.setValueAtTime(4.5, t0);
+      bp.frequency.setValueAtTime(3200, time);
+      const cg = this.ctx.createGain();
+      cg.gain.setValueAtTime(vol * 0.32, time);
+      cg.gain.exponentialRampToValueAtTime(0.0004, time + 0.018);
+      click.connect(bp);
+      bp.connect(cg);
+      cg.connect(this.musicBus);
+      click.start(time, 0.1, 0.025);
+    }
+  }
 
-      const g = this.ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(volume * 0.55, t0 + 0.002);
-      g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.035);
+  playFestivalClap(time, vol = 0.42, isBuild = false) {
+    if (this.noiseBuffer) {
+      const offsets = isBuild ? [0] : [0, 0.011, 0.022];
+      for (const off of offsets) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(isBuild ? 1800 : 1550, time + off);
+        bp.Q.setValueAtTime(1.1, time + off);
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.0001, time + off);
+        ng.gain.linearRampToValueAtTime(vol * (isBuild ? 0.8 : 0.62), time + off + 0.003);
+        ng.gain.exponentialRampToValueAtTime(0.0004, time + off + (isBuild ? 0.14 : 0.22));
+        src.connect(bp);
+        bp.connect(ng);
+        ng.connect(this.musicBus);
+        if (this.reverbSend) ng.connect(this.reverbSend);
+        src.start(time + off, Math.random() * 0.8, 0.25);
+      }
+    }
 
-      src.connect(bp);
-      bp.connect(g);
-      g.connect(this.ambienceMaster);
-      src.start(t0, Math.random() * 1.5, 0.045);
+    const body = this.ctx.createOscillator();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(220, time);
+    body.frequency.exponentialRampToValueAtTime(140, time + 0.06);
+    const bg = this.ctx.createGain();
+    bg.gain.setValueAtTime(vol * 0.5, time);
+    bg.gain.exponentialRampToValueAtTime(0.0004, time + 0.09);
+    body.connect(bg);
+    bg.connect(this.musicBus);
+    body.start(time);
+    body.stop(time + 0.11);
+  }
+
+  playHatOrSleigh(time, vol = 0.09, isSleigh = false) {
+    if (!this.noiseBuffer) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(isSleigh ? 7200 : 10200, time);
+    bp.Q.setValueAtTime(isSleigh ? 2.6 : 1.5, time);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(vol, time + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0003, time + (isSleigh ? 0.12 : 0.05));
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(this.musicBus);
+    src.start(time, Math.random() * 1.1, isSleigh ? 0.14 : 0.06);
+  }
+
+  playDropImpact(time, vol = 0.72) {
+    if (!this.musicBus) return;
+    const sub = this.ctx.createOscillator();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(115, time);
+    sub.frequency.exponentialRampToValueAtTime(30, time + 0.85);
+    const sg = this.ctx.createGain();
+    sg.gain.setValueAtTime(vol, time);
+    sg.gain.exponentialRampToValueAtTime(0.0003, time + 1.15);
+    sub.connect(sg);
+    sg.connect(this.musicBus);
+    sub.start(time);
+    sub.stop(time + 1.2);
+
+    if (this.noiseBuffer) {
+      const crash = this.ctx.createBufferSource();
+      crash.buffer = this.noiseBuffer;
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(2600, time);
+      const cg = this.ctx.createGain();
+      cg.gain.setValueAtTime(vol * 0.44, time);
+      cg.gain.exponentialRampToValueAtTime(0.0003, time + 1.1);
+      crash.connect(hp);
+      hp.connect(cg);
+      cg.connect(this.musicBus);
+      if (this.reverbSend) cg.connect(this.reverbSend);
+      crash.start(time, 0, 1.15);
     }
   }
 

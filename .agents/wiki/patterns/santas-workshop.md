@@ -16,6 +16,7 @@
 - `src/entities/Nutcrawler.js`: the jeep. Follows a rounded route with sine swerve; body rides on underdamped heave/pitch/roll springs stepped at 1/90 s (stable at 3× speed). One instance is reused; call `cancel()` on restart.
 - The jeep in the Armory is a real `Nutcrawler` in `showroom()` mode with no-op damage hooks, so new weapons and levels show up there automatically.
 - Elf voices: `SoundManager.playElfHoller(kind, pitch, delay)` is a small vowel synth (`HOLLERS` table), max 3 at once. `Nutcrawler.hollerRandom()` is a private random stream so chatter doesn't change battles or trailer shots.
+- Music (`SoundManager.js`): 128 BPM Festival EDM Carol of the Bells sequencer modeled on `trailer/dubstep-score.wav` (sample-accurate lookahead scheduler, four-on-the-floor kick with sidechain bus, octave-bouncing saw/sub bass, festival claps, sleigh-bell offbeats, pumping supersaw chords, soaring lead, shimmer reverb). Call `setWaveActive(active, isBoss)` to shift between breezy prep breakdown, full wave drop (with drop impact), and boss finale intensity.
 - Self-crossing maps: set `crossing: { x, z, radius }` in the map for the peppermint plaza, round road joints, and no curbs on the road.
 - Call-in buttons sit in `#call-ins` (bottom left, above the dock under 1336 px wide) so the top bar stays on one row at 1366 px.
 

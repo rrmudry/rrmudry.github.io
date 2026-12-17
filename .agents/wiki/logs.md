@@ -3,6 +3,13 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-17 — Santa's Workshop (`Santas_Workshop/`) 128 BPM Festival EDM Music Overhaul
+**Patterns Updated**: `santas-workshop.md`.
+**Files Updated**: `Santas_Workshop/src/audio/SoundManager.js`, `Santas_Workshop/src/game/GameEngine.js`, `Santas_Workshop/dist/`, `partials/footer.html`.
+**Notes**:
+- Replaced the slow ~86 BPM winter music-box loop in `SoundManager.js` with a sample-accurate lookahead 128 BPM Festival EDM Carol of the Bells sequencer modeled directly on `trailer/dubstep-score.wav` (`Dm → C → Bb → A` progression, four-on-the-floor kick + sidechain-pumped bus, concert-hall shimmer reverb, octave-bouncing sub/saw bassline, layered festival claps, offbeat sleigh bells, pumping supersaw chords, soaring detuned lead, and bright carillon bells).
+- Wired `sound.setWaveActive(active, isBoss)` in `GameEngine.js` so between-wave prep plays the breezy breakdown groove, launching a wave triggers a drop impact into the full festival drop, and boss waves escalate to double-pumping bright supersaws and `CAROL_PEAK` leads. Rebuilt `Santas_Workshop/dist/` via `vite build`.
+
 ## 2026-12-17 — Standalone Tank Royale (`tank-royale/`) with 3s Countdown & Co-op Crew Mode
 **Patterns Added**: `tank-royale.md`.
 **Files Added/Updated**: `tank-royale/index.html`, `tank-royale/host.html`, `tank-royale/css/style.css`, `tank-royale/js/tanks.js`, `tank-royale/js/host.js`, `tank-royale/js/player.js`, `tank-royale/js/mock-firebase.js`, `firestore.rules`, `database.rules.json`, `games.html`, `partials/footer.html`, `.agents/wiki/patterns/tank-royale.md`, `.agents/wiki/index.md`.
