@@ -744,18 +744,41 @@
         ctx.stroke();
         ctx.restore();
 
-        // Turret dome & barrel rotated independently by aim angle
+        // Turret dome & high-contrast barrel rotated independently by aim angle
         ctx.rotate(t.angle);
-        ctx.fillStyle = '#1e293b';
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 2.2;
-        ctx.fillRect(4, -3.5, 19, 7);
-        ctx.strokeRect(4, -3.5, 19, 7);
 
+        // Short high-visibility aim sight line so students can instantly see turret direction on the projector
+        ctx.save();
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.58)';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(25, 0);
+        ctx.lineTo(48, 0);
+        ctx.stroke();
+        ctx.restore();
+
+        // Bright white barrel + yellow muzzle tip with bold dark outline for maximum projector contrast
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(4, -4, 22, 8);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(20, -4, 6, 8);
+        ctx.strokeRect(4, -4, 22, 8);
+
+        // Turret dome with crisp white rim
         ctx.fillStyle = t.hitFlash > 0 ? '#fef08a' : t.color;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 10.6, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
 
