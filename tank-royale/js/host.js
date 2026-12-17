@@ -15,7 +15,7 @@
 
   let user = null, code = null, roomRef = null, roomCreated = 0, unsubPlayers = null;
   let liveRef = null, liveAddedCb = null, liveChangedCb = null;
-  let raf = null, heartbeat = null;
+  let raf = null, heartbeat = null, autoNext = null;
   let players = {}; // uid -> { name, avatar, joinedAt, rolePref, bot }
   const bots = {};
   const seen = new Set();
@@ -104,12 +104,28 @@
   };
   const stopLive = () => {
     cancelAnimationFrame(raf); raf = null;
+    clearInterval(autoNext); autoNext = null;
     if (liveRef) {
       if (liveAddedCb) liveRef.off('child_added', liveAddedCb);
       if (liveChangedCb) liveRef.off('child_changed', liveChangedCb);
       liveRef.remove().catch(() => {});
       liveRef = null; liveAddedCb = null; liveChangedCb = null;
     }
+  };
+  const scheduleAutoNext = (sec, baseLabel, fn) => {
+    clearInterval(autoNext);
+    let left = sec;
+    const btn = $('btnMain');
+    if (btn) btn.textContent = `${baseLabel} (${left})`;
+    autoNext = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(autoNext); autoNext = null;
+        fn();
+      } else if (btn) {
+        btn.textContent = `${baseLabel} (${left})`;
+      }
+    }, 1000);
   };
   const update = (data) => {
     if (!roomRef) return;
@@ -614,7 +630,10 @@
       $('below').innerHTML = `<div class="counter">${champLabel}</div><div class="status" style="font-size:1.15rem;color:#0f172a">💡 ${esc(L.tip)}</div>`;
 
       const last = game.idx >= game.levels.length - 1;
-      footer('', { label: last ? 'Final Results' : 'Leaderboard', onClick: last ? toFinal : toBoard });
+      const nextAction = last ? toFinal : toBoard;
+      const nextLabel = last ? 'Final Results' : 'Leaderboard';
+      footer('', { label: nextLabel, onClick: nextAction });
+      scheduleAutoNext(3, nextLabel, nextAction);
     };
 
     footer('3-second countdown active — everyone find your tank!', { label: 'End round now', onClick: finishLive });
@@ -683,13 +702,14 @@
     update({ phase: 'leaderboard', scores: playerScores, ranks: playerRanks, totalUnits });
 
     const swapMsg = game.mode === 'coop' && $('chkSwapRoles').checked
-      ? 'Next round: Driver & Shooter will SWAP roles!'
-      : '';
+      ? 'Next round in 8s — Driver & Shooter will SWAP roles!'
+      : 'Next round starting automatically in 8s…';
     footer(
       swapMsg,
       { label: 'Next Round', onClick: nextRound },
       { label: 'End game now', onClick: toFinal }
     );
+    scheduleAutoNext(8, 'Next Round', nextRound);
   }
 
   function toFinal() {
