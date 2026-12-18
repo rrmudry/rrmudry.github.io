@@ -1,4 +1,4 @@
-import { TOWER_TYPES, TOWER_ORDER, ENEMY_TYPES, TOWER_POWERUPS, GAME_CONFIG, ACTIVE_MAP, PATCH_INFO } from '../game/Config.js';
+import { TOWER_TYPES, TOWER_ORDER, ENEMY_TYPES, TOWER_POWERUPS, GAME_CONFIG, ACTIVE_MAP, PATCH_INFO, DAILY_MAPS, ACTIVE_MAP_KEY, TODAY_MAP_KEY } from '../game/Config.js';
 import { getOverclockSpectrumHue } from '../entities/Tower.js';
 import { validateInitials } from '../game/Leaderboard.js';
 
@@ -25,6 +25,8 @@ export class UIManager {
     this.elSleighText = document.getElementById('sleigh-text');
     this.btnSleighUp = document.getElementById('btn-sleigh-upgrade');
     this.elSleighUpText = document.getElementById('sleigh-up-text');
+    this.btnGlobe = document.getElementById('btn-snow-globe');
+    this.elGlobeText = document.getElementById('globe-text');
     this.btnNut = document.getElementById('btn-nutcrawler');
     this.elNutText = document.getElementById('nut-text');
     this.btnNutUp = document.getElementById('btn-nut-upgrade');
@@ -110,7 +112,8 @@ export class UIManager {
     const sub = document.getElementById('start-map-subtitle');
     const patchBox = document.getElementById('patch-notes-box');
 
-    if (mapBadge) mapBadge.textContent = `🗺️ ${ACTIVE_MAP.dayLabel.toUpperCase()}`;
+    if (mapBadge) mapBadge.textContent = ACTIVE_MAP_KEY === TODAY_MAP_KEY ? "🗺️ TODAY'S MAP" : '🗺️ YOUR MAP PICK';
+    this.renderMapPicker();
     if (patchBadge) patchBadge.textContent = `✨ ${PATCH_INFO.version} ${PATCH_INFO.dateLabel.toUpperCase()}`;
     if (sub) sub.textContent = `📍 ${ACTIVE_MAP.name} — ${ACTIVE_MAP.subtitle}`;
     if (patchBox) {
@@ -121,6 +124,73 @@ export class UIManager {
         </ul>
       `;
     }
+  }
+
+  /** Leave the start screen and begin a run on the loaded map */
+  startFromMenu() {
+    document.getElementById('map-gallery-overlay')?.classList.add('hidden');
+    this.elStartOverlay.classList.add('hidden');
+    this.elTopHud.classList.remove('hidden');
+    this.elBuildDock.classList.remove('hidden');
+    document.getElementById('call-ins')?.classList.remove('hidden');
+    this.elWaveIntel.classList.remove('hidden');
+    this.callbacks.onStartGame();
+  }
+
+  /** Map choice on the start screen: a gallery of map posters (Frozen Lake featured).
+   *  The world is built for one map when the page loads, so picking another reloads onto it (?map=key). */
+  renderMapPicker() {
+    const overlay = document.getElementById('map-gallery-overlay');
+    const grid = document.getElementById('map-gallery-grid');
+    if (!overlay || !grid) return;
+
+    // Clicking a map starts the game on it (another map: reload onto it, then start)
+    const play = (key) => {
+      if (key === ACTIVE_MAP_KEY) {
+        this.startFromMenu();
+        return;
+      }
+      grid.querySelectorAll('.map-card').forEach((c) => c.classList.toggle('loading', c.dataset.key === key));
+      const url = new URL(window.location.href);
+      if (key === TODAY_MAP_KEY) url.searchParams.delete('map');
+      else url.searchParams.set('map', key);
+      url.searchParams.set('play', '1');
+      window.location.replace(url.toString());
+    };
+
+    // Gallery cards (featured map first, as the big hero card)
+    const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+    const entries = Object.entries(DAILY_MAPS).sort(([, a], [, b]) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+    grid.innerHTML = '';
+    for (const [key, map] of entries) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.dataset.key = key;
+      card.className = 'map-card' + (map.isNew ? ' featured' : '') + (key === ACTIVE_MAP_KEY ? ' active' : '');
+      card.style.setProperty('--glow1', hex(map.theme.aurora1));
+      card.style.setProperty('--glow2', hex(map.theme.aurora2));
+      card.style.backgroundImage = `url(./maps/${key}.jpg)`;
+      const tags = [
+        map.isNew ? '<span class="map-tag tag-new">✨ NEW!</span>' : '',
+        key === TODAY_MAP_KEY ? '<span class="map-tag tag-today">⭐ Today</span>' : '',
+        key === ACTIVE_MAP_KEY ? '<span class="map-tag tag-playing">▶ Playing</span>' : ''
+      ].join('');
+      card.innerHTML = `
+        <div class="map-card-tags">${tags}</div>
+        <div class="map-card-text">
+          <div class="map-card-name">${map.name}</div>
+          <div class="map-card-sub">${map.subtitle}</div>
+          <div class="map-card-pitch">${map.pitch || ''}</div>
+          <div class="map-card-cta">${map.isNew ? 'Play it now ▸' : 'Play ▸'}</div>
+        </div>`;
+      card.addEventListener('click', () => play(key));
+      grid.appendChild(card);
+    }
+
+    document.getElementById('btn-close-map-gallery')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.classList.add('hidden');
+    });
   }
 
   buildTowerCards() {
@@ -145,14 +215,21 @@ export class UIManager {
   }
 
   bindEvents() {
+    // Every player picks a map first: "Defend the Workshop" opens the map gallery
     document.getElementById('btn-play').addEventListener('click', () => {
-      this.elStartOverlay.classList.add('hidden');
-      this.elTopHud.classList.remove('hidden');
-      this.elBuildDock.classList.remove('hidden');
-      document.getElementById('call-ins')?.classList.remove('hidden');
-      this.elWaveIntel.classList.remove('hidden');
-      this.callbacks.onStartGame();
+      document.getElementById('map-gallery-overlay')?.classList.remove('hidden');
     });
+    // Came back from picking a different map: start right away
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('play') === '1') {
+        url.searchParams.delete('play');
+        window.history.replaceState(null, '', url.toString());
+        setTimeout(() => this.startFromMenu(), 0);
+      }
+    } catch {
+      // ignore
+    }
 
     document.getElementById('btn-endless').addEventListener('click', () => {
       this.elVictoryOverlay.classList.add('hidden');
@@ -171,6 +248,7 @@ export class UIManager {
 
     this.btnNextWave.addEventListener('click', () => this.callbacks.onStartWave());
     this.btnSleigh?.addEventListener('click', () => this.callbacks.onToggleSleighStrike());
+    this.btnGlobe?.addEventListener('click', () => this.callbacks.onToggleSnowGlobe());
     this.btnSleighUp?.addEventListener('click', () => this.callbacks.onUpgradeSleigh?.());
     this.btnNut?.addEventListener('click', () => this.callbacks.onLaunchNutcrawler?.());
     this.btnNutUp?.addEventListener('click', () => this.callbacks.onUpgradeNutcrawler?.());
@@ -191,7 +269,10 @@ export class UIManager {
     this.btnPause.addEventListener('click', () => this.callbacks.onTogglePause());
     this.btnCamera.addEventListener('click', () => this.callbacks.onResetCamera());
     this.btnQuality?.addEventListener('click', () => this.callbacks.onToggleQuality?.());
-    this.btnMute.addEventListener('click', () => this.callbacks.onToggleMute());
+    this.btnMute.addEventListener('click', () => this.callbacks.onToggleSfx());
+    document.getElementById('btn-sfx-start')?.addEventListener('click', () => this.callbacks.onToggleSfx());
+    document.getElementById('btn-music')?.addEventListener('click', () => this.callbacks.onToggleMusic());
+    document.getElementById('btn-music-start')?.addEventListener('click', () => this.callbacks.onToggleMusic());
     this.btnLeaderboardStart?.addEventListener('click', () => this.callbacks.onOpenLeaderboard());
     this.btnLeaderboardHud?.addEventListener('click', () => this.callbacks.onOpenLeaderboard());
     document.getElementById('btn-close-leaderboard')?.addEventListener('click', () => {
@@ -309,7 +390,7 @@ export class UIManager {
     }
   }
 
-  updateHUD({ health, maxHealth, gold, wave, endlessMode, score, waveActive, selectedBuildId, sleighCooldown = 0, sleighTargeting = false, sleighLevel = 0, interest = null, nut = null, pendingAccessories = [], equippingAccessoryId = null }) {
+  updateHUD({ health, maxHealth, gold, wave, endlessMode, score, waveActive, selectedBuildId, sleighCooldown = 0, sleighTargeting = false, sleighLevel = 0, interest = null, nut = null, globe = null, pendingAccessories = [], equippingAccessoryId = null }) {
     this.elHealth.textContent = `${health} / ${maxHealth}`;
     this.elGold.textContent = gold.toLocaleString();
     this.elScore.textContent = score.toLocaleString();
@@ -317,6 +398,7 @@ export class UIManager {
       this.elInterest.textContent = interest.capped ? `🏦 +${interest.amount} MAX` : `🏦 +${interest.amount}`;
       this.elGoldPill.title = `Candy Bank: saved gold earns ${Math.round(GAME_CONFIG.interest.rate * 100)}% interest when the wave is cleared (max +${interest.cap} this wave)`;
     }
+    if (globe) this.updateGlobeButton(globe, gold);
     if (nut) {
       this.updateNutButton(nut);
       this.updateNutUpgradeButton(nut, gold);
@@ -366,6 +448,8 @@ export class UIManager {
     if (equippingAccessoryId && TOWER_POWERUPS[equippingAccessoryId]) {
       const pu = TOWER_POWERUPS[equippingAccessoryId];
       this.elDockHint.textContent = `${pu.icon} EQUIPPING ${pu.name.toUpperCase()} (${pu.summary}) — Click any placed tower to bolt it on! (Esc to stash)`;
+    } else if (globe?.placing) {
+      this.elDockHint.textContent = `🔮 SNOW GLOBE (🍬 ${globe.cost}) — Click the road to drop it. The next enemy to walk into it gets trapped, and counts as 🧊 frozen for Hot Cocoa! (Right-click or Esc to cancel)`;
     } else if (sleighTargeting) {
       this.elDockHint.textContent = '🛷 SLEIGH STRIKE READY — Click anywhere on the battlefield to drop explosive presents! (Right-click or Esc to cancel)';
     } else if (selectedBuildId) {
@@ -374,6 +458,15 @@ export class UIManager {
     } else {
       this.elDockHint.textContent = 'Select a festive defense (1–6) · ☕ Cocoa melts 🧊 frozen foes · Power-Up Relic every 3rd wave · Click towers to upgrade/boost Overclock';
     }
+  }
+
+  updateGlobeButton({ count, max, cost, placing }, gold) {
+    if (!this.btnGlobe) return;
+    const full = count >= max;
+    this.btnGlobe.disabled = !placing && (full || gold < cost);
+    this.btnGlobe.classList.toggle('active-toggle', placing);
+    this.elGlobeText.textContent = placing ? 'Click Road!' : full ? `Globes ${count}/${max}` : `Globe (G) · ${cost}g`;
+    this.btnGlobe.title = `Snow Globe Snare (G), ${cost}g: drop it on the road. It traps ${GAME_CONFIG.snowGlobe.charges} walking enemies, one at a time, for ${GAME_CONFIG.snowGlobe.holdSec}s each. Trapped enemies count as frozen, so Hot Cocoa does extra damage. Up to ${max} on the road (${count} now). Flyers float over it.`;
   }
 
   updateNutButton({ level, cooldown, active, unlocked, inCombat }) {
@@ -639,8 +732,22 @@ export class UIManager {
     this.btnPause.classList.toggle('active-toggle', paused);
   }
 
-  setMuteButton(muted) {
-    this.btnMute.textContent = muted ? '🔇' : '🔊';
+  /** Music and sound-effect buttons (top bar and start screen) */
+  setAudioButtons({ music, sfx }) {
+    for (const id of ['btn-music', 'btn-music-start']) {
+      const b = document.getElementById(id);
+      if (!b) continue;
+      b.classList.toggle('audio-off', !music);
+      b.textContent = id === 'btn-music' ? '🎵' : `🎵 Music: ${music ? 'On' : 'Off'}`;
+      b.title = `Music ${music ? 'on' : 'off'} (N)`;
+    }
+    for (const id of ['btn-mute', 'btn-sfx-start']) {
+      const b = document.getElementById(id);
+      if (!b) continue;
+      b.classList.toggle('audio-off', !sfx);
+      b.textContent = id === 'btn-mute' ? (sfx ? '🔊' : '🔇') : `🔊 Sounds: ${sfx ? 'On' : 'Off'}`;
+      b.title = `Sound effects ${sfx ? 'on' : 'off'} (M)`;
+    }
   }
 
   setQualityButton(isLow) {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { GAME_CONFIG, TOWER_TYPES, TOWER_ORDER, TOWER_POWERUPS, POWERUP_ORDER, ACTIVE_MAP, PATCH_INFO } from './Config.js';
+import { GAME_CONFIG, TOWER_TYPES, TOWER_ORDER, TOWER_POWERUPS, POWERUP_ORDER, ACTIVE_MAP, PATCH_INFO, ROAD_SEGMENTS } from './Config.js';
 import { WorldBuilder } from '../scene/WorldBuilder.js';
 import { Tower } from '../entities/Tower.js';
 import { Enemy } from '../entities/Enemy.js';
@@ -8,6 +8,8 @@ import { EnemyCrowd } from '../entities/EnemyCrowd.js';
 import { setFastModels } from '../entities/ModelDetail.js';
 import { Nutcrawler } from '../entities/Nutcrawler.js';
 import { WaveManager } from './WaveManager.js';
+import { SnowGlobes } from './SnowGlobes.js';
+import { FrozenLake } from './FrozenLake.js';
 import { EffectsManager } from './Effects.js';
 import { SoundManager } from '../audio/SoundManager.js';
 import { UIManager } from '../ui/UIManager.js';
@@ -147,6 +149,8 @@ export class GameEngine {
     this.inspectorRefreshAccum = 0;
 
     // 3D Range preview ring & Sleigh bombing-run strip
+    this.globes = new SnowGlobes(this);
+    this.lake = new FrozenLake(this);
     this.rangeRing = this.createRangeRing();
     this.scene.add(this.rangeRing);
     this.sleighStrip = this.createSleighStrip();
@@ -165,11 +169,13 @@ export class GameEngine {
       onTogglePause: () => this.togglePause(),
       onResetCamera: () => this.resetCamera(),
       onToggleQuality: () => this.toggleQualityMode(),
-      onToggleMute: () => this.toggleMute(),
+      onToggleSfx: () => this.toggleSfx(),
+      onToggleMusic: () => this.toggleMusic(),
       onToggleSleighStrike: () => this.toggleSleighTargeting(),
       onUpgradeSleigh: () => this.upgradeSleighStrike(),
       onLaunchNutcrawler: () => this.launchNutcrawler(),
       onUpgradeNutcrawler: () => this.upgradeNutcrawler(),
+      onToggleSnowGlobe: () => this.toggleGlobePlacing(),
       onCloseInspector: () => this.clearInspection(),
       onUpgradeTower: () => this.upgradeInspectedTower(),
       onSellTower: () => this.sellInspectedTower(),
@@ -313,13 +319,12 @@ export class GameEngine {
   }
 
   getNearestPathDirection(pos) {
-    const pts = ACTIVE_MAP.waypoints;
     let bestDistSq = Infinity;
     let bestDir = { x: 1, z: 0 };
 
-    for (let i = 0; i < pts.length - 1; i++) {
-      const ax = pts[i].x, az = pts[i].z;
-      const bx = pts[i + 1].x, bz = pts[i + 1].z;
+    for (const { a, b } of ROAD_SEGMENTS) {
+      const ax = a.x, az = a.z;
+      const bx = b.x, bz = b.z;
       const vx = bx - ax, vz = bz - az;
       const lenSq = vx * vx + vz * vz;
       if (lenSq < 0.0001) continue;
@@ -362,15 +367,23 @@ export class GameEngine {
     });
 
     this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+    // Browsers keep sound off until the player clicks; switch it on at the first click anywhere
+    // (needed after picking a map, when the game starts on its own after the reload)
+    window.addEventListener('pointerdown', () => {
+      this.sound.init();
+      if (this.started) this.sound.startAmbience();
+    }, { capture: true });
+    this.refreshAudioButtons();
     this.canvas.addEventListener('pointerdown', (e) => {
       this.pointerDownPos = { x: e.clientX, y: e.clientY };
     });
     this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
     this.canvas.addEventListener('contextmenu', (e) => {
-      if (this.selectedBuildId || this.sleighTargeting || this.equippingAccessoryId) {
+      if (this.selectedBuildId || this.sleighTargeting || this.equippingAccessoryId || this.globes.placing) {
         e.preventDefault();
         this.selectedBuildId = null;
         this.sleighTargeting = false;
+        this.stopGlobePlacing();
         this.equippingAccessoryId = null;
         this.hideRangeRing();
         this.refreshHUD();
@@ -396,15 +409,20 @@ export class GameEngine {
       if (idx !== -1) {
         this.sleighTargeting = false;
         this.equippingAccessoryId = null;
+        this.stopGlobePlacing();
         this.selectBuildTower(TOWER_ORDER[idx]);
       } else if (e.key.toLowerCase() === 'q') {
         this.equippingAccessoryId = null;
+        this.stopGlobePlacing();
         this.toggleSleighTargeting();
+      } else if (e.key.toLowerCase() === 'g') {
+        this.toggleGlobePlacing();
       } else if (e.key.toLowerCase() === 'e') {
         this.launchNutcrawler();
       } else if (e.key === 'Escape') {
         this.selectedBuildId = null;
         this.sleighTargeting = false;
+        this.stopGlobePlacing();
         this.equippingAccessoryId = null;
         this.clearInspection();
         this.refreshHUD();
@@ -414,7 +432,9 @@ export class GameEngine {
       } else if (e.key.toLowerCase() === 'r') {
         this.resetCamera();
       } else if (e.key.toLowerCase() === 'm') {
-        this.toggleMute();
+        this.toggleSfx();
+      } else if (e.key.toLowerCase() === 'n') {
+        this.toggleMusic();
       }
     });
   }
@@ -432,6 +452,15 @@ export class GameEngine {
     this.lastPointerRaycast = now;
     this.updatePointer(e);
     this.raycaster.setFromCamera(this.pointer, this.camera);
+
+    // Snow Globe Snare placement preview
+    if (this.globes.placing) {
+      if (this.raycaster.ray.intersectPlane(this.groundPlane, this.sleighHitPoint)) {
+        const spot = this.globes.showGhost(this.sleighHitPoint);
+        this.canvas.style.cursor = spot.ok ? 'copy' : 'not-allowed';
+      }
+      return;
+    }
 
     // Santa's Sleigh Strike path-parallel bombing corridor reticle
     if (this.sleighTargeting) {
@@ -496,6 +525,14 @@ export class GameEngine {
 
     this.updatePointer(e);
     this.raycaster.setFromCamera(this.pointer, this.camera);
+
+    // 0. Drop a Snow Globe Snare on the road
+    if (this.globes.placing) {
+      if (this.raycaster.ray.intersectPlane(this.groundPlane, this.sleighHitPoint)) {
+        this.placeSnowGlobe(this.sleighHitPoint.clone());
+      }
+      return;
+    }
 
     // 0. Cast Santa's Sleigh Strike if targeting
     if (this.sleighTargeting) {
@@ -589,6 +626,8 @@ export class GameEngine {
 
     this.towers.forEach((t) => t.destroy());
     this.nutcrawler.cancel();
+    this.globes.reset();
+    this.lake.reset();
     this.effects.clear();
     this.towers = [];
     this.enemies = [];
@@ -686,6 +725,8 @@ export class GameEngine {
     this.sleighTargeting = false;
     this.nutLevel = 0;
     this.nutCooldown = 0;
+    this.globes.reset();
+    this.lake.reset();
     this.pendingAccessories = [];
     this.equippingAccessoryId = null;
     this.powerupModalOpen = false;
@@ -701,6 +742,7 @@ export class GameEngine {
   }
 
   selectBuildTower(typeId) {
+    this.stopGlobePlacing();
     if (this.gold < TOWER_TYPES[typeId].baseCost) return;
     this.clearInspection();
     this.selectedBuildId = this.selectedBuildId === typeId ? null : typeId;
@@ -817,6 +859,7 @@ export class GameEngine {
     this.equippingAccessoryId = powerupId;
     this.selectedBuildId = null;
     this.sleighTargeting = false;
+    this.stopGlobePlacing();
     this.clearInspection();
     this.sound.playUpgrade();
 
@@ -881,6 +924,7 @@ export class GameEngine {
     if (!this.started || this.gameOver || this.sleighCooldown > 0) return;
     this.sleighTargeting = !this.sleighTargeting;
     if (this.sleighTargeting) {
+      this.stopGlobePlacing();
       this.selectedBuildId = null;
       this.clearInspection();
     } else {
@@ -970,6 +1014,66 @@ export class GameEngine {
       }
     });
     this.refreshHUD();
+  }
+
+  /* ============================================================
+     SNOW GLOBE SNARES (G)
+     ============================================================ */
+  toggleGlobePlacing() {
+    if (!this.started || this.gameOver) return;
+    if (this.globes.placing) {
+      this.stopGlobePlacing();
+      this.refreshHUD();
+      return;
+    }
+    const why = this.globes.blockedReason(this.gold);
+    if (why) {
+      this.ui.showBanner('🔮 SNOW GLOBE', why);
+      return;
+    }
+    this.globes.placing = true;
+    this.selectedBuildId = null;
+    this.sleighTargeting = false;
+    this.equippingAccessoryId = null;
+    this.hideRangeRing();
+    this.clearInspection();
+    this.refreshHUD();
+  }
+
+  stopGlobePlacing() {
+    if (!this.globes?.placing) return;
+    this.globes.placing = false;
+    this.globes.hideGhost();
+    this.canvas.style.cursor = 'default';
+  }
+
+  placeSnowGlobe(point) {
+    const why = this.globes.blockedReason(this.gold);
+    if (why) {
+      this.stopGlobePlacing();
+      this.refreshHUD();
+      return;
+    }
+    const res = this.globes.place(point);
+    if (!res.ok) {
+      this.spawnWorldPopup(new THREE.Vector3(point.x, 0, point.z), res.why, '#f87171');
+      return;
+    }
+    this.gold -= GAME_CONFIG.snowGlobe.cost;
+    this.sound.playBuild();
+    this.effects.spawnBurst(new THREE.Vector3(res.x, 0.6, res.z), 0xe0f2fe, 12, 3);
+    // Keep placing while there's room and gold; otherwise drop out of placing mode
+    if (this.globes.blockedReason(this.gold)) this.stopGlobePlacing();
+    this.refreshHUD();
+  }
+
+  getGlobeHudState() {
+    return {
+      count: this.globes.count,
+      max: GAME_CONFIG.snowGlobe.maxOnRoad,
+      cost: GAME_CONFIG.snowGlobe.cost,
+      placing: this.globes.placing
+    };
   }
 
   /* ============================================================
@@ -1314,7 +1418,7 @@ export class GameEngine {
           new THREE.Vector3(Math.cos(angle) * 0.65, 0, Math.sin(angle) * 0.65)
         );
         const mini = new Enemy(enemy.splitType, enemy.waveMultiplier);
-        mini.setPathState(spawnPos, enemy.waypointIndex, enemy.pathProgress);
+        mini.setPathState(spawnPos, enemy.waypointIndex, enemy.pathProgress, enemy.path);
         this.enemies.push(mini);
       }
     } else {
@@ -1461,6 +1565,8 @@ export class GameEngine {
   restartGame() {
     this.towers.forEach((t) => t.destroy());
     this.nutcrawler.cancel();
+    this.globes.reset();
+    this.lake.reset();
     this.effects.clear();
 
     this.towers = [];
@@ -1514,9 +1620,20 @@ export class GameEngine {
     this.controls.update();
   }
 
-  toggleMute() {
-    const muted = this.sound.toggleMute();
-    this.ui.setMuteButton(muted);
+  toggleSfx() {
+    this.sound.init();
+    this.sound.toggleSfx();
+    this.refreshAudioButtons();
+  }
+
+  toggleMusic() {
+    this.sound.init();
+    this.sound.toggleMusic();
+    this.refreshAudioButtons();
+  }
+
+  refreshAudioButtons() {
+    this.ui.setAudioButtons({ music: !this.sound.musicMuted, sfx: !this.sound.muted });
   }
 
   applyQualityMode(isLow, persist = true) {
@@ -1559,6 +1676,7 @@ export class GameEngine {
       sleighLevel: this.sleighLevel,
       interest: this.getBankInterest(),
       nut: this.getNutHudState(),
+      globe: this.getGlobeHudState(),
       pendingAccessories: this.pendingAccessories,
       equippingAccessoryId: this.equippingAccessoryId
     });
@@ -1685,6 +1803,8 @@ export class GameEngine {
       }
 
       this.nutcrawler.update(simDt, this.elapsedTime, this.enemies);
+      this.globes.update(simDt, this.enemies, this.elapsedTime);
+      this.lake.update(simDt, this.enemies);
 
       // Update towers (pass inCombat so Overclock decays gradually during waves and pauses between waves)
       for (const tower of this.towers) {

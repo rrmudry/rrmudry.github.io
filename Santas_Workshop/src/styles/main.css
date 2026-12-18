@@ -1081,6 +1081,21 @@ body,
   .call-ins { bottom: 136px; }
 }
 
+.btn-globe {
+  background: linear-gradient(135deg, #0e7490, #2563eb);
+  border-color: rgba(186, 230, 253, 0.7);
+}
+
+.btn-globe:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0891b2, #3b82f6);
+}
+
+.btn-globe.active-toggle {
+  opacity: 1;
+  background: linear-gradient(135deg, #38bdf8, #a78bfa);
+  box-shadow: 0 0 18px rgba(125, 211, 252, 0.8);
+}
+
 .btn-nut {
   background: linear-gradient(135deg, #166534, #15803d);
   border-color: rgba(253, 224, 71, 0.55);
@@ -1793,3 +1808,181 @@ body,
     grid-template-columns: 1fr;
   }
 }
+
+/* Map picker on the start screen */
+.map-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: -6px auto 14px;
+}
+.map-gallery-btn {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  font-size: 0.95rem;
+  padding: 9px 20px;
+}
+.map-new-btn {
+  background: linear-gradient(135deg, #38bdf8, #a78bfa);
+  color: #0f172a;
+  font-size: 0.95rem;
+  padding: 9px 20px;
+  animation: newPulse 1.8s ease-in-out infinite;
+}
+@keyframes newPulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(125, 211, 252, 0); }
+  50% { box-shadow: 0 0 22px rgba(125, 211, 252, 0.85); }
+}
+
+/* Map gallery */
+.map-gallery-card {
+  max-width: 1080px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 22px 24px;
+}
+.map-gallery-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 150px;
+  gap: 12px;
+}
+.map-card {
+  position: relative;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: #fff;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+}
+/* Map-colored wash so each poster reads as its own theme, darker at the bottom for the text */
+.map-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 30%, rgba(2, 6, 23, 0.88) 100%),
+    linear-gradient(135deg, color-mix(in srgb, var(--glow1) 45%, transparent), color-mix(in srgb, var(--glow2) 30%, transparent));
+  mix-blend-mode: normal;
+}
+.map-card:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-color: var(--glow1);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--glow1) 45%, transparent);
+}
+.map-card.active {
+  border-color: #fde68a;
+}
+.map-card.loading {
+  opacity: 0.6;
+  cursor: progress;
+}
+.map-card.featured {
+  grid-column: span 2;
+  grid-row: span 2;
+  border-color: #7dd3fc;
+  box-shadow: 0 0 30px rgba(125, 211, 252, 0.45);
+}
+.map-card-tags {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  gap: 6px;
+}
+.map-tag {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.tag-new {
+  background: linear-gradient(135deg, #38bdf8, #a78bfa);
+  color: #0f172a;
+  border: none;
+  font-size: 0.85rem;
+  padding: 4px 12px;
+  animation: newPulse 1.8s ease-in-out infinite;
+}
+.tag-today { color: #fde68a; }
+.tag-playing { color: #86efac; }
+.map-card-text {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+}
+.map-card-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 900;
+  font-size: 1.05rem;
+  line-height: 1.1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+.map-card-sub {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--glow1) 70%, white);
+  margin-top: 2px;
+}
+.map-card-pitch {
+  font-size: 0.74rem;
+  line-height: 1.25;
+  color: #e2e8f0;
+  margin-top: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.map-card.featured .map-card-name { font-size: 2rem; }
+.map-card.featured .map-card-sub { font-size: 0.85rem; }
+.map-card.featured .map-card-pitch { font-size: 0.95rem; -webkit-line-clamp: 3; max-width: 90%; }
+.map-card-cta {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-weight: 900;
+  color: #0f172a;
+  background: linear-gradient(135deg, #7dd3fc, #c4b5fd);
+}
+@media (max-width: 760px) {
+  .map-gallery-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 130px; }
+}
+/* Fill the last gallery row: the two leftover cards share it */
+.map-card:not(.featured):nth-last-child(-n + 2) {
+  grid-column: span 2;
+}
+.map-gallery-card .arcade-header-row { width: 100%; }
+.map-gallery-card .modal-badge { display: inline-block; }
+@media (max-width: 760px) {
+  .map-card:not(.featured):nth-last-child(-n + 2) { grid-column: span 1; }
+}
+/* Music / sound-effect switches: dimmed with a red slash when off */
+#btn-music, #btn-mute { position: relative; }
+.audio-off { opacity: 0.6; }
+#btn-music.audio-off::after, #btn-mute.audio-off::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 50%;
+  height: 2.5px;
+  background: #f87171;
+  border-radius: 2px;
+  transform: rotate(-40deg);
+}
+.start-audio-row .audio-off { text-decoration: line-through; }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ENEMY_TYPES, PATH_WAYPOINTS } from '../game/Config.js';
+import { ENEMY_TYPES, PATH_WAYPOINTS, SHORTCUT, SHORTCUT_WAYPOINTS, SHORTCUT_SAVINGS } from '../game/Config.js';
 import { getEnemyBlueprint } from './EnemyModels.js';
 
 /**
@@ -30,7 +30,11 @@ export class Enemy {
     this.isFlying = !!this.config.isFlying;
     this.flyHeight = this.config.flyHeight || 0;
     this.slowImmune = !!this.config.slowImmune;
-    this.frozen = !!this.config.frozen; // Takes bonus damage from hot cocoa
+    this.naturallyFrozen = !!this.config.frozen; // Takes bonus damage from hot cocoa
+    this.chillTimer = 0; // Caught in a Snow Globe: counts as frozen for a while
+    this.globeImmune = 0; // Just escaped a Snow Globe
+    this.cubeTimer = 0; // Fell through the lake ice: floating, frozen in a block of ice
+    this.cubeImmune = 0;
     this.regenPerSec = this.config.regenPerSec || 0;
     this.splitAtHpRatio = this.config.splitAtHpRatio || 0;
     this.splitType = this.config.splitType || null;
@@ -50,7 +54,9 @@ export class Enemy {
     this.bonkTimer = 0; // Airborne tumble after being hit by the Nutcrawler
     this.bonkDuration = 1;
 
-    // Path tracking
+    // Path tracking (`path` switches to the lake shortcut at the fork on maps that have one)
+    this.path = PATH_WAYPOINTS;
+    this.onShortcut = false;
     this.waypointIndex = 1;
     this.pathProgress = 0;
     this.dead = false;
@@ -75,6 +81,11 @@ export class Enemy {
     // Floating health bar above enemy
     this.hpBarHeight = modelData.height * this.config.scale * 0.8 + 0.35;
     this.hpBar = { visible: this.isBoss, ratio: 1, width: this.isBoss ? 2.4 : 1.1 };
+  }
+
+  /** Frozen enemies take bonus Hot Cocoa damage */
+  get frozen() {
+    return this.naturallyFrozen || this.chillTimer > 0;
   }
 
   addJoint(model) {
@@ -129,7 +140,9 @@ export class Enemy {
     this.stunTimer = Math.max(this.stunTimer, effective);
   }
 
-  setPathState(pos, waypointIndex, pathProgress) {
+  setPathState(pos, waypointIndex, pathProgress, path = PATH_WAYPOINTS) {
+    this.path = path;
+    this.onShortcut = path !== PATH_WAYPOINTS;
     this.position.copy(pos);
     this.waypointIndex = waypointIndex;
     this.pathProgress = pathProgress;
@@ -186,6 +199,24 @@ export class Enemy {
       if (this.slowTimer <= 0) {
         this.slowFactor = 1.0;
       }
+    }
+
+    if (this.chillTimer > 0) this.chillTimer = Math.max(0, this.chillTimer - dt);
+    if (this.globeImmune > 0) this.globeImmune = Math.max(0, this.globeImmune - dt);
+    if (this.cubeImmune > 0) this.cubeImmune = Math.max(0, this.cubeImmune - dt);
+
+    // Frozen in a block of ice, bobbing in the lake
+    if (this.cubeTimer > 0) {
+      this.cubeTimer = Math.max(0, this.cubeTimer - dt);
+      if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+      this.group.position.y = -0.32 + Math.sin(elapsedTime * 2.2 + this.animOffset) * 0.08;
+      this.meshRoot.rotation.z = Math.sin(elapsedTime * 1.6 + this.animOffset) * 0.09;
+      this.meshRoot.rotation.x = Math.cos(elapsedTime * 1.3 + this.animOffset) * 0.06;
+      if (this.cubeTimer <= 0) {
+        this.group.position.y = 0.1;
+        this.meshRoot.rotation.x = 0;
+      }
+      return;
     }
 
     // Cocoa melt: frozen foes visibly slump & shrink while they drip
@@ -246,8 +277,9 @@ export class Enemy {
 
     // Move along path with smooth staggered lane offset
     const speed = this.baseSpeed * this.slowFactor * auraMult;
-    const prevWp = PATH_WAYPOINTS[Math.max(0, this.waypointIndex - 1)];
-    const targetWp = PATH_WAYPOINTS[this.waypointIndex];
+    const path = this.path;
+    const prevWp = path[Math.max(0, this.waypointIndex - 1)];
+    const targetWp = path[this.waypointIndex];
     const segDx = targetWp.x - prevWp.x;
     const segDz = targetWp.z - prevWp.z;
     const segLen = Math.hypot(segDx, segDz) || 1;
@@ -267,9 +299,15 @@ export class Enemy {
       this.position.z = targetWp.z;
       this.pathProgress += dist;
       this.waypointIndex++;
-      if (this.waypointIndex >= PATH_WAYPOINTS.length) {
+      if (this.waypointIndex >= path.length) {
         this.reachedEnd = true;
         return;
+      }
+      // At the fork: across the lake, or the long way around?
+      if (SHORTCUT && path === PATH_WAYPOINTS && this.waypointIndex === SHORTCUT.fork + 1 && Enemy.takeShortcut?.(this)) {
+        this.path = SHORTCUT_WAYPOINTS;
+        this.onShortcut = true;
+        this.pathProgress += SHORTCUT_SAVINGS;
       }
     } else {
       this.position.x += (dx / dist) * step;

@@ -9,7 +9,7 @@
     // The short address from the trailers (/Santas_Workshop/) serves this source page: send players to the built game
     if (location.hostname.endsWith('github.io') && !location.pathname.includes('/dist/')) {
       const qs = new URLSearchParams(location.search);
-      if (!qs.has('v')) qs.set('v', '1.3');
+      if (!qs.has('v')) qs.set('v', '1.4');
       location.replace('/Santas_Workshop/dist/index.html?' + qs.toString());
     }
   </script>
@@ -73,7 +73,8 @@
         <button id="btn-leaderboard-hud" class="btn-festive btn-icon-only" title="Arcade Hall of Fame">🏆</button>
         <button id="btn-preview-hud" class="btn-festive" title="3D Model Armory (P)">🔍 Armory</button>
         <button id="btn-quality" class="btn-festive" title="Toggle Graphics Quality (Fast Chromebook Mode vs High)">⚡ Fast</button>
-        <button id="btn-mute" class="btn-festive btn-icon-only" title="Toggle Sound (M)">🔊</button>
+        <button id="btn-music" class="btn-festive btn-icon-only" title="Music on (N)">🎵</button>
+        <button id="btn-mute" class="btn-festive btn-icon-only" title="Sound effects on (M)">🔊</button>
       </div>
     </header>
 
@@ -171,7 +172,7 @@
     </aside>
 
     <!-- Bottom Tower Build Dock -->
-    <!-- CALL-INS: SLEIGH STRIKE + NUTCRAWLER -->
+    <!-- CALL-INS: SLEIGH STRIKE + SNOW GLOBE + NUTCRAWLER -->
     <div id="call-ins" class="hud-panel call-ins hidden">
       <div class="call-ins-title">Call-Ins</div>
       <button id="btn-sleigh-strike" class="btn-festive btn-sleigh" title="Santa's Sleigh Strike (Q) — Path-Parallel Present Bombing Run + Stun">
@@ -179,6 +180,9 @@
       </button>
       <button id="btn-sleigh-upgrade" class="btn-festive btn-sleigh-up" title="Upgrade Santa's Sleigh Strike">
         ⬆ <span id="sleigh-up-text">Lv.2 · 350g</span>
+      </button>
+      <button id="btn-snow-globe" class="btn-festive btn-globe" title="Snow Globe Snare (G)">
+        🔮 <span id="globe-text">Globe (G) · 60g</span>
       </button>
       <button id="btn-nutcrawler" class="btn-festive btn-nut" title="The Nutcrawler elf war-jeep (E)">
         🚙 <span id="nut-text">🔒 Wave 3</span>
@@ -279,6 +283,10 @@
           <button id="btn-how-to-play" class="btn-festive btn-secondary">📖 How to Play</button>
           <button id="btn-preview-start" class="btn-festive btn-secondary">🔍 3D Armory</button>
         </div>
+        <div class="modal-btn-row start-secondary-row start-audio-row">
+          <button id="btn-music-start" class="btn-festive btn-secondary">🎵 Music: On</button>
+          <button id="btn-sfx-start" class="btn-festive btn-secondary">🔊 Sounds: On</button>
+        </div>
       </div>
     </div>
 
@@ -293,6 +301,20 @@
           <button id="btn-close-patch-notes" class="btn-close" title="Close">✕</button>
         </div>
         <div id="patch-notes-box" class="patch-notes-box"></div>
+      </div>
+    </div>
+
+    <!-- Map Gallery: poster card for every map, Frozen Lake featured -->
+    <div id="map-gallery-overlay" class="modal-overlay hidden">
+      <div class="modal-card map-gallery-card">
+        <div class="arcade-header-row">
+          <div>
+            <div class="modal-badge">🗺️ MAP GALLERY</div>
+            <h2 class="modal-heading">Choose Your Battlefield</h2>
+          </div>
+          <button id="btn-close-map-gallery" class="btn-close" title="Close">✕</button>
+        </div>
+        <div id="map-gallery-grid" class="map-gallery-grid"></div>
       </div>
     </div>
 

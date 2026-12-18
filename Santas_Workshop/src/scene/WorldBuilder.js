@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { combineMeshes, PAINTED } from '../entities/CombineMeshes.js';
-import { ACTIVE_MAP, PATH_WAYPOINTS, BUILD_PADS } from '../game/Config.js';
+import { ACTIVE_MAP, PATH_WAYPOINTS, BUILD_PADS, ROAD_SEGMENTS, lakeEdge, isOnLakeAt } from '../game/Config.js';
 
 /**
  * The glowing rings on the build pads, all drawn in one step.
@@ -93,6 +93,7 @@ export class WorldBuilder {
     this.setupLighting();
     this.buildSkyAndAurora();
     this.buildTerrain();
+    if (ACTIVE_MAP.lake) this.buildFrozenLake(ACTIVE_MAP.lake);
     this.buildPath();
     this.buildBuildPads();
     this.buildSantasWorkshop();
@@ -118,7 +119,9 @@ export class WorldBuilder {
         ...this.portalFlames,
         ...this.portalEmbers,
         ...this.smokePuffs,
-        ...this.auroras
+        ...this.auroras,
+        ...(this.lakeFish || []),
+        ...(this.hutAnimated || [])
       ])
     );
   }
@@ -270,23 +273,105 @@ export class WorldBuilder {
     }
   }
 
+  /** Cobblestone texture: one tile covers ROAD_TILE world units, wraps seamlessly */
+  getRoadMaterial() {
+    if (this.roadMaterial) return this.roadMaterial;
+    const S = 256;
+    const c = document.createElement('canvas');
+    c.width = c.height = S;
+    const g = c.getContext('2d');
+    let seed = 11;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    g.fillStyle = '#7f8a9c';
+    g.fillRect(0, 0, S, S);
+    const tones = ['#a4adbb', '#a9b1be', '#a9a5a0', '#a0a7b3', '#adb4c0', '#a5a19d'];
+    const rows = 8;
+    const rh = S / rows;
+    const stone = (x, y, w, h, tone) => {
+      const r = Math.min(w, h) * 0.32;
+      for (const ox of [-S, 0, S]) {
+        const sx = x + ox;
+        g.beginPath();
+        g.roundRect(sx, y, w, h, r);
+        g.fillStyle = tone;
+        g.fill();
+        // Light top edge, shadowed bottom edge
+        g.beginPath();
+        g.roundRect(sx + 2, y + 1.5, w - 4, h * 0.35, r * 0.7);
+        g.fillStyle = 'rgba(255,255,255,0.07)';
+        g.fill();
+        g.beginPath();
+        g.roundRect(sx + 2, y + h * 0.7, w - 4, h * 0.28, r * 0.6);
+        g.fillStyle = 'rgba(15,23,42,0.07)';
+        g.fill();
+      }
+    };
+    for (let r = 0; r < rows; r++) {
+      let x = (r % 2) * -22 - rand() * 8;
+      while (x < S) {
+        const w = 34 + rand() * 22;
+        stone(x + 1.5, r * rh + 1.5, w - 3, rh - 3, tones[Math.floor(rand() * tones.length)]);
+        x += w;
+      }
+    }
+    // Snow caught in the cracks
+    g.fillStyle = 'rgba(241,245,249,0.75)';
+    for (let i = 0; i < 70; i++) {
+      const r = Math.floor(rand() * rows);
+      const x = rand() * S;
+      g.beginPath();
+      g.ellipse(x, r * rh + (rand() < 0.5 ? 1 : rh - 1), 3 + rand() * 6, 1.6 + rand() * 1.4, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    // A light dusting of snow over everything, then soften the edges
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = `rgba(241,245,249,${0.08 + rand() * 0.14})`;
+      const x = rand() * S;
+      const y = rand() * S;
+      const r = 4 + rand() * 14;
+      for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+        g.beginPath();
+        g.arc(x + ox, y + oy, r, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    const soft = document.createElement('canvas');
+    soft.width = soft.height = S;
+    const sg = soft.getContext('2d');
+    // Blur with wrap-around so the tile edges still match
+    sg.filter = 'blur(1.2px)';
+    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) sg.drawImage(c, ox, oy);
+    const tex = new THREE.CanvasTexture(soft);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    this.roadMaterial = new THREE.MeshLambertMaterial({ map: tex });
+    return this.roadMaterial;
+  }
+
+  /** A flat road slab `width` × `len` with texture coordinates in world units, so stones stay the same size */
+  makeRoadSlab(width, len) {
+    const TILE = 2.8;
+    const geo = new THREE.BoxGeometry(width, 0.14, len);
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * width) / TILE, (uv.getY(i) * len) / TILE);
+    const m = new THREE.Mesh(geo, this.getRoadMaterial());
+    m.receiveShadow = true;
+    return m;
+  }
+
   buildPath() {
-    const pathMat = new THREE.MeshLambertMaterial({
-      color: 0x7a8ca3
-    });
-    const borderMat = new THREE.MeshLambertMaterial({
-      color: 0xe2e8f0
-    });
-    const cobbleMat = new THREE.MeshLambertMaterial({
-      color: 0x94a3b8
-    });
+    const lake = ACTIVE_MAP.lake || null;
+    const onLake = (x, z) => isOnLakeAt(lake, x, z, 1.02);
+    const pathMat = this.getRoadMaterial();
 
     const pathWidth = 2.55;
     const crossing = ACTIVE_MAP.crossing || null;
     const onPlaza = (x, z) =>
       !!crossing && Math.hypot(x - crossing.x, z - crossing.z) < crossing.radius;
-    const stoneTransforms = [];
-    const curbTransforms = [];
+    const bankTransforms = [];
+    let seed = 3;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 
     for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
       const a = PATH_WAYPOINTS[i];
@@ -296,105 +381,69 @@ export class WorldBuilder {
       const len = Math.hypot(dx, dz);
       const angle = Math.atan2(dx, dz);
 
-      // Main cobblestone strip
-      // (diagonal maps get round joints; square overlaps would stick out as spikes)
-      const segGeo = new THREE.BoxGeometry(pathWidth, 0.14, crossing ? len : len + pathWidth * 0.72);
+      // Cobblestone strip (diagonal maps get round joints; square overlaps would stick out as spikes).
+      // Each segment sits a hair higher than the last so overlapping corners don't flicker.
       if (crossing) {
         const joint = new THREE.Mesh(
           new THREE.CylinderGeometry(pathWidth / 2, pathWidth / 2, 0.14, 28),
           pathMat
         );
-        joint.position.set(b.x, 0.04, b.z);
+        joint.position.set(b.x, 0.04 + i * 0.002, b.z);
         joint.receiveShadow = true;
         this.scene.add(joint);
       }
-      const seg = new THREE.Mesh(segGeo, pathMat);
-      seg.position.set((a.x + b.x) / 2, 0.04, (a.z + b.z) / 2);
+      const seg = this.makeRoadSlab(pathWidth, crossing ? len : len + pathWidth * 0.72);
+      seg.position.set((a.x + b.x) / 2, 0.04 + i * 0.002, (a.z + b.z) / 2);
       seg.rotation.y = angle;
-      seg.receiveShadow = true;
       this.scene.add(seg);
 
-      // Collect stepping stones & snow curbs for instanced batching (2 draw calls total)
-      const steps = Math.floor(len / 1.45);
-      for (let s = 0; s <= steps; s++) {
-        const t = steps === 0 ? 0.5 : s / steps;
-        const px = a.x + dx * t;
-        const pz = a.z + dz * t;
-        const nx = -dz / len;
-        const nz = dx / len;
-
+      // Soft, uneven snowbanks along both edges (one instanced draw call for the whole road)
+      const nx = -dz / len;
+      const nz = dx / len;
+      for (let d = 0; d <= len; d += 0.42 + rand() * 0.3) {
+        const px = a.x + (dx / len) * d;
+        const pz = a.z + (dz / len) * d;
         if (onPlaza(px, pz)) continue;
-        stoneTransforms.push({
-          x: px + (s % 2 === 0 ? 0.35 : -0.35) * nx,
-          y: 0.09,
-          z: pz + (s % 2 === 0 ? 0.35 : -0.35) * nz,
-          sx: 1 + (s % 2) * 0.22
-        });
-
-        if (s % 2 === 0) {
-          for (const side of [-1, 1]) {
-            if (crossing && this.isOnOtherSegment(
-              px + side * (pathWidth * 0.58) * nx,
-              pz + side * (pathWidth * 0.58) * nz,
-              i,
-              pathWidth * 0.5
-            )) continue;
-            curbTransforms.push({
-              x: px + side * (pathWidth * 0.58) * nx,
-              y: 0.12,
-              z: pz + side * (pathWidth * 0.58) * nz
-            });
-          }
+        for (const side of [-1, 1]) {
+          const off = pathWidth * 0.5 + 0.12 + rand() * 0.12;
+          const bx = px + side * off * nx;
+          const bz = pz + side * off * nz;
+          if (onLake(bx, bz)) continue;
+          if (this.isOnOtherSegment(bx, bz, i, pathWidth * 0.5 + 0.25)) continue;
+          if (rand() < 0.12) continue; // little gaps
+          const sz = 0.75 + rand() * 0.6;
+          bankTransforms.push({ x: bx, z: bz, sx: sz * 0.7, sy: 0.32 + rand() * 0.22, sz: sz, rot: angle + (rand() - 0.5) * 0.5 });
         }
       }
     }
 
     if (crossing) this.buildPeppermintPlaza(crossing);
 
-    const dummy = new THREE.Object3D();
-    if (stoneTransforms.length) {
-      const stoneMesh = new THREE.InstancedMesh(
-        new THREE.CylinderGeometry(0.45, 0.52, 0.08, 7),
-        cobbleMat,
-        stoneTransforms.length
+    if (bankTransforms.length) {
+      const dummy = new THREE.Object3D();
+      const bankMesh = new THREE.InstancedMesh(
+        new THREE.SphereGeometry(0.42, 9, 6),
+        new THREE.MeshLambertMaterial({ color: 0xf1f5f9 }),
+        bankTransforms.length
       );
-      stoneMesh.receiveShadow = true;
-      stoneTransforms.forEach((st, idx) => {
-        dummy.position.set(st.x, st.y, st.z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(st.sx, 1, st.sx);
+      bankMesh.receiveShadow = true;
+      bankTransforms.forEach((t, idx) => {
+        dummy.position.set(t.x, 0.06, t.z);
+        dummy.rotation.set(0, t.rot, 0);
+        dummy.scale.set(t.sx, t.sy, t.sz);
         dummy.updateMatrix();
-        stoneMesh.setMatrixAt(idx, dummy.matrix);
+        bankMesh.setMatrixAt(idx, dummy.matrix);
       });
-      stoneMesh.instanceMatrix.needsUpdate = true;
-      this.scene.add(stoneMesh);
-    }
-
-    if (curbTransforms.length) {
-      const curbMesh = new THREE.InstancedMesh(
-        new THREE.DodecahedronGeometry(0.28, 0),
-        borderMat,
-        curbTransforms.length
-      );
-      curbMesh.receiveShadow = true;
-      curbTransforms.forEach((cb, idx) => {
-        dummy.position.set(cb.x, cb.y, cb.z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(1.2, 0.55, 1.2);
-        dummy.updateMatrix();
-        curbMesh.setMatrixAt(idx, dummy.matrix);
-      });
-      curbMesh.instanceMatrix.needsUpdate = true;
-      this.scene.add(curbMesh);
+      bankMesh.instanceMatrix.needsUpdate = true;
+      this.scene.add(bankMesh);
     }
   }
 
   /** True when a point sits on the road surface of any segment other than `ownIndex` */
   isOnOtherSegment(x, z, ownIndex, halfWidth) {
-    for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
+    for (let i = 0; i < ROAD_SEGMENTS.length; i++) {
       if (i === ownIndex) continue;
-      const a = PATH_WAYPOINTS[i];
-      const b = PATH_WAYPOINTS[i + 1];
+      const { a, b } = ROAD_SEGMENTS[i];
       const vx = b.x - a.x;
       const vz = b.z - a.z;
       const t = Math.max(0, Math.min(1, ((x - a.x) * vx + (z - a.z) * vz) / (vx * vx + vz * vz || 1)));
@@ -534,48 +583,147 @@ export class WorldBuilder {
       emissive: 0xf59e0b,
       emissiveIntensity: 1.5
     });
+    const icicleGeo = new THREE.ConeGeometry(0.11, 0.6, 6);
+    icicleGeo.rotateX(Math.PI);
 
-    // Stone foundation
+    // Same look as the ice-fishing shack: plank walls, cream corner trim,
+    // a peaked roof with a thick snow cap, a rounded snow lip and icicles.
+    const W = 6.2;           // width (x)
+    const D = 4.8;           // depth (z); the front faces +z
+    const base = 0.7;        // top of the stone foundation
+    const wallTop = base + 3.4;
+    const peak = 2.2;
+
+    // Stone foundation with snow drifted against it
     const foundation = new THREE.Mesh(
-      new THREE.BoxGeometry(6.8, 0.7, 5.4),
+      new THREE.BoxGeometry(W + 0.6, base, D + 0.6),
       new THREE.MeshLambertMaterial({ color: 0x64748b })
     );
-    foundation.position.y = 0.35;
+    foundation.position.y = base / 2;
     foundation.castShadow = true;
     foundation.receiveShadow = true;
     ws.add(foundation);
 
-    // Main cabin body
-    const body = new THREE.Mesh(new THREE.BoxGeometry(6.2, 3.4, 4.8), redPaintMat);
-    body.position.y = 2.4;
+    // Plank walls: one box with a striped plank texture (alternating reds, dark seams)
+    const plankCanvas = document.createElement('canvas');
+    plankCanvas.width = 64;
+    plankCanvas.height = 256;
+    const pg = plankCanvas.getContext('2d');
+    const planks = 10;
+    for (let i = 0; i < planks; i++) {
+      pg.fillStyle = i % 2 ? '#991b1b' : '#b91c1c';
+      pg.fillRect(0, (i * 256) / planks, 64, 256 / planks);
+      pg.fillStyle = 'rgba(60,10,10,0.45)';
+      pg.fillRect(0, ((i + 1) * 256) / planks - 2, 64, 2);
+    }
+    const plankTex = new THREE.CanvasTexture(plankCanvas);
+    plankTex.colorSpace = THREE.SRGBColorSpace;
+    plankTex.wrapS = plankTex.wrapT = THREE.RepeatWrapping;
+    const plankMat = new THREE.MeshLambertMaterial({ map: plankTex });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(W, wallTop - base, D), plankMat);
+    body.position.y = (base + wallTop) / 2;
     body.castShadow = true;
     body.receiveShadow = true;
     ws.add(body);
 
-    // Corner timber posts
-    for (const sx of [-3.1, 3.1]) {
-      for (const sz of [-2.4, 2.4]) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.42, 3.6, 0.42), logMat);
-        post.position.set(sx, 2.45, sz);
+    // Gable ends (front and back), planked at the same board width as the walls
+    const gableTex = plankTex.clone();
+    gableTex.repeat.set(1 / W, 1 / (wallTop - base));
+    gableTex.needsUpdate = true;
+    const gableShape = new THREE.Shape();
+    gableShape.moveTo(-W / 2, 0);
+    gableShape.lineTo(W / 2, 0);
+    gableShape.lineTo(0, peak);
+    gableShape.lineTo(-W / 2, 0);
+    const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: D, bevelEnabled: false });
+    gableGeo.translate(0, 0, -D / 2);
+    const gable = new THREE.Mesh(gableGeo, new THREE.MeshLambertMaterial({ map: gableTex }));
+    gable.position.y = wallTop;
+    gable.castShadow = true;
+    ws.add(gable);
+
+    // Cream corner trim, and trim along the top of the front wall
+    for (const sx of [-W / 2, W / 2]) {
+      for (const sz of [-D / 2, D / 2]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, wallTop - base + 0.1, 0.3), trimMat);
+        post.position.set(sx, (base + wallTop) / 2, sz);
         post.castShadow = true;
         ws.add(post);
       }
     }
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(W + 0.1, 0.22, 0.12), trimMat);
+    lintel.position.set(0, wallTop, D / 2 + 0.04);
+    ws.add(lintel);
 
-    // Pitched snowy roof
-    const roofGeo = new THREE.ConeGeometry(5.1, 3.1, 4);
-    roofGeo.rotateY(Math.PI / 4);
-    const roof = new THREE.Mesh(roofGeo, snowRoofMat);
-    roof.scale.set(1.08, 1, 0.88);
-    roof.position.y = 5.45;
-    roof.castShadow = true;
-    roof.receiveShadow = true;
-    ws.add(roof);
+    // Roof: frosty boards under a thick snow cap, sloping down to the sides
+    const iceBoard = new THREE.MeshLambertMaterial({ color: 0xcfeaf8, emissive: 0x7dd3fc, emissiveIntensity: 0.15 });
+    const slope = Math.atan2(peak, W / 2);
+    const slabW = Math.hypot(peak, W / 2) + 0.55;
+    const slabL = D + 0.7;
+    const boardT = 0.14;
+    const snowT = 0.32;
+    const rollGeo = new THREE.CylinderGeometry(snowT / 2, snowT / 2, slabL, 16);
+    rollGeo.rotateX(Math.PI / 2);
+    const rollMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+    for (const side of [-1, 1]) {
+      const cx = side * Math.cos(slope) * (slabW / 2);
+      const cy = wallTop + peak - Math.sin(slope) * (slabW / 2) + 0.1;
+      const board = new THREE.Mesh(new THREE.BoxGeometry(slabW, boardT, slabL), iceBoard);
+      board.position.set(cx, cy, 0);
+      board.rotation.z = -side * slope;
+      board.castShadow = true;
+      ws.add(board);
+      const cover = new THREE.Mesh(new THREE.BoxGeometry(slabW + 0.04, snowT, slabL + 0.04), snowRoofMat);
+      cover.position.set(cx, cy + 0.2, 0);
+      cover.rotation.z = -side * slope;
+      cover.castShadow = true;
+      cover.receiveShadow = true;
+      ws.add(cover);
+      // Rounded snow lip along the eave: as thick as the snow, centered on its edge
+      const half = (slabW + 0.04) / 2;
+      const roll = new THREE.Mesh(rollGeo, rollMat);
+      roll.position.set(cx + side * Math.cos(slope) * half, cy + 0.2 - Math.sin(slope) * half, 0);
+      ws.add(roll);
 
-    // Red roof gable fascia
-    const fascia = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.32, 5.1), trimMat);
-    fascia.position.y = 4.05;
-    ws.add(fascia);
+      // Icicles tucked into the underside of the roof boards, just in from the edge
+      const edgeX = Math.cos(slope) * slabW - (boardT / 2) * Math.sin(slope);
+      const edgeY = wallTop + peak - Math.sin(slope) * slabW + 0.1 - (boardT / 2) * Math.cos(slope);
+      const inX = edgeX - 0.14;
+      const topY = edgeY + (edgeX - inX) * Math.tan(slope) + 0.06;
+      for (let i = 0; i < 13; i++) {
+        const lenK = 0.8 + ((i * 7 + (side > 0 ? 2 : 0)) % 5) * 0.3;
+        const ic = new THREE.Mesh(icicleGeo, snowRoofMat);
+        ic.scale.set(1, lenK, 1);
+        ic.position.set(side * inX, topY - 0.3 * lenK, -slabL / 2 + 0.35 + i * ((slabL - 0.7) / 12));
+        ws.add(ic);
+      }
+    }
+    // Snow along the ridge where the two sides meet
+    const ridge = new THREE.Mesh(rollGeo, rollMat);
+    ridge.scale.set(1.3, 1.3, 1);
+    ridge.position.set(0, wallTop + peak + 0.38, 0);
+    ws.add(ridge);
+
+    // Lanterns either side of the door
+    for (const lx of [-2.78, 2.78]) {
+      const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.26), windowGlowMat);
+      lantern.position.set(lx, 3.05, D / 2 + 0.2);
+      const hood = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.16, 4), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+      hood.rotation.y = Math.PI / 4;
+      hood.position.set(lx, 3.31, D / 2 + 0.2);
+      ws.add(lantern, hood);
+    }
+
+    // Snowdrifts against the walls
+    const driftGeo = new THREE.SphereGeometry(1, 10, 6);
+    [[-2.2, D / 2 + 0.35, 1.1], [2.4, -D / 2 - 0.35, 1.3], [-W / 2 - 0.35, -1.2, 1.2], [W / 2 + 0.35, 1.0, 0.9]].forEach(([x, z, r]) => {
+      const drift = new THREE.Mesh(driftGeo, snowRoofMat);
+      drift.position.set(x, 0.05, z);
+      drift.scale.set(r, 0.42 * r, r * 0.6);
+      if (Math.abs(x) > W / 2) drift.rotation.y = Math.PI / 2;
+      drift.receiveShadow = true;
+      ws.add(drift);
+    });
 
     // Arched front workshop door
     // (swings up like a garage door when the Nutcrawler rolls out)
@@ -620,6 +768,15 @@ export class WorldBuilder {
       const frame = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 0.12), trimMat);
       frame.position.set(wx, 2.25, 2.38);
       ws.add(frame);
+      // Cream crossbars, like the shack's windows
+      const barV = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.15, 0.06), trimMat);
+      barV.position.set(wx, 2.25, 2.53);
+      const barH = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.09, 0.06), trimMat);
+      barH.position.set(wx, 2.25, 2.53);
+      // Little snow ledge on the sill
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.12, 0.3), snowRoofMat);
+      sill.position.set(wx, 1.6, 2.55);
+      ws.add(barV, barH, sill);
     }
 
     // Brick chimney with snow lip
@@ -637,7 +794,7 @@ export class WorldBuilder {
 
     // Giant spinning golden toy-making clockwork gear on roof peak
     const gearGroup = new THREE.Group();
-    gearGroup.position.set(0, 5.05, 2.1);
+    gearGroup.position.set(0, wallTop + 0.95, D / 2 + 0.12);
     const gearRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.12, 8, 16), goldMat);
     gearGroup.add(gearRing);
     for (let i = 0; i < 8; i++) {
@@ -921,11 +1078,485 @@ export class WorldBuilder {
     this.scene.add(portal);
   }
 
+  /** Inside the Frozen Lake (scaled outline; 1 = the shoreline) */
+  isOnLake(x, z, scale = 1) {
+    return isOnLakeAt(ACTIVE_MAP.lake, x, z, scale);
+  }
+
+  /** Frozen Lake map: a big sheet of ice with a snowy shore, an ice-fishing hut and fish under the ice */
+  buildFrozenLake(L) {
+    // Seeded random so the lake looks the same every game
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    const blob = (cx, cz, rx, rz, wobble, pts = 40, phase = 0) => {
+      const shape = new THREE.Shape();
+      for (let i = 0; i <= pts; i++) {
+        const a = (i / pts) * Math.PI * 2;
+        const k = wobble(a);
+        const x = cx + Math.cos(a) * rx * k;
+        const y = -(cz + Math.sin(a) * rz * k);
+        if (i === 0) shape.moveTo(x, y);
+        else shape.lineTo(x, y);
+      }
+      const geo = new THREE.ShapeGeometry(shape);
+      geo.rotateX(-Math.PI / 2);
+      return geo;
+    };
+    const flat = (geo, mat, y) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.y = y;
+      m.receiveShadow = true;
+      this.scene.add(m);
+      return m;
+    };
+
+    // Frosted shore ice, then clear ice, then dark deep water showing through
+    flat(blob(L.x, L.z, L.rx, L.rz, (a) => lakeEdge(a) * 1.03, 96),
+      new THREE.MeshLambertMaterial({ color: 0xcfe8f7, emissive: 0x7dd3fc, emissiveIntensity: 0.08 }), 0.05);
+    flat(blob(L.x, L.z, L.rx, L.rz, (a) => lakeEdge(a) * 0.9 + 0.012 * Math.sin(11 * a), 96),
+      new THREE.MeshLambertMaterial({ color: 0x7cc8ee, emissive: 0x0c4a6e, emissiveIntensity: 0.18 }), 0.053);
+    const deepMat = new THREE.MeshLambertMaterial({ color: 0x4aa6dc, emissive: 0x0c4a6e, emissiveIntensity: 0.25 });
+    [[-0.35, -0.2, 0.34, 0.3], [0.38, 0.12, 0.26, 0.34], [0.02, 0.45, 0.22, 0.16]].forEach(([u, v, a, b], i) => {
+      const ph = i * 2.1;
+      flat(blob(L.x + u * L.rx, L.z + v * L.rz, L.rx * a, L.rz * b,
+        (t) => 0.8 + 0.14 * Math.sin(2 * t + ph) + 0.08 * Math.sin(5 * t + ph * 2), 40), deepMat, 0.056);
+    });
+
+    // Thin white cracks and wind streaks frozen into the ice
+    const streakMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false });
+    for (let i = 0; i < 22; i++) {
+      const a = rand() * Math.PI * 2;
+      const r = 0.2 + rand() * 0.6;
+      const x = L.x + Math.cos(a) * L.rx * r;
+      const z = L.z + Math.sin(a) * L.rz * r;
+      if (!this.isOnLake(x, z, 0.85)) continue;
+      const streak = new THREE.Mesh(new THREE.PlaneGeometry(0.6 + rand() * 1.8, 0.04 + rand() * 0.06), streakMat);
+      streak.rotation.set(-Math.PI / 2, 0, rand() * Math.PI);
+      streak.position.set(x, 0.06, z);
+      this.scene.add(streak);
+    }
+
+    // Uneven snowdrifts along the shore, in clumps, with gaps where the road runs onto the ice
+    const banks = [];
+    let a = 0;
+    while (a < Math.PI * 2) {
+      const clump = 2 + Math.floor(rand() * 4);
+      for (let k = 0; k < clump && a < Math.PI * 2; k++) {
+        const k2 = lakeEdge(a) * (1.0 + rand() * 0.1);
+        const x = L.x + Math.cos(a) * L.rx * k2;
+        const z = L.z + Math.sin(a) * L.rz * k2;
+        if (this.isClearOfMap(x, z, 1.8, 1.8)) banks.push([x, z, a, 0.6 + rand() * 0.9]);
+        a += 0.05 + rand() * 0.07;
+      }
+      a += 0.1 + rand() * 0.35;
+    }
+    if (banks.length) {
+      const bank = new THREE.InstancedMesh(
+        new THREE.SphereGeometry(0.5, 9, 6),
+        new THREE.MeshLambertMaterial({ color: 0xf8fafc }),
+        banks.length
+      );
+      const d = new THREE.Object3D();
+      banks.forEach(([x, z, ang, sz], i) => {
+        d.position.set(x, 0.02, z);
+        d.rotation.set(0, -ang + (rand() - 0.5) * 0.6, 0);
+        d.scale.set(sz * 0.85, sz * (0.28 + rand() * 0.2), sz * 1.5);
+        d.updateMatrix();
+        bank.setMatrixAt(i, d.matrix);
+      });
+      bank.receiveShadow = true;
+      this.scene.add(bank);
+    }
+    // A few rocks poking through the shore snow
+    const rockMat = new THREE.MeshLambertMaterial({ color: 0x64748b, flatShading: true });
+    for (let i = 0; i < 9; i++) {
+      const ang = rand() * Math.PI * 2;
+      const k2 = lakeEdge(ang) * (0.98 + rand() * 0.08);
+      const x = L.x + Math.cos(ang) * L.rx * k2;
+      const z = L.z + Math.sin(ang) * L.rz * k2;
+      if (!this.isClearOfMap(x, z, 1.7, 1.8)) continue;
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22 + rand() * 0.22, 0), rockMat);
+      rock.position.set(x, 0.08, z);
+      rock.scale.y = 0.6;
+      rock.rotation.set(rand(), rand() * 3, rand());
+      this.scene.add(rock);
+    }
+
+    // Ice-fishing hut, on the first open spot of ice
+    const hutSpots = [[-5.4, 0.6], [3.4, 0.6], [-1.0, -7.6]];
+    const spot = hutSpots.find(([x, z]) => this.isOnLake(x, z, 0.92) && this.isClearOfMap(x, z, 2.4, 2.3));
+    if (spot) this.scene.add(this.createFishingHut(spot[0], spot[1]));
+
+    // Snow-covered islands (the only build pads out on the lake): lumpy, drifted, a rock or two
+    const snowMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+    const shoreMat = new THREE.MeshLambertMaterial({ color: 0xdbeafe });
+    (L.islands || []).forEach((isl, n) => {
+      const ph = n * 1.9 + 0.5;
+      const wob = (t) => 1.05 + 0.1 * Math.sin(2 * t + ph) + 0.06 * Math.sin(3 * t + ph * 1.7) + 0.03 * Math.sin(7 * t);
+      flat(blob(isl.x, isl.z, isl.r * 1.12, isl.r * 1.12, wob, 48), shoreMat, 0.058);
+      const top = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 28, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+        snowMat
+      );
+      // Squash the dome into a low, uneven mound that follows the island's outline
+      const pos = top.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        const t = Math.atan2(-z, x);
+        const k = wob(t) * isl.r;
+        pos.setXYZ(i, x * k, pos.getY(i) * (0.11 + 0.03 * Math.sin(3 * t + ph)), z * k);
+      }
+      top.geometry.computeVertexNormals();
+      top.position.set(isl.x, 0.0, isl.z);
+      top.receiveShadow = true;
+      this.scene.add(top);
+      for (let i = 0; i < 6; i++) {
+        const t = rand() * Math.PI * 2;
+        const rr = wob(t) * isl.r * (0.85 + rand() * 0.15);
+        const drift = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 5), i % 3 === 2 ? rockMat : snowMat);
+        drift.position.set(isl.x + Math.cos(t) * rr, 0.06, isl.z - Math.sin(t) * rr);
+        drift.scale.set(0.6 + rand() * 0.7, i % 3 === 2 ? 0.55 : 0.35, 0.6 + rand() * 0.5);
+        drift.rotation.y = rand() * 3;
+        this.scene.add(drift);
+      }
+    });
+
+    if (ACTIVE_MAP.shortcut) this.buildIceShortcut(L, rand);
+
+    // Shadows of fish drifting under the ice
+    const fishMat = new THREE.MeshBasicMaterial({ color: 0x1e3a5f, transparent: true, opacity: 0.32 });
+    const fishGeo = new THREE.CircleGeometry(1, 10);
+    fishGeo.rotateX(-Math.PI / 2);
+    this.lakeFish = [];
+    const fishes = [0, 1, 2, 3].map((i) => {
+      const fish = new THREE.Mesh(fishGeo, fishMat);
+      fish.scale.set(0.34, 1, 0.13);
+      this.scene.add(fish);
+      this.lakeFish.push(fish);
+      return { fish, r: 0.35 + i * 0.13, speed: 0.12 + i * 0.03, phase: i * 1.7, dir: i % 2 ? 1 : -1 };
+    });
+    this.animatedObjects.push((t) => {
+      for (const f of fishes) {
+        const a = f.phase + t * f.speed * f.dir;
+        const x = L.x + Math.cos(a) * L.rx * f.r;
+        const z = L.z + Math.sin(a) * L.rz * f.r * 0.8;
+        f.fish.position.set(x, 0.059, z);
+        f.fish.rotation.y = -a - (f.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+        f.fish.visible = !this.lowQuality;
+      }
+    });
+  }
+
+  /** The shortcut across the lake: shore ends are cobbled, the middle is bare ice marked with flag stakes */
+  buildIceShortcut(L, rand = Math.random) {
+    const { fork, merge } = ACTIVE_MAP.shortcut;
+    const a = PATH_WAYPOINTS[fork];
+    const b = PATH_WAYPOINTS[merge];
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const len = Math.hypot(dx, dz);
+    const ux = dx / len;
+    const uz = dz / len;
+    const angle = Math.atan2(dx, dz);
+    const onIce = (t) => this.isOnLake(a.x + dx * t, a.z + dz * t, 1);
+    // Find where the trail leaves the shore
+    let t0 = 0;
+    while (t0 < 1 && !onIce(t0)) t0 += 0.005;
+    let t1 = 1;
+    while (t1 > 0 && !onIce(t1)) t1 -= 0.005;
+
+    // No road here: just a trail trampled across the frozen lake, from road edge to road edge,
+    // with soft edges and sled ruts (canvas texture)
+    const W = 128;
+    const H = 1024;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d');
+    for (let y = 0; y < H; y += 4) {
+      // Ragged edges that wander a little
+      const half = W * (0.36 + 0.05 * Math.sin(y * 0.021) + 0.03 * Math.sin(y * 0.067 + 1) + (rand() - 0.5) * 0.04);
+      const mid = W / 2 + 6 * Math.sin(y * 0.013);
+      const grad = g.createLinearGradient(mid - half, 0, mid + half, 0);
+      grad.addColorStop(0, 'rgba(255,255,255,0)');
+      grad.addColorStop(0.22, 'rgba(240,247,255,0.97)');
+      grad.addColorStop(0.78, 'rgba(240,247,255,0.97)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(mid - half, y, half * 2, 4);
+    }
+    // Sled ruts and scattered footprints
+    g.strokeStyle = 'rgba(120,155,195,0.7)';
+    g.lineWidth = 3;
+    for (const off of [-16, 16]) {
+      g.beginPath();
+      for (let y = 0; y <= H; y += 16) {
+        const x = W / 2 + off + 6 * Math.sin(y * 0.013) + 2 * Math.sin(y * 0.05 + off);
+        if (y === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(160,190,220,0.4)';
+    for (let i = 0; i < 160; i++) {
+      g.beginPath();
+      g.ellipse(W / 2 + (rand() - 0.5) * W * 0.5, rand() * H, 2.5, 4, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    // Fade both ends into the shore
+    g.globalCompositeOperation = 'destination-in';
+    const ends = g.createLinearGradient(0, 0, 0, H);
+    ends.addColorStop(0, 'rgba(0,0,0,0)');
+    ends.addColorStop(0.06, 'rgba(0,0,0,1)');
+    ends.addColorStop(0.94, 'rgba(0,0,0,1)');
+    ends.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = ends;
+    g.fillRect(0, 0, W, H);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const tA = 1.25 / len;
+    const tB = 1 - 1.25 / len;
+    const trailLen = (tB - tA) * len;
+    const trail = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.4, trailLen),
+      new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false })
+    );
+    trail.geometry.rotateX(-Math.PI / 2);
+    trail.position.set(a.x + dx * (tA + tB) / 2, 0.075, a.z + dz * (tA + tB) / 2);
+    trail.rotation.y = angle;
+    trail.renderOrder = 1;
+    this.scene.add(trail);
+
+    // Leaning marker stakes, unevenly spaced, a few with tattered flags
+    const stakeMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+    const flagMat = new THREE.MeshLambertMaterial({ color: 0xf97316, emissive: 0xc2410c, emissiveIntensity: 0.3, side: THREE.DoubleSide });
+    const nx = -uz;
+    const nz = ux;
+    let side = 1;
+    for (let d = t0 * len + 0.6; d < t1 * len - 0.3; d += 1.7 + rand() * 1.4) {
+      side = rand() < 0.75 ? -side : side;
+      const off = 1.6 + rand() * 0.35;
+      const x = a.x + ux * d + nx * side * off;
+      const z = a.z + uz * d + nz * side * off;
+      const h = 0.65 + rand() * 0.35;
+      const stake = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, h, 5), stakeMat);
+      pole.position.y = h / 2;
+      stake.add(pole);
+      if (rand() < 0.6) {
+        const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.16), flagMat);
+        flag.position.set(0.15, h - 0.1, 0);
+        flag.rotation.y = 0.3;
+        stake.add(flag);
+      }
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 4), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+      mound.scale.y = 0.45;
+      stake.add(mound);
+      stake.position.set(x, 0.05, z);
+      stake.rotation.set((rand() - 0.5) * 0.35, rand() * 6, (rand() - 0.5) * 0.35);
+      this.scene.add(stake);
+    }
+
+    // "THIN ICE" sign at the fork
+    const sign = new THREE.Group();
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.3, 0.12), stakeMat);
+    post.position.y = 0.65;
+    const sc = document.createElement('canvas');
+    sc.width = 256;
+    sc.height = 128;
+    const sg = sc.getContext('2d');
+    sg.fillStyle = '#fde68a';
+    sg.fillRect(0, 0, 256, 128);
+    sg.strokeStyle = '#78350f';
+    sg.lineWidth = 10;
+    sg.strokeRect(5, 5, 246, 118);
+    sg.fillStyle = '#7f1d1d';
+    sg.font = '900 48px sans-serif';
+    sg.textAlign = 'center';
+    sg.fillText('THIN', 128, 56);
+    sg.fillText('ICE!', 128, 106);
+    const signTex = new THREE.CanvasTexture(sc);
+    signTex.colorSpace = THREE.SRGBColorSpace;
+    const board = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.06), [
+      stakeMat, stakeMat, stakeMat, stakeMat,
+      new THREE.MeshLambertMaterial({ map: signTex }), stakeMat
+    ]);
+    board.position.set(0, 1.18, 0.1); // in front of the post
+    sign.add(post, board);
+    sign.position.set(a.x + ux * 1.2 - nx * 2.0, 0, a.z + uz * 1.2 - nz * 2.0 + 0.2);
+    sign.rotation.y = 0.5;
+    this.scene.add(sign);
+  }
+
+  /** Ice-fishing shack: plank walls, tin roof with snow, stovepipe with smoke, rod and bobber over a hole */
+  createFishingHut(x, z) {
+    const g = new THREE.Group();
+    const lam = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
+    const add = (mesh, px, py, pz, parent = g) => {
+      mesh.position.set(px, py, pz);
+      mesh.castShadow = true;
+      parent.add(mesh);
+      return mesh;
+    };
+    const plankA = lam(0xb91c1c);
+    const plankB = lam(0x991b1b);
+    const trim = lam(0xfef3c7);
+    const wood = lam(0x78350f);
+    const snow = lam(0xf8fafc);
+    const metal = lam(0x475569);
+
+    // Skid runners: it gets dragged out onto the ice
+    for (const sz of [-0.42, 0.42]) {
+      const skid = add(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 0.12), wood), 0, 0.05, sz);
+      skid.castShadow = false;
+    }
+    // Plank walls (alternating shades so the boards show)
+    for (let i = 0; i < 6; i++) {
+      add(new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.17, 1.0), i % 2 ? plankB : plankA), 0, 0.19 + i * 0.17, 0);
+    }
+    // Corner trim
+    for (const cx of [-0.66, 0.66]) for (const cz of [-0.51, 0.51]) {
+      add(new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.05, 0.07), trim), cx, 0.62, cz);
+    }
+    // Peaked roof: red gable ends that close the gap, tin roof slabs, a thick snow cap and icicles
+    const iceEdge = lam(0xcfeaf8, { emissive: 0x7dd3fc, emissiveIntensity: 0.15 });
+    const wallTop = 1.125;
+    const peak = 0.45;
+    const gable = new THREE.Shape();
+    gable.moveTo(-0.5, 0);
+    gable.lineTo(0.5, 0);
+    gable.lineTo(0, peak);
+    gable.lineTo(-0.5, 0);
+    const gableGeo = new THREE.ExtrudeGeometry(gable, { depth: 1.3, bevelEnabled: false });
+    gableGeo.rotateY(Math.PI / 2); // extrude along x; shape x becomes -z
+    gableGeo.translate(-0.65, 0, 0);
+    add(new THREE.Mesh(gableGeo, plankA), 0, wallTop, 0);
+    const slope = Math.atan2(peak, 0.5);
+    const snowThick = 0.12;
+    const slabW = Math.hypot(peak, 0.5) + 0.2;
+    const rollSnow = lam(0xf8fafc); // its own material so scenery merging keeps it shadow-free
+    const rollGeo = new THREE.CylinderGeometry(snowThick / 2, snowThick / 2, 1.6, 14);
+    rollGeo.rotateZ(Math.PI / 2);
+    for (const side of [-1, 1]) {
+      // Each slab runs from the ridge down past the wall
+      const cz = side * Math.cos(slope) * (slabW / 2);
+      const cy = wallTop + peak - Math.sin(slope) * (slabW / 2) + 0.04;
+      // Roof boards under the snow are frosted pale blue, so any edge that shows reads as ice
+      const tin = add(new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.06, slabW), iceEdge), 0, cy, cz);
+      tin.rotation.x = side * slope;
+      const cover = add(new THREE.Mesh(new THREE.BoxGeometry(1.6, snowThick, slabW + 0.02), snow), 0, cy + 0.07, cz);
+      cover.rotation.x = side * slope;
+      // Round off the snow's outer edge: a roll as thick as the snow, centered on that edge
+      const half = (slabW + 0.02) / 2;
+      const roll = add(new THREE.Mesh(rollGeo, rollSnow), 0, cy + 0.07 - Math.sin(slope) * half, cz + side * Math.cos(slope) * half);
+      roll.castShadow = false;
+    }
+    const icicle = new THREE.ConeGeometry(0.045, 0.22, 5);
+    icicle.rotateX(Math.PI);
+    // Hang them just under the lower edge of each roof slab
+    const eaveZ = Math.cos(slope) * slabW - 0.03;
+    const eaveY = wallTop + peak - Math.sin(slope) * slabW + 0.02;
+    // Underside of the roof boards at the outer edge, and how it rises going inward
+    const edgeZ = Math.cos(slope) * slabW - 0.03 * Math.sin(slope);
+    const edgeY = wallTop + peak - Math.sin(slope) * slabW + 0.04 - 0.03 * Math.cos(slope);
+    const icicleZ = edgeZ - 0.05;
+    const icicleTop = edgeY + (edgeZ - icicleZ) * Math.tan(slope) + 0.03; // tucked up into the roof
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        const len = 0.7 + ((i + (side > 0 ? 0 : 1)) % 3) * 0.35;
+        const ic = add(new THREE.Mesh(icicle, snow), -0.62 + i * 0.25, icicleTop - 0.11 * len, side * icicleZ);
+        ic.scale.y = len;
+        ic.castShadow = false;
+      }
+    }
+    // Door with a little window and a handle
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.72, 0.05), wood), -0.25, 0.48, 0.52);
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.06), lam(0xfde68a, { emissive: 0xf59e0b, emissiveIntensity: 0.7 })), -0.25, 0.7, 0.53);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 4), lam(0xfacc15)), -0.1, 0.45, 0.56);
+    // Round glowing porthole window on the side
+    const port = add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 16), lam(0xfde68a, { emissive: 0xf59e0b, emissiveIntensity: 0.9 })), 0.66, 0.72, 0.05);
+    port.rotation.z = Math.PI / 2;
+    const ring = add(new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 6, 16), trim), 0.68, 0.72, 0.05);
+    ring.rotation.y = Math.PI / 2;
+    // Lantern hanging by the door
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 0.1), lam(0xfef08a, { emissive: 0xfbbf24, emissiveIntensity: 1 })), 0.18, 0.86, 0.6);
+    add(new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.06, 4), metal), 0.18, 0.96, 0.6);
+    // Stovepipe chimney
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 8), metal), 0.38, 1.6, -0.25);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.08, 8), metal), 0.38, 1.96, -0.25);
+
+    // Fishing spot in front: hole with a slushy rim, rod on a stand, line and a bobber
+    const hx = 0.35, hz = 1.25;
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.3, 18), lam(0x0b3b5e, { emissive: 0x082f49, emissiveIntensity: 0.4 }));
+    hole.rotation.x = -Math.PI / 2;
+    add(hole, hx, 0.03, hz).castShadow = false;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 6, 18), snow);
+    rim.rotation.x = Math.PI / 2;
+    rim.scale.z = 0.5;
+    add(rim, hx, 0.03, hz);
+    // Bucket stool, upside down
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.3, 10), lam(0x2563eb)), 0.95, 0.15, 1.05);
+    // Rod resting on a forked stick, tip right over the hole
+    const rodLen = 1.0;
+    const rodAngle = 0.5;
+    const baseX = hx - Math.cos(rodAngle) * rodLen;
+    const baseY = 0.1;
+    const tipX = hx;
+    const tipY = baseY + Math.sin(rodAngle) * rodLen;
+    const rod = add(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.04, rodLen, 6), lam(0xfacc15, { emissive: 0xca8a04, emissiveIntensity: 0.3 })),
+      (baseX + tipX) / 2, (baseY + tipY) / 2, hz);
+    rod.rotation.z = -(Math.PI / 2 - rodAngle); // cylinder's up axis now points from base to tip
+    const reel = add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 10), lam(0x9ca3af)),
+      baseX + Math.cos(rodAngle) * 0.2, baseY + Math.sin(rodAngle) * 0.2 - 0.04, hz);
+    reel.rotation.x = Math.PI / 2;
+    const forkX = baseX + Math.cos(rodAngle) * 0.45;
+    const forkTop = baseY + Math.sin(rodAngle) * 0.45 - 0.03;
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, forkTop, 5), wood), forkX, forkTop / 2, hz);
+    const lineTop = tipY;
+    const line = add(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 3), lam(0xffffff)), tipX, (lineTop + 0.08) / 2, hz);
+    line.scale.y = lineTop - 0.08;
+    line.castShadow = false;
+
+    // Animated bits (kept out of scenery merging): bobber and chimney smoke
+    this.hutAnimated = this.hutAnimated || [];
+    const bobber = new THREE.Group();
+    const bTop = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), lam(0xdc2626));
+    const bBot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lam(0xffffff));
+    bobber.add(bTop, bBot);
+    bobber.position.set(tipX, 0.06, hz);
+    g.add(bobber);
+    const smokeMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.85, depthWrite: false });
+    const puffs = [0, 1, 2].map((i) => {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), smokeMat.clone());
+      g.add(puff);
+      return { puff, phase: i / 3 };
+    });
+    this.hutAnimated.push(bobber, ...puffs.map((p) => p.puff));
+    this.animatedObjects.push((t) => {
+      bobber.position.y = 0.06 + Math.max(0, Math.sin(t * 2.4)) * 0.03 - (Math.sin(t * 0.7) > 0.96 ? 0.05 : 0);
+      for (const p of puffs) {
+        const u = (t * 0.35 + p.phase) % 1;
+        p.puff.position.set(0.38 + u * 0.35, 2.05 + u * 0.9, -0.25 - u * 0.1);
+        p.puff.scale.setScalar(0.7 + u * 1.6);
+        p.puff.material.opacity = 0.85 * (1 - u * u);
+        p.puff.visible = !this.lowQuality;
+      }
+    });
+
+    // Snow drifted against the back wall
+    const drift = add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 6), snow), 0.1, 0.05, -0.55);
+    drift.scale.set(1.6, 0.4, 0.6);
+
+    g.position.set(x, 0.05, z);
+    g.rotation.y = 0.35;
+    g.scale.setScalar(1.2);
+    return g;
+  }
+
   isClearOfMap(x, z, minPathDist = 3.1, minPadDist = 2.6) {
-    // Check path segments
-    for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
-      const a = PATH_WAYPOINTS[i];
-      const b = PATH_WAYPOINTS[i + 1];
+    // Check path segments (lake shortcut included)
+    for (const { a, b } of ROAD_SEGMENTS) {
       const vx = b.x - a.x;
       const vz = b.z - a.z;
       const segLenSq = vx * vx + vz * vz || 1;
@@ -955,7 +1586,7 @@ export class WorldBuilder {
       [-18, -14], [-11, -15], [13, -12.5], [17, -7.5], [-10, 11.5], [-1, 11.5], [9, 12.2],
       [-24, -10], [-24, 14], [24, 10], [24, -10], [0, 16.5], [-14, 15.5], [12, -16]
     ];
-    const treePositions = candidateTrees.filter(([x, z]) => this.isClearOfMap(x, z, 3.0, 2.5));
+    const treePositions = candidateTrees.filter(([x, z]) => this.isClearOfMap(x, z, 3.0, 2.5) && !this.isOnLake(x, z, 1.15));
 
     // Instanced pine trees (3 draw calls total instead of 189!)
     const trunkMat = new THREE.MeshLambertMaterial({ color: 0x4b2e19 });
@@ -1114,23 +1745,60 @@ export class WorldBuilder {
     return group;
   }
 
+  /** Candy cane post: one bent tube (stick and hook) with spiral stripes, shared by every cane */
   createCandyCaneProp() {
-    const group = new THREE.Group();
-    const redMat = new THREE.MeshLambertMaterial({ color: 0xe11d48 });
-    const whiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    if (!WorldBuilder.caneParts) {
+      // Path: straight up, then over the top in a half circle, then a little way down
+      const r = 0.27;
+      const top = 1.75;
+      const pts = [];
+      for (let i = 0; i <= 12; i++) pts.push(new THREE.Vector3(0, (top * i) / 12, 0));
+      for (let i = 1; i <= 16; i++) {
+        const t = Math.PI - (Math.PI * i) / 16;
+        pts.push(new THREE.Vector3(r + r * Math.cos(t), top + r * Math.sin(t), 0));
+      }
+      for (let i = 1; i <= 3; i++) pts.push(new THREE.Vector3(2 * r, top - 0.07 * i, 0));
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+      const geo = new THREE.TubeGeometry(curve, 72, 0.11, 12, false);
+      const length = curve.getLength();
 
-    for (let i = 0; i < 6; i++) {
-      const seg = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.11, 0.28, 8),
-        i % 2 === 0 ? redMat : whiteMat
-      );
-      seg.position.y = 0.14 + i * 0.28;
-      seg.castShadow = true;
-      group.add(seg);
+      // Spiral stripes: a wide red band with a thin red pinstripe on white, a few turns per unit
+      const W = 512;
+      const H = 64;
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const g = c.getContext('2d');
+      const img = g.createImageData(W, H);
+      const turns = Math.round(length * 2.6);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const f = (((x / W) * turns + y / H) % 1 + 1) % 1;
+          const red = f < 0.34 || (f > 0.52 && f < 0.6);
+          const edge = Math.min(Math.abs(f - 0.34), Math.abs(f), Math.abs(f - 1)) < 0.02;
+          const k = (y * W + x) * 4;
+          img.data[k] = red ? 214 : 255;
+          img.data[k + 1] = red ? (edge ? 40 : 22) : 250;
+          img.data[k + 2] = red ? (edge ? 70 : 52) : 245;
+          img.data[k + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      const mat = new THREE.MeshLambertMaterial({ map: tex });
+      const end = curve.getPointAt(1);
+      const capGeo = new THREE.SphereGeometry(0.11, 12, 8);
+      WorldBuilder.caneParts = { geo, mat, end, capGeo };
     }
-    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.11, 8, 12, Math.PI), redMat);
-    hook.position.set(0.26, 1.8, 0);
-    group.add(hook);
+    const { geo, mat, end, capGeo } = WorldBuilder.caneParts;
+    const group = new THREE.Group();
+    const cane = new THREE.Mesh(geo, mat);
+    cane.castShadow = true;
+    const cap = new THREE.Mesh(capGeo, mat);
+    cap.position.copy(end);
+    group.add(cane, cap);
     return group;
   }
 

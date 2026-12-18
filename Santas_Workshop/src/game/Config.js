@@ -1,12 +1,12 @@
 export const PATCH_INFO = {
-  version: 'v1.3',
-  dateLabel: 'Midnight Drop #3',
-  title: 'Hot Cocoa, High Interest & The Nutcrawler',
+  version: 'v1.4',
+  dateLabel: 'Midnight Drop #4',
+  title: 'The Frozen Lake',
   highlights: [
-    '☕ New Tower #6: Hot Cocoa Cannon — up to 3× damage to frozen foes! Melts Abominable Snowmen, Frost Wraiths & Blizzard Bats, and strips their slow immunity.',
-    '🚙 New Call-In: The Nutcrawler (E) — a tank-treaded elf war-jeep with candy cane bazookas. The garage opens on Wave 3!',
-    '🏦 Candy Bank Interest: the Candy Gold you save earns 8% after every wave you clear. Spend it or grow it?',
-    '🎀 New Thursday Path: Peppermint Crossroads — a giant gift-bow loop where the road crosses itself!'
+    '🧊 New Map: Frozen Lake — two roads! Enemies cut across the ice until a heavy one crashes through and gets frozen in a block of ice.',
+    '🔮 New Trap: Snow Globe Snare (G) — drop it on the road to trap enemies inside. Big ones shrink to fit!',
+    '🗺️ Pick any map from the new map gallery. Each map has its own Top 10.',
+    '🛷 A brand-new Santa, sleigh and reindeer team, plus separate Music (N) and Sounds (M) switches.'
   ]
 };
 
@@ -95,6 +95,26 @@ export const GAME_CONFIG = {
     ]
   },
   // Call-in: tank-treaded elf war-jeep that tears out of the workshop and back
+  // Snow Globe Snare: bought one at a time, placed on the road, traps walking enemies
+  snowGlobe: {
+    cost: 60,
+    maxOnRoad: 3,
+    charges: 3,          // enemies it can trap before it shatters
+    holdSec: 3,          // time a trapped enemy spends shaken in the globe (bosses get 55%)
+    chillSec: 5,         // counts as frozen (Hot Cocoa bonus) for this long after it's caught
+    rearmSec: 1.1,       // pause between catches
+    catchRadius: 1.3,
+    immuneSec: 2.5,      // a released enemy can't be caught again right away
+    minSpacing: 2.4
+  },
+  // Frozen Lake: what happens when the shortcut ice breaks
+  lakeIce: {
+    breakAfter: [2.5, 7],   // a heavy enemy walks this far onto the ice before it gives way
+    cubeHeavySec: 8,        // heavy enemy stuck in an ice cube (Krampus gets half)
+    cubeLightSec: 4,        // anyone else who walks into the open hole
+    holeRadius: 1.5,
+    refreezeSec: 22         // the hole freezes over again after this long
+  },
   nutcrawler: {
     unlockWave: 3,
     tiers: [
@@ -159,6 +179,7 @@ export const DAILY_MAPS = {
     dayLabel: 'Monday Classic',
     name: 'Whispering Pines',
     subtitle: 'Classic North Pole S-Bend Valley',
+    pitch: 'The original winding valley. Learn the ropes, then chase a high score.',
     theme: {
       skyColor: 0x0b162c,
       fogColor: 0x0d1b36,
@@ -199,6 +220,7 @@ export const DAILY_MAPS = {
     dayLabel: 'Tuesday Map',
     name: 'Candy Cane Switchback',
     subtitle: 'Peppermint Twilight Hairpin Pass',
+    pitch: 'Two long straightaways and a hairpin turn: perfect for long-range towers.',
     theme: {
       skyColor: 0x1a1030,
       fogColor: 0x1e1338,
@@ -237,6 +259,7 @@ export const DAILY_MAPS = {
     dayLabel: 'Wednesday Map',
     name: 'Frostbite Canyon',
     subtitle: 'Glacial Switchback & Central Chokepoint',
+    pitch: 'The road doubles back through a central chokepoint. Guard the middle!',
     theme: {
       skyColor: 0x061b2e,
       fogColor: 0x082238,
@@ -271,12 +294,67 @@ export const DAILY_MAPS = {
       { id: 13, x: -1.5, z: -12.8 }
     ]
   },
+  lake: {
+    id: 'frozen-lake',
+    dayKey: 'lake',
+    dayLabel: 'Friday Map',
+    name: 'Frozen Lake',
+    subtitle: 'Thin Ice Shortcut',
+    pitch: 'Two roads! Enemies take the shortcut across the ice until a heavy one crashes through and gets frozen in a block of ice.',
+    isNew: true,
+    theme: {
+      skyColor: 0x09182f,
+      fogColor: 0x0b1f3d,
+      aurora1: 0x7dd3fc,
+      aurora2: 0xc084fc,
+      groundColor: 0xeef6ff
+    },
+    // The road splits at waypoint `fork` and joins again at `merge`. The main road goes the
+    // long way around the lake; the shortcut runs straight across the ice. Heavy enemies
+    // break the ice, and while it's broken everyone else has to go around.
+    lake: {
+      x: -1, z: -3.5, rx: 7.6, rz: 6.5,
+      islands: [{ x: -4.5, z: -7.6, r: 1.7 }, { x: 2.5, z: -7.6, r: 1.7 }, { x: -1, z: 1.0, r: 1.7 }]
+    },
+    shortcut: { fork: 2, merge: 5 },
+    waypoints: [
+      { x: -20, z: 10 },
+      { x: -10, z: 10 },
+      { x: -10, z: -3 },
+      { x: -10, z: -11 },
+      { x: 8, z: -11 },
+      { x: 8, z: -3 },
+      { x: 8, z: 10 },
+      { x: 14, z: 10 },
+      { x: 14, z: -4 },
+      { x: 18.5, z: -4 }
+    ],
+    pads: [
+      { id: 0, x: -4.5, z: -7.6 },
+      { id: 1, x: 2.5, z: -7.6 },
+      { id: 2, x: -6.2, z: 4.0 },
+      { id: 3, x: -1.0, z: 1.0 },
+      { id: 4, x: 4.4, z: 4.0 },
+      { id: 5, x: -4.0, z: 7.8 },
+      { id: 6, x: 2.0, z: 7.8 },
+      { id: 7, x: -14.0, z: 5.0 },
+      { id: 8, x: -14.0, z: -2.5 },
+      { id: 9, x: -14.0, z: -9.5 },
+      { id: 10, x: -4.5, z: -14.2 },
+      { id: 11, x: 3.0, z: -14.2 },
+      { id: 12, x: 11.0, z: 5.0 },
+      { id: 13, x: 11.0, z: -5.5 },
+      { id: 14, x: 17.2, z: 3.0 },
+      { id: 15, x: 17.0, z: 10.4 }
+    ]
+  },
   thu: {
     id: 'peppermint-crossroads',
     dayKey: 'thu',
     dayLabel: 'Thursday Map',
     name: 'Peppermint Crossroads',
     subtitle: 'The Gift-Bow Loop',
+    pitch: 'The road crosses itself at the peppermint plaza, so towers there hit enemies twice.',
     theme: {
       skyColor: 0x1b0f26,
       fogColor: 0x23132f,
@@ -320,6 +398,7 @@ export const DAILY_MAPS = {
     dayLabel: 'Bonus Map',
     name: 'Twin-Bridge Canyon',
     subtitle: 'Emerald Aurora Crossing',
+    pitch: 'Zig-zag bridges under a green aurora. Lots of corners, lots of chances.',
     theme: {
       skyColor: 0x071e22,
       fogColor: 0x09262b,
@@ -362,6 +441,7 @@ export const DAILY_MAPS = {
     dayLabel: 'Friday Finale',
     name: 'Krampus Gauntlet',
     subtitle: 'Crimson Eclipse Championship Siege',
+    pitch: 'A twisting road straight out of Krampus\'s blazing portal. For champions only.',
     theme: {
       skyColor: 0x1d0b1a,
       fogColor: 0x240e20,
@@ -400,23 +480,60 @@ export const DAILY_MAPS = {
   }
 };
 
-export function getActiveMap() {
+/** The map of the day (what plays when the player doesn't pick one) */
+export function getTodayMapKey() {
+  const day = new Date().getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+  const dayToKey = ['fri', 'mon', 'wed', 'wed', 'thu', 'lake', 'wed'];
+  return DAILY_MAPS[dayToKey[day]] ? dayToKey[day] : 'wed';
+}
+
+/** The map being played: picked on the start screen (?map=key in the address), else today's */
+export function getActiveMapKey() {
   try {
-    const params = new URLSearchParams(window.location.search);
-    const forced = params.get('map')?.toLowerCase();
-    if (forced && DAILY_MAPS[forced]) {
-      return DAILY_MAPS[forced];
-    }
+    const forced = new URLSearchParams(window.location.search).get('map')?.toLowerCase();
+    if (forced && DAILY_MAPS[forced]) return forced;
   } catch {
     // non-browser context
   }
-  const day = new Date().getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
-  const dayToKey = ['fri', 'mon', 'wed', 'wed', 'thu', 'fri', 'wed'];
-  return DAILY_MAPS[dayToKey[day]] || DAILY_MAPS.wed;
+  return getTodayMapKey();
 }
 
-export const ACTIVE_MAP = getActiveMap();
+export function getActiveMap() {
+  return DAILY_MAPS[getActiveMapKey()];
+}
+
+export const TODAY_MAP_KEY = getTodayMapKey();
+export const ACTIVE_MAP_KEY = getActiveMapKey();
+export const ACTIVE_MAP = DAILY_MAPS[ACTIVE_MAP_KEY];
 export const PATH_WAYPOINTS = ACTIVE_MAP.waypoints;
+
+/** Maps with a lake shortcut: the same road with the loop around the lake cut out */
+/** Wobbly lake shoreline: how far out the shore is at angle `a`, as a fraction of the oval (0.86–1) */
+export function lakeEdge(a) {
+  return 0.93 + 0.04 * Math.sin(3 * a + 1.3) + 0.02 * Math.sin(5 * a + 0.4) + 0.012 * Math.sin(9 * a + 2.1);
+}
+/** Is (x, z) on the lake? `scale` shrinks or grows the shoreline */
+export function isOnLakeAt(L, x, z, scale = 1) {
+  if (!L) return false;
+  const u = (x - L.x) / L.rx;
+  const v = (z - L.z) / L.rz;
+  return Math.hypot(u, v) < scale * lakeEdge(Math.atan2(v, u));
+}
+
+export const SHORTCUT = ACTIVE_MAP.shortcut || null;
+export const SHORTCUT_WAYPOINTS = SHORTCUT
+  ? [...PATH_WAYPOINTS.slice(0, SHORTCUT.fork + 1), ...PATH_WAYPOINTS.slice(SHORTCUT.merge)]
+  : null;
+
+const pathLength = (pts) => pts.slice(1).reduce((n, b, i) => n + Math.hypot(b.x - pts[i].x, b.z - pts[i].z), 0);
+/** How much shorter the shortcut is (added to progress, so towers still shoot the enemy nearest the workshop) */
+export const SHORTCUT_SAVINGS = SHORTCUT ? pathLength(PATH_WAYPOINTS) - pathLength(SHORTCUT_WAYPOINTS) : 0;
+
+/** Every stretch of road, the shortcut included: [{ a, b, shortcut }] */
+export const ROAD_SEGMENTS = [
+  ...PATH_WAYPOINTS.slice(1).map((b, i) => ({ a: PATH_WAYPOINTS[i], b, shortcut: false })),
+  ...(SHORTCUT ? [{ a: PATH_WAYPOINTS[SHORTCUT.fork], b: PATH_WAYPOINTS[SHORTCUT.merge], shortcut: true }] : [])
+];
 export const BUILD_PADS = ACTIVE_MAP.pads;
 
 export const TOWER_TYPES = {

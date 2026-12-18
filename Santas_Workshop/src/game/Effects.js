@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getSleighTeam, releaseSleighTeam, animateSleighTeam, prewarmSleigh } from '../entities/SleighModel.js';
 import { PropBuilder, paint, bakedLitMaterial } from '../entities/BakedMesh.js';
 
 const UP_AXIS = new THREE.Vector3(0, 1, 0);
@@ -43,6 +44,7 @@ export class EffectsManager {
     this.flashes = [];
     this.groundDecals = [];
     this.sleighRuns = [];
+    prewarmSleigh(); // build the sleigh team once now, so the first strike doesn't hitch
     this.fallingPresents = [];
 
     // Chromebook-friendly caps to keep framerate smooth even during late waves
@@ -84,6 +86,8 @@ export class EffectsManager {
     const { baseTex, emberTex } = this.createNutcrackerCraterTextures();
     this.craterBaseTex = baseTex;
     this.craterEmberTex = emberTex;
+    // Lightning strike marks: a few painted variants, made once and shared by every mark
+    this.strikeTex = [11, 23, 37].map((seed) => this.createStrikeTextures(seed));
 
     // Shared projectile materials (reused across all shots, lightweight Lambert/Basic shading)
     this.projMats = {
@@ -481,6 +485,91 @@ export class EffectsManager {
   /* ============================================================
      PAINTED 256×256 PROCEDURAL CRATER + GLITTER TEXTURE
      ============================================================ */
+  /**
+   * Lightning strike mark: a soft ragged scorch (burnTex) and branching lightning cracks (glowTex,
+   * white on black for additive glow, tinted per tower by the material color).
+   */
+  createStrikeTextures(seed) {
+    const S = 256;
+    const C = S / 2;
+    let r = seed * 7919;
+    const rand = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+
+    // Branching cracks, shared by both layers so the burn lines up with the glow
+    const branches = [];
+    const grow = (x, y, angle, len, width, depth) => {
+      const pts = [[x, y]];
+      const steps = 6 + Math.floor(rand() * 4);
+      for (let i = 0; i < steps; i++) {
+        angle += (rand() - 0.5) * 1.1;
+        x += Math.cos(angle) * (len / steps);
+        y += Math.sin(angle) * (len / steps);
+        pts.push([x, y]);
+        if (depth > 0 && rand() < 0.38) {
+          grow(x, y, angle + (rand() < 0.5 ? -1 : 1) * (0.5 + rand() * 0.7), len * (0.35 + rand() * 0.2), width * 0.6, depth - 1);
+        }
+      }
+      branches.push({ pts, width });
+    };
+    const arms = 5 + Math.floor(rand() * 3);
+    for (let i = 0; i < arms; i++) {
+      grow(C, C, (i / arms) * Math.PI * 2 + rand() * 0.7, S * (0.26 + rand() * 0.16), 5, 2);
+    }
+    const stroke = (g, width) => {
+      for (const b of branches) {
+        g.lineWidth = b.width * width;
+        g.beginPath();
+        b.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.stroke();
+      }
+    };
+
+    // Scorch: soft dark center with a ragged edge that fades into the snow, plus burned-in cracks
+    const burn = document.createElement('canvas');
+    burn.width = burn.height = S;
+    const bg = burn.getContext('2d');
+    for (let i = 0; i < 14; i++) {
+      const a = rand() * Math.PI * 2;
+      const d = rand() * S * 0.12;
+      const rad = S * (0.16 + rand() * 0.14);
+      const grad = bg.createRadialGradient(C + Math.cos(a) * d, C + Math.sin(a) * d, 0, C + Math.cos(a) * d, C + Math.sin(a) * d, rad);
+      grad.addColorStop(0, 'rgba(30,27,46,0.38)');
+      grad.addColorStop(0.6, 'rgba(51,47,70,0.16)');
+      grad.addColorStop(1, 'rgba(51,47,70,0)');
+      bg.fillStyle = grad;
+      bg.fillRect(0, 0, S, S);
+    }
+    bg.lineCap = bg.lineJoin = 'round';
+    bg.strokeStyle = 'rgba(20,16,30,0.55)';
+    stroke(bg, 1.6);
+
+    // Glow: blurred halo, then a bright thin core
+    const glow = document.createElement('canvas');
+    glow.width = glow.height = S;
+    const gg = glow.getContext('2d');
+    gg.fillStyle = '#000';
+    gg.fillRect(0, 0, S, S);
+    gg.lineCap = gg.lineJoin = 'round';
+    gg.filter = 'blur(4px)';
+    gg.strokeStyle = 'rgba(255,255,255,0.55)';
+    stroke(gg, 2.2);
+    gg.filter = 'none';
+    gg.strokeStyle = '#fff';
+    stroke(gg, 0.55);
+    const hot = gg.createRadialGradient(C, C, 0, C, C, S * 0.09);
+    hot.addColorStop(0, 'rgba(255,255,255,0.9)');
+    hot.addColorStop(1, 'rgba(255,255,255,0)');
+    gg.fillStyle = hot;
+    gg.fillRect(0, 0, S, S);
+
+    const toTex = (c) => {
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    };
+    return { burnTex: toTex(burn), glowTex: toTex(glow) };
+  }
+
   createSleighBlastTexture() {
     const size = 256;
     const canvas = document.createElement('canvas');
@@ -893,25 +982,36 @@ export class EffectsManager {
       pool.position.y = 0.006;
       group.add(pool);
     } else if (type === 'electric') {
-      const burnMat = makeFlatMat({ color: 0x1e293b, roughness: 0.95, opacity: 0.82 });
-      const burn = new THREE.Mesh(this.geos.circle, burnMat);
+      // Lightning strike: ragged scorch + branching cracks glowing in the tower's lightning color
+      const { burnTex, glowTex } = this.strikeTex[Math.floor(Math.random() * this.strikeTex.length)];
+      const burnMat = new THREE.MeshBasicMaterial({
+        map: burnTex,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2
+      });
+      mats.push(burnMat);
+      const burn = new THREE.Mesh(this.geos.quad, burnMat);
       burn.scale.setScalar(radius * 0.85);
       group.add(burn);
 
-      const col = accentColor || 0x38bdf8;
-      emberMat = makeFlatMat({
-        color: col,
-        emissive: col,
-        emissiveIntensity: 2.2,
-        opacity: 0.92
+      emberMat = new THREE.MeshBasicMaterial({
+        map: glowTex,
+        color: accentColor || 0x38bdf8,
+        transparent: true,
+        opacity: 0.96,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -3
       });
-      for (let i = 0; i < 4; i++) {
-        const crack = new THREE.Mesh(this.geos.plane, emberMat);
-        crack.scale.set(radius * 1.75, 1, 1);
-        crack.rotation.y = (i / 4) * Math.PI;
-        crack.position.y = 0.01;
-        group.add(crack);
-      }
+      mats.push(emberMat);
+      const glow = new THREE.Mesh(this.geos.quad, emberMat);
+      glow.scale.setScalar(radius * 0.85);
+      glow.position.y = 0.008;
+      group.add(glow);
     } else if (type === 'soot') {
       const sootMat = makeFlatMat({ color: 0x1e293b, roughness: 1.0, opacity: 0.45 });
       const disc = new THREE.Mesh(this.geos.circle, sootMat);
@@ -1395,6 +1495,7 @@ export class EffectsManager {
       run.t += dt / run.duration;
       if (run.t >= 1) {
         this.scene.remove(run.group);
+        if (run.group.children[0]?.userData.reindeer) releaseSleighTeam(run.group.children[0]);
         this.sleighRuns.splice(i, 1);
         continue;
       }
@@ -1412,12 +1513,7 @@ export class EffectsManager {
       run.group.rotation.z = dy;
 
       // Galloping bob on reindeer team
-      if (run.reindeer) {
-        run.reindeer.forEach((rd, idx) => {
-          rd.position.y = 0.2 + Math.sin(u * 38 + idx * 1.6) * 0.22;
-          rd.rotation.z = Math.cos(u * 38 + idx * 1.6) * 0.14;
-        });
-      }
+      if (run.group.children[0]?.userData.reindeer) animateSleighTeam(run.group.children[0], run.t * run.duration);
 
       // Shimmering holiday glitter ribbon behind sleigh (scales richer with sleigh level)
       run.trailTimer -= dt;
@@ -1519,91 +1615,10 @@ export class EffectsManager {
     dir.normalize();
     const perp = new THREE.Vector3(-dir.z, 0, dir.x);
 
-    const redMat = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
-    const goldMat = new THREE.MeshLambertMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.45 });
-    const brownMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
-    const deerMat = new THREE.MeshLambertMaterial({ color: 0x92400e });
-    const whiteMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
-    const rudolphNoseMat = new THREE.MeshLambertMaterial({ color: 0xef4444, emissive: 0xff1e1e, emissiveIntensity: 2.6 });
-
-    // Sleigh hull
-    const hull = new THREE.Mesh(this.geos.box, redMat);
-    hull.scale.set(2.4, 0.75, 1.25);
-    group.add(hull);
-
-    // Sleigh high backrest + gold trim
-    const back = new THREE.Mesh(this.geos.box, redMat);
-    back.scale.set(0.35, 0.9, 1.25);
-    back.position.set(-1.1, 0.55, 0);
-    group.add(back);
-
-    const trim = new THREE.Mesh(this.geos.box, goldMat);
-    trim.scale.set(2.5, 0.14, 1.32);
-    trim.position.set(0, 0.36, 0);
-    group.add(trim);
-
-    // Twin golden runners
-    [-0.58, 0.58].forEach((zOff) => {
-      const runner = new THREE.Mesh(this.geos.box, goldMat);
-      runner.scale.set(3.0, 0.12, 0.12);
-      runner.position.set(0.1, -0.58, zOff);
-      group.add(runner);
-    });
-
-    // Overflowing gift sack in back
-    const sack = new THREE.Mesh(this.geos.dodeca, brownMat);
-    sack.scale.set(0.75, 0.72, 0.68);
-    sack.position.set(-0.55, 0.65, 0);
-    group.add(sack);
-
-    // Santa sitting at the reins
-    const santaBody = new THREE.Mesh(this.geos.sphere, redMat);
-    santaBody.scale.set(0.42, 0.48, 0.42);
-    santaBody.position.set(0.35, 0.62, 0);
-    group.add(santaBody);
-    const santaHead = new THREE.Mesh(this.geos.sphere, whiteMat);
-    santaHead.scale.setScalar(0.24);
-    santaHead.position.set(0.38, 1.12, 0);
-    group.add(santaHead);
-    const santaHat = new THREE.Mesh(this.geos.cone, redMat);
-    santaHat.scale.set(2.2, 1.6, 2.2);
-    santaHat.position.set(0.32, 1.42, 0);
-    group.add(santaHat);
-
-    // Dynamic Reindeer Team (2, 4, or 6 reindeer — front lead is Rudolph with glowing red nose!)
-    const reindeer = [];
-    const pairs = Math.max(1, Math.round(reindeerCount / 2));
-    const deerOffsets = [];
-    for (let p = 0; p < pairs; p++) {
-      const rx = 2.7 + p * 1.65;
-      deerOffsets.push({ x: rx, z: -0.45, rudolph: false });
-      deerOffsets.push({ x: rx + 0.25, z: 0.45, rudolph: p === pairs - 1 });
-    }
-    deerOffsets.forEach((d) => {
-      const rd = new THREE.Group();
-      const body = new THREE.Mesh(this.geos.box, deerMat);
-      body.scale.set(0.95, 0.44, 0.38);
-      rd.add(body);
-      const head = new THREE.Mesh(this.geos.box, deerMat);
-      head.scale.set(0.38, 0.32, 0.28);
-      head.position.set(0.55, 0.34, 0);
-      rd.add(head);
-      if (d.rudolph) {
-        const nose = new THREE.Mesh(this.geos.sphereLow, rudolphNoseMat);
-        nose.scale.setScalar(0.11);
-        nose.position.set(0.78, 0.34, 0);
-        rd.add(nose);
-      }
-      // Golden rein line
-      const rein = new THREE.Mesh(this.geos.box, goldMat);
-      rein.scale.set(d.x - 1.0, 0.05, 0.05);
-      rein.position.set(-(d.x - 1.0) / 2, 0.05, 0);
-      rd.add(rein);
-
-      rd.position.set(d.x, 0.2, d.z);
-      group.add(rd);
-      reindeer.push(rd);
-    });
+    // Santa, sleigh and reindeer: shared, pre-built parts reused from a pool (no new geometry or materials per strike)
+    const team = getSleighTeam(reindeerCount);
+    group.add(team);
+    const reindeer = team.userData.reindeer;
 
     const startPos = new THREE.Vector3(
       impactPos.x - dir.x * 24,
@@ -1717,7 +1732,10 @@ export class EffectsManager {
       p.mesh.material.dispose();
     });
     this.groundDecals.forEach((d) => this.disposeDecal(d));
-    this.sleighRuns.forEach((s) => this.scene.remove(s.group));
+    this.sleighRuns.forEach((s) => {
+      this.scene.remove(s.group);
+      if (s.group.children[0]?.userData.reindeer) releaseSleighTeam(s.group.children[0]);
+    });
     this.fallingPresents.forEach((p) => this.scene.remove(p.group));
 
     this.projectiles = [];

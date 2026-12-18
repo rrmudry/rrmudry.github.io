@@ -34,7 +34,10 @@ const HOLLER_GAIN = { woohoo: 1.7, whee: 1.9, hoot: 2, giggle: 2.4 };
 export class SoundManager {
   constructor() {
     this.ctx = null;
-    this.muted = false;
+    // Two separate switches, remembered between visits:
+    // `muted` silences sound effects; `musicMuted` silences the music (and the wind ambience)
+    this.muted = localStorage.getItem('sw_sfx') === 'off';
+    this.musicMuted = localStorage.getItem('sw_music') === 'off';
     this.noiseBuffer = null;
     this.gritCurve = null;
 
@@ -85,16 +88,21 @@ export class SoundManager {
     }
   }
 
-  toggleMute() {
+  /** Sound effects on/off; returns true when now muted */
+  toggleSfx() {
     this.muted = !this.muted;
-    if (this.ambienceMaster && this.ctx) {
-      this.ambienceMaster.gain.setTargetAtTime(
-        this.muted ? 0.0001 : 1.0,
-        this.ctx.currentTime,
-        0.08
-      );
-    }
+    localStorage.setItem('sw_sfx', this.muted ? 'off' : 'on');
     return this.muted;
+  }
+
+  /** Music on/off; returns true when now muted */
+  toggleMusic() {
+    this.musicMuted = !this.musicMuted;
+    localStorage.setItem('sw_music', this.musicMuted ? 'off' : 'on');
+    if (this.ambienceMaster && this.ctx) {
+      this.ambienceMaster.gain.setTargetAtTime(this.musicMuted ? 0.0001 : 1.0, this.ctx.currentTime, 0.08);
+    }
+    return this.musicMuted;
   }
 
   setBossMode(isBoss) {
@@ -105,7 +113,7 @@ export class SoundManager {
     const wasActive = this.waveActive;
     this.waveActive = !!active;
     this.bossMode = active ? !!isBoss : false;
-    if (this.waveActive && !wasActive && !this.muted && this.ctx && this.musicBus && this.ctx.state === 'running') {
+    if (this.waveActive && !wasActive && !this.musicMuted && this.ctx && this.musicBus && this.ctx.state === 'running') {
       // Drop impact right when a wave launches so the beat slams in like the trailer
       this.playDropImpact(this.ctx.currentTime + 0.02, this.bossMode ? 0.88 : 0.62);
     }
@@ -125,7 +133,7 @@ export class SoundManager {
     const now = this.ctx.currentTime;
     this.ambienceMaster = this.ctx.createGain();
     this.ambienceMaster.gain.setValueAtTime(0.0001, now);
-    if (!this.muted) {
+    if (!this.musicMuted) {
       this.ambienceMaster.gain.linearRampToValueAtTime(1.0, now + 1.2);
     }
     this.ambienceMaster.connect(this.ctx.destination);
@@ -202,7 +210,7 @@ export class SoundManager {
   scheduleMusic() {
     if (!this.ctx || !this.musicBus || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
-    if (this.muted) {
+    if (this.musicMuted) {
       // Keep clock synced while muted so unmuting resumes cleanly without a burst
       this.nextNoteTime = now + 0.08;
       return;
@@ -565,7 +573,8 @@ export class SoundManager {
 
   /** Soft distant sleigh-bell jingle accent */
   playSleighShimmer(volume) {
-    if (!this.noiseBuffer) return;
+    // A sound effect: follows the Sounds switch, not the Music one
+    if (this.muted || !this.ctx || !this.noiseBuffer) return;
     const t0 = this.ctx.currentTime;
     const src = this.ctx.createBufferSource();
     src.buffer = this.noiseBuffer;
@@ -582,7 +591,7 @@ export class SoundManager {
 
     src.connect(hp);
     hp.connect(g);
-    g.connect(this.ambienceMaster);
+    g.connect(this.ctx.destination);
     src.start(t0, Math.random() * 1.2, 0.26);
   }
 
@@ -1144,6 +1153,45 @@ export class SoundManager {
     } else {
       this.playImpact('nutcracker');
     }
+  }
+
+  /** Snow Globe Snare: glassy clunk, then a twinkly music-box run */
+  playGlobeCatch() {
+    this.playBody({ startFreq: this.jitter(260, 0.1), endFreq: 120, duration: 0.14, type: 'triangle', volume: 0.12 });
+    this.playNoise({ duration: 0.16, filterType: 'highpass', startFreq: 5200, endFreq: 7600, q: 1.1, volume: 0.05 });
+    [1568, 1319, 1175, 1568, 2093].forEach((f, i) =>
+      this.playBody({ startFreq: f, endFreq: f * 0.998, duration: 0.3, type: 'sine', volume: 0.035, delay: 0.06 + i * 0.075 })
+    );
+  }
+
+  /** Lake ice groaning under a heavy enemy (throttled so a crowd doesn't drone) */
+  playIceCreak() {
+    const now = performance.now();
+    if (now - (this.lastCreak || 0) < 650) return;
+    this.lastCreak = now;
+    this.playBody({ startFreq: this.jitter(420, 0.25), endFreq: 160, duration: 0.32, type: 'sawtooth', volume: 0.025 });
+    this.playNoise({ duration: 0.12, filterType: 'bandpass', startFreq: 2600, endFreq: 1400, q: 4, volume: 0.04 });
+  }
+
+  /** The ice gives way: big crack, crunch, splash */
+  playIceBreak() {
+    this.playNoise({ duration: 0.22, filterType: 'highpass', startFreq: 2800, endFreq: 5200, q: 0.9, volume: 0.13 });
+    this.playBody({ startFreq: 150, endFreq: 40, duration: 0.35, type: 'triangle', volume: 0.18, distort: true });
+    this.playNoise({ duration: 0.6, filterType: 'lowpass', startFreq: 1800, endFreq: 300, q: 0.7, volume: 0.14, delay: 0.12 });
+  }
+
+  /** Something drops into the water */
+  playSplash(big = false) {
+    this.playNoise({ duration: big ? 0.55 : 0.32, filterType: 'lowpass', startFreq: big ? 2200 : 3000, endFreq: 380, q: 0.8, volume: big ? 0.12 : 0.07 });
+    this.playBody({ startFreq: big ? 240 : 520, endFreq: big ? 90 : 220, duration: 0.16, type: 'sine', volume: big ? 0.08 : 0.05 });
+  }
+
+  /** Snow Globe breaks: tinkling glass */
+  playGlobeShatter() {
+    this.playNoise({ duration: 0.26, filterType: 'highpass', startFreq: 3800, endFreq: 7200, q: 1.3, volume: 0.08 });
+    [2637, 3136, 2349, 3520].forEach((f, i) =>
+      this.playBody({ startFreq: this.jitter(f, 0.04), endFreq: f * 0.96, duration: 0.18, type: 'sine', volume: 0.022, delay: i * 0.035 })
+    );
   }
 
   /** Candy Bank interest: quick rising coin run */
