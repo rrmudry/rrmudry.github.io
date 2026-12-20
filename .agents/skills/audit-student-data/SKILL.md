@@ -18,10 +18,11 @@ Type this command in chat:
 ## Standardized Execution Routine
 
 ### 1. Extract Submissions & Roster Telemetry
+- **PAYG / Isolated Vault Requirement**: This workflow must run in an environment where `$STUDENT_DATA_DIR` and `$STUDENT_SECRETS_DIR` are exported (outside the public repository). Never write student PII, cached student JSONs, or generated reports into the public `rrmudry.github.io` repository.
 - Identify the target assignment ID (e.g. from URL path or `ASSIGNMENT_ID` constant).
-- Query Cloud Firestore collection `student_results/{assignment_id}/students`.
+- Query Cloud Firestore collection `student_results/{assignment_id}/students` using the service account key in `$STUDENT_SECRETS_DIR`.
 - Cross-reference submissions with the active student roster to determine Period and completion status.
-- Cache the payload in `scratch/{assignment_id}_students.json`.
+- Cache the payload in `$STUDENT_DATA_DIR/cache/{assignment_id}_students.json`.
 
 ### 2. Forensic Quality Categorization
 Categorize all students into three buckets:
@@ -38,7 +39,7 @@ Categorize all students into three buckets:
    - Collisions, barrier strikes, or severe deceleration stalls.
 
 ### 3. Generate Standard 2-Page HTML Report
-Write `admin/reports/{Activity_Name}_Data_Audit_Report.html` following the official pattern:
+Write `$STUDENT_DATA_DIR/reports/{Activity_Name}_Data_Audit_Report.html` following the official pattern:
 - **Page 1: Telemetry & Quality Forensics**:
   - Header with `Forensic Telemetry` badge, school meta, and student counts.
   - 4 KPI cards (Total, Authentic %, Flagged Bogus %, Incomplete %).
@@ -64,9 +65,11 @@ const path = require("path");
 (async () => {
   const browser = await puppeteer.launch({ headless: "new", args: ["--no-sandbox", "--disable-setuid-sandbox"] });
   const page = await browser.newPage();
-  await page.goto("file://" + path.resolve("admin/reports/{Report_Name}.html"), { waitUntil: "networkidle0" });
+  const dataDir = process.env.STUDENT_DATA_DIR;
+  if (!dataDir) throw new Error("STUDENT_DATA_DIR is not set. Run from PAYG profile.");
+  await page.goto("file://" + path.resolve(dataDir, "reports", "{Report_Name}.html"), { waitUntil: "networkidle0" });
   await page.pdf({
-    path: path.resolve("admin/reports/{Report_Name}.pdf"),
+    path: path.resolve(dataDir, "reports", "{Report_Name}.pdf"),
     format: "Letter",
     printBackground: true,
     margin: { top: "0.22in", right: "0.28in", bottom: "0.22in", left: "0.28in" }

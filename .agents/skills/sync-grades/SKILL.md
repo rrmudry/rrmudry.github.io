@@ -7,6 +7,8 @@ description: Synchronize student assignment grades from Firestore to Google Clas
 
 Use this workflow as part of your daily routine from home to automatically push student activity grades from Firestore to Google Classroom and return submissions for Aeries gradebook sync.
 
+> **PAYG / Isolation Note:** `sync-classroom/` scripts require `STUDENT_SECRETS_DIR` and `STUDENT_DATA_DIR` to be exported (set automatically in **Antigravity (PAYG)** and `cron-sync.sh`). Running them in a Consumer coding session fails closed by design.
+
 Because students are allowed to submit work late, the workflow automatically evaluates **all active assignments** by default to push new scores, catch late submissions, and return work to students—while intelligently skipping submissions that are already up-to-date to save time and API quota.
 
 ## Option A: Chat Automation (Easiest)

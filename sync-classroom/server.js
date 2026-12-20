@@ -4,7 +4,8 @@ const path = require('path');
 const fs = require('fs');
 const admin = require('firebase-admin');
 const { google } = require('googleapis');
-require('dotenv').config();
+const { loadEnv, getServiceAccountPath, getOAuthCredentials, getEnvPath } = require('./secrets-loader');
+loadEnv();
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -28,8 +29,7 @@ app.use((req, res, next) => {
 // ---------------------------------------------------------
 let db;
 try {
-  // Service account is located one level up in the root workspace folder
-  const serviceAccountPath = path.join(__dirname, '..', 'site-6e500-firebase-adminsdk-fbsvc-407ccb8f99.json');
+  const serviceAccountPath = getServiceAccountPath();
   if (fs.existsSync(serviceAccountPath)) {
     const serviceAccount = require(serviceAccountPath);
     admin.initializeApp({
@@ -97,27 +97,7 @@ async function migrateLegacyAssignments() {
 // 2. Google OAuth credentials loader
 // ---------------------------------------------------------
 function getCredentials() {
-  try {
-    const files = fs.readdirSync(__dirname);
-    const secretFile = files.find(f => f.startsWith('client_secret_') && f.endsWith('.json'));
-    if (secretFile) {
-      const raw = fs.readFileSync(path.join(__dirname, secretFile), 'utf8');
-      const data = JSON.parse(raw);
-      const credentials = data.web || data.installed;
-      if (credentials) {
-        return {
-          clientId: credentials.client_id,
-          clientSecret: credentials.client_secret
-        };
-      }
-    }
-  } catch (e) {
-    // ignore
-  }
-  return {
-    clientId: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET
-  };
+  return getOAuthCredentials();
 }
 
 function getClasroomClient() {
@@ -234,7 +214,7 @@ app.get('/oauth2callback', async (req, res) => {
     );
     const { tokens } = await oauth2Client.getToken(code);
     if (tokens.refresh_token) {
-      const envPath = path.join(__dirname, '.env');
+      const envPath = getEnvPath();
       if (fs.existsSync(envPath)) {
         let envContent = fs.readFileSync(envPath, 'utf8');
         if (envContent.includes('GOOGLE_REFRESH_TOKEN=')) {

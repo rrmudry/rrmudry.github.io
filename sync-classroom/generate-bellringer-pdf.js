@@ -1060,8 +1060,9 @@ async function generateReport() {
 </html>
 `;
 
-  const htmlPath = path.join(__dirname, '..', 'admin', 'reports', 'Unit_2_Bell_Ringer_Audit_Report.html');
-  const pdfPath = path.join(__dirname, '..', 'admin', 'reports', 'Unit_2_Bell_Ringer_Audit_Report.pdf');
+  const { getPrivatePath } = require('./secrets-loader');
+  const htmlPath = getPrivatePath('reports', 'Unit_2_Bell_Ringer_Audit_Report.html');
+  const pdfPath = getPrivatePath('reports', 'Unit_2_Bell_Ringer_Audit_Report.pdf');
 
   fs.writeFileSync(htmlPath, htmlContent, 'utf8');
   console.log('Saved standalone HTML report to:', htmlPath);

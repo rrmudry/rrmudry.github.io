@@ -44,26 +44,22 @@ const { google } = require('googleapis');
 const admin = require('firebase-admin');
 const fs = require('fs');
 const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '.env') });
+const { loadEnv, getServiceAccountPath, getOAuthCredentials } = require('./secrets-loader');
+loadEnv();
 
 // =====================================================================
 // 1. Firebase Admin Init
 // =====================================================================
 let db = null;
 try {
-  const serviceAccountPath = path.join(__dirname, '..', 'site-6e500-firebase-adminsdk-fbsvc-407ccb8f99.json');
-  if (fs.existsSync(serviceAccountPath)) {
-    const serviceAccount = require(serviceAccountPath);
-    if (!admin.apps.length) {
-      admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount)
-      });
-    }
-    db = admin.firestore();
-  } else {
-    console.error('ERROR: Firebase service account key not found at:', serviceAccountPath);
-    process.exit(1);
+  const serviceAccountPath = getServiceAccountPath();
+  const serviceAccount = require(serviceAccountPath);
+  if (!admin.apps.length) {
+    admin.initializeApp({
+      credential: admin.credential.cert(serviceAccount)
+    });
   }
+  db = admin.firestore();
 } catch (error) {
   console.error('Firebase Admin SDK Initialization Error:', error.message);
   process.exit(1);
@@ -73,25 +69,7 @@ try {
 // 2. Google Classroom Client
 // =====================================================================
 function getCredentials() {
-  try {
-    const files = fs.readdirSync(__dirname);
-    const secretFile = files.find(f => f.startsWith('client_secret_') && f.endsWith('.json'));
-    if (secretFile) {
-      const raw = fs.readFileSync(path.join(__dirname, secretFile), 'utf8');
-      const data = JSON.parse(raw);
-      const credentials = data.web || data.installed;
-      if (credentials) {
-        return {
-          clientId: credentials.client_id,
-          clientSecret: credentials.client_secret
-        };
-      }
-    }
-  } catch (e) {}
-  return {
-    clientId: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET
-  };
+  return getOAuthCredentials();
 }
 
 function getClassroomClient() {

@@ -11,7 +11,9 @@
 const admin = require('firebase-admin');
 const path = require('path');
 
-const serviceAccountPath = path.join(__dirname, '..', 'site-6e500-firebase-adminsdk-fbsvc-407ccb8f99.json');
+const { getServiceAccountPath, getPrivatePath } = require('./secrets-loader');
+
+const serviceAccountPath = getServiceAccountPath();
 const serviceAccount = require(serviceAccountPath);
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -20,7 +22,7 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
-const student = require('./local/transfer-student.json');
+const student = require(getPrivatePath('local', 'transfer-student.json'));
 const STUDENT_ID = student.id;
 const STUDENT_NAME = `${student.firstName} ${student.lastName}`;
 const STUDENT_EMAIL = `${student.id}@orangeusd.org`;

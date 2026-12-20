@@ -56,6 +56,11 @@
     </div>
     <div style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;" id="controls" hidden>
       <select id="periodFilter" aria-label="Filter by period"><option value="all">All periods</option></select>
+      <select id="sortBy" aria-label="Sort students">
+        <option value="flags">Sort: Flags first</option>
+        <option value="recent">Sort: Last save (newest)</option>
+        <option value="name">Sort: Name (A–Z)</option>
+      </select>
       <label><input type="checkbox" id="onlyFlagged"> Only flagged</label>
       <button type="button" id="btnReload">↻ Reload</button>
       <button type="button" id="btnSignOut">Sign out</button>
@@ -128,6 +133,43 @@
 
     let roster = {}, students = {}, devices = {};
 
+    function ingestDoc(doc) {
+      const sid = doc.id, x = doc.data();
+      if (!roster[sid]) return;
+      const s = students[sid] || (students[sid] = { sid, devices: {}, saves: 0, last: 0 });
+      const seen = Object.assign({}, x.deviceSeen || {});
+      if (x.device && x.device.id && !seen[x.device.id]) seen[x.device.id] = Object.assign({}, x.device, { last: x.device.lastSeen });
+      Object.entries(seen).forEach(([did, info]) => {
+        const ms = toMs(info.last) || toMs(x.device && x.device.lastSeen) || 0;
+        const cls = ms ? when(ms) : 'school';
+        const sd = s.devices[did] || (s.devices[did] = { id: did, os: info.os, browser: info.browser, screen: info.screen, tz: info.tz, mobile: info.mobile, first: ms || Infinity, last: 0, uses: 0, offHours: 0 });
+        sd.first = Math.min(sd.first, ms || Infinity); sd.last = Math.max(sd.last, ms); sd.uses++;
+        if (cls !== 'school') sd.offHours++;
+        const D = devices[did] || (devices[did] = { id: did, os: info.os, browser: info.browser, screen: info.screen, students: {}, offStudents: new Set(), last: 0 });
+        D.students[sid] = (D.students[sid] || 0) + 1;
+        if (cls !== 'school') D.offStudents.add(sid);
+        D.last = Math.max(D.last, ms);
+        s.saves++; s.last = Math.max(s.last, ms);
+      });
+    }
+
+    async function loadFromParents() {
+      const parents = [db.collection('student_results').doc('kinematic_velocity_calculator')];
+      const seenPaths = new Set(parents.map(r => r.path));
+      for (const col of ['student_results', 'practice_results']) {
+        try {
+          (await db.collection(col).get()).forEach(d => {
+            if (!seenPaths.has(d.ref.path)) { seenPaths.add(d.ref.path); parents.push(d.ref); }
+          });
+        } catch (e) { /* skip */ }
+      }
+      await Promise.all(parents.map(async ref => {
+        try {
+          (await ref.collection('students').where('device.lastSeen', '>', 0).get()).forEach(ingestDoc);
+        } catch (e) { /* skip */ }
+      }));
+    }
+
     async function load() {
       $('rows').innerHTML = '<tr><td colspan="6">Loading…</td></tr>';
       roster = {}; students = {}; devices = {};
@@ -138,33 +180,20 @@
         roster[d.id] = { name: x.full_name || `${x.first_name || ''} ${x.last_name || ''}`.trim() || d.id, period: String(p) };
       });
 
-      const parents = [];
-      for (const col of ['student_results', 'practice_results']) {
-        try { (await db.collection(col).get()).forEach(d => parents.push(d.ref)); } catch (e) { /* skip */ }
-      }
-      await Promise.all(parents.map(async ref => {
-        let snap;
-        try { snap = await ref.collection('students').where('device.lastSeen', '>', 0).get(); } catch (e) { return; }
-        snap.forEach(doc => {
-          const sid = doc.id, x = doc.data();
-          if (!roster[sid]) return;
-          const s = students[sid] || (students[sid] = { sid, devices: {}, saves: 0, last: 0 });
-          const seen = Object.assign({}, x.deviceSeen || {});
-          if (x.device && x.device.id && !seen[x.device.id]) seen[x.device.id] = Object.assign({}, x.device, { last: x.device.lastSeen });
-          Object.entries(seen).forEach(([did, info]) => {
-            const ms = toMs(info.last) || toMs(x.device && x.device.lastSeen) || 0;
-            const cls = ms ? when(ms) : 'school';
-            const sd = s.devices[did] || (s.devices[did] = { id: did, os: info.os, browser: info.browser, screen: info.screen, tz: info.tz, mobile: info.mobile, first: ms || Infinity, last: 0, uses: 0, offHours: 0 });
-            sd.first = Math.min(sd.first, ms || Infinity); sd.last = Math.max(sd.last, ms); sd.uses++;
-            if (cls !== 'school') sd.offHours++;
-            const D = devices[did] || (devices[did] = { id: did, os: info.os, browser: info.browser, screen: info.screen, students: {}, offStudents: new Set(), last: 0 });
-            D.students[sid] = (D.students[sid] || 0) + 1;
-            if (cls !== 'school') D.offStudents.add(sid);
-            D.last = Math.max(D.last, ms);
-            s.saves++; s.last = Math.max(s.last, ms);
+      const groupTask = db.collectionGroup('students').where('device.lastSeen', '>', 0).get()
+        .then(snap => {
+          snap.forEach(doc => {
+            const rootCol = doc.ref.parent && doc.ref.parent.parent && doc.ref.parent.parent.parent && doc.ref.parent.parent.parent.id;
+            if (rootCol === 'student_results' || rootCol === 'practice_results') ingestDoc(doc);
           });
-        });
-      }));
+        })
+        .catch(() => loadFromParents());
+
+      const labsTask = db.collection('physics_labs').where('device.lastSeen', '>', 0).get()
+        .then(snap => snap.forEach(ingestDoc))
+        .catch(() => {});
+
+      await Promise.all([groupTask, labsTask]);
 
       const periods = [...new Set(Object.values(roster).map(r => r.period))].filter(p => p !== 'T').sort((a, b) => Number(a) - Number(b));
       const sel = $('periodFilter'), cur = sel.value;
@@ -188,11 +217,16 @@
     }
 
     function render() {
-      const per = $('periodFilter').value, only = $('onlyFlagged').checked;
+      const per = $('periodFilter').value, only = $('onlyFlagged').checked, sortBy = $('sortBy').value;
+      const cmp = sortBy === 'recent'
+        ? (a, b) => (b.last - a.last) || roster[a.sid].name.localeCompare(roster[b.sid].name)
+        : sortBy === 'name'
+          ? (a, b) => roster[a.sid].name.localeCompare(roster[b.sid].name)
+          : (a, b) => b.flags.filter(f => f[0] === 'bad').length - a.flags.filter(f => f[0] === 'bad').length || b.flags.length - a.flags.length || (b.last - a.last) || roster[a.sid].name.localeCompare(roster[b.sid].name);
       const rows = Object.values(students).filter(s => per === 'all' || roster[s.sid].period === per)
         .map(s => Object.assign(s, { flags: flagsFor(s) }))
         .filter(s => !only || s.flags.some(f => f[0] !== 'ok'))
-        .sort((a, b) => b.flags.filter(f => f[0] === 'bad').length - a.flags.filter(f => f[0] === 'bad').length || b.flags.length - a.flags.length || roster[a.sid].name.localeCompare(roster[b.sid].name));
+        .sort(cmp);
 
       const shared = Object.values(devices).filter(d => d.offStudents.size > 1 && (per === 'all' || Object.keys(d.students).some(sid => roster[sid] && roster[sid].period === per)));
       $('tiles').innerHTML = [
@@ -217,6 +251,7 @@
     }
 
     $('periodFilter').addEventListener('change', render);
+    $('sortBy').addEventListener('change', render);
     $('onlyFlagged').addEventListener('change', render);
     $('btnReload').addEventListener('click', load);
     $('btnSignIn').addEventListener('click', () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()));

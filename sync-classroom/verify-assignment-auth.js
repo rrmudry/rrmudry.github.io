@@ -19,13 +19,10 @@ const fs = require('fs');
 const path = require('path');
 const admin = require('firebase-admin');
 const { runStudentRulesCheck } = require('./student-rules-check');
-require('dotenv').config({ path: path.join(__dirname, '.env') });
+const { loadEnv, getServiceAccountPath } = require('./secrets-loader');
+loadEnv();
 
-const serviceAccountPath = path.join(__dirname, '..', 'site-6e500-firebase-adminsdk-fbsvc-407ccb8f99.json');
-if (!fs.existsSync(serviceAccountPath)) {
-  console.error('❌ ERROR: Firebase service account key not found.');
-  process.exit(1);
-}
+const serviceAccountPath = getServiceAccountPath();
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert(require(serviceAccountPath))

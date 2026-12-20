@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marine Creatures Tic-Tac-Toe | Mr. Mudry’s Physics</title>
+  <meta name="description"
+    content="Play Marine Creatures Tic-Tac-Toe! Choose Octopus, Great White Shark, Sea Turtle, or Bioluminescent Jellyfish and battle unbeatable AI or friends." />
+  <link rel="icon" type="image/png" href="../head.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to game board</a>
+
+  <!-- Ambient ocean bubbles (decorative) -->
+  <div class="ocean-bg" aria-hidden="true">
+    <div class="bubble b1"></div>
+    <div class="bubble b2"></div>
+    <div class="bubble b3"></div>
+    <div class="bubble b4"></div>
+    <div class="bubble b5"></div>
+    <div class="bubble b6"></div>
+  </div>
+
+  <!-- Full-screen Victory Celebration Particle Canvas -->
+  <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-container">
+    <header class="game-header">
+      <div class="header-top-row">
+        <a href="../games.html" class="back-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+          <span>Games Library</span>
+        </a>
+
+        <div class="header-actions">
+          <button id="btn-theme-toggle" class="icon-btn" type="button" aria-pressed="false"
+            aria-label="Switch to high-contrast light mode" title="Toggle Light / Dark Mode">
+            <span id="themeIcon" aria-hidden="true">☀️</span>
+            <span class="btn-label">Light Mode</span>
+          </button>
+          <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false"
+            aria-label="Mute sound effects" title="Toggle Sound Effects">
+            <span id="soundIcon" aria-hidden="true">🔊</span>
+            <span class="btn-label">Sound</span>
+          </button>
+        </div>
+      </div>
+
+      <h1 class="game-title">
+        <span class="title-coral">OCTOPUS</span>
+        <span class="vs-pill">VS</span>
+        <span class="title-cyan">SHARK</span>
+        <span class="vs-pill">VS</span>
+        <span class="title-kelp">TURTLE</span>
+        <span class="vs-pill">VS</span>
+        <span class="title-violet">JELLYFISH</span>
+      </h1>
+      <p class="subtitle">Deep-Sea Tic-Tac-Toe • Choose your marine champion &amp; rule the reef!</p>
+    </header>
+
+    <main id="main-content" class="game-card" tabindex="-1">
+      <!-- Settings & Mode Controls -->
+      <section class="control-panel" aria-label="Game Settings">
+        <div class="mode-selector" role="group" aria-label="Game Mode">
+          <button class="mode-btn active" type="button" data-mode="ai" aria-pressed="true">
+            <span aria-hidden="true">🤖</span> vs AI
+          </button>
+          <button class="mode-btn" type="button" data-mode="2p" aria-pressed="false">
+            <span aria-hidden="true">👥</span> 2 Players
+          </button>
+          <button class="mode-btn" type="button" data-mode="3p" aria-pressed="false">
+            <span aria-hidden="true">🪸</span> 3 Players
+          </button>
+          <button class="mode-btn" type="button" data-mode="4p" aria-pressed="false">
+            <span aria-hidden="true">🌊</span> 4 Players (4×4)
+          </button>
+        </div>
+
+        <div class="secondary-controls">
+          <div id="aiDifficultyGroup" class="control-group">
+            <label for="difficultySelect" class="control-label">AI Level:</label>
+            <select id="difficultySelect" class="styled-select">
+              <option value="easy">Tidepool Hatchling (Easy)</option>
+              <option value="medium" selected>Reef Navigator (Medium)</option>
+              <option value="hard">Leviathan Master (Unbeatable)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="numpadSelect" class="control-label">Keys:</label>
+            <select id="numpadSelect" class="styled-select">
+              <option value="off" selected>Badges Off</option>
+              <option value="physical">Numpad (7–9 Top)</option>
+              <option value="phone">Phone (1–3 Top)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Creature Champion Selection -->
+      <section class="roster-section" aria-labelledby="roster-heading">
+        <div class="roster-header">
+          <h2 id="roster-heading" class="section-heading">Select Your Champion</h2>
+          <p id="rosterHint" class="roster-hint">Pick your creature — AI will command the rival!</p>
+        </div>
+        <div id="rosterGrid" class="roster-grid" role="group" aria-label="Marine Creature Champions">
+          <!-- Populated by script.js -->
+        </div>
+      </section>
+
+      <!-- Scoreboard -->
+      <section class="scoreboard" aria-label="Match Scoreboard">
+        <div id="scoreCards" class="score-cards">
+          <!-- Populated by script.js -->
+        </div>
+        <div class="streak-pill" id="streakPill">
+          <span aria-hidden="true">🔥</span>
+          <span>Streak: <strong id="streakCount">0</strong></span>
+        </div>
+      </section>
+
+      <!-- Status Banner (Live Region) -->
+      <div class="status-banner" id="statusBanner" role="status" aria-live="polite" aria-atomic="true">
+        <span id="statusAvatar" class="status-avatar" aria-hidden="true"></span>
+        <span id="statusText" class="status-text">Octopus’s Turn — Pick a reef tile!</span>
+      </div>
+
+      <!-- Interactive Game Board -->
+      <div class="board-stage">
+        <div class="board-wrapper" id="boardWrapper">
+          <div id="gameBoard" class="game-board grid-3x3" role="grid" aria-label="Marine Tic-Tac-Toe Board">
+            <!-- Grid rows & cells populated by script.js -->
+          </div>
+          <svg id="winLineSvg" class="win-line-svg" viewBox="0 0 300 300" aria-hidden="true">
+            <line id="winLine" x1="0" y1="0" x2="0" y2="0" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="action-bar">
+        <button id="newRoundBtn" class="btn-action btn-primary" type="button">
+          <span aria-hidden="true">🔄</span> New Round
+        </button>
+        <button id="resetScoresBtn" class="btn-action btn-secondary" type="button">
+          <span aria-hidden="true">🧹</span> Reset Scores
+        </button>
+      </div>
+    </main>
+
+    <footer class="game-footer">
+      <p>Use <kbd>Arrow Keys</kbd> + <kbd>Enter</kbd>/<kbd>Space</kbd> or <kbd>1</kbd>–<kbd>9</kbd> to play by keyboard.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

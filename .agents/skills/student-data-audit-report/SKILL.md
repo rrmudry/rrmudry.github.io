@@ -18,10 +18,11 @@ Before generating reports, read the established pattern:
 ## Step-by-Step Procedure
 
 ### 1. Extract & Cache Telemetry
+- **PAYG / Isolated Vault Requirement**: Run only when `$STUDENT_DATA_DIR` and `$STUDENT_SECRETS_DIR` are exported (outside the public repository). Never write student telemetry or reports into `rrmudry.github.io`.
 - Locate the assignment ID from the target URL or webapp JavaScript files.
-- Query Cloud Firestore: `student_results/{assignment_id}/students`.
+- Query Cloud Firestore: `student_results/{assignment_id}/students` using the service account key in `$STUDENT_SECRETS_DIR`.
 - Join with student roster to assign class periods (Period 0 to Period 6).
-- Cache raw student data to `scratch/{assignment_id}_students.json`.
+- Cache raw student data to `$STUDENT_DATA_DIR/cache/{assignment_id}_students.json`.
 
 ### 2. Forensic Quality Classification
 Categorize each student into:
@@ -38,7 +39,7 @@ Categorize each student into:
   - Collisions and severe deceleration stalls.
 
 ### 3. Generate HTML Report
-Write `admin/reports/{Activity_Name}_Data_Audit_Report.html`:
+Write `$STUDENT_DATA_DIR/reports/{Activity_Name}_Data_Audit_Report.html`:
 - Strict 2-page structure with `@page { size: letter portrait; margin: 0.22in 0.28in; }`.
 - **Page 1**: Header, KPIs, distribution bar, Section 1 matrix, **Section 2 Master Anomaly Directory strictly sorted by period (P1 -> P6)**, transition banner.
 - **Page 2**: Dedicated In-Class Teacher Action Protocol:
@@ -47,7 +48,7 @@ Write `admin/reports/{Activity_Name}_Data_Audit_Report.html`:
   - Standardized period cards with Problem Cited (red box), Flagged Students & IDs, Support Needed / Teacher Action (green box with verbal coaching script), and Pending Drafts Checklist (amber box).
 
 ### 4. Compile Letter PDF with Puppeteer
-Run Puppeteer to render `admin/reports/{Activity_Name}_Data_Audit_Report.pdf`:
+Run Puppeteer to render `$STUDENT_DATA_DIR/reports/{Activity_Name}_Data_Audit_Report.pdf`:
 - Verify page count using `pdfinfo`. Must equal exactly 2 pages.
 
 ### 5. Update Markdown Artifact & Present

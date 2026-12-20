@@ -29,8 +29,8 @@ const crypto = require('crypto');
 const vm = require('vm');
 const admin = require('firebase-admin');
 
-const REPO_ROOT = path.resolve(__dirname, '..');
-const SA_PATH = path.join(REPO_ROOT, 'site-6e500-firebase-adminsdk-fbsvc-407ccb8f99.json');
+const { getServiceAccountPath, getPrivatePath } = require('./secrets-loader');
+const SA_PATH = getServiceAccountPath();
 
 if (!fs.existsSync(SA_PATH)) {
   console.error('❌ Service account key not found at:', SA_PATH);
@@ -47,7 +47,7 @@ const db = admin.firestore();
 const nowPst = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
 const DATE_TAG = process.env.ARCHIVE_DATE || nowPst;
 const DATE_DOC_KEY = DATE_TAG.replace(/-/g, '_');
-const ARCHIVE_DIR = path.join(__dirname, 'local', `stuffy-raffle-archive-${DATE_TAG}`);
+const ARCHIVE_DIR = getPrivatePath('local', `stuffy-raffle-archive-${DATE_TAG}`);
 
 function serializeFirestoreValue(val) {
   if (val === null || val === undefined) return val;
@@ -342,8 +342,9 @@ const path = require('path');
 const admin = require('firebase-admin');
 
 const CONFIRM = process.argv.includes('--confirm');
-const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
-const SA_PATH = path.join(REPO_ROOT, 'site-6e500-firebase-adminsdk-fbsvc-407ccb8f99.json');
+const SECRETS_DIR = process.env.STUDENT_SECRETS_DIR || path.resolve(__dirname, '..', '..', 'secrets');
+const saFile = fs.readdirSync(SECRETS_DIR).find(f => f.includes('firebase-adminsdk') && f.endsWith('.json'));
+const SA_PATH = path.join(SECRETS_DIR, saFile);
 const SNAPSHOT_FILE = path.join(__dirname, 'stuffy_raffle_full_snapshot_${DATE_TAG}.json');
 
 admin.initializeApp({ credential: admin.credential.cert(require(SA_PATH)) });

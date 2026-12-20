@@ -3,36 +3,12 @@ const url = require('url');
 const fs = require('fs');
 const path = require('path');
 const { google } = require('googleapis');
-require('dotenv').config();
+const { loadEnv, getOAuthCredentials, getEnvPath } = require('./secrets-loader');
+loadEnv();
 
-// Helper to load credentials from JSON file or env variables
+// Helper to load credentials from isolated secrets vault
 function getCredentials() {
-  try {
-    const files = fs.readdirSync(__dirname);
-    const secretFile = files.find(f => f.startsWith('client_secret_') && f.endsWith('.json'));
-    if (secretFile) {
-      const raw = fs.readFileSync(path.join(__dirname, secretFile), 'utf8');
-      const data = JSON.parse(raw);
-      const credentials = data.web || data.installed;
-      if (credentials) {
-        // Use the first redirect URI from JSON if available, otherwise default to local port 3000
-        const redirect = credentials.redirect_uris?.[0] || `http://localhost:${process.env.PORT || 3000}/oauth2callback`;
-        return {
-          clientId: credentials.client_id,
-          clientSecret: credentials.client_secret,
-          redirectUri: redirect
-        };
-      }
-    }
-  } catch (e) {
-    console.warn('Note: Could not automatically read client_secret JSON:', e.message);
-  }
-
-  return {
-    clientId: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    redirectUri: `http://localhost:${process.env.PORT || 3000}/oauth2callback`
-  };
+  return getOAuthCredentials();
 }
 
 const { clientId, clientSecret, redirectUri } = getCredentials();
@@ -103,7 +79,7 @@ const server = http.createServer(async (req, res) => {
         console.warn('WARNING: No Refresh Token was returned. This usually happens if you already authorized this app.');
         console.warn('To get a new Refresh Token, visit your Google Account security settings, revoke access to "Mudry Gradebook Sync", and run this script again.\n');
       } else {
-        const envPath = path.join(__dirname, '.env');
+        const envPath = getEnvPath();
         if (fs.existsSync(envPath)) {
           let envContent = fs.readFileSync(envPath, 'utf8');
           if (envContent.includes('GOOGLE_REFRESH_TOKEN=')) {
@@ -112,7 +88,7 @@ const server = http.createServer(async (req, res) => {
             envContent += `\nGOOGLE_REFRESH_TOKEN=${tokens.refresh_token}\n`;
           }
           fs.writeFileSync(envPath, envContent, 'utf8');
-          console.log('✅ Automatically updated sync-classroom/.env with new Refresh Token!');
+          console.log('✅ Automatically updated isolated sync-classroom.env with new Refresh Token!');
         }
         console.log('Save the Refresh Token securely in your backend config / environment variables.');
       }

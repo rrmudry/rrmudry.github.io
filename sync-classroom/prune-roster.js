@@ -2,7 +2,9 @@ const admin = require('firebase-admin');
 const fs = require('fs');
 const path = require('path');
 
-const serviceAccountPath = path.join(__dirname, '..', 'site-6e500-firebase-adminsdk-fbsvc-407ccb8f99.json');
+const { getServiceAccountPath, getPrivatePath } = require('./secrets-loader');
+
+const serviceAccountPath = getServiceAccountPath();
 const serviceAccount = require(serviceAccountPath);
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -11,9 +13,9 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
-// Student list lives in a gitignored file (FERPA): local/pruned-students.json
+// Student list lives in the isolated private vault (FERPA): $STUDENT_DATA_DIR/local/pruned-students.json
 // Format: [{ "id": "<studentId>", "name": "<full name>", "period": <n> }, ...]
-const studentsToPrune = require('./local/pruned-students.json');
+const studentsToPrune = require(getPrivatePath('local', 'pruned-students.json'));
 
 async function prune() {
   console.log('1. Fetching current records for backup...');

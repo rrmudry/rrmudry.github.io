@@ -31,26 +31,27 @@ const admin = require('firebase-admin');
 const fs = require('fs');
 const path = require('path');
 const { expandGroupCredit } = require('./group-credit');
-require('dotenv').config({ path: path.join(__dirname, '.env') });
+const {
+  loadEnv,
+  getServiceAccountPath,
+  getOAuthCredentials,
+  getPrivatePath
+} = require('./secrets-loader');
+loadEnv();
 
 // ---------------------------------------------------------------------
 // 1. Initialize Firebase Admin SDK
 // ---------------------------------------------------------------------
 let db = null;
 try {
-  const serviceAccountPath = path.join(__dirname, '..', 'site-6e500-firebase-adminsdk-fbsvc-407ccb8f99.json');
-  if (fs.existsSync(serviceAccountPath)) {
-    const serviceAccount = require(serviceAccountPath);
-    if (!admin.apps.length) {
-      admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount)
-      });
-    }
-    db = admin.firestore();
-  } else {
-    console.error('ERROR: Firebase service account key not found at:', serviceAccountPath);
-    process.exit(1);
+  const serviceAccountPath = getServiceAccountPath();
+  const serviceAccount = require(serviceAccountPath);
+  if (!admin.apps.length) {
+    admin.initializeApp({
+      credential: admin.credential.cert(serviceAccount)
+    });
   }
+  db = admin.firestore();
 } catch (error) {
   console.error('Firebase Admin SDK Initialization Error:', error.message);
   process.exit(1);
@@ -60,26 +61,7 @@ try {
 // 2. Initialize Google Classroom API Client
 // ---------------------------------------------------------------------
 function getCredentials() {
-  try {
-    const files = fs.readdirSync(__dirname);
-    const secretFile = files.find(f => f.startsWith('client_secret_') && f.endsWith('.json'));
-    if (secretFile) {
-      const raw = fs.readFileSync(path.join(__dirname, secretFile), 'utf8');
-      const data = JSON.parse(raw);
-      const credentials = data.web || data.installed;
-      if (credentials) {
-        return {
-          clientId: credentials.client_id,
-          clientSecret: credentials.client_secret
-        };
-      }
-    }
-  } catch (e) {}
-
-  return {
-    clientId: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET
-  };
+  return getOAuthCredentials();
 }
 
 function getClassroomClient() {
@@ -262,12 +244,12 @@ function getCourseworkFromRegistry(assignmentId, courseId, registry) {
 }
 
 // Students who have left the class (pruned from roster 2026-10-06); their old app scores are not synced.
-// IDs live in the gitignored local/pruned-students.json (FERPA) — never hardcode student IDs or names here.
+// IDs live in the isolated private vault (FERPA) — never hardcode student IDs or names here.
 const DROPPED_STUDENT_IDS = (() => {
   try {
-    return new Set(require('./local/pruned-students.json').map(s => String(s.id)));
+    return new Set(require(getPrivatePath('local', 'pruned-students.json')).map(s => String(s.id)));
   } catch (e) {
-    console.warn('⚠️  local/pruned-students.json not found — dropped students will not be filtered.');
+    console.warn('⚠️  pruned-students.json not found in STUDENT_DATA_DIR/local — dropped students will not be filtered.');
     return new Set();
   }
 })();
@@ -379,6 +361,26 @@ async function fetchAssignmentScores(assignmentId, rosterMap) {
       const snap = await db.collection('student_results').doc(pid).collection('students').get();
       if (!snap.empty) {
         const rawDocs = snap.docs.map(doc => ({ id: doc.id, data: doc.data() }));
+        if (pid === 'coaster_forge_3d') {
+          const starsById = new Map();
+          rawDocs.forEach(({ id, data }) => {
+            starsById.set(String(data.student_id || id).trim(), Math.min(18, Math.max(0, Number(data.stars) || 0)));
+          });
+          const expanded = expandGroupCredit(rawDocs, rosterMap, {
+            droppedIds: DROPPED_STUDENT_IDS,
+            log: msg => console.log(msg)
+          });
+          return expanded.map(s => {
+            const st = starsById.has(s.studentId) ? starsById.get(s.studentId) : 0;
+            return {
+              ...s,
+              rawPercentage: Math.round((st / 18) * 1000) / 10,
+              directPoints: st,
+              skipCurve: true,
+              allowMinOne: true
+            };
+          });
+        }
         return expandGroupCredit(rawDocs, rosterMap, {
           droppedIds: DROPPED_STUDENT_IDS,
           log: msg => console.log(msg)
@@ -712,20 +714,20 @@ async function syncAssignment({
       // effectivePct = 60 + 0.40 * rawPct
       const isConceptualPhysics = (p === 1 || p === 2 || p === 3);
       let effectivePct = student.rawPercentage;
-      if (isConceptualPhysics && effectivePct > 0 && effectivePct < 100 && !student.isTransferBaseline) {
+      if (isConceptualPhysics && !student.skipCurve && effectivePct > 0 && effectivePct < 100 && !student.isTransferBaseline) {
         effectivePct = Math.round((60 + 0.40 * effectivePct) * 10) / 10;
       }
 
       // Calculate scaled score
-      let scaledScore = effectivePct;
-      if (maxPts && maxPts > 0 && maxPts !== 100) {
+      let scaledScore = student.directPoints !== undefined ? student.directPoints : effectivePct;
+      if (student.directPoints === undefined && maxPts && maxPts > 0 && maxPts !== 100) {
         scaledScore = Math.round((effectivePct / 100) * maxPts * 10) / 10;
       }
       totalScore += scaledScore;
 
-      // Skip scores <= 1: do not push zeroes or near-zeroes into Google Classroom.
-      // Keeps the submission un-scored so it retains its natural 'Missing' status.
-      if (scaledScore <= 1) {
+      // Skip scores <= 1 (or <= 0 when allowMinOne is set, e.g. 1-star extra credit):
+      // keeps the submission un-scored so it retains its natural 'Missing' / ungraded status.
+      if (student.allowMinOne ? scaledScore <= 0 : scaledScore <= 1) {
         continue;
       }
 
