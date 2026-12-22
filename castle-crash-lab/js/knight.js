@@ -1,16 +1,15 @@
 /* Castle Crash Lab — the knight: a straw dummy in full armor, built from one mesh for each part of the body.
-   Ragdoll says where the joints are; this file only hangs the armor on them. Each limb is modeled along +y from its first joint
-   to its second, with +x toward the front of the body and +z toward the knight's right. */
+   Ragdoll says where each piece is; this file only draws it. Each limb is modeled along +y from its first joint to its second,
+   with +x toward the front of the body and +z toward the knight's right. If a shape here grows, grow its spheres in ragdoll.js. */
 (function () {
   'use strict';
   if (!window.THREE || !window.Kit || !window.Ragdoll) return;
-  const { T, V3, TAU, PAL, M4, merge, box, ball, cone, cyl } = window.Kit, { I } = window.Ragdoll;
+  const { T, V3, TAU, PAL, M4, merge, box, ball, cone, cyl } = window.Kit, R = window.Ragdoll;
   const STEEL = '#c3cde2', STEEL2 = '#8d99b8', MAIL = '#565f7d', INK = '#1b1330', RED = PAL.crimson, RED2 = '#b51f38', GOLD = PAL.gold, STRAW = '#f0c66a', SACK = '#e9d3a1', H = Math.PI / 2;
   const dome = (r, k = H) => new T.SphereGeometry(r, 16, 8, 0, TAU, 0, k), ring = (r, w) => new T.TorusGeometry(r, w, 6, 20);
 
-  // The seat bolts to the cart: a cushion, a low back, and a rail for the knight's hands. Origin: the cart.
-  const SEAT = merge([[box(.5, .2, .62), RED, M4(-.06, .8, 0)], [box(.54, .07, .66), GOLD, M4(-.06, .71, 0)], [box(.08, .5, .6), '#8a4f26', M4(-.31, .92, 0, 0, 0, .1)], [box(.1, .07, .66), GOLD, M4(-.335, 1.17, 0, 0, 0, .1)],
-    ...[-.36, .36].map(z => [cyl(.028, .036, .66, 8), PAL.grip, M4(.45, 1.0, z, 0, 0, .1)]), [cyl(.034, .034, .86, 8), GOLD, M4(.42, 1.32, 0, H)]]);
+  // The seat bolts to the cart: a cushion and a low back. Origin: the cart.
+  const SEAT = merge([[box(.5, .2, .62), RED, M4(-.06, .8, 0)], [box(.54, .07, .66), GOLD, M4(-.06, .71, 0)], [box(.08, .5, .6), '#8a4f26', M4(-.31, .92, 0, 0, 0, .1)], [box(.1, .07, .66), GOLD, M4(-.335, 1.17, 0, 0, 0, .1)]]);
 
   const TORSO = merge([
     [new T.SphereGeometry(.28, 16, 12), STEEL, M4(.015, .4, 0, 0, 0, 0, .82, 1, 1)], [cyl(.235, .17, .3, 14), STEEL2, M4(0, .2, 0, 0, 0, 0, .86, 1, 1)],         // breastplate and waist
@@ -35,21 +34,14 @@
   const CLOTH = (L, w0, w1, edge) => { const g = new T.BoxGeometry(.03, L * 1.12, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) * (p.getY(i) > 0 ? w1 : w0)); return merge([[g, RED, M4(0, L / 2, 0)], ...(edge ? [[box(.04, .05, w1), GOLD, M4(0, L, 0)]] : [])]); };
 
   function create(scene, mat) {
-    const len = (a, b) => Math.hypot(...[0, 1, 2].map(c => window.Ragdoll.REST[I[a]][c] - window.Ragdoll.REST[I[b]][c])), add = g => { const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.frustumCulled = false; scene.add(m); return m; };
-    const torso = add(TORSO), head = add(HEAD), helm = add(HELM), limbs = [], capes = [];
-    const arm = UPPER(len('shL', 'elbL')), fore = FORE(len('elbL', 'handL')), thigh = THIGH(len('hipL', 'kneeL')), shin = SHIN(len('kneeL', 'footL'));
-    for (const s of ['L', 'R']) limbs.push([add(arm), I['sh' + s], I['elb' + s]], [add(fore), I['elb' + s], I['hand' + s]], [add(thigh), I['hip' + s], I['knee' + s]], [add(shin), I['knee' + s], I['foot' + s]]);
-    [['neck', 'cape1', .4, .52], ['cape1', 'cape2', .52, .6], ['cape2', 'cape3', .6, .68]].forEach(([a, b, w0, w1], i) => capes.push([add(CLOTH(len(a, b), w0, w1, i === 2)), I[a], I[b]]));
-    const A = new V3(), B = new V3(), X = new V3(), Y = new V3(), Z = new V3(), side = new V3(), back = new V3(), up = new V3(), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler();
-    let p, dx = 0; const at = (i, v) => v.set(p[i * 3] + dx, p[i * 3 + 1], p[i * 3 + 2]);
-    function hang(m, from, y, z) { Y.copy(y).normalize(); X.crossVectors(Y, z).normalize(); Z.crossVectors(X, Y); m.matrix.makeBasis(X, Y, Z).setPosition(from); }
-    return { pose(doll, t, touch) {
-      p = doll.pose(t); dx = touch; at(I.shR, A); at(I.shL, B); side.subVectors(A, B).normalize();
-      at(I.hipL, A); at(I.hipR, B); A.add(B).multiplyScalar(.5); at(I.neck, B); up.subVectors(B, A).normalize(); hang(torso, A, up, side); back.setFromMatrixColumn(torso.matrix, 0).multiplyScalar(-.13);
-      at(I.head, A); Y.subVectors(A, B); X.copy(back).multiplyScalar(-.55); Y.sub(X.multiplyScalar(.7)).addScaledVector(up, .06); hang(head, A.clone(), Y.clone(), side);
-      if (doll.limp && t > 0) { at(I.helm, A); const spin = doll.spin(t); Q.setFromEuler(E.set(spin * .35, spin * .2, -spin)); helm.matrix.makeRotationFromQuaternion(Q).setPosition(A); } else { helm.matrix.copy(head.matrix); M.makeTranslation(0, .02, 0); helm.matrix.multiply(M); }
-      for (const [m, a, b] of limbs) { at(a, A); at(b, B); hang(m, A, B.sub(A), side); }
-      for (const [m, a, b] of capes) { at(a, A); at(b, B); if (a === I.neck) A.add(back); hang(m, A, B.sub(A), side); }
+    const add = g => { const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.frustumCulled = false; scene.add(m); return m; }, make = { upper: UPPER, fore: FORE, thigh: THIGH, shin: SHIN }, made = {};
+    const parts = R.P.map(b => { const k = b.name.slice(0, -1); return add({ torso: TORSO, head: HEAD, helm: HELM }[b.name] || made[k] || (made[k] = make[k](b.L))); });
+    const capes = R.CAPE_L.map((L, i, all) => add(CLOTH(L, .4 + i * .055, .455 + i * .055, i === all.length - 1)));
+    const X = new V3(), Y = new V3(), Z = new V3(), Q = new T.Quaternion(), A = new V3();
+    return { pose(doll, t, dx) {
+      const p = doll.pose(t); parts.forEach((m, i) => { const k = i * 7; m.matrix.makeRotationFromQuaternion(Q.set(p[k + 3], p[k + 4], p[k + 5], p[k + 6])).setPosition(p[k] + dx, p[k + 1], p[k + 2]); });
+      const side = R.point(p, 'torso', [0, 0, 1]), mid = R.point(p, 'torso', [0, 0, 0]); let from = R.point(p, 'torso', R.CLASP);
+      capes.forEach((m, i) => { const to = R.joint(p, 'cape' + (i + 1)); Y.set(to[0] - from[0], to[1] - from[1], to[2] - from[2]).normalize(); Z.set(side[0] - mid[0], side[1] - mid[1], side[2] - mid[2]); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y); m.matrix.makeBasis(X, Y, Z).setPosition(A.set(from[0] + dx, from[1], from[2])); from = to; });
     } };
   }
   window.Knight = { SEAT, create };

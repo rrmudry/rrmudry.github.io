@@ -35,6 +35,8 @@ Periods 1-6 never see a class label. `?preview` or `?view=conceptual|cp|honors` 
 
 ## Lessons learned
 - The ragdoll steps at a fixed 480 Hz and keeps its frames, so replays match and slow devices only draw fewer of them.
+- The first ragdoll was points joined by fixed lengths. Only its joints collided, so armor went through the wall and limbs folded and twisted. It is now ten rigid pieces with joint limits, and each piece carries spheres that fill its armor. If a shape in `js/knight.js` grows, grow its spheres in `js/ragdoll.js`.
+- An overlap that already exists must be eased out without adding speed, or the seat fires the knight into the air.
 - Do not draw the sensor line before contact. A line at t = 0 gives the force away on the axis.
 - Fix the sensor's scale within a set of trials, so tall and thin against short and wide is a fair comparison.
 - To play the whole lab in an automated browser, use `?flat`. Software 3D is more than ten times slower.
