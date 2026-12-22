@@ -1,4 +1,4 @@
-// Rocket Cart Lab — the order of the lesson for each class. One short task per page, and every page ends with something to do.
+// Rocket Cart Lab — the order of the lesson for each version. One short task per page, and every page ends with something to do.
 (function () {
   const RC = window.RC, Q = RC.Q;
   const PARTS = [
@@ -8,7 +8,6 @@
     { id: 'fly', name: 'Missions' }
   ];
   const TIERS = ['conceptual', 'cp', 'honors'];
-  const tierOf = period => (period === 0 ? 'honors' : period <= 3 ? 'conceptual' : 'cp');
 
   const FIRST = [
     { id: 'f_guess', kind: 'predict', title: 'Predict the race' },
@@ -64,5 +63,5 @@
   const progress = (st, id) => { const p = st.parts[id]; return p.done ? 1 : p.far / pages(id, st.tier).length; };
   const valid = s => !!(s && s.v === 1 && TIERS.includes(s.tier) && s.rig && s.duel && Array.isArray(s.table) && s.parts && PARTS.every(p => s.parts[p.id]) && s.pg && s.tries && s.mistakes && s.time);
 
-  window.Lesson = { PARTS, TIERS, tierOf, pages, newState, progress, valid };
+  window.Lesson = { PARTS, TIERS, pages, newState, progress, valid };
 })();

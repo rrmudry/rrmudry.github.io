@@ -7,11 +7,12 @@
 Building and testing. **Not assigned to students.** There is no sign-in, Firestore saving, Classroom grading, Mastery Check or certificate yet; Ryan wants to try the lab first. Work is kept only in `localStorage` (`rcl_state_v1`). `Lesson.newState()` is plain JSON with no nested arrays, so it can go to Firestore as is.
 
 ## Build
-Edit `src.html`, `js/` and `css/`, then run `node scripts/inline-studio.js rocket-cart-lab`. Never edit `index.html` by hand. `readable.html` and `patch.js` belong to the lab used in January 2026.
+Edit `src.html`, `js/` and `css/`, then run `node scripts/inline-studio.js rocket-cart-lab` for the class page and add `--public ../physicshero` for the physicshero.net page. See `class-and-public-builds.md`. Never edit `index.html` by hand. `readable.html` and `patch.js` belong to the lab used in January 2026.
 
 ## Files
 - `js/physics.js` (`RC`): the model, carts, trial rules, questions, missions and work checks. No DOM, so jest can load it.
 - `js/lesson.js` (`Lesson`): the pages of each part for each class, and saved-state validation.
+- `js/site.class.js`, `js/site.public.js` (`Site`), `css/public.css`: what each site has that the other does not.
 - `js/scene.js`: the 3D rail. The toon shader and dragon come from `swords-vs-dragons/stage.js`. The dragon's legs were rebuilt here (`leg()`, in units of body radius) and are not in the game. `js/scene2d.js` takes over with no WebGL (`?flat` forces it).
 - `js/graph.js`, `js/audio.js` (off by default), `js/app.js` (pages, controls, calculator).
 

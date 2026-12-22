@@ -8,18 +8,25 @@
 //   reads  <folder>/src.html, writes <folder>/index.html
 // or:    node scripts/inline-studio.js admin/centripetal_workshop_monitor.src.html
 //   reads  that file, writes the same name without ".src" (admin/centripetal_workshop_monitor.html)
+// or:    node scripts/inline-studio.js rocket-cart-lab --public ../physicshero
+//   builds the public page from the same source into <that folder>/rocket-cart-lab/index.html
+//
+// In src.html, <!-- class-only --> ... <!-- /class-only --> is kept for the class site and <!-- public-only --> ...
+// <!-- /public-only --> for the public site. A public page has to stand alone, so the build stops if it still needs a
+// file from this repository or mentions something that belongs to the class.
 
 const fs = require('fs');
 const path = require('path');
 
 const repo = path.resolve(__dirname, '..');
 const target = path.resolve(repo, process.argv[2] || '');
+const publicAt = process.argv[3] === '--public' ? process.argv[4] : null;
 const single = target.endsWith('.src.html');
 const folder = single ? path.dirname(target) : target;
 const srcFile = single ? target : path.join(folder, 'src.html');
-const outFile = single ? target.replace(/\.src\.html$/, '.html') : path.join(folder, 'index.html');
-if (!process.argv[2] || !fs.existsSync(srcFile)) {
-  console.error('Usage: node scripts/inline-studio.js <studio folder containing src.html | file.src.html>');
+const outFile = publicAt ? path.join(path.resolve(publicAt), path.basename(folder), 'index.html') : single ? target.replace(/\.src\.html$/, '.html') : path.join(folder, 'index.html');
+if (!process.argv[2] || !fs.existsSync(srcFile) || (process.argv[3] && !publicAt) || (publicAt && (single || !fs.existsSync(publicAt)))) {
+  console.error('Usage: node scripts/inline-studio.js <studio folder containing src.html | file.src.html> [--public <folder of the public site>]');
   process.exit(1);
 }
 
@@ -32,6 +39,8 @@ const read = href => {
 };
 
 let html = fs.readFileSync(srcFile, 'utf8');
+const [keep, drop] = publicAt ? ['public', 'class'] : ['class', 'public'];
+html = html.replace(new RegExp(`[ \\t]*<!-- ${drop}-only -->[\\s\\S]*?<!-- /${drop}-only -->\\n?`, 'g'), '').replace(new RegExp(`[ \\t]*<!-- /?${keep}-only -->\\n?`, 'g'), '');
 let count = 0;
 
 html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => {
@@ -48,11 +57,19 @@ html = html.replace(/(?:[ \t]*<script src="([^"]+)"><\/script>\s*)+/g, block => 
   const parts = srcs.map(href => {
     const { file, body } = read(href);
     count++;
-    return `// === ${rel(file)} ===\n${body}`;
+    // The source comments talk about the class versions, so the public page leaves the lab's own comment lines out
+    return `// === ${rel(file)} ===\n${publicAt && file.startsWith(folder) ? body.replace(/^[ \t]*\/\/.*\n/gm, '') : body}`;
   });
   return `  <script>\n${parts.join('\n')}\n</script>\n`;
 });
 
 html = html.replace(/\n\s*<!-- Source page\.[^\n]*-->/, `\n  <!-- Built from ${path.basename(srcFile)} by scripts/inline-studio.js. Edit the source files, not this page. -->`);
+if (publicAt) {
+  html = html.replace(/(<link rel="icon"[^>]*href=")([^"]+)"/, (m, start, href) => (isLocal(href) ? `${start}data:image/svg+xml,${encodeURIComponent(read(href).body)}"` : m));
+  const local = [...html.matchAll(/<(?:script|link|img)\b[^>]*?(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(isLocal);
+  const inClass = html.match(/orangeusd|firestore|firebase|student_results|google classroom|\bperiods? ?[0-6]\b/i);
+  if (local.length || inClass) { console.error(`Not written. The public page still has: ${local.concat(inClass ? inClass[0] : []).join(', ')}`); process.exit(1); }
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+}
 fs.writeFileSync(outFile, html);
 console.log(`Wrote ${rel(outFile)} with ${count} files inlined.`);
