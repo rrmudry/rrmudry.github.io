@@ -3,6 +3,10 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-22 — Class and public builds from one lab source
+**Patterns Added**: `class-and-public-builds.md`. **Patterns Updated**: `rocket-cart-lab.md`.
+**Notes**: `scripts/inline-studio.js` can now build a public page for physicshero.net from the same `src.html`. The Rocket Cart Lab is the first lab to use it.
+
 ## 2026-12-17 — Santa's Workshop (`Santas_Workshop/`) 128 BPM Festival EDM Music Overhaul
 **Patterns Updated**: `santas-workshop.md`.
 **Files Updated**: `Santas_Workshop/src/audio/SoundManager.js`, `Santas_Workshop/src/game/GameEngine.js`, `Santas_Workshop/dist/`, `partials/footer.html`.

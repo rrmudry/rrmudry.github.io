@@ -7,7 +7,12 @@
   <meta name="description" content="Fire a rocket cart along a frictionless sky rail. Change the burn time, read the speed, graph your own data, and find how impulse changes momentum.">
   <meta name="theme-color" content="#1c7fd6">
   <link rel="icon" type="image/svg+xml" href="../assets/unit4-favicon.svg">
-  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js rocket-cart-lab -->
+  <!-- public-only -->
+  <link rel="canonical" href="https://physicshero.net/rocket-cart-lab/">
+  <meta property="og:title" content="Rocket Cart Lab">
+  <meta property="og:description" content="A free 3D lab about impulse and momentum. Launch a rocket cart, collect data and test your predictions.">
+  <!-- /public-only -->
+  <!-- Source page for both sites. See .agents/wiki/patterns/class-and-public-builds.md for how to build each one. -->
   <script>
     try {
       if (localStorage.getItem('rcl_projector') === 'on') document.documentElement.classList.add('projector');
@@ -18,34 +23,64 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <!-- public-only -->
+  <link rel="stylesheet" href="css/public.css">
+  <!-- /public-only -->
+  <!-- class-only -->
   <!-- Desmos Scientific Calculator API (same key as the other studios). Without it, answers can be typed. -->
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6" defer></script>
   <script src="../assets/ngss-helper.js" defer></script>
+  <!-- /class-only -->
 </head>
 <body data-screen="menu">
 <canvas id="stage" aria-hidden="true"></canvas>
 
 <section id="menu" aria-label="Start">
+  <!-- public-only -->
+  <a class="home" href="../">PhysicsHero</a>
+  <!-- /public-only -->
   <h1><span class="a">Rocket</span><span class="b">Cart Lab</span></h1>
   <p class="sub">Impulse and momentum on the sky rail</p>
+  <!-- public-only -->
+  <button type="button" id="btnFree" class="big">Open lab</button>
+  <!-- /public-only -->
   <div id="resume" hidden>
+    <!-- class-only -->
     <button type="button" id="btnResume" class="big">Keep going</button>
+    <!-- /class-only -->
+    <!-- public-only -->
+    <button type="button" id="btnResume" class="plain">Keep going with the guided lab</button>
+    <!-- /public-only -->
     <button type="button" id="btnFresh" class="plain">Start over</button>
   </div>
   <div id="pickPeriod">
+    <!-- class-only -->
     <p class="lbl" id="perLbl">Which period are you in?</p>
+    <!-- /class-only -->
+    <!-- public-only -->
+    <p class="lbl" id="perLbl">Guided lab: choose a path</p>
+    <!-- /public-only -->
     <div class="seg" id="periods" role="group" aria-labelledby="perLbl"></div>
+    <!-- class-only -->
     <button type="button" id="btnStart" class="big" disabled>Start the lab</button>
+    <!-- /class-only -->
   </div>
+  <!-- class-only -->
   <button type="button" id="btnFree" class="plain wide">Free lab: try any cart</button>
   <p class="small">Your work saves on this Chromebook. It is not graded yet.</p>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <p class="small">Free to use. No account. Your work stays in this browser.</p>
+  <!-- /public-only -->
 </section>
 
 <header id="top">
   <button type="button" id="btnMenu" class="tool">Menu</button>
   <nav id="parts" aria-label="Parts of the lab"></nav>
   <div id="tools">
+    <!-- class-only -->
     <label id="viewWrap" hidden>View as <select id="viewSel"><option value="conceptual">Periods 1–3</option><option value="cp">Periods 4–6</option><option value="honors">Period 0</option></select></label>
+    <!-- /class-only -->
     <button type="button" id="btnAbout" class="tool" aria-expanded="false">The model</button>
     <button type="button" id="btnSound" class="tool">Sound</button>
     <button type="button" id="btn-theme-toggle" class="tool">Night</button>
@@ -72,12 +107,23 @@
   <p>Each engine pushes with a steady 5 N. The rail has no friction, there is no air drag, and the cart’s mass stays the same while the engines burn. So the net force is only the push of the engines.</p>
   <p>The empty cart has a mass of 1 kg. Each blue block adds 1 kg. The ties are 1 meter apart. The posts mark every 10 meters. A yellow flag drops once each second.</p>
   <p>A real rocket cart gets lighter as fuel burns, and friction and air slow it down. This lab leaves those out so you can see one idea clearly.</p>
+  <!-- class-only -->
   <div data-ngss="HS-PS2-1,HS-PS2-2"></div>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <p>For teachers: this lab supports NGSS HS-PS2-1 and HS-PS2-2.</p>
+  <!-- /public-only -->
   <form method="dialog"><button class="btn">Close</button></form>
 </dialog>
 
   <script src="../assets/vendor/three.min.js"></script>
+  <!-- class-only -->
   <script src="../Unit_2/vector_decomposition_studio/js/engine.js"></script>
+  <script src="js/site.class.js"></script>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <script src="js/site.public.js"></script>
+  <!-- /public-only -->
   <script src="js/physics.js"></script>
   <script src="js/lesson.js"></script>
   <script src="js/audio.js"></script>

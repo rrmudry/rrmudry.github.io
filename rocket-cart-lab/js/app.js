@@ -1,8 +1,9 @@
 // Rocket Cart Lab — pages, controls, running the cart, checking answers and saving on this device.
 (function () {
-  const RC = window.RC, L = window.Lesson, Graph = window.Graph, $ = id => document.getElementById(id), root = document.documentElement, body = document.body;
-  const f = v => RC.fmt(v), KEY = 'rcl_state_v1', params = new URLSearchParams(location.search);
-  const preview = params.has('preview') || L.TIERS.includes(params.get('view'));
+  const RC = window.RC, L = window.Lesson, Site = window.Site, Graph = window.Graph, $ = id => document.getElementById(id), root = document.documentElement, body = document.body;
+  const f = v => RC.fmt(v), KEY = Site.saveKey, params = new URLSearchParams(location.search);
+  const preview = Site.preview && (params.has('preview') || L.TIERS.includes(params.get('view')));
+  const readUntil = seconds => Date.now() + (Site.readTime ? seconds * 1000 : 0);
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } } };
   const audio = window.createRailAudio();
   const A = { st: null, ui: {}, sim: null, free: null, preview };
@@ -61,7 +62,7 @@
     const t = $('h-t'), a = s.actors[0]; if (t) t.textContent = `${Math.min(a.t, a.run.tb).toFixed(2)} s`;
   }
 
-  // ---------- Saving: the one place to connect Firestore later. A.st is plain JSON. ----------
+  // ---------- Saving: the one place work is kept. A.st is plain JSON. ----------
   A.save = () => { if (A.st && !preview) store.set(KEY, JSON.stringify(A.st)); };
   const loadSaved = () => { try { const s = JSON.parse(store.get(KEY)); return L.valid(s) ? s : null; } catch (e) { return null; } };
   const tried = (key, r) => { const t = A.st.tries[key] || (A.st.tries[key] = { n: 0, first: false }); t.n++; if (t.n === 1) t.first = !!r.ok; if (!r.ok && r.mistake) A.st.mistakes[r.mistake] = (A.st.mistakes[r.mistake] || 0) + 1; };
@@ -70,15 +71,15 @@
 
   // ---------- Where we are ----------
   const part = () => A.st.parts[A.st.cur], pages = () => L.pages(A.st.cur, A.st.tier), page = () => pages()[part().i], D = id => A.st.pg[id || page().id] || (A.st.pg[id || page().id] = {});
-  const open = id => { const i = L.PARTS.findIndex(p => p.id === id); return preview || i === 0 || A.st.parts[L.PARTS[i - 1].id].done; };
+  const open = id => { const i = L.PARTS.findIndex(p => p.id === id); return preview || Site.anyPart || i === 0 || A.st.parts[L.PARTS[i - 1].id].done; };
   const freshUi = () => { A.ui = { draft: '', work: null, note: null, hints: A.st.tier === 'conceptual' ? 1 : 0, rec: {}, burn: A.ui.burn || 3, e: A.ui.e || 1 }; calcClear(); };
   function go(i) { const p = part(); p.i = i; p.far = Math.max(p.far, Math.min(i, pages().length)); if (i >= pages().length) p.done = true; freshUi(); A.save(); render(); }
-  function openPart(id) { if (!open(id)) return; A.free = null; A.st.cur = id; if (preview) sample(); if (part().i >= pages().length) part().i = 0; freshUi(); A.save(); render(); }
-  // Teacher preview: fill in honest sample data so later pages can be opened directly
+  function openPart(id) { if (!open(id)) return; A.free = null; A.st.cur = id; if (preview || Site.anyPart) sample(); if (part().i >= pages().length) part().i = 0; freshUi(); A.save(); render(); }
+  // Fill in honest sample data for anything skipped, so later parts can be opened directly. Data already collected is kept.
   function sample() {
     const s = A.st, d = s.duel, i = L.PARTS.findIndex(p => p.id === s.cur);
-    if (i > 0 || part().i > 1) { [['vA', 'mA'], ['vB', 'mB']].forEach(([v, m]) => { d[v] = RC.round(duelRun(d[m]).vf); }); d.pA = d.mA * d.vA; d.pB = d.mB * d.vB; }
-    if (i > 1) { if (s.table.length < RC.TRIALS[s.tier]) s.table = RC.sampleTable(s.tier, s.rig); if (!s.pts) s.pts = [1, 2]; }
+    if ((i > 0 || (preview && part().i > 1)) && d.pB === undefined) { [['vA', 'mA'], ['vB', 'mB']].forEach(([v, m]) => { d[v] = RC.round(duelRun(d[m]).vf); }); d.pA = d.mA * d.vA; d.pB = d.mB * d.vB; }
+    if (i > 1) { const rows = RC.sampleTable(s.tier, s.rig), unused = r => !s.table.some(x => x.t === r.t); if (s.table.length < rows.length) s.sampled = true; while (s.table.length < rows.length) { const r = rows[s.table.length]; s.table.push(unused(r) ? r : rows.find(unused)); } if (!s.pts && (preview || i > 2)) s.pts = [1, 2]; }
   }
   const duelRun = m => RC.makeRun({ m, engines: A.st.duel.engines, burn: A.st.duel.burn }), rigRun = t => RC.makeRun(Object.assign({}, A.st.rig, { burn: t }));
   const rigCart = () => ({ m: A.st.rig.m, engines: A.st.rig.engines, v0: A.st.rig.v0 });
@@ -106,7 +107,7 @@
     const r = RC.grade(q, A.ui.draft); if (r.mistake === 'blank') { A.ui.note = { msg: r.msg }; return renderTask(); }
     tried(key, r); s.miss = (s.miss || 0) + (r.ok ? 0 : 1);
     if (r.ok) { s.ok = true; s.val = r.v; if (A.ui.work) s.work = A.ui.work; A.ui.note = null; audio.play('good'); if (onOk) onOk(); }
-    else { audio.play('bad'); s.until = Date.now() + (r.retry ? Math.min(12, 2 + 2 * s.miss) : 7) * 1000; if (r.retry) A.ui.note = { msg: r.msg }; else { s.val = RC.parseNum(A.ui.draft); s.bad = `${r.msg}${stacks(q.right)}`; } if (A.ui.hints < 1) A.ui.hints = 1; }
+    else { audio.play('bad'); s.until = readUntil(r.retry ? Math.min(12, 2 + 2 * s.miss) : 7); if (r.retry) A.ui.note = { msg: r.msg }; else { s.val = RC.parseNum(A.ui.draft); s.bad = `${r.msg}${stacks(q.right)}`; } if (A.ui.hints < 1) A.ui.hints = 1; }
     A.ui.draft = ''; A.ui.work = null; calcClear(); A.save(); render();
   }
 
@@ -123,7 +124,7 @@
     if (s.cur === 'first') { const d = s.duel, r = (h, a, b) => `<tr><th>${h}</th><td>${cell(a)}</td><td>${cell(b)}</td></tr>`; return `<table><caption>Your data</caption><tr><th>Cart</th><th>Light</th><th>Heavy</th></tr>${r('mass (kg)', d.mA, d.mB)}${r('speed (m/s)', d.vA, d.vB)}${r('p (kg·m/s)', d.pA, d.pB)}</table>`; }
     const pg = page(), n = RC.TRIALS[s.tier], now = pg && (pg.kind === 'trial' || pg.kind === 'plot') ? pg.n - 1 : -1, cols = [...Array(n).keys()], part = pg && pg.kind === 'trial' ? D() : {};
     const row = i => s.table[i] || (i === now && part.step ? { t: part.t, v: part.v } : {}), c = i => (i === now ? ' class="now"' : '');
-    return `<table><caption>${f(s.rig.m)} kg cart, ${s.rig.engines} engines</caption><tr><th>Trial</th>${cols.map(i => `<th${c(i)}>${i + 1}</th>`).join('')}</tr>${[['burn time (s)', 't'], [signed() ? 'velocity (m/s)' : 'speed (m/s)', 'v'], ['p (kg·m/s)', 'p']].map(([h, k]) => `<tr><th>${h}</th>${cols.map(i => `<td${c(i)}>${cell(row(i)[k])}</td>`).join('')}</tr>`).join('')}</table>`;
+    return `<table><caption>${f(s.rig.m)} kg cart, ${s.rig.engines} engines${s.sampled && !preview ? '. Skipped trials are filled in.' : ''}</caption><tr><th>Trial</th>${cols.map(i => `<th${c(i)}>${i + 1}</th>`).join('')}</tr>${[['burn time (s)', 't'], [signed() ? 'velocity (m/s)' : 'speed (m/s)', 'v'], ['p (kg·m/s)', 'p']].map(([h, k]) => `<tr><th>${h}</th>${cols.map(i => `<td${c(i)}>${cell(row(i)[k])}</td>`).join('')}</tr>`).join('')}</table>`;
   }
 
   // ---------- Page kinds ----------
@@ -229,7 +230,7 @@
         $('btnGo').disabled = true; ['burn', 'eng'].forEach(i => { if ($(i)) $(i).disabled = true; }); A.ui.note = null;
         play([actor], Object.assign(o, { mission: pg.id, done: () => {
           tried(pg.id, c); d.e = e; d.t = t; if (actor.gate) actor.gate.state = c.ok ? 'open' : 'shut'; audio.play(c.ok ? 'gate' : 'shut');
-          if (c.ok) { d.ok = true; d.msg = c.msg; rail.cheer(); } else { d.until = Date.now() + 7000; d.bad = `<b>${actor.gate ? 'The gate stayed shut.' : 'Not that time.'}</b> ${c.why}<br>One way that works:${stacks(c.steps, c.works)}`; }
+          if (c.ok) { d.ok = true; d.msg = c.msg; rail.cheer(); } else { d.until = readUntil(7); d.bad = `<b>${actor.gate ? 'The gate stayed shut.' : 'Not that time.'}</b> ${c.why}<br>One way that works:${stacks(c.steps, c.works)}`; }
           A.save(); render(true);
         } }));
       },
@@ -265,7 +266,7 @@
   function doneCard() {
     const i = L.PARTS.findIndex(p => p.id === A.st.cur), next = L.PARTS[i + 1], T = Object.values(A.st.tries), first = T.filter(t => t.first).length;
     ['hud', 'fig', 'ctl', 'board'].forEach(x => { $(x).innerHTML = ''; }); if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = true; $('table').innerHTML = math(tableHTML()); S.visible = true; show([idle(rigCart())]); rail.cheer(); audio.play('gate'); calcSync(); fitView();
-    $('task').innerHTML = `<h2>${next ? `${L.PARTS[i].name} is finished` : 'You finished the lab'}</h2><p class="say">${next ? { first: 'The same push for the same time gives the same momentum. Next, find out what the burn time does.', test: 'Your table is full. Next, turn it into a graph.', graph: 'Your graph can predict launches. Next, use it to fly missions.' }[A.st.cur] : `You got ${first} of ${T.length} answers right on the first try. Impulse is net force × time, and it equals the change in momentum.`}</p><div class="acts"><button type="button" class="btn2" data-do="back">Back</button>${next ? `<button type="button" class="btn" data-part="${next.id}">${next.name}</button>` : '<button type="button" class="btn" data-do="free">Try the free lab</button>'}</div>`;
+    $('task').innerHTML = `<h2>${next ? `${L.PARTS[i].name} is finished` : 'You finished the lab'}</h2><p class="say">${next ? { first: 'The same push for the same time gives the same momentum. Next, find out what the burn time does.', test: 'Your table is full. Next, turn it into a graph.', graph: 'Your graph can predict launches. Next, use it to fly missions.' }[A.st.cur] : `You got ${first} of ${T.length} answers right on the first try. Impulse is net force × time, and it equals the change in momentum.`}</p><div class="acts"><button type="button" class="btn2" data-do="back">Back</button>${next ? `<button type="button" class="btn" data-part="${next.id}">${next.name}</button>` : '<button type="button" class="btn" data-do="free">Try the ${Site.freeName.toLowerCase()}</button>'}</div>`;
   }
   function render(keepRun) { renderParts(); if (!page()) return doneCard(); renderStage(keepRun); renderTask(); }
 
@@ -284,15 +285,16 @@
     bindSlider('fm', v => `${v} kg`, set('m')); bindSlider('fe', v => `${v}`, set('e')); bindSlider('ft', secs, set('t')); bindSlider('fv', v => `${f(+v)} m/s`, set('v0')); $('ff').onchange = e => { A.free.forever = e.target.checked; freeReset(); };
     freeCard(); fitView(); live();
   }
+  const ideaHTML = () => (Site.ideas.length ? `<div class="idea"><p><b>Try this:</b> <span id="idea">${Site.ideas[A.free.idea || 0]}</span></p><button type="button" class="more" data-do="idea">Show another idea</button></div>` : '');
   function freeCard() {
-    $('task').innerHTML = math(`<div class="count"><span>Free lab</span></div><h2>Impulse = change in momentum</h2><div class="read"><div><span>Impulse so far, F_net × t</span><b id="rJ"></b></div><div><span>Change in momentum</span><b id="rD"></b></div><div><span>Momentum, m × v</span><b id="rP"></b></div><div><span>Net force now</span><b id="rF"></b></div></div><div class="chart" id="cF"></div><div class="chart" id="cV"></div>`); freeCharts();
+    $('task').innerHTML = math(`<div class="count"><span>${Site.freeName}</span></div>${ideaHTML()}<h2>Impulse = change in momentum</h2><div class="read"><div><span>Impulse so far, F_net × t</span><b id="rJ"></b></div><div><span>Change in momentum</span><b id="rD"></b></div><div><span>Momentum, m × v</span><b id="rP"></b></div><div><span>Net force now</span><b id="rF"></b></div></div><div class="chart" id="cF"></div><div class="chart" id="cV"></div>`); freeCharts();
   }
   function freeCharts() {
     const a = A.sim && A.sim.actors[0]; if (!a || !$('rJ')) return; const s = a.run.at(a.t), z = v => (Math.abs(v) < .005 ? 0 : v).toFixed(1).replace('-', '−');
     $('rJ').textContent = `${z(s.J)} N·s`; $('rD').textContent = `${z(a.m * (s.v - a.run.v0))} kg·m/s`; $('rP').textContent = `${z(a.m * s.v)} kg·m/s`; $('rF').textContent = `${z(a.idle ? 0 : s.F)} N`;
     $('cF').innerHTML = Graph.live(a.run, Math.max(a.t, 1e-6), 'F', 'force (N)', 'f'); $('cV').innerHTML = Graph.live(a.run, Math.max(a.t, 1e-6), 'v', 'velocity (m/s)', 'v');
   }
-  const freeDo = { launch() { const o = A.free; play([{ m: o.m, engines: o.e, run: freeRun() }], { stopAt: 60 }); ['fm', 'fe', 'ft', 'fv', 'ff', 'btnGo'].forEach(i => { $(i).disabled = true; }); $('btnPause').disabled = false; }, pause() { A.sim.playing = !A.sim.playing; $('btnPause').textContent = A.sim.playing ? 'Pause' : 'Resume'; }, reset() { freeReset(); } };
+  const freeDo = { launch() { const o = A.free; play([{ m: o.m, engines: o.e, run: freeRun() }], { stopAt: 60 }); ['fm', 'fe', 'ft', 'fv', 'ff', 'btnGo'].forEach(i => { $(i).disabled = true; }); $('btnPause').disabled = false; }, pause() { A.sim.playing = !A.sim.playing; $('btnPause').textContent = A.sim.playing ? 'Pause' : 'Resume'; }, reset() { freeReset(); }, idea() { A.free.idea = ((A.free.idea || 0) + 1) % Site.ideas.length; $('idea').textContent = Site.ideas[A.free.idea]; } };
 
   // ---------- Calculator: answers come from real work on the calculator ----------
   let desmos = null;
@@ -330,15 +332,16 @@
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#answer, [data-rec]')) { const b = document.querySelector('[data-do=check]'); if (b && !b.disabled) b.click(); } });
 
   // ---------- Menu ----------
-  let period = null;
+  let choice = null;
   function menu() {
     A.free = null; body.dataset.screen = 'menu'; audio.thrust(0); if (window.speechSynthesis) speechSynthesis.cancel(); if ($('hud2')) $('hud2').remove(); S.visible = true; S.title = true; rail.calm(); show([{ m: 5, engines: 4, x: 0, v: 7, idle: true }]);
     const saved = loadSaved(); $('resume').hidden = !saved; $('pickPeriod').hidden = !!saved; fitView();
   }
   function start(st) { A.st = st; A.free = null; body.dataset.screen = 'lab'; S.title = false; $('btnMenu').textContent = 'Menu'; if (part().i > pages().length) part().i = 0; if (preview) sample(); freshUi(); A.save(); render(); }
-  $('periods').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(n => `<button type="button" aria-pressed="false" data-p="${n}">${n}</button>`).join('');
-  $('periods').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; period = +b.dataset.p; document.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('btnStart').disabled = false; };
-  $('btnStart').onclick = () => { audio.start(); start(L.newState(period, L.tierOf(period))); };
+  const newFor = c => L.newState(c.period === undefined ? null : c.period, c.tier), choiceOf = tier => Site.choices.find(c => c.tier === tier), begin = () => { audio.start(); start(newFor(choice)); };
+  $('periods').innerHTML = Site.choices.map((c, i) => `<button type="button" aria-pressed="false" data-p="${i}">${c.label}${c.about ? `<small>${c.about}</small>` : ''}</button>`).join('');
+  $('periods').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; choice = Site.choices[+b.dataset.p]; if (!$('btnStart')) return begin(); document.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('btnStart').disabled = false; };
+  if ($('btnStart')) $('btnStart').onclick = begin;
   $('btnResume').onclick = () => { audio.start(); start(loadSaved()); };
   $('btnFresh').onclick = () => { $('resume').hidden = true; $('pickPeriod').hidden = false; };
   $('btnFree').onclick = () => { audio.start(); A.st = null; openFree(); };
@@ -348,10 +351,10 @@
   $('btn-theme-toggle').onclick = () => { store.set('rcl_theme', root.classList.toggle('theme-dark') ? 'dark' : 'light'); paint(); };
   $('btn-projector-mode').onclick = () => { store.set('rcl_projector', root.classList.toggle('projector') ? 'on' : 'off'); paint(); };
   $('btnSound').onclick = () => { audio.toggle(); paint(); };
-  $('viewSel').onchange = e => start(L.newState({ honors: 0, conceptual: 1, cp: 4 }[e.target.value], e.target.value));
+  if ($('viewSel')) $('viewSel').onchange = e => start(newFor(choiceOf(e.target.value)));
 
   paint();
-  if (preview) { const t = L.TIERS.includes(params.get('view')) ? params.get('view') : 'conceptual'; $('viewWrap').hidden = false; $('viewSel').value = t; start(L.newState({ honors: 0, conceptual: 1, cp: 4 }[t], t)); } else menu();
+  if (preview) { const t = L.TIERS.includes(params.get('view')) ? params.get('view') : 'conceptual'; $('viewWrap').hidden = false; $('viewSel').value = t; start(newFor(choiceOf(t))); } else menu();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitView);
   window.RCLab = { A, rail, page, D, go, tick };
 })();

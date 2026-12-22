@@ -1,7 +1,7 @@
 // Physics, trial rules, questions, missions and lesson structure for rocket-cart-lab
 global.window = global;
 require('../Unit_2/vector_decomposition_studio/js/engine.js');
-['physics', 'lesson'].forEach(f => require(`../rocket-cart-lab/js/${f}.js`));
+['physics', 'lesson', 'site.class'].forEach(f => require(`../rocket-cart-lab/js/${f}.js`));
 const RC = global.RC, L = global.Lesson, Engine = global.Engine;
 
 // An independent check: step the motion in tiny slices of time from a = F ÷ m
@@ -150,5 +150,37 @@ describe('saved work', () => {
     const walk = (v, inArr) => { expect(v).not.toBeUndefined(); if (Array.isArray(v)) { expect(inArr).toBe(false); v.forEach(x => walk(x, true)); } else if (v && typeof v === 'object') Object.values(v).forEach(x => walk(x, false)); };
     walk(s, false);
   }));
-  test('periods map to classes', () => expect([0, 1, 2, 3, 4, 5, 6].map(L.tierOf)).toEqual(['honors', 'conceptual', 'conceptual', 'conceptual', 'cp', 'cp', 'cp']));
+  test('periods map to classes', () => expect([0, 1, 2, 3, 4, 5, 6].map(global.Site.tierOf)).toEqual(['honors', 'conceptual', 'conceptual', 'conceptual', 'cp', 'cp', 'cp']));
+});
+
+describe('the public page for physicshero.net', () => {
+  const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync, spawnSync } = require('child_process');
+  const repo = path.resolve(__dirname, '..'), script = path.join(repo, 'scripts/inline-studio.js');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'public-site-'));
+  execFileSync('node', [script, 'rocket-cart-lab', '--public', out]);
+  const page = fs.readFileSync(path.join(out, 'rocket-cart-lab/index.html'), 'utf8'), classPage = fs.readFileSync(path.join(repo, 'rocket-cart-lab/index.html'), 'utf8');
+  afterAll(() => fs.rmSync(out, { recursive: true, force: true }));
+
+  test('it has the open and guided labs, and none of the class parts', () => {
+    expect(page).toContain("id: 'public'");
+    expect(page).toContain('Guided lab: choose a path');
+    ["id: 'class'", 'Which period are you in', 'View as', 'desmos.com', 'ngss-helper', 'class-only', 'public-only'].forEach(t => expect(page).not.toContain(t));
+  });
+  test('the class page has none of the public parts', () => {
+    expect(classPage).toContain("id: 'class'");
+    ["id: 'public'", 'physicshero', 'Guided lab', 'class-only', 'public-only'].forEach(t => expect(classPage).not.toContain(t));
+  });
+  test('both pages carry the same scene and physics code', () => {
+    const code = (html, file) => html.split(`// === rocket-cart-lab/js/${file} ===`)[1].split('// === ')[0].replace(/^[ \t]*\/\/.*\n/gm, '').replace(/<\/script>[\s\S]*/, '').trim();
+    ['physics.js', 'lesson.js', 'scene.js', 'scene2d.js', 'graph.js', 'audio.js', 'app.js'].forEach(f => expect(code(page, f)).toBe(code(classPage, f)));
+  });
+  test('the build stops when a class part would reach the public page', () => {
+    const lab = fs.mkdtempSync(path.join(repo, 'tests/tmp-lab-'));
+    try {
+      fs.writeFileSync(path.join(lab, 'src.html'), '<p>Period 3 turns this in on Google Classroom.</p>');
+      const r = spawnSync('node', [script, path.relative(repo, lab), '--public', out]);
+      expect(r.status).toBe(1);
+      expect(fs.existsSync(path.join(out, path.basename(lab)))).toBe(false);
+    } finally { fs.rmSync(lab, { recursive: true, force: true }); }
+  });
 });
