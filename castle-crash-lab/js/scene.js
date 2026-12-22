@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 if (!window.THREE || !window.Kit) return;
-const { T, V3, TAU, clamp, lerp, smooth, seeded, CALM, PAL, THEMES, LIGHT, G, Cloud, Sky, toon, M4, merge, box, ball, cone, cyl, chunk, HEAD, Dragon, WHEEL, WHEEL_R, LIFT } = window.Kit;
+const { T, V3, TAU, clamp, lerp, smooth, seeded, CALM, PAL, THEMES, LIGHT, G, Cloud, Sky, toon, M4, merge, box, ball, cone, cyl, chunk, taper, HEAD, Dragon, WHEEL, WHEEL_R, LIFT } = window.Kit;
 const WALL = 4, NOSE = 1.75, WAIT = -5.3, WOOD = '#a8662f', WOOD2 = '#8a4f26', IRON = '#3a3346', STONE = '#cfc3bd', STONE2 = '#b7a7a6', DARK = '#7d6c78';
 
 /* ---------- Models ---------- */
@@ -14,6 +14,14 @@ const CART = merge([[box(2.3, .2, 1.1), WOOD, M4(0, .42, 0)], [box(2.36, .07, 1.
 const RAM = merge([[cyl(.15, .15, 1, 12), WOOD, M4(.5, 0, 0, 0, 0, Math.PI / 2)], ...[.2, .6].map(x => [cyl(.165, .165, .08, 12), PAL.gold, M4(x, 0, 0, 0, 0, Math.PI / 2)])]);
 const CAP = merge([[cyl(.21, .21, .16, 12), IRON, M4(-.08, 0, 0, 0, 0, Math.PI / 2)]]);
 const BLOCKS = ['#2c3192', '#5468ee'].map(c => merge([[box(.5, .29, .42), c], [box(.52, .04, .44), '#fff8e8', M4(0, -.135, 0)], [box(.16, .08, .1), '#1b1330', M4(0, .18, 0)]]));
+// The banner's crest: the dragon's whole head and neck from the side, facing the oncoming cart and pressed nearly flat, so that
+// nothing is hidden inside the wall.
+const CREST = (() => {
+  const neck = [[0, .1, -.1, .95], [0, -.7, -1.05, .92], [0, -1.9, -1.3, 1], [0, -3.1, -.7, 1.2]], p = [[HEAD, null], [taper(neck), PAL.teal], [taper(neck.map(([x, y, z, r], i) => [x, y - .08, z + [.3, .36, .38, .4][i], r * .84])), PAL.belly]];
+  [[-.55, -2.15, 1.25], [-1.2, -2.5, 1.15], [-1.85, -2.6, 1.05], [-2.5, -2.45, .95]].forEach(([y, z, a], i) => p.push([cone(.42, 1.15, 5), PAL.fin, M4(.8, y, z, -a)]));
+  return merge(p).applyMatrix4(new T.Matrix4().makeScale(.3, .3, .1).multiply(new T.Matrix4().makeRotationY(-1.3)).multiply(new T.Matrix4().makeTranslation(0, 0, .1)));
+})();
+
 // One slice of each barrier, 1 unit thick along x. Slices are squashed one after another as the cart pushes in.
 const pile = (n, k, h, make) => { const p = []; for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) p.push(...make((i - (n - 1) / 2) * (1.9 / n), (j + .5) * h / k, i + j)); return merge(p); };
 const PADS = {
@@ -86,7 +94,7 @@ window.createYard = function (canvas, hooks) {
     p.push([box(.12, 1.9, 2.1), DARK, M4(WALL - .02, .72, 0)], [box(.1, 1.7, 1.9), '#9c8d95', M4(WALL - .05, .72, 0)]);                // the slab behind the barrier
     for (const [x, z, h, r] of [[10.4, .2, 6.4, 1.7], [6.2, -6.4, 7.6, 1.9], [12.4, -6.5, 5.6, 1.6]]) { p.push([cyl(r, r * 1.08, h, 14), STONE, M4(x, h / 2 - .4, z)], [cyl(r * 1.16, r * 1.02, .5, 14), STONE2, M4(x, h - .4, z)], [cone(r * 1.34, r * 2, 14), '#d9423e', M4(x, h + r - .15, z)], [cyl(.05, .05, 1.2, 6), IRON, M4(x, h + r * 2 + .3, z)], [box(.95, .5, .04), PAL.gold, M4(x + .5, h + r * 2 + .6, z)]);
       for (let k = 0; k < 3; k++) p.push([box(.32, .75, .1), '#3b2b3c', M4(x + (k - 1) * .75, h * .68, z + r * Math.cos((k - 1) * .45))]); }
-    p.push([box(1.1, 1.7, .06), PAL.crimson, M4(WALL + 1.5, 2.1, 1.47)], [cone(.55, .5, 3), PAL.crimson, M4(WALL + 1.5, 1.08, 1.47, Math.PI, 0, 0, 1, 1, .1)], [box(1.3, .12, .12), PAL.gold, M4(WALL + 1.5, 2.96, 1.5)], [HEAD, null, M4(WALL + 1.42, 2.15, 1.5, 0, .5, 0, .2)]);
+    const bx = WALL + 1.3; p.push([box(1.86, 2.2, .06), PAL.crimson, M4(bx, 1.8, 1.47)], [cone(1.074, .5, 3), PAL.crimson, M4(bx, .45, 1.47, Math.PI, 0, 0, 1, 1, .055)], [box(2.1, .13, .13), PAL.gold, M4(bx, 2.93, 1.5)], [CREST, null, M4(bx, 1.93, 1.5)]);
     tree(p, 1.4, -.42, -5.6, 1.7, rng, P1); tree(p, 3.2, -.42, -8, 2, rng, P2); tree(p, 9, -.42, 3.6, 1.1, rng, P1);
     const m = new T.Mesh(merge(p), isleMat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
   }

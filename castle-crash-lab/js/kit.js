@@ -274,5 +274,5 @@ const WHEEL = (() => {
   p.push([cyl(.075, .075, .15, 14), '#8a4f26', M4(0, 0, 0, Math.PI / 2)], [cyl(.045, .045, .19, 12), '#3a3346', M4(0, 0, 0, Math.PI / 2)]);
   return merge(p);
 })();
-window.Kit = { T, V3, TAU, clamp, lerp, smooth, seeded, CALM, PAL, THEMES, LIGHT, G, Cloud, Sky, toon, M4, merge, box, ball, cone, cyl, chunk, HEAD, Dragon, WHEEL, WHEEL_R, LIFT };
+window.Kit = { T, V3, TAU, clamp, lerp, smooth, seeded, CALM, PAL, THEMES, LIGHT, G, Cloud, Sky, toon, M4, merge, box, ball, cone, cyl, chunk, taper, HEAD, Dragon, WHEEL, WHEEL_R, LIFT };
 })();
