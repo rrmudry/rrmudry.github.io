@@ -15,6 +15,7 @@ Same as the Rocket Cart Lab: edit `src.html`, `js/` and `css/`, then run `node s
 - `js/kit.js`: the shader, dragon and cart wheel, copied from `rocket-cart-lab/js/scene.js`. A change to the dragon there has to be copied here.
 - Title screen dragon: `ROUTE` in `js/scene.js` is a closed curve it follows around the castle and the clouds. Keep the curve at least 2 m from the towers (its legs stick out about 1.3 m). `yard.flyTo(meters)` jumps along it for screenshots. With reduced motion on, it hovers at the start. The 2D fallback has no dragon.
 - Free lab barriers: `CC.MATERIALS` gives each material a fixed crushing force, so thickness changes only whether the cart reaches the stone. The guided lessons work the other way: the barrier is packed to give a set stopping time, so the same material can have a different force on a different cart. Do not mix the two on one page. The forces match the lessons for a 600 N·s cart.
+- How barriers break (`js/scene.js`): straw, wool and feathers squash and throw `BITS` (each with its own air drag). Barrels burst and planks topple in `drawWreck`, one layer at a time, when the ram reaches that layer (`hits`). Every piece is a formula of the crash clock plus `actor.late` (seconds since the clock stopped), so replays match and feathers can finish falling. None of it feeds back into the physics.
 - `js/ragdoll.js`: the knight's body motion (pure math, tested). `js/knight.js`: the armor hung on it.
 - `js/scene.js` (castle, cart, barriers), `js/scene2d.js` (no WebGL, or `?flat`), `js/graph.js`, `js/audio.js`, `js/app.js`.
 

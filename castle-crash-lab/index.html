@@ -1561,11 +1561,11 @@ const BANNER = (() => {
 // One slice of each barrier, 1 unit thick along x. Slices are squashed one after another as the cart pushes in.
 const pile = (n, k, h, make) => { const p = []; for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) p.push(...make((i - (n - 1) / 2) * (1.9 / n), (j + .5) * h / k, i + j)); return merge(p); };
 const PADS = {
-  planks: { w: .23, sq: .3, chip: WOOD, g: merge([...[0, 1, 2, 3, 4].map(i => [box(.62, 1.7 + (i % 2) * .16, .35), i % 2 ? WOOD : '#c4854a', M4(-.1, .85, -.76 + i * .38)]), [box(.3, .16, 1.9), WOOD2, M4(.34, .45, 0)], [box(.3, .16, 1.9), WOOD2, M4(.34, 1.25, 0)]]) },
-  barrels: { w: .7, sq: .2, chip: '#c4854a', g: pile(2, 2, 1.7, (z, y) => [[cyl(.38, .38, .8, 12), WOOD, M4(0, y, z, 0, 0, 0, 1.18, 1, 1.05)], [cyl(.45, .45, .34, 12), '#c4854a', M4(0, y, z, 0, 0, 0, 1.08, 1, 1)], ...[-.27, .27].map(q => [cyl(.425, .425, .07, 12), IRON, M4(0, y + q, z, 0, 0, 0, 1.14, 1, 1.02)])]) },
-  wool: { w: .75, sq: .2, chip: '#fff8f0', g: pile(2, 2, 1.7, (z, y) => [[ball(.5, 2), '#efe6e4', M4(0, y, z, 0, 0, 0, 1, .86, .95)], [ball(.2, 1), '#fffaf2', M4(-.12, y + .4, z)], [cyl(.12, .12, .07, 8), '#6f8fc4', M4(-.05, y + .34, z)], [ball(.3, 1), '#fffaf2', M4(-.32, y - .04, z + .2)]]) },
-  straw: { w: .8, sq: .2, chip: '#ffd766', g: pile(2, 3, 1.7, (z, y, i) => [[box(.97, .54, .92), i % 2 ? '#f0c04e' : '#e3ae3d', M4(0, y, z)], ...[-.24, .24].map(x => [box(.05, .56, .94), '#a8662f', M4(x, y, z)])]) },
-  feathers: { w: .8, sq: .2, chip: '#ffffff', g: pile(1, 4, 1.7, (z, y, i) => [[ball(.5, 2), ['#ffffff', '#ffc9d6', '#ffffff', '#bfe6f5'][i], M4(0, y, 0, 0, 0, 0, 1.04, .5, 1.98)], [box(.3, .06, 1.7), PAL.gold, M4(-.36, y, 0)]]) }
+  planks: { w: .23, sq: .3, stand: true },
+  barrels: { w: .7, sq: .2, stand: true, g: pile(2, 2, 1.7, (z, y) => [[cyl(.38, .38, .8, 12), WOOD, M4(0, y, z, 0, 0, 0, 1.18, 1, 1.05)], [cyl(.45, .45, .34, 12), '#c4854a', M4(0, y, z, 0, 0, 0, 1.08, 1, 1)], ...[-.27, .27].map(q => [cyl(.425, .425, .07, 12), IRON, M4(0, y + q, z, 0, 0, 0, 1.14, 1, 1.02)])]) },
+  wool: { w: .75, sq: .2, bits: 'tuft', g: pile(2, 2, 1.7, (z, y) => [[ball(.5, 2), '#efe6e4', M4(0, y, z, 0, 0, 0, 1, .86, .95)], [ball(.2, 1), '#fffaf2', M4(-.12, y + .4, z)], [cyl(.12, .12, .07, 8), '#6f8fc4', M4(-.05, y + .34, z)], [ball(.3, 1), '#fffaf2', M4(-.32, y - .04, z + .2)]]) },
+  straw: { w: .8, sq: .2, bits: 'straw', g: pile(2, 3, 1.7, (z, y, i) => [[box(.97, .54, .92), i % 2 ? '#f0c04e' : '#e3ae3d', M4(0, y, z)], ...[-.24, .24].map(x => [box(.05, .56, .94), '#a8662f', M4(x, y, z)])]) },
+  feathers: { w: .8, sq: .2, bits: 'feather', g: pile(1, 4, 1.7, (z, y, i) => [[ball(.5, 2), ['#ffffff', '#ffc9d6', '#ffffff', '#bfe6f5'][i], M4(0, y, 0, 0, 0, 0, 1.04, .5, 1.98)], [box(.3, .06, 1.7), PAL.gold, M4(-.36, y, 0)]]) }
 };
 const wallOf = (depth, kind) => depth / (1 - PADS[kind].sq);   // a pad can crush down to a fifth of its thickness (planks: about a third)
 
@@ -1673,15 +1673,70 @@ window.createYard = function (canvas, hooks) {
 
   /* ---- the barrier: slices from front to back ---- */
   const pads = new T.Group(), slices = Array.from({ length: 7 }, () => { const m = new T.Mesh(PADS.straw.g, cartMat); m.castShadow = m.receiveShadow = true; pads.add(m); return m; }); scene.add(pads);
-  function drawPads(kind, full, crush) {
-    pads.visible = !!kind && full > 0; if (!pads.visible) return; const P = PADS[kind], n = clamp(Math.round(full / P.w), 1, slices.length), w = full / n; let left = crush, x = WALL - full + crush;
-    slices.forEach((m, i) => { m.visible = i < n; if (i >= n) return; const c = Math.min(left, w * (1 - P.sq)), t = w - c, q = c / w; left -= c; if (m.geometry !== P.g) m.geometry = P.g; m.position.set(x + t / 2, -.1, 0); m.scale.set(t, 1 - q * .12, 1 + q * .22); x += t; });
+  // Straw, wool and feathers squash. Barrels and planks do not: they stand until the ram reaches them, then come apart (below).
+  function drawPads(a, kind, full, crush, late) {
+    pads.visible = !!kind && full > 0; drawWreck(a, kind, full, crush, late); if (!pads.visible) return; const P = PADS[kind], n = layers(P, full), w = full / n; let left = crush, x = WALL - full + crush;
+    slices.forEach((m, i) => { m.visible = i < n && !!P.g; if (!m.visible) return; if (P.stand) { m.visible = !(late >= hits(a, P, full)[i]); m.geometry = P.g; m.position.set(WALL - full + (i + .5) * w, -.1, 0); m.scale.set(w, 1, 1); return; }
+      const c = Math.min(left, w * (1 - P.sq)), t = w - c, q = c / w; left -= c; if (m.geometry !== P.g) m.geometry = P.g; m.position.set(x + t / 2, -.1, 0); m.scale.set(t, 1 - q * .12, 1 + q * .22); x += t; });
   }
-  /* ---- bits thrown out by the crash, falling at g = 10 m/s². Worked out from the clock, so slow motion shows them slowly. ---- */
-  const bitN = 70, bitMat = new T.MeshBasicMaterial(), bits = new T.InstancedMesh(box(.16, .05, .09), bitMat, bitN), br = seeded(41), bitR = Array.from({ length: bitN }, () => [br(), br(), br(), br()]), none = M4(0, -99, 0, 0, 0, 0, 0); bits.frustumCulled = false; scene.add(bits);
-  function drawBits(a, front) { const on = a.run && a.t > 0 && !a.idle; bits.visible = !!on; if (!on) return; bitMat.color.set(a.kind ? PADS[a.kind].chip : WOOD); const T0 = Math.min(a.run.T, .5), soft = a.kind === 'feathers' || a.kind === 'wool' ? .25 : 1;
-    bitR.forEach(([p, q, r, s], i) => { const age = a.t - p * T0 * .8; if (age < 0) return bits.setMatrixAt(i, none); const v = (1.5 + s * 3.5) * Math.sqrt(a.run.v0 / 6), y = .5 + q * 1.1 + v * (.5 + r * .7) * age - 5 * soft * age * age;
-      bits.setMatrixAt(i, y < -.35 ? none : M4(front + a.run.at(p * T0 * .8).x - v * (.2 + q * .7) * age, y, (r - .5) * 1.7 + (r - .5) * v * age * 1.4, age * 9 * s, age * 7 * q, age * 8 * r, .7 + s * .9)); }); bits.instanceMatrix.needsUpdate = true; }
+  const layers = (P, full) => clamp(Math.round(full / P.w), 1, slices.length);
+
+  /* ---- what the crash knocks loose. Every piece is worked out from the clock, so replays match and slow motion slows it down. ----
+     Air drag is part of it: a piece loses its launch speed in about `tau` seconds, then falls at `fall` m/s. A splinter keeps
+     speeding up as it drops, and a feather drifts. */
+  const inst = (geo, mat, n, shade) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.castShadow = m.receiveShadow = !!shade; m.visible = false; scene.add(m); return m; }, none = M4(0, -99, 0, 0, 0, 0, 0);
+  const ground = (x, z) => (Math.abs(z) < .78 ? -.06 : Math.hypot(x - 8.6, z + 3) > 9.2 ? -60 : -.4), rise = (vy, age, tau, fall) => { const e = tau * (1 - Math.exp(-age / tau)); return vy * e - fall * (age - e); };
+  function landing(y, vy, tau, fall, floor) { let lo = 0, hi = 60; for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (m > .05 && y + rise(vy, m, tau, fall) < floor) hi = m; else lo = m; } return hi; }
+  // When the ram reaches each layer, in seconds. A layer it never reaches gets Infinity and stays standing.
+  function hits(a, P, full) {
+    if (a.hits && a.hits.full === full && a.hits.P === P) return a.hits; const n = layers(P, full), out = Array(n).fill(Infinity), step = full / n * (1 - P.sq), N = 400; out.full = full; out.P = P;
+    for (let k = 0, i = 0; k <= N && i < n; k++) { const t = a.run.T * k / N; while (i < n && Math.min(a.run.at(t).x, a.depth) > i * step + .01) out[i++] = t; } return a.hits = out;
+  }
+
+  // Small bits
+  const FEATHER = (() => { const s = new T.Shape(); s.moveTo(-.2, 0); s.quadraticCurveTo(-.16, .11, .0, .105); s.quadraticCurveTo(.17, .1, .27, .02); s.quadraticCurveTo(.17, -.085, .06, -.09); s.lineTo(.02, -.04); s.lineTo(-.02, -.095); s.quadraticCurveTo(-.15, -.09, -.2, 0);
+    const g = merge([[new T.ShapeGeometry(s, 8), '#ffffff'], [box(.54, .014, .008), '#a493a6', M4(-.05, 0, 0)]]), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + p.getX(i) ** 2 * 1.3 - Math.abs(p.getY(i)) * .25); return g; })();
+  const plain = v => new T.MeshBasicMaterial({ side: T.DoubleSide, vertexColors: v }), BITS = {
+    chip: { m: inst(box(.16, .05, .09), plain(), 60), c: [WOOD], tau: 1.2, fall: 12, up: 1, out: 1 },
+    straw: { m: inst(box(.46, .026, .026), plain(), 150), c: ['#ffdc7a', '#e3ae3d', '#fff0b0', '#c98f2c'], tau: .4, fall: 2.2, up: 1.5, out: 1.5 },
+    tuft: { m: inst(ball(.085, 1), plain(), 60), c: ['#fffaf2', '#efe6e4'], tau: .3, fall: 1.5, up: 1.3, out: 1.3 },
+    feather: { m: inst(FEATHER, plain(true), 90), c: ['#ffffff', '#ffc9d6', '#fff6ee', '#bfe6f5'], tau: .42, fall: .42, up: 1.35, out: 1.1 } };
+  for (const B of Object.values(BITS)) { const r = seeded(41), k = new T.Color(); B.r = Array.from({ length: B.m.count }, (_, i) => { B.m.setColorAt(i, k.set(B.c[i % B.c.length])); return [r(), r(), r(), r()]; }); }
+  function drawBits(a, front, late) {
+    const name = !a.run || a.idle || !(a.t > 0) || (a.kind && PADS[a.kind].stand) ? '' : a.kind ? PADS[a.kind].bits : 'chip', B = BITS[name]; for (const k in BITS) BITS[k].m.visible = k === name; if (!B) return;
+    if (!a.bits || a.bits.name !== name || a.bits.front !== front) { const T0 = Math.min(a.run.T, .5), hard = Math.sqrt(a.run.v0 / 6);
+      a.bits = B.r.map(([p, q, r, s]) => { const v = (1.5 + s * 3.5) * hard, t0 = p * T0 * .8, o = { t0, x: front + a.run.at(t0).x, y: .5 + q * 1.1, z: (r - .5) * 1.7, vx: -v * (.2 + q * .7) * B.out, vy: v * (.5 + r * .7) * B.up, vz: (r - .5) * v * 1.4 * B.out, fall: B.fall * (.8 + q * .5) };
+        o.floor = ground(o.x + o.vx * B.tau, o.z + o.vz * B.tau) + .03; o.land = landing(o.y, o.vy, B.tau, o.fall, o.floor); return o; }); Object.assign(a.bits, { name, front }); }
+    a.bits.forEach((o, i) => { const [p, q, r, s] = B.r[i], age = Math.min(late - o.t0, o.land); if (age < 0) return B.m.setMatrixAt(i, none); const e = B.tau * (1 - Math.exp(-age / B.tau)), left = o.land - age, x = o.x + o.vx * e, y = o.y + rise(o.vy, age, B.tau, o.fall), z = o.z + o.vz * e;
+      if (name === 'feather') { const k = Math.min(1, age) * smooth(0, .7, left), w = age * (1.7 + s) + p * 9; return B.m.setMatrixAt(i, M4(x + Math.sin(w) * .22 * k, y + Math.abs(Math.cos(w)) * .05 * k, z + Math.cos(w * .7) * .12 * k, -Math.PI / 2 + (1.05 + Math.sin(w * .8) * .6) * k, Math.cos(w) * .7 * k, q * TAU + age * (r - .5) * 1.2, .8 + s * .5)); }
+      B.m.setMatrixAt(i, M4(x, y, z, left * 5 * s, p * TAU + left * 2 * q, left * 5 * (r - .5), .7 + s * .7)); }); B.m.instanceMatrix.needsUpdate = true; }
+
+  // Barrels burst into staves, hoops and lids. Planks topple sideways off the cross beam, which the ram pins to the wall.
+  const wreckMat = toon({ vc: true }), STAVES = 10, LOOSE = 7 * 4, stave = inst(merge([[box(.05, .8, .25), '#b87a42'], [box(.052, .3, .254), '#c4854a']]), wreckMat, LOOSE * STAVES, true), hoop = inst(merge([[new T.TorusGeometry(.42, .03, 5, 18), IRON]]), wreckMat, LOOSE * 2, true), lid = inst(merge([[cyl(.36, .36, .05, 14), WOOD]]), wreckMat, LOOSE, true);
+  const board = inst(merge([[box(.05, 1.75, .34), '#b8773a'], [box(.054, .05, .342), WOOD2, M4(0, .55, 0)], [box(.054, .05, .342), WOOD2, M4(0, -.55, 0)]]), wreckMat, 7 * 5, true), beam = inst(merge([[box(.06, .15, 1.9), WOOD2]]), wreckMat, 7, true);
+  const wr = seeded(63), dice = Array.from({ length: LOOSE * STAVES }, () => [wr(), wr(), wr(), wr()]);
+  // How far a 1.75 m plank has tipped after t seconds, from a small push: angular acceleration = 3g sin(angle) / (2 × length).
+  const TIP = [0, 1, 2, 3].map(k => { const out = []; let th = .02, w = .7 + k * .55; while (th < Math.PI / 2) { out.push(th); w += 8.57 * Math.sin(th) * .01; th += w * .01; } return out; });
+  const tipped = (k, t) => { const L = TIP[k], i = t * 100; if (t <= 0) return 0; if (i < L.length - 1) return lerp(L[Math.floor(i)], L[Math.floor(i) + 1], i % 1); const u = t - L.length / 100; return Math.PI / 2 - (u < .22 ? .07 * Math.sin(u / .22 * Math.PI) : 0); };
+  const qa = new T.Quaternion(), qb = new T.Quaternion(), AX = new V3(1, 0, 0), AY = new V3(0, 1, 0), vp = new V3(), ONE = new V3(1, 1, 1), mm = new T.Matrix4();
+  function drawWreck(a, kind, full, crush, late) {
+    const cask = kind === 'barrels' && full > 0, wood = kind === 'planks' && full > 0; stave.visible = hoop.visible = lid.visible = cask; board.visible = beam.visible = wood; if (!cask && !wood) return;
+    const P = PADS[kind], n = layers(P, full), w = full / n, H = hits(a, P, full), ram = WALL - full + crush;
+    if (wood) { stave.count = 0; board.count = n * 5; beam.count = n; const step = w * (1 - P.sq);
+      for (let i = 0; i < n; i++) { const back = Math.max(WALL - full + i * w, ram + i * w * P.sq) + .03, t = late - H[i]; beam.setMatrixAt(i, M4(back + .045, .42, 0));
+        for (let j = 0; j < 5; j++) { const z0 = (j - 2) * .38, id = i * 5 + j, [p, q, r] = dice[id]; if (j === 2 || !(t > 0)) { board.setMatrixAt(id, M4(j === 2 ? back : WALL - full + i * w + .03, .775 + (j % 2) * .07, z0)); continue; }
+          const s = Math.sign(z0), th = tipped(Math.floor(p * 4), t - q * .12), k = th / (Math.PI / 2), flat = Math.min(1, k); qa.setFromAxisAngle(AY, -s * (r * .6 - .05) * flat).multiply(qb.setFromAxisAngle(AX, s * th)); vp.set(0, .875, 0).applyQuaternion(qa); qa.multiply(qb.setFromAxisAngle(AY, Math.PI / 2 * flat));
+          vp.x += Math.min(WALL - .2, WALL - full + i * w + .03 + (.02 - .12 * p) * flat); vp.y += lerp(-.1 + (j % 2) * .07, -.38 + ((i % 3) * 2 + (j % 4 ? 1 : 0)) * .05, flat); vp.z += z0 + s * (Math.abs(z0) < .5 ? .5 : .3) * flat; board.setMatrixAt(id, mm.compose(vp, qa, ONE)); } }
+      board.instanceMatrix.needsUpdate = beam.instanceMatrix.needsUpdate = true; return; }
+    stave.count = n * 4 * STAVES; hoop.count = n * 8; lid.count = n * 4;
+    // One loose piece: starts at p with velocity v, ends lying flat (`turn` is the last quarter turn plus whole flips).
+    const fly = (m, id, t, x, y, z, vx, vy, vz, rx, ry, rz, lie) => { if (!(t >= 0)) return m.setMatrixAt(id, none); const fz = z + vz * .55, floor = ground(Math.min(x, WALL), fz) + lie, land = (vy + Math.sqrt(Math.max(0, vy * vy + 20 * (y - floor)))) / 10, u = Math.min(t, land), f = land > 0 ? u / land : 1; let X = x + vx * u; const Z = z + (fz - z) * f; if (Math.abs(Z) < .45) X = Math.max(X, ram + .06); m.setMatrixAt(id, M4(Math.min(X, WALL - .08), y + vy * u - 5 * u * u, Z, rx * f, ry, rz * f)); };
+    for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const b = i * 4 + j, cx = WALL - full + (i + .5) * w, side = j % 2 ? 1 : -1, cz = side * .475, cy = -.1 + (j < 2 ? .425 : 1.275), t = late < H[i] ? -1 : Math.max(0, late - H[i] - (j < 2 ? 0 : .025)), hard = clamp(a.run.v0 / 6, .6, 1.3);
+      for (let k = 0; k < STAVES; k++) { const id = b * STAVES + k, [p, q, r, s] = dice[id], th = k / STAVES * TAU, ox = Math.cos(th), oz = Math.sin(th); fly(stave, id, t, cx + ox * .4 * w / .84, cy, cz + oz * .4, (ox * .8 + .5 - p * .9) * hard, (.4 + q * 2.6 + (j < 2 ? 0 : .5)) * hard, (oz * 1.2 + side * (.6 + r * 2.6)) * hard, 0, -th, Math.PI / 2 * (s < .5 ? 1 : -1) + (p > .7 ? Math.PI : 0), .03 + (k % 3) * .04); }
+      for (let k = 0; k < 2; k++) { const id = b * 2 + k, [p, q, r] = dice[id + 60]; fly(hoop, id, t, cx, cy + (k ? .27 : -.27), cz, (p - .6) * 1.6, 1 + q * 2.4, side * (.8 + r * 3), 0, 0, 0, .04); const y = hoop; if (t >= 0) { y.getMatrixAt(id, mm); mm.multiply(M4(0, 0, 0, Math.PI / 2 + Math.sin(Math.min(t, .8) / .8 * Math.PI) * (p - .5) * 3)); y.setMatrixAt(id, mm); } }
+      { const [p, q, r] = dice[b + 140]; fly(lid, b, t, cx, cy + .4, cz, (p - .6) * 1.5, 1.5 + q * 2, side * (.5 + r * 2.6), Math.PI * 2 * (r > .5 ? 1 : -1), 0, 0, .04); } }
+    stave.instanceMatrix.needsUpdate = hoop.instanceMatrix.needsUpdate = lid.instanceMatrix.needsUpdate = true;
+  }
 
   /* ---- petals and the dragon ---- */
   const moteMat = new T.MeshBasicMaterial({ side: T.DoubleSide }), motes = new T.InstancedMesh(new T.PlaneGeometry(.16, .11), moteMat, 90), mr = seeded(9), ms = Array.from({ length: 90 }, () => [mr(), mr(), mr(), mr()]); motes.frustumCulled = false; scene.add(motes);
@@ -1703,11 +1758,12 @@ window.createYard = function (canvas, hooks) {
   let time = 0, quality = 1, slow = 0, frames = 0, tier = 0, W = 1, H = 1;
   function pose(a, dt) {
     const depth = a.kind ? a.depth : 0, full = a.kind ? wallOf(depth, a.kind) : 0, touch = WALL - full - NOSE, start = Math.min(-.6, (WAIT - touch) / a.run.v0), t = a.idle ? start : a.t, now = a.run.at(t);
+    const late = a.idle ? -9 : a.t + (a.late || 0);      // the pieces keep falling after the crash clock stops
     a.start = start; const x = touch + now.x, most = now.v < 0 || t > a.run.T ? a.run.deep : Math.max(0, now.x), crush = Math.min(most, depth), broke = clamp(most - depth, 0, .42);
-    cart.position.x = x; wheels.forEach(w => { w.rotation.z = -now.x / WHEEL_R; }); drawPads(a.kind, full, crush);
+    cart.position.x = x; wheels.forEach(w => { w.rotation.z = -now.x / WHEEL_R; }); drawPads(a, a.kind, full, crush, late);
     const L = NOSE - 1.15 - broke; ram.scale.x = L; cap.position.x = 1.15 + L; blocks.forEach((b, i) => { b.visible = i < Math.round((a.m - 60) / 20); });
     knight.pose(window.Ragdoll.of(a, full), t, touch);     // the ragdoll only draws the knight; the cart above is exact
-    drawBits(a, WALL - full);
+    drawBits(a, WALL - full, late);
     say(plate, S.title || a.hideMass ? '' : `${a.m} kg`); plate.position.set(x + .28, .42 + LIFT, .75);
     if (S.title) { point(aF, 0); point(aV, 0); } else { point(aF, a.idle ? 0 : -now.F * .00035, x, 2.85, 'force on cart'); point(aV, a.idle ? 0 : now.v * .4, x, 3.38, 'velocity'); }
     drawMotes();
@@ -1755,7 +1811,10 @@ window.createYard2d = function (canvas, hooks) {
     const depth = a.kind ? a.depth : 0, t = a.idle ? startOf(a) : a.t, now = a.run.at(t), most = now.v < 0 || t > a.run.T ? a.run.deep : Math.max(0, now.x), crush = Math.min(most, depth), broke = Math.min(.42, Math.max(0, most - depth));
     const m = Math.min(w / 13.6, h / 6.6), X = q => x0 + w / 2 + (q + .35) * m, y = y0 + h * .8, x = touchOf(a) + now.x, front = WALL - fullOf(a) + crush, r = (px, py, pw, ph, col) => { c.fillStyle = col; c.fillRect(X(px), y - (py + ph) * m, pw * m, ph * m); };
     c.fillStyle = '#7cc054'; c.fillRect(X(0), y + 8, W, 12); c.fillStyle = '#8a5a50'; c.fillRect(0, y, X(WALL), 8); for (let i = -12; i < WALL; i++) { c.fillStyle = '#5b3b36'; c.fillRect(X(i) - 2, y + 8, 4, 7); }
-    r(WALL, -.2, 30, 4.2, '#cfc3bd'); for (let i = 0; i < 20; i++) r(WALL + i * .9, 4, .5, .5, '#cfc3bd'); if (a.kind) { r(front, 0, WALL - front, 1.7, COL[a.kind]); c.strokeStyle = '#1b1330'; c.lineWidth = 2; c.strokeRect(X(front), y - 1.7 * m, (WALL - front) * m, 1.7 * m); }
+    r(WALL, -.2, 30, 4.2, '#cfc3bd'); for (let i = 0; i < 20; i++) r(WALL + i * .9, 4, .5, .5, '#cfc3bd'); if (a.kind) { const F = fullOf(a), plank = a.kind === 'planks', n = Math.max(1, Math.min(7, Math.round(F / (plank ? .23 : .7)))), lw = F / n, x1 = WALL - F;
+      // Barrels and planks stand until the ram reaches them. Then the barrels lie in pieces and the planks lie flat. The rest squash.
+      if (plank || a.kind === 'barrels') for (let i = 0; i < n; i++) { const up = !(crush > i * lw * (plank ? .7 : .8) + .01), q = x1 + i * lw; if (plank) up ? r(q, 0, .08, 1.75, COL.planks) : r(q, -.06 + i * .03, lw + .3, .06, COL.planks); else if (up) { for (const h of [0, .86]) { r(q, h, lw - .03, .82, COL.barrels); r(q, h + .15, lw - .03, .06, '#3a3346'); r(q, h + .6, lw - .03, .06, '#3a3346'); } } else for (let k = 0; k < 6; k++) r(q + ((k * 37) % 50) / 100 - .1, k * .06, .6, .05, k % 3 ? COL.barrels : '#3a3346'); }
+      else { r(front, 0, WALL - front, 1.7, COL[a.kind]); c.strokeStyle = '#1b1330'; c.lineWidth = 2; c.strokeRect(X(front), y - 1.7 * m, (WALL - front) * m, 1.7 * m); } }
     r(x - 1.15, .35, 2.3, .3, '#a8662f'); r(x + 1.15, .5, NOSE - 1.15 - broke, .25, '#8a4f26'); for (let i = 0; i < Math.round((a.m - 60) / 20); i++) { r(x - 1.05 + (i >= 3 ? .55 : 0), .7 + (i % 3) * .32, .5, .29, i % 2 ? '#5468ee' : '#2c3192'); }
     const D = window.Ragdoll, p = D.of(a, fullOf(a)).pose(t), P = n => { const q = D.joint(p, n); return [X(touchOf(a) + q[0]), y - q[1] * m]; }, limb = (w, col, ...n) => { c.strokeStyle = col; c.lineWidth = w * m; c.lineCap = c.lineJoin = 'round'; c.beginPath(); n.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](...P(q))); c.stroke(); };
     r(x - .31, .68, .5, .22, '#ee3346'); r(x - .36, .68, .08, .5, '#8a4f26'); limb(.1, '#b51f38', 'neck', 'cape1', 'cape3', 'cape5'); limb(.15, '#77839f', 'shL', 'elbL', 'handL'); limb(.18, '#77839f', 'hipL', 'kneeL', 'footL'); limb(.42, '#c3cde2', 'hipR', 'neck'); limb(.2, '#8d99b8', 'hipR', 'kneeR', 'footR'); limb(.17, '#8d99b8', 'shR', 'elbR', 'handR');
@@ -1865,8 +1924,8 @@ window.createYard2d = function (canvas, hooks) {
   const actor = (run, kind, o) => Object.assign({ m: run.m, run, kind: kind === 'stone' ? null : kind, depth: run.deep * 1.2, pop: run.peak / run.m > 50, t: 0, idle: true }, o);
   const simOf = actors => ({ actors, playing: false, read: false, T: Math.max(...actors.map(a => a.run.T)) });
   function show(actors) { A.sim = simOf(actors); S.actors = actors; replayBar(); }
-  function play(actors, o = {}) { const t = Math.max(...actors.map(yard.startOf)); actors.forEach(a => { a.t = t; a.idle = false; }); A.sim = Object.assign(simOf(actors), { playing: true, hit: false }, o); S.actors = actors; audio.start(); replayBar(); }
-  function after(actors) { show(actors); A.sim.read = true; actors.forEach(a => { a.idle = false; a.t = A.sim.T + TAIL; }); replayBar(); }
+  function play(actors, o = {}) { const t = Math.max(...actors.map(yard.startOf)); actors.forEach(a => { a.t = t; a.late = 0; a.idle = false; }); A.sim = Object.assign(simOf(actors), { playing: true, hit: false }, o); S.actors = actors; audio.start(); replayBar(); }
+  function after(actors) { show(actors); A.sim.read = true; actors.forEach(a => { a.idle = false; a.t = A.sim.T + TAIL; a.late = 60; }); replayBar(); }
   // Replays start just before contact. They never call done(), so nothing is recorded twice.
   function replay(slow) { const s = A.sim; if (!s || s.playing || !s.read) return; play(s.actors, { again: true, slow, read: true, mission: s.mission }); const t = Math.max(-.5, ...s.actors.map(yard.startOf)); s.actors.forEach(a => { a.t = t; }); }
   function replayBar() { const s = A.sim; $('replay').hidden = !(s && s.read && !s.playing && !S.title && S.visible); }
@@ -1875,7 +1934,7 @@ window.createYard2d = function (canvas, hooks) {
   function tick(dt) {
     const s = A.sim; if (!s) return; const a = s.actors[0];
     if (S.title) { a.t += dt; if (a.t > s.T + 3) a.t = yard.startOf(a) - 1; return; }
-    if (!s.playing) { audio.roll(0); return; }
+    if (!s.playing) { audio.roll(0); s.actors.forEach(q => { if (!q.idle) q.late = Math.min(60, (q.late || 0) + dt); }); return; }
     const step = dt * rate(s); s.actors.forEach(q => { q.t += step; });
     audio.roll(Math.abs(a.run.at(a.t).v)); if (!s.hit && a.t >= 0) { s.hit = true; audio.crash(Math.max(...s.actors.map(q => q.run.peak / q.m))); }
     live(); clock += dt; if (clock > .05) { clock = 0; drawFig(); if (A.free) freeRead(); }

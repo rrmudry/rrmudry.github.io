@@ -36,8 +36,8 @@
   const actor = (run, kind, o) => Object.assign({ m: run.m, run, kind: kind === 'stone' ? null : kind, depth: run.deep * 1.2, pop: run.peak / run.m > 50, t: 0, idle: true }, o);
   const simOf = actors => ({ actors, playing: false, read: false, T: Math.max(...actors.map(a => a.run.T)) });
   function show(actors) { A.sim = simOf(actors); S.actors = actors; replayBar(); }
-  function play(actors, o = {}) { const t = Math.max(...actors.map(yard.startOf)); actors.forEach(a => { a.t = t; a.idle = false; }); A.sim = Object.assign(simOf(actors), { playing: true, hit: false }, o); S.actors = actors; audio.start(); replayBar(); }
-  function after(actors) { show(actors); A.sim.read = true; actors.forEach(a => { a.idle = false; a.t = A.sim.T + TAIL; }); replayBar(); }
+  function play(actors, o = {}) { const t = Math.max(...actors.map(yard.startOf)); actors.forEach(a => { a.t = t; a.late = 0; a.idle = false; }); A.sim = Object.assign(simOf(actors), { playing: true, hit: false }, o); S.actors = actors; audio.start(); replayBar(); }
+  function after(actors) { show(actors); A.sim.read = true; actors.forEach(a => { a.idle = false; a.t = A.sim.T + TAIL; a.late = 60; }); replayBar(); }
   // Replays start just before contact. They never call done(), so nothing is recorded twice.
   function replay(slow) { const s = A.sim; if (!s || s.playing || !s.read) return; play(s.actors, { again: true, slow, read: true, mission: s.mission }); const t = Math.max(-.5, ...s.actors.map(yard.startOf)); s.actors.forEach(a => { a.t = t; }); }
   function replayBar() { const s = A.sim; $('replay').hidden = !(s && s.read && !s.playing && !S.title && S.visible); }
@@ -46,7 +46,7 @@
   function tick(dt) {
     const s = A.sim; if (!s) return; const a = s.actors[0];
     if (S.title) { a.t += dt; if (a.t > s.T + 3) a.t = yard.startOf(a) - 1; return; }
-    if (!s.playing) { audio.roll(0); return; }
+    if (!s.playing) { audio.roll(0); s.actors.forEach(q => { if (!q.idle) q.late = Math.min(60, (q.late || 0) + dt); }); return; }
     const step = dt * rate(s); s.actors.forEach(q => { q.t += step; });
     audio.roll(Math.abs(a.run.at(a.t).v)); if (!s.hit && a.t >= 0) { s.hit = true; audio.crash(Math.max(...s.actors.map(q => q.run.peak / q.m))); }
     live(); clock += dt; if (clock > .05) { clock = 0; drawFig(); if (A.free) freeRead(); }
