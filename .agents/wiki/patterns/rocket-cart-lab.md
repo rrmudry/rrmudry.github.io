@@ -12,7 +12,7 @@ Edit `src.html`, `js/` and `css/`, then run `node scripts/inline-studio.js rocke
 ## Files
 - `js/physics.js` (`RC`): the model, carts, trial rules, questions, missions and work checks. No DOM, so jest can load it.
 - `js/lesson.js` (`Lesson`): the pages of each part for each class, and saved-state validation.
-- `js/scene.js`: the 3D rail. The toon shader and dragon come from `swords-vs-dragons/stage.js`. `js/scene2d.js` takes over with no WebGL (`?flat` forces it).
+- `js/scene.js`: the 3D rail. The toon shader and dragon come from `swords-vs-dragons/stage.js`. The dragon's legs were rebuilt here (`leg()`, in units of body radius) and are not in the game. `js/scene2d.js` takes over with no WebGL (`?flat` forces it).
 - `js/graph.js`, `js/audio.js` (off by default), `js/app.js` (pages, controls, calculator).
 
 ## Physics model

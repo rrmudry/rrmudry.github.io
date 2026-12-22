@@ -196,11 +196,32 @@ const HEAD = (() => {                       // faces +Z, body radius = 1
   p.push([cone(.4, 1.9, 5), f, M4(0, 1.15, -1.0, -1.35)]);
   return merge(p);
 })();
-const LIMB = (() => {
-  const p = [[ball(.55, 1), PAL.teal, M4(.3, -.1, 0, 0, 0, 0, 1, 1, 1.4)], [cyl(.22, .34, 1.5, 7), PAL.teal, M4(.7, -.7, -.4, .5, 0, .6)]];
-  for (let i = -1; i < 2; i++) p.push([cone(.15, .9, 5), PAL.belly, M4(1.15 + i * .1, -1.45, -.75 + i * .28, 2.4, 0, .4)]);
-  const g = merge(p); return g;
-})();
+// Legs, in units of the body's radius where they join, measured from the center of the body: +x out, +y up, +z forward.
+// A flat muscle lies along the flank, and the leg grows out of it as one tapering tube bent at the joints.
+function taper(pts, n = 26, m = 10) {                    // [x, y, z, radius] at each joint
+  const at = new T.CatmullRomCurve3(pts.map(p => new V3(p[0], p[1], p[2])), false, 'centripetal'), P = [], N = [], idx = [], X = new V3(1, 0, 0);
+  for (let i = 0; i <= n; i++) {
+    const u = i / n * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(u)), c = at.getPoint(i / n), t = at.getTangent(i / n), rad = lerp(pts[k][3], pts[k + 1][3], smooth(0, 1, u - k));
+    const a = X.clone().addScaledVector(t, -t.x).normalize(), b = new V3().crossVectors(t, a);
+    for (let q = 0; q < m; q++) { const w = q / m * TAU, d = a.clone().multiplyScalar(Math.cos(w)).addScaledVector(b, Math.sin(w)); N.push(d.x, d.y, d.z); P.push(c.x + d.x * rad, c.y + d.y * rad, c.z + d.z * rad);
+      if (i < n) { const e = i * m + q, g = i * m + (q + 1) % m; idx.push(e, g, e + m, g, g + m, e + m); } }
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setIndex(idx); return g;
+}
+function leg(muscle, joints, tuft) {
+  const p = [[ball(1, 3), PAL.teal, muscle], [taper(joints), PAL.teal]], [x, y, z] = joints[joints.length - 1];
+  p.push([ball(.25, 2), PAL.teal, M4(x, y - .02, z + .08, .2, 0, 0, 1.05, .7, 1.25)]);                         // palm
+  for (const [dx, dz] of [[-.32, .55], [0, .68], [.32, .55], [.08, -.42]]) {                                   // three toes in front, one behind
+    p.push([taper([[x + dx * .3, y, z + dz * .2, .13], [x + dx * .75, y + .03, z + dz * .75, .12], [x + dx, y - .14, z + dz * 1.12, .1]], 8, 7), PAL.teal]);
+    p.push([cone(.1, .42, 6), PAL.belly, M4(x + dx * 1.08, y - .3, z + dz * 1.27, dz > 0 ? 2.65 : -2.65)]);
+  }
+  tuft.forEach(([ty, tz, len, rx]) => p.push([cone(.13, len, 5), PAL.fin, M4(joints[2][0], ty, tz, rx)]));      // fringe behind the joint
+  return merge(p);
+}
+const FORELEG = leg(M4(.66, -.12, -.02, .35, 0, .12, .46, .8, .62), [[.72, -.2, .05, .5], [1.0, -.75, -.25, .4], [1.16, -1.3, -.6, .27], [1.14, -1.75, -.1, .22], [1.12, -2.1, .35, .17]],
+  [[-1.12, -.98, .75, -1.9], [-1.36, -.98, .85, -1.65], [-1.55, -.8, .6, -1.4]]);
+const HINDLEG = leg(M4(.62, -.2, -.1, -.45, 0, .12, .54, .8, .8), [[.7, -.2, -.05, .66], [1.05, -.75, .4, .52], [1.22, -1.3, .62, .34], [1.18, -1.75, -.15, .23], [1.15, -2.1, -.62, .18], [1.15, -2.5, -.25, .17]],
+  [[-1.8, -.85, .7, -1.75], [-2.02, -1.02, .8, -1.55], [-2.25, -.95, .55, -1.35]]);
 const _p = new V3(), _q = new V3(), _t = new V3(), _u = new V3(), _r = new V3(), _m = new T.Matrix4(), UP = new V3(0, 1, 0);
 class Dragon {
   constructor({ R = .225, L = 4.55, segs = 60, rad = 10, limbs = false } = {}) {
@@ -225,8 +246,8 @@ class Dragon {
     this.group = new T.Group();
     this.head = new T.Mesh(HEAD, this.headMat);
     this.group.add(new T.Mesh(g, this.mat), new T.Mesh(f, this.finMat), this.head);
-    if (limbs) this.limbs = [.17, .2, .56, .59].map((at, i) => {
-      const s = i % 2 ? 1 : -1, m = new T.Mesh(LIMB, this.headMat); m.userData = { at, s }; this.group.add(m); return m; });
+    if (limbs) this.limbs = [.19, .19, .57, .57].map((at, i) => {
+      const s = i % 2 ? 1 : -1, m = new T.Mesh(i < 2 ? FORELEG : HINDLEG, this.headMat); m.userData = { at, s, i }; this.group.add(m); return m; });
     this.group.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
     this.h = 0; this.speed = 0;
   }
@@ -259,8 +280,8 @@ class Dragon {
       F[o + 3] = _p.x + up.x * ft + _t.x * lag; F[o + 4] = _p.y + up.y * ft + _t.y * lag; F[o + 5] = _p.z + up.z * ft + _t.z * lag;
       if (this.limbs) for (const m of this.limbs) if (Math.round(m.userData.at * segs) === i) {
         _m.makeBasis(_r, up, _t); m.quaternion.setFromRotationMatrix(_m);
-        m.position.copy(_p).addScaledVector(_r, m.userData.s * r * .8).addScaledVector(up, -r * .4);
-        m.scale.set(R * m.userData.s, R, R);
+        m.rotateX((i < segs / 2 ? .25 : .5) + (CALM ? 0 : .13 * Math.sin(G.uTime.value * 1.7 + m.userData.i * 1.9)));   // legs trail in flight and paddle slowly
+        const k = r * 1.02; m.position.copy(_p); m.scale.set(k * m.userData.s, k, k);
       }
     }
     for (const g of [this.geo, this.fin]) g.attributes.position.needsUpdate = true;
@@ -273,7 +294,7 @@ class Dragon {
 const FLAG = merge([[cyl(.035, .035, .95, 6), PAL.steel, M4(0, .2, 0)], [box(.42, .26, .03), PAL.gold, M4(.23, .53, 0)]]);
 
 /* ---------- The cart: always the same size. Added mass shows as 1 kg blocks. ---------- */
-const WHEEL_R = .22;
+const WHEEL_R = .34, LIFT = .1;   // LIFT raises everything above the wheels
 const CART = (() => {
   const p = [[box(2.3, .2, 1.1), PAL.crimson, M4(0, .42, 0)], [box(2.36, .07, 1.16), PAL.gold, M4(0, .54, 0)], [box(2.1, .12, .8), PAL.grip, M4(0, .28, 0)]];
   for (const z of [-.58, .58]) p.push([box(1.9, .07, .05), PAL.gold, M4(0, .42, z)]);
@@ -281,8 +302,14 @@ const CART = (() => {
   const h = M4(1.48, .86, 0, 0, Math.PI / 2, 0, .2); p.push([HEAD, null, h]);
   return merge(p);
 })();
-const WHEEL = merge([[cyl(WHEEL_R, WHEEL_R, .12, 16), '#2b2140', M4(0, 0, 0, Math.PI / 2)], [cyl(.1, .1, .14, 8), PAL.gold, M4(0, 0, 0, Math.PI / 2)],
-  [box(.36, .05, .145), PAL.steel], [box(.05, .36, .145), PAL.steel]]);
+// A wooden cart wheel: iron tire, rim in six joined pieces, eight tapered spokes and a turned hub with an iron cap.
+const WHEEL = (() => {
+  const p = [[new T.TorusGeometry(WHEEL_R - .02, .02, 6, 36), '#3a3346', M4(0, 0, 0, 0, 0, 0, 1, 1, 2.6)]];
+  for (let i = 0; i < 6; i++) p.push([new T.ExtrudeGeometry(new T.Shape().absarc(0, 0, WHEEL_R - .022, .008, TAU / 6 - .008, false).absarc(0, 0, WHEEL_R - .092, TAU / 6 - .008, .008, true), { depth: .085, bevelEnabled: false, curveSegments: 7 }), i % 2 ? '#b0703a' : '#9a5c2c', M4(0, 0, -.0425, 0, 0, i / 6 * TAU)]);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; p.push([cyl(.017, .027, WHEEL_R - .1, 7), '#dca25f', M4(-Math.sin(a) * .14, Math.cos(a) * .14, 0, 0, 0, a)]); }
+  p.push([cyl(.075, .075, .15, 14), '#8a4f26', M4(0, 0, 0, Math.PI / 2)], [cyl(.045, .045, .19, 12), '#3a3346', M4(0, 0, 0, Math.PI / 2)]);
+  return merge(p);
+})();
 const ENGINE = merge([[cyl(.16, .16, .62, 12), PAL.steel, M4(-.1, 0, 0, 0, 0, Math.PI / 2)], [cyl(.165, .165, .12, 12), PAL.crimson, M4(.02, 0, 0, 0, 0, Math.PI / 2)],
   [cone(.16, .24, 12), PAL.crimson, M4(.32, 0, 0, 0, 0, -Math.PI / 2)], [cyl(.12, .19, .2, 12), '#3b2b3c', M4(-.5, 0, 0, 0, 0, -Math.PI / 2)]]);
 // Two blues that nothing else on the cart uses, taking turns so the blocks are easy to count.
@@ -353,7 +380,7 @@ window.createRail = function (canvas, hooks) {
   island(71, 230, -2, -58, 7, (p, r) => { pagoda(p, 1, 0, 0, 1.7); tree(p, -3, 0, 1, 2, r, P1); });
 
   /* ---- the rail: a tie every 1 m, a post every 10 m ---- */
-  const LANE = .46, railMat = toon({ vc: true }), RAIL_L = 10, RAIL_N = 16;
+  const LANE = .66, railMat = toon({ vc: true }), RAIL_L = 10, RAIL_N = 16;
   {
     const p = [[box(RAIL_L, .1, .1), PAL.steel, M4(0, -.05, LANE)], [box(RAIL_L, .1, .1), PAL.steel, M4(0, -.05, -LANE)], [box(RAIL_L, .16, .5), '#8a5a50', M4(0, -.36, 0)]];
     for (let i = 0; i < 10; i++) p.push([box(.24, .12, 1.5), i ? PAL.sand2 : PAL.crimson, M4(i - 5, -.17, 0)]);
@@ -379,8 +406,10 @@ window.createRail = function (canvas, hooks) {
 
   /* ---- the cart ---- */
   const cart = new T.Group(), cartMat = toon({ vc: true }); scene.add(cart);
-  const mesh = (g, m = cartMat) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; cart.add(o); return o; };
-  mesh(CART); const wheels = [[-.75, LANE], [.75, LANE], [-.75, -LANE], [.75, -LANE]].map(([x, z]) => { const w = mesh(WHEEL); w.position.set(x, WHEEL_R, z); return w; });
+  const deck = new T.Group(); deck.position.y = LIFT; cart.add(deck);
+  const mesh = (g, m = cartMat, to = deck) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; to.add(o); return o; };
+  for (const x of [-.75, .75]) mesh(cyl(.035, .035, LANE * 2, 8), toon({ color: '#6d3f20' }), cart).rotateX(Math.PI / 2).position.set(x, WHEEL_R, 0);
+  mesh(CART); const wheels = [[-.75, LANE], [.75, LANE], [-.75, -LANE], [.75, -LANE]].map(([x, z]) => { const w = mesh(WHEEL, cartMat, cart); w.position.set(x, WHEEL_R, z); return w; });
   const engines = ENGINE_AT.map(([y, z]) => { const e = mesh(ENGINE); e.position.set(-.86, y, z); return e; });
   const tagG = new T.PlaneGeometry(.38, .19), tagMat = new T.MeshBasicMaterial({ transparent: true });
   const blocks = Array.from({ length: 9 }, (_, i) => { const b = mesh(BLOCKS[(i + Math.floor(i / 3)) % 2]), p = BLOCK_AT(i); b.position.set(...p);
@@ -389,9 +418,9 @@ window.createRail = function (canvas, hooks) {
   // One flame per engine: a tube whose color runs from a white core to a red edge, so it reads as layers from any side.
   const flameG = new T.CylinderGeometry(1, 1, 1, 18, 26, true), flames = ENGINE_AT.map(([y, z], i) => {
     const f = new T.Mesh(flameG, new T.ShaderMaterial({ uniforms: { uTime: G.uTime, uSeed: { value: i * 2.4 }, uLive: { value: CALM ? 0 : 1 } }, vertexShader: FLAME_V, fragmentShader: FLAME_F, side: T.DoubleSide }));
-    f.position.set(-1.42, y, z); f.frustumCulled = false; cart.add(f); return f; });
+    f.position.set(-1.42, y, z); f.frustumCulled = false; deck.add(f); return f; });
   const sparkN = 40, sparks = new T.InstancedMesh(box(.13, .035, .035), new T.MeshBasicMaterial({ color: '#ffb52e' }), sparkN), sparkAt = seeded(41), sparkR = Array.from({ length: sparkN }, () => [sparkAt(), sparkAt(), sparkAt()]);
-  sparks.frustumCulled = false; cart.add(sparks);
+  sparks.frustumCulled = false; deck.add(sparks);
   function drawSparks(n) { sparks.visible = n > 0 && !CALM; if (!sparks.visible) return;
     sparkR.forEach(([a, b, c], i) => { const q = (time * (1.3 + b * .9) + a) % 1, [y, z] = ENGINE_AT[i % n], out = .06 + q * .55;
       sparks.setMatrixAt(i, M4(-1.5 - q * (2.2 + c * 1.6), y + (b - .5) * 2 * out - q * q * .25, z + (c - .5) * 2 * out, 0, 0, (b - .5) * q, i < n * 8 ? 1 - q * q : 0)); });
@@ -445,7 +474,7 @@ window.createRail = function (canvas, hooks) {
     const each = a.engines ? now.F / a.engines : 0; cover.visible = !!a.covered;
     const lit = each > .05 && !a.idle, q = Math.sqrt(each / 5);
     flames.forEach((f, i) => { f.visible = lit && i < a.engines; if (f.visible) f.scale.set(2.3 * q, .2 * q, .2 * q); }); drawSparks(lit ? a.engines : 0);
-    say(plate, S.title ? '' : a.covered || a.hideMass ? '' : `${a.m} kg`); plate.position.set(.1, .42, .75);
+    say(plate, S.title ? '' : a.covered || a.hideMass ? '' : `${a.m} kg`); plate.position.set(0, .42 + LIFT, .75);
     if (S.title) { point(aF, 0); point(aV, 0); } else { point(aF, a.idle ? 0 : now.F * .13, 2.75, 'net force'); point(aV, clamp(now.v * .11, -7, 7), 3.35, 'velocity'); }
     gate.visible = !!a.gate; if (a.gate) { gate.position.x = a.gate.x - now.x; door.visible = a.gate.state !== 'open'; doorMat.opacity = a.gate.state === 'shut' ? .9 : .62 + .1 * Math.sin(time * 5); say(gateSign, a.gate.label, a.gate.state === 'open' ? '#ffc23d' : '#1b1330', a.gate.state === 'open' ? '#1b1330' : '#fff8e8'); gateSign.position.set(gate.position.x, 5.15, 0); } else gateSign.visible = false;
     drawMotes(now, time); if (a.run && !a.idle) drawSmoke(a, now); else if (smoke.visible) drawSmoke({ t: 0, run: { tb: 0 } }, now);
