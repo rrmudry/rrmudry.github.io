@@ -37,6 +37,10 @@
     };
     return { m, v0, vf: v, T, J, p0: m * v0, pulse, peak: Math.max(...pulse.map(p => p[1])), deep, at };
   }
+  // The open lab's materials. Each one crushes at its own steady force (newtons), whatever hits it. A 600 N·s cart stops in the
+  // same time here as it does in the lessons.
+  const MATERIALS = [['planks', 6000], ['barrels', 3000], ['wool', 2000], ['straw', 1500], ['feathers', 1000]].map(([id, push]) => ({ id, push }));
+  const looksLike = push => MATERIALS.reduce((a, b) => (Math.abs(b.push - push) < Math.abs(a.push - push) ? b : a)).id;   // for a force the student sets
   // The open lab: a barrier that crushes at a steady force until it runs out of thickness. Then the stone wall ends the crash.
   const WALL_T = 0.05;
   function freeCrash({ m, v0, push, thick }) {
@@ -225,6 +229,6 @@
     return Object.assign({}, last, { nums: [].concat(...used.map(u => u.nums)), fns: [].concat(...used.map(u => u.fns)) });
   }
 
-  window.CC = { pick, round, near, fmt, neg, parseNum, makeCrash, freeCrash, WALL_T, BARRIERS, barrier, TESTS, LAST, RIGS, DUELS, CART_KG, BLOCK_KG, crash, newRig, rowOf, TRIALS, trialRule, sampleTable,
+  window.CC = { pick, round, near, fmt, neg, parseNum, makeCrash, freeCrash, MATERIALS, looksLike, WALL_T, BARRIERS, barrier, TESTS, LAST, RIGS, DUELS, CART_KG, BLOCK_KG, crash, newRig, rowOf, TRIALS, trialRule, sampleTable,
     checkReading, xOf, graphSpec, checkPlot, Q, PAD, SETUP, newMission, runOf, checkSetup, missionQ, grade, workProblem, chainWork };
 })();

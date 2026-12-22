@@ -13,9 +13,10 @@ window.Site = {
   anyPart: true,
   readTime: false,
   ideas: [
+    'Find the thinnest straw that keeps the cart off the stone. Then find the thinnest planks. Which barrier is safer for the knight?',
     'Crash once with a stiff barrier and once with a soft one. Which number on the sensor card stays the same?',
     'Make the barrier softer until it is too thin to stop the cart. What happens to the force when the cart reaches the stone?',
-    'Find the smallest force that can stop a 100 kg cart going 6 m/s with a barrier that crushes 1.5 m.',
+    'Choose My own. Find the smallest force that can stop a 100 kg cart going 6 m/s with a barrier that crushes 1.5 m.',
     'Double the speed. How many times as far does the same barrier crush?',
     'Double the mass and keep the barrier the same. What happens to the stopping time?',
     'Find two different crashes with an impulse of 480 N·s.'

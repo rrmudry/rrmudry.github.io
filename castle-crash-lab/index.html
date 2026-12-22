@@ -103,7 +103,7 @@ body[data-screen=menu] #top, body[data-screen=menu] #lab { opacity: 0; visibilit
 #hud2::before { content: ''; position: fixed; left: 0; right: calc(var(--side) + 1.4rem); margin-top: -10px; height: 4px; background: var(--ink); }
 
 /* castle crash */
-.pads { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; } .pads button { background: #54467f; color: #fff; line-height: 1.1; padding: .3rem .2rem; font-size: .98rem; } .pads button:hover:not(:disabled) { background: #6a5a9c; } .pads [aria-pressed=true] { background: var(--gold) !important; color: var(--ink); } .pads small { display: block; font-size: .8rem; font-weight: 500; } .pads button:disabled { opacity: .85; }
+.pads { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; } .pads button { background: #54467f; color: #fff; line-height: 1.1; padding: .3rem .2rem; font-size: .98rem; } .pads button:hover:not(:disabled) { background: #6a5a9c; } .pads [aria-pressed=true] { background: var(--gold) !important; color: var(--ink); } .mats { grid-template-columns: repeat(6, auto); } .mats button { padding: .3rem .1rem; font-size: .95rem; } .freebtns .two { display: grid; grid-template-columns: 1fr auto; gap: .5rem; } @media (max-width: 640px) { .mats { grid-template-columns: repeat(3, 1fr); } } .pads small { display: block; font-size: .8rem; font-weight: 500; } .pads button:disabled { opacity: .85; }
 .ins.slow { background: var(--ink); color: #fff; } .ins.slow b { font-size: 1.15rem; line-height: 1.45; } .lock.loud { font-size: 1.15rem; color: #fff; }
 #fig { width: 21rem; pointer-events: none; } #table th small { display: block; font-size: .8rem; font-weight: 500; line-height: 1; } #table th { line-height: 1.05; } #table .tall :is(th, td) { height: 1.7rem; padding-block: .1rem; }
 .area.v { fill: #0b9c93; opacity: .3; } .limit { stroke: var(--x); stroke-width: 2.5; stroke-dasharray: 8 5; } .tag { font-size: 14px; font-weight: 900; } .tag.f { fill: var(--x); } .tag.v { fill: var(--teal); } html.theme-dark .tag.f { fill: #ff9aa6; } html.theme-dark .tag.v { fill: #5fe6da; } html.theme-dark .limit { stroke: #ff7d8c; }
@@ -168,7 +168,7 @@ body[data-screen=menu] #top, body[data-screen=menu] #lab { opacity: 0; visibilit
   <h2>How this model works</h2>
   <p>The rail has no friction and there is no air drag, so the barrier’s push is the net force on the cart. Time starts when the cart touches the barrier. Each crash plays at its real speed. You can replay it in slow motion, and the timer still shows real seconds.</p>
   <p>The model treats the cart and the knight as one object. The knight’s tumbling is drawn to look real, but it does not change any of the numbers.</p>
-  <p>In the lessons, each barrier pushes with a steady force and is packed to stop your cart in the time shown. Nothing bounces unless the page says so. The stone does not move. The cart’s wooden ram breaks instead. In the free play lab, you choose how hard the barrier pushes and how thick it is.</p>
+  <p>In the lessons, each barrier pushes with a steady force and is packed to stop your cart in the time shown. Nothing bounces unless the page says so. The stone does not move. The cart’s wooden ram breaks instead. In the free play lab, each material crushes at its own steady force, and you choose how thick it is. The forces are made up to be easy to compare. You can also set your own force.</p>
   <p>In a real crash the force rises and falls instead of staying steady. The impulse is still the area under the force graph, and a longer stop still means less force. The dummy’s lean and the flying pieces are only for show.</p>
   <div data-ngss="HS-PS2-1,HS-PS2-3"></div>
   <form method="dialog"><button class="btn">Close</button></form>
@@ -758,6 +758,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     };
     return { m, v0, vf: v, T, J, p0: m * v0, pulse, peak: Math.max(...pulse.map(p => p[1])), deep, at };
   }
+  // The open lab's materials. Each one crushes at its own steady force (newtons), whatever hits it. A 600 N·s cart stops in the
+  // same time here as it does in the lessons.
+  const MATERIALS = [['planks', 6000], ['barrels', 3000], ['wool', 2000], ['straw', 1500], ['feathers', 1000]].map(([id, push]) => ({ id, push }));
+  const looksLike = push => MATERIALS.reduce((a, b) => (Math.abs(b.push - push) < Math.abs(a.push - push) ? b : a)).id;   // for a force the student sets
   // The open lab: a barrier that crushes at a steady force until it runs out of thickness. Then the stone wall ends the crash.
   const WALL_T = 0.05;
   function freeCrash({ m, v0, push, thick }) {
@@ -946,7 +950,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return Object.assign({}, last, { nums: [].concat(...used.map(u => u.nums)), fns: [].concat(...used.map(u => u.fns)) });
   }
 
-  window.CC = { pick, round, near, fmt, neg, parseNum, makeCrash, freeCrash, WALL_T, BARRIERS, barrier, TESTS, LAST, RIGS, DUELS, CART_KG, BLOCK_KG, crash, newRig, rowOf, TRIALS, trialRule, sampleTable,
+  window.CC = { pick, round, near, fmt, neg, parseNum, makeCrash, freeCrash, MATERIALS, looksLike, WALL_T, BARRIERS, barrier, TESTS, LAST, RIGS, DUELS, CART_KG, BLOCK_KG, crash, newRig, rowOf, TRIALS, trialRule, sampleTable,
     checkReading, xOf, graphSpec, checkPlot, Q, PAD, SETUP, newMission, runOf, checkSetup, missionQ, grade, workProblem, chainWork };
 })();
 
@@ -2089,18 +2093,20 @@ window.createYard2d = function (canvas, hooks) {
   }
   function render(keepRun) { renderParts(); if (!page()) return doneCard(); renderStage(keepRun); renderTask(); }
 
-  // ---------- Free lab: the barrier has a steady crushing force and a thickness, and the stopping time is the result ----------
+  // ---------- Free lab: pick a material (its crushing force is fixed) or set the force, then the thickness. The stopping time is the result ----------
   function openFree() {
-    A.free = A.free || { m: 100, v: 6, push: 1500, thick: 2 }; body.dataset.screen = 'lab'; S.title = false; $('btnMenu').textContent = A.st ? 'Back to my lab' : 'Menu'; if (A.st) renderParts(); else $('parts').innerHTML = '';
+    A.free = A.free || { m: 100, v: 6, mat: 'straw', push: 1500, thick: 2 }; body.dataset.screen = 'lab'; S.title = false; $('btnMenu').textContent = A.st ? 'Back to my lab' : 'Menu'; if (A.st) renderParts(); else $('parts').innerHTML = '';
     if ($('hud2')) $('hud2').remove(); A.fig = null; $('fig').hidden = $('board').hidden = true; calcSync(); S.visible = true; yard.calm(); freeReset();
   }
-  function freeCart() { const o = A.free, run = CC.freeCrash({ m: o.m, v0: o.v, push: o.push, thick: o.thick }); return actor(run, o.thick < .05 ? null : o.push >= 3000 ? 'planks' : o.push >= 2000 ? 'barrels' : o.push >= 1400 ? 'wool' : o.push >= 800 ? 'straw' : 'feathers', { depth: o.thick }); }
+  function freeCart() { const o = A.free, run = CC.freeCrash({ m: o.m, v0: o.v, push: o.push, thick: o.thick }); return actor(run, o.thick < .05 ? null : o.mat || CC.looksLike(o.push), { depth: o.thick }); }
   const FREE = [['m', 'Mass', 60, 180, 20, v => `${v} kg`], ['v', 'Speed', 1, 8, 1, v => `${v} m/s`], ['push', 'Barrier force', 500, 6000, 100, v => `${v} N`], ['thick', 'Thickness', 0, 3, .1, v => `${Number(v).toFixed(1)} m`]];
+  const matBtns = () => `<div class="pads mats" role="group" aria-label="Barrier material">${CC.MATERIALS.map(x => `<button type="button" data-do="mat" data-v="${x.id}" aria-pressed="${A.free.mat === x.id}">${CC.barrier(x.id).short}<small>${f(x.push)} N</small></button>`).join('')}<button type="button" data-do="mat" data-v="" aria-pressed="${!A.free.mat}">My own<small>set force</small></button></div>`;
+  const freeRows = () => FREE.filter(([k]) => k !== 'push' || !A.free.mat);
   function freeReset() {
     show([freeCart()]); $('hud').innerHTML = massIns(A.free.m) + speedIns(A.free.v) + forceIns() + timeIns() + slowIns();
-    $('ctl').innerHTML = FREE.map(([k, n, min, max, step, sh]) => slider(`f-${k}`, n, { min, max, step, v: A.free[k], show: sh })).join('');
-    $('table').innerHTML = `<div class="freebtns"><p>Barrier force is how hard the barrier pushes while it crushes. Thickness is how far it can crush before the cart reaches the stone.</p><button type="button" id="btnGo" data-do="launch">Crash the cart</button><button type="button" class="alt" data-do="reset">Reset</button></div>`;
-    FREE.forEach(([k, , , , , sh]) => bindSlider(`f-${k}`, sh, v => { A.free[k] = v; show([freeCart()]); $('hud').innerHTML = massIns(A.free.m) + speedIns(A.free.v) + forceIns() + timeIns() + slowIns(); live(); freeRead(); }));
+    $('ctl').innerHTML = freeRows().map(([k, n, min, max, step, sh]) => slider(`f-${k}`, n, { min, max, step, v: A.free[k], show: sh })).join('');
+    $('table').innerHTML = `<div class="freebtns"><p>${A.free.mat ? 'Each barrier crushes at its own steady force.' : 'Barrier force is how hard it pushes while it crushes.'} Thickness is how far it can crush.</p>${matBtns()}<div class="two"><button type="button" id="btnGo" data-do="launch">Crash the cart</button><button type="button" class="alt" data-do="reset">Reset</button></div></div>`;
+    freeRows().forEach(([k, , , , , sh]) => bindSlider(`f-${k}`, sh, v => { A.free[k] = v; show([freeCart()]); $('hud').innerHTML = massIns(A.free.m) + speedIns(A.free.v) + forceIns() + timeIns() + slowIns(); live(); freeRead(); }));
     freeCard(); fitView(); live();
   }
   const ideaHTML = () => (Site.ideas.length ? `<div class="idea"><p><b>Try this:</b> <span id="idea">${Site.ideas[A.free.idea || 0]}</span></p><button type="button" class="more" data-do="idea">Show another idea</button></div>` : '');
@@ -2113,7 +2119,7 @@ window.createYard2d = function (canvas, hooks) {
     $('cF').innerHTML = Graph.sensor([{ run: a.run, t: a.idle ? 0 : t }], { xMax: [.7, 1, 1.4, 2, 3].find(x => x >= a.run.T * 1.05) || 3 });
     $('rN').innerHTML = !a.idle && a.t > a.run.T ? note(!a.run.hitWall, a.run.hitWall && A.free.thick >= .05 ? 'The barrier ran out. The stone wall had to stop the rest, in a very short time.' : a.run.hitWall ? 'Bare stone stopped the cart in a very short time.' : 'The barrier stopped the cart before the stone wall.') : '';
   }
-  const freeDo = { launch() { play([freeCart()]); $('btnGo').disabled = true; FREE.forEach(([k]) => { $(`f-${k}`).disabled = true; }); }, reset() { freeReset(); }, idea() { A.free.idea = ((A.free.idea || 0) + 1) % Site.ideas.length; $('idea').textContent = Site.ideas[A.free.idea]; } };
+  const freeDo = { launch() { play([freeCart()]); $('btnGo').disabled = true; document.querySelectorAll('#ctl input, .mats button').forEach(e => { e.disabled = true; }); }, mat(id) { A.free.mat = id; const x = CC.MATERIALS.find(q => q.id === id); if (x) A.free.push = x.push; audio.play('tick'); freeReset(); }, reset() { freeReset(); }, idea() { A.free.idea = ((A.free.idea || 0) + 1) % Site.ideas.length; $('idea').textContent = Site.ideas[A.free.idea]; } };
 
   // ---------- Calculator: answers come from real work on the calculator ----------
   let desmos = null;
@@ -2142,7 +2148,7 @@ window.createYard2d = function (canvas, hooks) {
   document.addEventListener('click', e => {
     const p = e.target.closest('[data-part]'); if (p) { audio.play('tick'); return openPart(p.dataset.part); }
     const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; const act = b.dataset.do; audio.start();
-    if (A.free) { if (freeDo[act]) freeDo[act](); return; }
+    if (A.free) { if (freeDo[act]) freeDo[act](b.dataset.v); return; }
     if (act === 'free') return openFree(); if (act === 'say') return speak(); if (act === 'back') { audio.play('tick'); return go(Math.max(0, Math.min(part().i, pages().length) - 1)); }
     const pg = page(), k = pg && K[pg.kind]; if (!k) return;
     if (act === 'next') { audio.play('tick'); return go(part().i + 1); } if (act === 'hint') { A.ui.hints++; return renderTask(); }

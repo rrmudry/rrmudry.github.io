@@ -264,18 +264,20 @@
   }
   function render(keepRun) { renderParts(); if (!page()) return doneCard(); renderStage(keepRun); renderTask(); }
 
-  // ---------- Free lab: the barrier has a steady crushing force and a thickness, and the stopping time is the result ----------
+  // ---------- Free lab: pick a material (its crushing force is fixed) or set the force, then the thickness. The stopping time is the result ----------
   function openFree() {
-    A.free = A.free || { m: 100, v: 6, push: 1500, thick: 2 }; body.dataset.screen = 'lab'; S.title = false; $('btnMenu').textContent = A.st ? 'Back to my lab' : 'Menu'; if (A.st) renderParts(); else $('parts').innerHTML = '';
+    A.free = A.free || { m: 100, v: 6, mat: 'straw', push: 1500, thick: 2 }; body.dataset.screen = 'lab'; S.title = false; $('btnMenu').textContent = A.st ? 'Back to my lab' : 'Menu'; if (A.st) renderParts(); else $('parts').innerHTML = '';
     if ($('hud2')) $('hud2').remove(); A.fig = null; $('fig').hidden = $('board').hidden = true; calcSync(); S.visible = true; yard.calm(); freeReset();
   }
-  function freeCart() { const o = A.free, run = CC.freeCrash({ m: o.m, v0: o.v, push: o.push, thick: o.thick }); return actor(run, o.thick < .05 ? null : o.push >= 3000 ? 'planks' : o.push >= 2000 ? 'barrels' : o.push >= 1400 ? 'wool' : o.push >= 800 ? 'straw' : 'feathers', { depth: o.thick }); }
+  function freeCart() { const o = A.free, run = CC.freeCrash({ m: o.m, v0: o.v, push: o.push, thick: o.thick }); return actor(run, o.thick < .05 ? null : o.mat || CC.looksLike(o.push), { depth: o.thick }); }
   const FREE = [['m', 'Mass', 60, 180, 20, v => `${v} kg`], ['v', 'Speed', 1, 8, 1, v => `${v} m/s`], ['push', 'Barrier force', 500, 6000, 100, v => `${v} N`], ['thick', 'Thickness', 0, 3, .1, v => `${Number(v).toFixed(1)} m`]];
+  const matBtns = () => `<div class="pads mats" role="group" aria-label="Barrier material">${CC.MATERIALS.map(x => `<button type="button" data-do="mat" data-v="${x.id}" aria-pressed="${A.free.mat === x.id}">${CC.barrier(x.id).short}<small>${f(x.push)} N</small></button>`).join('')}<button type="button" data-do="mat" data-v="" aria-pressed="${!A.free.mat}">My own<small>set force</small></button></div>`;
+  const freeRows = () => FREE.filter(([k]) => k !== 'push' || !A.free.mat);
   function freeReset() {
     show([freeCart()]); $('hud').innerHTML = massIns(A.free.m) + speedIns(A.free.v) + forceIns() + timeIns() + slowIns();
-    $('ctl').innerHTML = FREE.map(([k, n, min, max, step, sh]) => slider(`f-${k}`, n, { min, max, step, v: A.free[k], show: sh })).join('');
-    $('table').innerHTML = `<div class="freebtns"><p>Barrier force is how hard the barrier pushes while it crushes. Thickness is how far it can crush before the cart reaches the stone.</p><button type="button" id="btnGo" data-do="launch">Crash the cart</button><button type="button" class="alt" data-do="reset">Reset</button></div>`;
-    FREE.forEach(([k, , , , , sh]) => bindSlider(`f-${k}`, sh, v => { A.free[k] = v; show([freeCart()]); $('hud').innerHTML = massIns(A.free.m) + speedIns(A.free.v) + forceIns() + timeIns() + slowIns(); live(); freeRead(); }));
+    $('ctl').innerHTML = freeRows().map(([k, n, min, max, step, sh]) => slider(`f-${k}`, n, { min, max, step, v: A.free[k], show: sh })).join('');
+    $('table').innerHTML = `<div class="freebtns"><p>${A.free.mat ? 'Each barrier crushes at its own steady force.' : 'Barrier force is how hard it pushes while it crushes.'} Thickness is how far it can crush.</p>${matBtns()}<div class="two"><button type="button" id="btnGo" data-do="launch">Crash the cart</button><button type="button" class="alt" data-do="reset">Reset</button></div></div>`;
+    freeRows().forEach(([k, , , , , sh]) => bindSlider(`f-${k}`, sh, v => { A.free[k] = v; show([freeCart()]); $('hud').innerHTML = massIns(A.free.m) + speedIns(A.free.v) + forceIns() + timeIns() + slowIns(); live(); freeRead(); }));
     freeCard(); fitView(); live();
   }
   const ideaHTML = () => (Site.ideas.length ? `<div class="idea"><p><b>Try this:</b> <span id="idea">${Site.ideas[A.free.idea || 0]}</span></p><button type="button" class="more" data-do="idea">Show another idea</button></div>` : '');
@@ -288,7 +290,7 @@
     $('cF').innerHTML = Graph.sensor([{ run: a.run, t: a.idle ? 0 : t }], { xMax: [.7, 1, 1.4, 2, 3].find(x => x >= a.run.T * 1.05) || 3 });
     $('rN').innerHTML = !a.idle && a.t > a.run.T ? note(!a.run.hitWall, a.run.hitWall && A.free.thick >= .05 ? 'The barrier ran out. The stone wall had to stop the rest, in a very short time.' : a.run.hitWall ? 'Bare stone stopped the cart in a very short time.' : 'The barrier stopped the cart before the stone wall.') : '';
   }
-  const freeDo = { launch() { play([freeCart()]); $('btnGo').disabled = true; FREE.forEach(([k]) => { $(`f-${k}`).disabled = true; }); }, reset() { freeReset(); }, idea() { A.free.idea = ((A.free.idea || 0) + 1) % Site.ideas.length; $('idea').textContent = Site.ideas[A.free.idea]; } };
+  const freeDo = { launch() { play([freeCart()]); $('btnGo').disabled = true; document.querySelectorAll('#ctl input, .mats button').forEach(e => { e.disabled = true; }); }, mat(id) { A.free.mat = id; const x = CC.MATERIALS.find(q => q.id === id); if (x) A.free.push = x.push; audio.play('tick'); freeReset(); }, reset() { freeReset(); }, idea() { A.free.idea = ((A.free.idea || 0) + 1) % Site.ideas.length; $('idea').textContent = Site.ideas[A.free.idea]; } };
 
   // ---------- Calculator: answers come from real work on the calculator ----------
   let desmos = null;
@@ -317,7 +319,7 @@
   document.addEventListener('click', e => {
     const p = e.target.closest('[data-part]'); if (p) { audio.play('tick'); return openPart(p.dataset.part); }
     const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; const act = b.dataset.do; audio.start();
-    if (A.free) { if (freeDo[act]) freeDo[act](); return; }
+    if (A.free) { if (freeDo[act]) freeDo[act](b.dataset.v); return; }
     if (act === 'free') return openFree(); if (act === 'say') return speak(); if (act === 'back') { audio.play('tick'); return go(Math.max(0, Math.min(part().i, pages().length) - 1)); }
     const pg = page(), k = pg && K[pg.kind]; if (!k) return;
     if (act === 'next') { audio.play('tick'); return go(part().i + 1); } if (act === 'hint') { A.ui.hints++; return renderTask(); }

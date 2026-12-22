@@ -31,6 +31,8 @@ describe('the crash', () => {
   });
   test('open lab: a thick barrier stops the cart by itself, and a thin one lets it reach the stone', () => {
     const ok = CC.freeCrash({ m: 100, v0: 6, push: 1200, thick: 1.5 }); expect(ok.hitWall).toBe(false); expect(ok.deep).toBeCloseTo(1.5); expect(ok.T).toBeCloseTo(0.5);
+    CC.MATERIALS.forEach(x => { const r = CC.freeCrash({ m: 100, v0: 6, push: x.push, thick: 3 }); expect(r.hitWall).toBe(false); expect(r.T).toBeCloseTo(CC.barrier(x.id).T); expect(r.peak).toBeCloseTo(x.push); expect(CC.looksLike(x.push)).toBe(x.id);
+      expect(CC.freeCrash({ m: 100, v0: 6, push: x.push, thick: 2 }).peak).toBeCloseTo(r.peak); });   // thicker does not mean softer
     const thin = CC.freeCrash({ m: 100, v0: 6, push: 1200, thick: 1 }); expect(thin.hitWall).toBe(true); expect(thin.peak).toBeGreaterThan(5000); expect(thin.J).toBeCloseTo(600); expect(thin.vf).toBeCloseTo(0);
     for (let k = 0; k < 400; k++) { const o = { m: 60 + 20 * (k % 7), v0: 1 + k % 8, push: 500 + 100 * (k % 56), thick: (k % 31) / 10 }, r = CC.freeCrash(o); expect(r.J).toBeCloseTo(o.m * o.v0, 5); expect(r.vf).toBeCloseTo(0, 6); expect(r.deep).toBeLessThan(3.45); }
   });
