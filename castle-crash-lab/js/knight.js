@@ -1,6 +1,6 @@
 /* Castle Crash Lab — the knight: a straw dummy in full armor, built from one mesh for each part of the body.
    Ragdoll says where each piece is; this file only draws it. Each limb is modeled along +y from its first joint to its second,
-   with +x toward the front of the body and +z toward the knight's right. If a shape here grows, grow its spheres in ragdoll.js. */
+   with +z toward the knight's right. So +x is the front of the torso and head, but the back of a leg that points down: toes are at -x. If a shape here grows, grow its spheres in ragdoll.js. */
 (function () {
   'use strict';
   if (!window.THREE || !window.Kit || !window.Ragdoll) return;
@@ -30,7 +30,7 @@
   const UPPER = L => merge([[cyl(.066, .078, L, 10), MAIL, M4(0, L / 2, 0)], [cyl(.088, .098, L * .5, 10), STEEL2, M4(0, L * .56, 0)], [dome(.17, 1.75), STEEL, M4(0, .03, 0, Math.PI, 0, 0, 1, 1, .95)], [ring(.158, .022), GOLD, M4(0, .06, 0, H)], [ball(.095, 1), GOLD, M4(0, L, 0)]]);
   const FORE = L => merge([[cyl(.09, .068, L * .78, 10), STEEL, M4(0, L * .48, 0)], [cyl(.125, .082, .11, 10), GOLD, M4(0, L * .72, 0, Math.PI)], [box(.13, .15, .13), STEEL2, M4(0, L + .02, 0)], [box(.05, .1, .15), MAIL, M4(.065, L + .035, 0)]]);
   const THIGH = L => merge([[cyl(.1, .128, L, 10), MAIL, M4(0, L / 2, 0)], [cyl(.117, .15, L * .66, 10), STEEL, M4(.012, L * .47, 0)], [ring(.135, .02), GOLD, M4(.012, L * .3, 0, H)], [ball(.12, 2), GOLD, M4(0, L, 0)]]);
-  const SHIN = L => merge([[cyl(.085, .108, L * .86, 10), STEEL, M4(0, L * .48, 0)], [ring(.105, .02), GOLD, M4(0, L * .2, 0, H)], [box(.3, .12, .16), STEEL2, M4(.09, L + .015, 0)], [box(.09, .1, .165), GOLD, M4(.235, L + .02, 0)], [ball(.095, 1), STEEL2, M4(0, L - .03, 0)]]);
+  const SHIN = L => merge([[cyl(.085, .108, L * .86, 10), STEEL, M4(0, L * .48, 0)], [ring(.105, .02), GOLD, M4(0, L * .2, 0, H)], [box(.3, .12, .16), STEEL2, M4(-.09, L + .015, 0)], [box(.09, .1, .165), GOLD, M4(-.235, L + .02, 0)], [ball(.095, 1), STEEL2, M4(0, L - .03, 0)]]);
   const CLOTH = (L, w0, w1, edge) => { const g = new T.BoxGeometry(.03, L * 1.12, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) * (p.getY(i) > 0 ? w1 : w0)); return merge([[g, RED, M4(0, L / 2, 0)], ...(edge ? [[box(.04, .05, w1), GOLD, M4(0, L, 0)]] : [])]); };
 
   function create(scene, mat) {

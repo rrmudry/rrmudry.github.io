@@ -114,6 +114,9 @@ describe('the ragdoll knight', () => {
   test('a safe crash ends sitting up, and a dangerous one throws the knight off without launching the body high', () => {
     for (const c of all) { let top = 0; eachPose(c, p => { top = Math.max(top, R.joint(p, 'head')[1]); }); const end = R.joint(c.doll.pose(c.T + 2), 'head')[1]; if (c.limp) { expect(end).toBeLessThan(1.4); expect(top).toBeLessThan(2.9); } else expect(end).toBeGreaterThan(1.75); }
   });
+  test('seated, the toes point forward', () => {
+    const p = all[0].doll.pose(-0.1); for (const s of ['L', 'R']) { const shin = R.P[R.B['shin' + s]], toe = shin.balls[2]; expect(R.point(p, 'shin' + s, toe)[0]).toBeGreaterThan(R.joint(p, 'foot' + s)[0] + 0.1); }
+  });
   test('a replay shows the same motion, whatever the frame times', () => {
     const a = crashOf(100, 6, 0.05, 0, true).doll, b = crashOf(100, 6, 0.05, 0, true).doll;
     for (let t = 0; t < 0.9; t += 0.0171) a.pose(t); expect(Array.from(a.pose(0.9))).toEqual(Array.from(b.pose(0.9)));

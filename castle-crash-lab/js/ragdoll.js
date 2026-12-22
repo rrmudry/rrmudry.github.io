@@ -27,7 +27,8 @@
   const J = { hip: [-.08, 0, 0], neck: [-.12, .64, 0], head: [-.07, .9, 0] }; [['L', -1], ['R', 1]].forEach(([n, s]) => Object.assign(J, { ['hip' + n]: [-.06, 0, .13 * s], ['sh' + n]: [-.12, .54, .27 * s], ['elb' + n]: [-.03, .25, .4 * s], ['hand' + n]: [.27, .27, .24 * s], ['knee' + n]: [.4, .1, .19 * s], ['foot' + n]: [.58, -.25, .19 * s] }));
   Object.keys(J).forEach(k => { J[k] = [J[k][0], J[k][1] + HIP, J[k][2]]; });
   // Each piece: the joint it starts at, the joint it runs to, mass, thickness, how firmly a braced knight holds it, and spheres [x, y, z, r].
-  // In a piece, +y runs from its first joint to its second, +x is the front of the body and +z is the knight's right.
+  // In a piece, +y runs from its first joint to its second, and +z is the knight's right. So +x is the front
+  // of the torso and head, but the back of a leg that points down: toes are at -x.
   const P = [], piece = (name, from, to, axis, mass, thick, hold, balls) => { const y = add(J[to], J[from], -1), L = len(y); P.push({ name, o: J[from], q: facing(y, axis), L, mass, thick, hold, balls: balls(L) }); };
   piece('torso', 'hip', 'neck', [0, 0, 1], 30, .24, 160, () => [[.015, .4, 0, .275], [0, .16, -.05, .2], [0, .16, .05, .2], [.02, -.01, -.09, .22], [.02, -.01, .09, .22]]);
   P.push({ name: 'head', o: J.head, q: [0, 0, 0, 1], L: 0, mass: 6, thick: .22, hold: 120, balls: [[0, -.02, 0, .27], [-.04, .3, 0, .12], [-.27, .13, 0, .1]] });
@@ -36,7 +37,7 @@
     piece('upper' + s, 'sh' + s, 'elb' + s, arm, 4, .12, 90, L => [[0, .03, 0, .165], [0, L * .6, 0, .1], [0, L, 0, .1]]);
     piece('fore' + s, 'elb' + s, 'hand' + s, arm, 3, .12, 90, L => [[0, L * .42, 0, .095], [0, L * .72, 0, .12], [.01, L + .03, 0, .1]]);
     piece('thigh' + s, 'hip' + s, 'knee' + s, leg, 9, .14, 800, L => [[.01, L * .36, 0, .15], [0, L * .7, 0, .13], [0, L, 0, .125]]);
-    piece('shin' + s, 'knee' + s, 'foot' + s, leg, 5, .13, 800, L => [[0, L * .5, 0, .115], [.02, L + .01, 0, .095], [.2, L + .02, 0, .08]]);
+    piece('shin' + s, 'knee' + s, 'foot' + s, leg, 5, .13, 800, L => [[0, L * .5, 0, .115], [-.02, L + .01, 0, .095], [-.2, L + .02, 0, .08]]);
   }
   P.push({ name: 'helm', o: add(J.head, [0, .02, 0]), q: [0, 0, 0, 1], L: 0, mass: 2, thick: .24, hold: 0, balls: [[0, -.04, 0, .265], [-.04, .28, 0, .12], [-.27, .13, 0, .1]] });
   const B = {}; P.forEach((b, i) => { b.i = i; B[b.name] = i; b.c = [0, b.L / 2, 0]; b.x = add(b.o, turn(b.q, b.c)); const r2 = Math.max(.1, b.thick) ** 2, side = b.mass * (b.L * b.L / 12 + r2 * .4), along = b.mass * r2 * .5; b.im = 1 / b.mass; b.ii = [1 / side, 1 / along, 1 / side]; });
