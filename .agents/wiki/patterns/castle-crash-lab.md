@@ -13,6 +13,7 @@ Same as the Rocket Cart Lab: edit `src.html`, `js/` and `css/`, then run `node s
 - `js/physics.js` (`CC`): crash model, barriers, trial rules, questions, missions, work checks. Tested by `tests/castleCrashLab.test.js`.
 - `js/lesson.js`, `js/site.class.js`, `js/site.public.js`: same jobs as in the Rocket Cart Lab.
 - `js/kit.js`: the shader, dragon and cart wheel, copied from `rocket-cart-lab/js/scene.js`. A change to the dragon there has to be copied here.
+- Title screen dragon: `ROUTE` in `js/scene.js` is a closed curve it follows around the castle and the clouds. Keep the curve at least 2 m from the towers (its legs stick out about 1.3 m). `yard.flyTo(meters)` jumps along it for screenshots. With reduced motion on, it hovers at the start. The 2D fallback has no dragon.
 - `js/ragdoll.js`: the knight's body motion (pure math, tested). `js/knight.js`: the armor hung on it.
 - `js/scene.js` (castle, cart, barriers), `js/scene2d.js` (no WebGL, or `?flat`), `js/graph.js`, `js/audio.js`, `js/app.js`.
 

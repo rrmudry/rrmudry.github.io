@@ -1540,16 +1540,16 @@ const RAM = merge([[cyl(.15, .15, 1, 12), WOOD, M4(.5, 0, 0, 0, 0, Math.PI / 2)]
 const CAP = merge([[cyl(.21, .21, .16, 12), IRON, M4(-.08, 0, 0, 0, 0, Math.PI / 2)]]);
 const BLOCKS = ['#2c3192', '#5468ee'].map(c => merge([[box(.5, .29, .42), c], [box(.52, .04, .44), '#fff8e8', M4(0, -.135, 0)], [box(.16, .08, .1), '#1b1330', M4(0, .18, 0)]]));
 // The kingdom's banner, 1.86 m wide with its middle at x = 0 and its top at y = 0. The dragon is flat shapes in the plane of the
-// cloth, like a printed coat of arms. It is drawn on a 200 × 240 grid with y going down, as in SVG.
+// cloth, like a printed coat of arms, in the flying dragon's own colors. It is drawn on a 200 × 240 grid with y going down, as in SVG.
 const BANNER = (() => {
   const p = [], K = .0081, path = d => { const s = new T.ShapePath(), n = d.match(/[MLQCZ]|-?[\d.]+/g); let c = '', i = 0; const xy = () => [(+n[i++] - 113) * K, (18 - n[i++]) * K - .24]; while (i < n.length) { if (/[A-Z]/.test(n[i])) c = n[i++]; if (c === 'M') s.moveTo(...xy()); else if (c === 'L') s.lineTo(...xy()); else if (c === 'Q') s.quadraticCurveTo(...xy(), ...xy()); else if (c === 'C') s.bezierCurveTo(...xy(), ...xy(), ...xy()); } return new T.ShapeGeometry(s.toShapes(false), 10); };
   const print = (z, color, ...ds) => ds.forEach(d => p.push([path(d), color, M4(0, 0, z)])), edge = (w, h, tip) => [[-w, 0], [-w, -h], [0, -tip], [w, -h], [w, 0]].map(q => new T.Vector2(...q));
-  p.push([new T.ExtrudeGeometry(new T.Shape(edge(.93, 2.1, 2.62)), { depth: .05, bevelEnabled: false }), PAL.crimson]);
-  const trim = new T.Shape(edge(.85, 2.05, 2.52)); trim.holes.push(new T.Path(edge(.81, 2.03, 2.47))); p.push([new T.ShapeGeometry(trim), PAL.gold, M4(0, 0, .056)]);
-  print(.056, PAL.gold, 'M28 92 Q26 78 40 76 Q50 74 56 80 Q70 78 80 66 Q92 54 112 56 Q134 60 142 80 C160 104 170 140 160 176 Q154 200 138 222 L128 206 L116 228 L104 206 L88 220 C104 196 112 172 106 150 Q102 136 92 130 Q76 135 60 135 Q44 135 36 127 Q33 120 42 119 L84 113 L44 106 Q30 104 28 92 Z',
-    'M147 78 L182 80 L156 98 Z', 'M160 104 L194 112 L166 128 Z', 'M168 134 L198 150 L168 160 Z', 'M167 166 L190 188 L160 190 Z');
-  print(.056, PAL.steel, 'M104 53 Q120 32 160 18 Q146 42 126 57 Z', 'M131 60 Q150 48 180 50 Q160 60 143 73 Z', 'M40 107 L50 108 L44 120 Z', 'M58 110 L67 111 L62 120 Z');
-  print(.062, PAL.crimson, 'M108 94 L142 90 L128 103 L146 111 L128 117 L136 131 L108 119 Q116 106 108 94 Z', 'M110 146 L134 142 L111 151 Z', 'M113 162 L138 158 L113 167 Z', 'M111 178 L137 175 L110 183 Z', 'M105 194 L131 192 L103 199 Z');
+  p.push([new T.ExtrudeGeometry(new T.Shape(edge(.93, 2.1, 2.62)), { depth: .05, bevelEnabled: false }), PAL.belly]);
+  const trim = new T.Shape(edge(.88, 2.07, 2.555)); trim.holes.push(new T.Path(edge(.81, 2.03, 2.47))); p.push([new T.ShapeGeometry(trim), PAL.fin, M4(0, 0, .056)]);
+  print(.056, PAL.teal, 'M28 92 Q26 78 40 76 Q50 74 56 80 Q70 78 80 66 Q92 54 112 56 Q134 60 142 80 C160 104 170 140 160 176 Q154 200 138 222 L128 206 L116 228 L104 206 L88 220 C104 196 112 172 106 150 Q102 136 92 130 Q76 135 60 135 Q44 135 36 127 Q33 120 42 119 L84 113 L44 106 Q30 104 28 92 Z');
+  print(.056, PAL.fin, 'M147 78 L182 80 L156 98 Z', 'M160 104 L194 112 L166 128 Z', 'M168 134 L198 150 L168 160 Z', 'M167 166 L190 188 L160 190 Z');
+  print(.056, PAL.sand2, 'M104 53 Q120 32 160 18 Q146 42 126 57 Z', 'M131 60 Q150 48 180 50 Q160 60 143 73 Z'); print(.056, '#c22f45', 'M42 105 L86 113 L41 120 Z'); print(.062, '#ffffff', 'M40 107 L50 108 L44 120 Z', 'M58 110 L67 111 L62 120 Z');
+  print(.062, PAL.fin, 'M108 94 L142 90 L128 103 L146 111 L128 117 L136 131 L108 119 Q116 106 108 94 Z'); print(.062, PAL.belly, 'M110 146 L134 142 L111 151 Z', 'M113 162 L138 158 L113 167 Z', 'M111 178 L137 175 L110 183 Z', 'M105 194 L131 192 L103 199 Z');
   print(.062, '#1b1330', 'M70 84 L100 73 Q100 91 84 92 Q74 91 70 84 Z', 'M34 88 Q38 81 45 84 Q41 90 34 88 Z'); print(.068, PAL.steel, 'M83 82 L92 79 Q92 87 86 88 Q82 87 83 82 Z');
   return merge(p);
 })();
@@ -1682,10 +1682,16 @@ window.createYard = function (canvas, hooks) {
   /* ---- petals and the dragon ---- */
   const moteMat = new T.MeshBasicMaterial({ side: T.DoubleSide }), motes = new T.InstancedMesh(new T.PlaneGeometry(.16, .11), moteMat, 90), mr = seeded(9), ms = Array.from({ length: 90 }, () => [mr(), mr(), mr(), mr()]); motes.frustumCulled = false; scene.add(motes);
   function drawMotes() { ms.forEach((s, i) => { const t = time * (.35 + s[3] * .35); motes.setMatrixAt(i, M4(wrap(s[0] * 34 + t * 1.5, 34), ((s[1] * 12 - t * .45) % 12 + 12) % 12 - 4, s[2] * 20 - 15, t * 3 + s[0] * 9, t * 2 + s[2] * 9, 0, .7 + s[3] * .8)); }); motes.instanceMatrix.needsUpdate = true; }
+  // On the title screen the dragon flies this closed route: over the trees, behind the towers, around the castle and across the front
+  // of it, out over the islands, up and down through the far clouds, then home behind the last island. It is slower near the camera.
+  const ROUTE = new T.CatmullRomCurve3([[-11.7, 6.1, -12], [-5.9, 5.9, -8.3], [-0.5, 6.1, -8.7], [6.4, 6.2, -11.6], [14.7, 5.7, -13.4], [22.7, 4.9, -10.8], [20.7, 3.7, -1.7], [11.6, 3.3, 4.2], [4.3, 3.1, 5.8], [1.4, 3.2, 5.2], [-0.7, 3.5, 4.2], [-2.8, 4.3, 1.5], [-6.5, 5.6, -4.1], [-12.6, 5.3, -14.5],
+    [-15.5, 1.8, -26.4], [-8.5, -1.6, -29.5], [0.3, 1.6, -27], [4.7, -3.7, -23.4], [8.8, 0.1, -24.2], [18.4, 1.8, -28.9], [25, 5.1, -39.5], [16.6, 7.2, -47.9], [3.2, 5.1, -51.5], [-9, 7.7, -52.8], [-17.9, 5.5, -45.5], [-19, 6.8, -29.6]].map(q => new V3(...q)), true, 'centripetal');
+  ROUTE.arcLengthDivisions = 700; const LAP = ROUTE.getLength(), here = new V3(); let flown = 15;
+  function fly(dt) { if (S.title && !CALM) { ROUTE.getPointAt(flown / LAP, here); flown = (flown + dt * lerp(8, 22, smooth(12, 75, here.distanceTo(camera.position)))) % LAP; } }
   let dragon = null, joy = 0;
   function drawDragon() { const on = S.title || joy > 0; if (dragon) dragon.group.visible = on; if (!on) return; if (!dragon) { dragon = new Dragon({ R: .55, L: 25, segs: 90, rad: 12, limbs: true }); scene.add(dragon.group); } dragon.group.visible = true; dragon.h = 0;
-    const x0 = S.title ? 3.4 + Math.sin(time * .35) * .8 : lerp(46, -22, joy / 5), z0 = S.title ? -10 : -11, y0 = S.title ? 6.6 : 5.6;
-    dragon.update((q, out) => out.set(x0 + q, y0 + Math.sin(q * .42 + time * 1.7) * 1.1 + (S.title ? q * -.03 : 0), z0 + Math.cos(q * .31 + time * 1.2) * 1.3)); }
+    if (S.title) { dragon.h = flown; dragon.update((q, out) => { ROUTE.getPointAt(((q / LAP) % 1 + 1) % 1, out); out.y += Math.sin(q * .42 + time * 1.7) * .45; }); return; }
+    const x0 = lerp(46, -22, joy / 5); dragon.update((q, out) => out.set(x0 + q, 5.6 + Math.sin(q * .42 + time * 1.7) * 1.1, -11 + Math.cos(q * .31 + time * 1.2) * 1.3)); }
 
   /* ---- drawing ---- */
   // actor: { m, v, run, t, idle, kind (barrier or null for bare stone), depth (how far it can crush), pop (the helmet flies off), covered }
@@ -1718,7 +1724,7 @@ window.createYard = function (canvas, hooks) {
   function resize() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * quality); renderer.setSize(W, H, false); }
   addEventListener('resize', resize);
   let last = performance.now(), running = true;
-  function step(dt) { time += dt; G.uTime.value = time; if (joy > 0) joy = Math.max(0, joy - dt); hooks.frame(dt); if (S.visible) draw(dt); }
+  function step(dt) { time += dt; fly(dt); G.uTime.value = time; if (joy > 0) joy = Math.max(0, joy - dt); hooks.frame(dt); if (S.visible) draw(dt); }
   function frame(t) {
     if (!running) return; requestAnimationFrame(frame); const real = (t - last) / 1000; last = t;
     // Slow device: drop resolution first, then shadows. The physics clock is not affected.
@@ -1726,7 +1732,7 @@ window.createYard = function (canvas, hooks) {
     step(Math.min(.1, real));
   }
   resize(); theme('day'); requestAnimationFrame(frame);
-  return { S, theme, cheer() { joy = 5; }, calm() { joy = 0; }, stop() { running = false; }, step, startOf: a => { const full = a.kind ? wallOf(a.depth, a.kind) : 0; return Math.min(-.6, (WAIT - (WALL - full - NOSE)) / a.run.v0); }, info: () => ({ tier, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+  return { S, theme, flyTo(d) { flown = d % LAP; }, where: () => flown, cheer() { joy = 5; }, calm() { joy = 0; }, stop() { running = false; }, step, startOf: a => { const full = a.kind ? wallOf(a.depth, a.kind) : 0; return Math.min(-.6, (WAIT - (WALL - full - NOSE)) / a.run.v0); }, info: () => ({ tier, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 };
 })();
 
