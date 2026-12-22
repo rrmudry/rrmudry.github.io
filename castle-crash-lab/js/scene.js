@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 if (!window.THREE || !window.Kit) return;
-const { T, V3, TAU, clamp, lerp, smooth, seeded, CALM, PAL, THEMES, LIGHT, G, Cloud, Sky, toon, M4, merge, box, ball, cone, cyl, chunk, taper, HEAD, Dragon, WHEEL, WHEEL_R, LIFT } = window.Kit;
+const { T, V3, TAU, clamp, lerp, smooth, seeded, CALM, PAL, THEMES, LIGHT, G, Cloud, Sky, toon, M4, merge, box, ball, cone, cyl, chunk, Dragon, WHEEL, WHEEL_R, LIFT } = window.Kit;
 const WALL = 4, NOSE = 1.75, WAIT = -5.3, WOOD = '#a8662f', WOOD2 = '#8a4f26', IRON = '#3a3346', STONE = '#cfc3bd', STONE2 = '#b7a7a6', DARK = '#7d6c78';
 
 /* ---------- Models ---------- */
@@ -14,12 +14,19 @@ const CART = merge([[box(2.3, .2, 1.1), WOOD, M4(0, .42, 0)], [box(2.36, .07, 1.
 const RAM = merge([[cyl(.15, .15, 1, 12), WOOD, M4(.5, 0, 0, 0, 0, Math.PI / 2)], ...[.2, .6].map(x => [cyl(.165, .165, .08, 12), PAL.gold, M4(x, 0, 0, 0, 0, Math.PI / 2)])]);
 const CAP = merge([[cyl(.21, .21, .16, 12), IRON, M4(-.08, 0, 0, 0, 0, Math.PI / 2)]]);
 const BLOCKS = ['#2c3192', '#5468ee'].map(c => merge([[box(.5, .29, .42), c], [box(.52, .04, .44), '#fff8e8', M4(0, -.135, 0)], [box(.16, .08, .1), '#1b1330', M4(0, .18, 0)]]));
-// The banner's crest: the dragon's whole head and neck from the side, facing the oncoming cart and pressed nearly flat, so that
-// nothing is hidden inside the wall.
-const CREST = (() => {
-  const neck = [[0, .1, -.1, .95], [0, -.7, -1.05, .92], [0, -1.9, -1.3, 1], [0, -3.1, -.7, 1.2]], p = [[HEAD, null], [taper(neck), PAL.teal], [taper(neck.map(([x, y, z, r], i) => [x, y - .08, z + [.3, .36, .38, .4][i], r * .84])), PAL.belly]];
-  [[-.55, -2.15, 1.25], [-1.2, -2.5, 1.15], [-1.85, -2.6, 1.05], [-2.5, -2.45, .95]].forEach(([y, z, a], i) => p.push([cone(.42, 1.15, 5), PAL.fin, M4(.8, y, z, -a)]));
-  return merge(p).applyMatrix4(new T.Matrix4().makeScale(.3, .3, .1).multiply(new T.Matrix4().makeRotationY(-1.3)).multiply(new T.Matrix4().makeTranslation(0, 0, .1)));
+// The kingdom's banner, 1.86 m wide with its middle at x = 0 and its top at y = 0. The dragon is flat shapes in the plane of the
+// cloth, like a printed coat of arms. It is drawn on a 200 × 240 grid with y going down, as in SVG.
+const BANNER = (() => {
+  const p = [], K = .0081, path = d => { const s = new T.ShapePath(), n = d.match(/[MLQCZ]|-?[\d.]+/g); let c = '', i = 0; const xy = () => [(+n[i++] - 113) * K, (18 - n[i++]) * K - .24]; while (i < n.length) { if (/[A-Z]/.test(n[i])) c = n[i++]; if (c === 'M') s.moveTo(...xy()); else if (c === 'L') s.lineTo(...xy()); else if (c === 'Q') s.quadraticCurveTo(...xy(), ...xy()); else if (c === 'C') s.bezierCurveTo(...xy(), ...xy(), ...xy()); } return new T.ShapeGeometry(s.toShapes(false), 10); };
+  const print = (z, color, ...ds) => ds.forEach(d => p.push([path(d), color, M4(0, 0, z)])), edge = (w, h, tip) => [[-w, 0], [-w, -h], [0, -tip], [w, -h], [w, 0]].map(q => new T.Vector2(...q));
+  p.push([new T.ExtrudeGeometry(new T.Shape(edge(.93, 2.1, 2.62)), { depth: .05, bevelEnabled: false }), PAL.crimson]);
+  const trim = new T.Shape(edge(.85, 2.05, 2.52)); trim.holes.push(new T.Path(edge(.81, 2.03, 2.47))); p.push([new T.ShapeGeometry(trim), PAL.gold, M4(0, 0, .056)]);
+  print(.056, PAL.gold, 'M28 92 Q26 78 40 76 Q50 74 56 80 Q70 78 80 66 Q92 54 112 56 Q134 60 142 80 C160 104 170 140 160 176 Q154 200 138 222 L128 206 L116 228 L104 206 L88 220 C104 196 112 172 106 150 Q102 136 92 130 Q76 135 60 135 Q44 135 36 127 Q33 120 42 119 L84 113 L44 106 Q30 104 28 92 Z',
+    'M147 78 L182 80 L156 98 Z', 'M160 104 L194 112 L166 128 Z', 'M168 134 L198 150 L168 160 Z', 'M167 166 L190 188 L160 190 Z');
+  print(.056, PAL.steel, 'M104 53 Q120 32 160 18 Q146 42 126 57 Z', 'M131 60 Q150 48 180 50 Q160 60 143 73 Z', 'M40 107 L50 108 L44 120 Z', 'M58 110 L67 111 L62 120 Z');
+  print(.062, PAL.crimson, 'M108 94 L142 90 L128 103 L146 111 L128 117 L136 131 L108 119 Q116 106 108 94 Z', 'M110 146 L134 142 L111 151 Z', 'M113 162 L138 158 L113 167 Z', 'M111 178 L137 175 L110 183 Z', 'M105 194 L131 192 L103 199 Z');
+  print(.062, '#1b1330', 'M70 84 L100 73 Q100 91 84 92 Q74 91 70 84 Z', 'M34 88 Q38 81 45 84 Q41 90 34 88 Z'); print(.068, PAL.steel, 'M83 82 L92 79 Q92 87 86 88 Q82 87 83 82 Z');
+  return merge(p);
 })();
 
 // One slice of each barrier, 1 unit thick along x. Slices are squashed one after another as the cart pushes in.
@@ -94,7 +101,7 @@ window.createYard = function (canvas, hooks) {
     p.push([box(.12, 1.9, 2.1), DARK, M4(WALL - .02, .72, 0)], [box(.1, 1.7, 1.9), '#9c8d95', M4(WALL - .05, .72, 0)]);                // the slab behind the barrier
     for (const [x, z, h, r] of [[10.4, .2, 6.4, 1.7], [6.2, -6.4, 7.6, 1.9], [12.4, -6.5, 5.6, 1.6]]) { p.push([cyl(r, r * 1.08, h, 14), STONE, M4(x, h / 2 - .4, z)], [cyl(r * 1.16, r * 1.02, .5, 14), STONE2, M4(x, h - .4, z)], [cone(r * 1.34, r * 2, 14), '#d9423e', M4(x, h + r - .15, z)], [cyl(.05, .05, 1.2, 6), IRON, M4(x, h + r * 2 + .3, z)], [box(.95, .5, .04), PAL.gold, M4(x + .5, h + r * 2 + .6, z)]);
       for (let k = 0; k < 3; k++) p.push([box(.32, .75, .1), '#3b2b3c', M4(x + (k - 1) * .75, h * .68, z + r * Math.cos((k - 1) * .45))]); }
-    const bx = WALL + 1.3; p.push([box(1.86, 2.2, .06), PAL.crimson, M4(bx, 1.8, 1.47)], [cone(1.074, .5, 3), PAL.crimson, M4(bx, .45, 1.47, Math.PI, 0, 0, 1, 1, .055)], [box(2.1, .13, .13), PAL.gold, M4(bx, 2.93, 1.5)], [CREST, null, M4(bx, 1.93, 1.5)]);
+    p.push([BANNER, null, M4(WALL + 1.3, 2.9, 1.45)], [box(2.1, .13, .13), PAL.gold, M4(WALL + 1.3, 2.93, 1.5)]);
     tree(p, 1.4, -.42, -5.6, 1.7, rng, P1); tree(p, 3.2, -.42, -8, 2, rng, P2); tree(p, 9, -.42, 3.6, 1.1, rng, P1);
     const m = new T.Mesh(merge(p), isleMat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
   }
