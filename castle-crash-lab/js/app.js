@@ -14,6 +14,7 @@
   const stacks = (...r) => r.filter(Boolean).map(stack).join('');
 
   // ---------- The castle yard ----------
+  $('replay').onclick = e => { const b = e.target.closest('button'); if (b) { audio.start(); replay(b.dataset.slow === '1'); } };
   const hooks = { frame: dt => tick(dt) };
   let yard = null;
   if (!params.has('flat')) try { yard = window.createYard && window.createYard($('stage'), hooks); } catch (e) { console.error(e); }
@@ -28,25 +29,29 @@
   addEventListener('resize', fitView);
 
   // ---------- Running a crash ----------
-  // Time 0 is first contact. The crash itself plays 8 times slower (4 times for a very long one). The clock shows real seconds.
-  // sim: { actors, playing, T (longest crash), read, done() }
-  const slowBy = s => (s.T > 0.85 ? 4 : 8), rate = s => { const t = s.actors[0].t; return t > -.02 && t < s.T + .05 ? 1 / slowBy(s) : 1; };
+  // Time 0 is first contact. A crash plays at its real speed. Afterward it can be replayed at that speed or in slow motion, 8 times
+  // slower (4 times for a very long one). The clock always shows real seconds.
+  // sim: { actors, playing, T (longest crash), read, slow, again (this is a replay), done() }
+  const TAIL = 2, slowBy = s => (s.T > 0.85 ? 4 : 8), rate = s => { const t = s.actors[0].t; return s.slow && t > -.08 && t < s.T + .5 ? 1 / slowBy(s) : 1; };
   const actor = (run, kind, o) => Object.assign({ m: run.m, run, kind: kind === 'stone' ? null : kind, depth: run.deep * 1.2, pop: run.peak / run.m > 50, t: 0, idle: true }, o);
   const simOf = actors => ({ actors, playing: false, read: false, T: Math.max(...actors.map(a => a.run.T)) });
-  function show(actors) { A.sim = simOf(actors); S.actors = actors; }
-  function play(actors, o = {}) { const t = Math.max(...actors.map(yard.startOf)); actors.forEach(a => { a.t = t; a.idle = false; }); A.sim = Object.assign(simOf(actors), { playing: true, hit: false }, o); S.actors = actors; audio.start(); }
-  function after(actors) { show(actors); A.sim.read = true; actors.forEach(a => { a.idle = false; a.t = A.sim.T + 1.3; }); }
+  function show(actors) { A.sim = simOf(actors); S.actors = actors; replayBar(); }
+  function play(actors, o = {}) { const t = Math.max(...actors.map(yard.startOf)); actors.forEach(a => { a.t = t; a.idle = false; }); A.sim = Object.assign(simOf(actors), { playing: true, hit: false }, o); S.actors = actors; audio.start(); replayBar(); }
+  function after(actors) { show(actors); A.sim.read = true; actors.forEach(a => { a.idle = false; a.t = A.sim.T + TAIL; }); replayBar(); }
+  // Replays start just before contact. They never call done(), so nothing is recorded twice.
+  function replay(slow) { const s = A.sim; if (!s || s.playing || !s.read) return; play(s.actors, { again: true, slow, read: true, mission: s.mission }); const t = Math.max(-.5, ...s.actors.map(yard.startOf)); s.actors.forEach(a => { a.t = t; }); }
+  function replayBar() { const s = A.sim; $('replay').hidden = !(s && s.read && !s.playing && !S.title && S.visible); }
   function titleCrash() { const a = actor(CC.makeCrash({ m: 120, v0: 5, T: .6 }), 'straw'); show([a]); a.idle = false; a.t = yard.startOf(a) - 1; }
   let clock = 0;
   function tick(dt) {
     const s = A.sim; if (!s) return; const a = s.actors[0];
-    if (S.title) { a.t += dt * (a.t > -.02 && a.t < s.T ? .25 : 1); if (a.t > s.T + 3) a.t = yard.startOf(a) - 1; return; }
+    if (S.title) { a.t += dt; if (a.t > s.T + 3) a.t = yard.startOf(a) - 1; return; }
     if (!s.playing) { audio.roll(0); return; }
     const step = dt * rate(s); s.actors.forEach(q => { q.t += step; });
     audio.roll(Math.abs(a.run.at(a.t).v)); if (!s.hit && a.t >= 0) { s.hit = true; audio.crash(Math.max(...s.actors.map(q => q.run.peak / q.m))); }
     live(); clock += dt; if (clock > .05) { clock = 0; drawFig(); if (A.free) freeRead(); }
     if (!s.read && a.t >= s.T + .45) { s.read = true; drawFig(); if (s.done) s.done(); }
-    if (a.t >= s.T + 1.3) { s.playing = false; if (A.free) freeRead(); }
+    if (a.t >= s.T + TAIL) { s.playing = false; drawFig(); live(); replayBar(); if (A.free) freeRead(); }
   }
 
   // ---------- Instruments ----------
@@ -131,7 +136,7 @@
   function checkAll(list, key) { for (const [k, want, kind, other, name] of list) { const r = CC.checkReading(A.ui.rec[k], want, kind, { other }); if (!r.ok) { if (!r.retry) { tried(key, r); audio.play('bad'); } A.ui.note = { msg: `<b>${name}:</b> ${r.msg}` }; renderTask(); return false; } } tried(key, { ok: true }); A.ui.note = null; audio.play('good'); return true; }
   const K = {
     predict: {
-      stage(pg, d) { return { actors: duelCarts(), coast: d.ran, hud: forceIns(0, false, 'Stone wall') + slowIns(), hud2: forceIns(1, false, 'Feather beds'), ctl: `<span class="lock loud">Both carts: ${f(A.st.duel.m)} kg, moving at ${f(A.st.duel.v)} m/s</span>${goBtn(!d.guess || (A.sim && A.sim.playing && !d.ran), d.ran ? 'Watch it again' : 'Crash both carts')}` }; },
+      stage(pg, d) { return { actors: duelCarts(), coast: d.ran, hud: forceIns(0, false, 'Stone wall') + slowIns(), hud2: forceIns(1, false, 'Feather beds'), ctl: `<span class="lock loud">Both carts: ${f(A.st.duel.m)} kg, moving at ${f(A.st.duel.v)} m/s</span>${d.ran ? '' : goBtn(!d.guess || (A.sim && A.sim.playing), 'Crash both carts')}` }; },
       task: (pg, d) => `<h2>Which cart will feel the bigger force?</h2><div id="say"><p class="say">Two carts are the same. Each one carries a straw dummy in armor. One hits a stone wall. The other hits a stack of feather beds.</p></div>
         <div class="pick">${GUESS.map(([k, t]) => `<button type="button" data-do="guess" data-v="${k}" aria-pressed="${d.guess === k}" ${d.ran ? 'disabled' : ''}>${t}</button>`).join('')}</div>
         ${d.ran ? note(true, `${d.guess === 'stone' ? '<b>You predicted it.</b>' : 'Your prediction was different, and that is fine.'} The stone wall pushed much harder. Next, find out why.`) + acts(btn('Next', 'next')) : `<p>${d.guess ? 'Now crash both carts and watch the force sensors.' : 'Make a prediction. It is not graded.'}</p>`}`,
@@ -188,7 +193,7 @@
       task: (pg, d) => `<h2>${pg.title}</h2><div id="say"><p class="say">Now your points make a straight line. Pick two points on it that are far apart.</p></div>${d.ok ? note(true, `<b>Good pick.</b> Trials ${A.st.pts[0]} and ${A.st.pts[1]} are far apart.`) : uiNote()}${acts(d.ok ? btn('Next', 'next') : '')}`
     },
     proof: {
-      stage(pg, d) { const r = A.st.rig; return { actors: [rigCart('straw')], coast: d.ran, hud: massIns(r.m) + speedIns(r.v) + forceIns(0, d.ran) + timeIns() + slowIns(), fig: figFor(r), ctl: `<span class="lock">Your same cart, with straw bales</span>${goBtn(false, d.ran ? 'Watch it again' : 'Crash the cart')}` }; },
+      stage(pg, d) { const r = A.st.rig; return { actors: [rigCart('straw')], coast: d.ran, hud: massIns(r.m) + speedIns(r.v) + forceIns(0, d.ran) + timeIns() + slowIns(), fig: figFor(r), ctl: `<span class="lock">Your same cart, with straw bales</span>${d.ran ? '' : goBtn(false, 'Crash the cart')}` }; },
       task(pg, d) { const r = CC.rowOf(A.st.rig, 'straw'); return `<h2>${pg.title}</h2><div id="say"><p class="say">You predicted <b>${f(r.F)} N</b> for the straw bales. Crash the cart and see.</p></div>${d.ran ? note(true, `<b>Your prediction was right.</b>${stacks(`impulse = ${f(r.F)} N × ${r.t} s = ${f(r.J)} N·s`)}The same impulse again.`) + acts(btn('Next', 'next')) : acts('')}`; },
       launch(pg, d) { play([rigCart('straw')], { done: () => { d.ran = true; yard.cheer(); audio.play('win'); A.save(); render(true); } }); $('btnGo').disabled = true; }
     },
@@ -236,7 +241,7 @@
     const pg = page(), k = K[pg.kind], g = stageNow = k.stage(pg, D());
     $('hud').innerHTML = g.board ? '' : g.hud || ''; const h2 = $('hud2'); if (h2) h2.remove(); if (g.hud2) { $('hud').insertAdjacentHTML('afterend', `<div id="hud2" class="hud2">${g.hud2}</div>`); }
     A.fig = g.fig || null; $('fig').hidden = !g.fig; $('fig').innerHTML = ''; $('board').hidden = !g.board; $('ctl').innerHTML = math(g.ctl || ''); $('table').innerHTML = A.st.cur === 'save' && pg.kind === 'mission' ? math(`<div class="lock2"><b>Impulse = force × time</b><br>It equals the change in momentum.<br>A longer stop needs less force.</div>`) : math(tableHTML());
-    if (g.board) { S.visible = innerWidth <= 900; A.sim = null; const s = A.st, pts = g.pts ? s.pts : null; const draw = A.drawBoard = () => { $('board').innerHTML = Graph.force(spec(), { narrow: body.classList.contains('calcing') && innerWidth > 900, points: points(), plotted: g.plotted === undefined ? s.table.length : g.plotted, pts, curve: g.curve ? s.rig.m * s.rig.v : 0, line: g.line && s.pts && s.pts.length === 2 ? s.pts.map(n => points()[n - 1]) : null }); }; draw(); if (g.pick) Graph.bind(spec(), g.pick);
+    if (g.board) { S.visible = innerWidth <= 900; A.sim = null; replayBar(); const s = A.st, pts = g.pts ? s.pts : null; const draw = A.drawBoard = () => { $('board').innerHTML = Graph.force(spec(), { narrow: body.classList.contains('calcing') && innerWidth > 900, points: points(), plotted: g.plotted === undefined ? s.table.length : g.plotted, pts, curve: g.curve ? s.rig.m * s.rig.v : 0, line: g.line && s.pts && s.pts.length === 2 ? s.pts.map(n => points()[n - 1]) : null }); }; draw(); if (g.pick) Graph.bind(spec(), g.pick);
       if (g.pickPt) document.querySelectorAll('#board .pt').forEach(c => { c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', `Trial ${c.dataset.pt}`); c.style.cursor = 'pointer'; c.addEventListener('click', () => g.pickPt(+c.dataset.pt)); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') g.pickPt(+c.dataset.pt); }); });
     } else { S.visible = true; if (!keepRun && !g.keep) { yard.calm(); if (g.coast) after(g.actors); else show(g.actors); } drawFig(); }
     if (k.bindCtl) k.bindCtl(); fitView(); live();
@@ -323,7 +328,7 @@
   // ---------- Menu ----------
   let choice = null;
   function menu() {
-    A.free = null; body.dataset.screen = 'menu'; audio.roll(0); if (window.speechSynthesis) speechSynthesis.cancel(); if ($('hud2')) $('hud2').remove(); S.visible = true; S.title = true; yard.calm(); titleCrash();
+    A.free = null; body.dataset.screen = 'menu'; audio.roll(0); if (window.speechSynthesis) speechSynthesis.cancel(); if ($('hud2')) $('hud2').remove(); S.visible = true; S.title = true; yard.calm(); titleCrash(); replayBar();
     const saved = loadSaved(); $('resume').hidden = !saved; $('pickPeriod').hidden = !!saved; fitView();
   }
   function start(st) { A.st = st; A.free = null; body.dataset.screen = 'lab'; S.title = false; $('btnMenu').textContent = 'Menu'; if (part().i > pages().length) part().i = 0; if (preview) sample(); freshUi(); A.save(); render(); }

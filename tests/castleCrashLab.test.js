@@ -1,7 +1,7 @@
 // Physics, trial rules, questions, missions and lesson structure for castle-crash-lab
 global.window = global;
 require('../Unit_2/vector_decomposition_studio/js/engine.js');
-['physics', 'lesson', 'site.class'].forEach(f => require(`../castle-crash-lab/js/${f}.js`));
+['physics', 'lesson', 'site.class', 'ragdoll'].forEach(f => require(`../castle-crash-lab/js/${f}.js`));
 const CC = global.CC, L = global.Lesson, Engine = global.Engine, KINDS = ['impulse', 'limit', 'limitB', 'half', 'heavy', 'findF', 'speed', 'bounce', 'dist', 'area'];
 
 // An independent check: step the motion in tiny slices of time from a = −F ÷ m
@@ -88,4 +88,30 @@ describe('the lesson', () => {
     const st = Object.assign(L.newState(null, tier), { table: CC.sampleTable({ m: 100, v: 6 }), rig: { m: 100, v: 6 }, pts: [5, 2] }), text = JSON.stringify(asks(tier, st)) + KINDS.map(k => JSON.stringify(CC.missionQ(CC.newMission(k, tier), tier))).join('');
     expect(text).not.toMatch(/\$|\\\\frac|honors|conceptual/i);
   }));
+});
+
+describe('the ragdoll knight', () => {
+  const R = global.Ragdoll, at = (p, n) => [0, 1, 2].map(c => p[R.I[n] * 3 + c]), far = (a, b) => Math.hypot(...a.map((x, c) => x - b[c]));
+  const cases = [[60, 8, 0.05, 0, 0, true], [80, 3, 0.05, 0, 0, true], [60, 8, 0.1, 0.57, 0.4, true], [100, 6, 0.2, 0.9, 0.72, false], [100, 6, 0.6, 2.7, 2.16, false]];
+  test('limbs keep their length, and the body stays above the grass and outside the wall', () => {
+    for (const [m, v0, T, full, depth, limp] of cases) {
+      const run = CC.makeCrash({ m, v0, T }), doll = R.create({ run, full, depth, limp });
+      for (let t = -0.2; t < T + 2; t += 0.02) {
+        const p = doll.pose(t); expect(p.every(Number.isFinite)).toBe(true);
+        for (const [a, b, L] of R.bones) if (!R.NAMES[b].startsWith('cape')) expect(Math.abs(far(at(p, R.NAMES[a]), at(p, R.NAMES[b])) - L) / L).toBeLessThan(0.12);
+        for (const n of R.NAMES) { expect(at(p, n)[1]).toBeGreaterThan(-0.45); expect(at(p, n)[0]).toBeLessThan(R.NOSE + full + 0.02); }
+      }
+    }
+  });
+  test('the belt holds the hips to the cart for the whole crash, so the cart and knight stop as one object', () => {
+    for (const [m, v0, T, full, depth, limp] of cases) { const run = CC.makeCrash({ m, v0, T }), doll = R.create({ run, full, depth, limp }); for (let i = 0; i < 10; i++) expect(at(doll.pose(T * i / 10), 'hipR')[0] - run.at(T * i / 10).x).toBeCloseTo(R.REST[R.I.hipR][0], 1); }
+  });
+  test('a safe crash ends sitting up, and a dangerous one throws the knight off', () => {
+    const safe = CC.makeCrash({ m: 100, v0: 6, T: 0.6 }), hard = CC.makeCrash({ m: 100, v0: 6, T: 0.05 });
+    expect(at(R.create({ run: safe, full: 2.7, depth: 2.16 }).pose(2.6), 'head')[1]).toBeGreaterThan(1.8); expect(at(R.create({ run: hard, limp: true }).pose(2), 'head')[1]).toBeLessThan(1.4);
+  });
+  test('a replay shows the same motion, whatever the frame times', () => {
+    const run = CC.makeCrash({ m: 100, v0: 6, T: 0.05 }), a = R.create({ run, limp: true }), b = R.create({ run, limp: true });
+    for (let t = 0; t < 0.9; t += 0.0171) a.pose(t); expect(Array.from(a.pose(0.9))).toEqual(Array.from(b.pose(0.9)));
+  });
 });

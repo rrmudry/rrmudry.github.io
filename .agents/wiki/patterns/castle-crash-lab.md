@@ -13,6 +13,7 @@ Same as the Rocket Cart Lab: edit `src.html`, `js/` and `css/`, then run `node s
 - `js/physics.js` (`CC`): crash model, barriers, trial rules, questions, missions, work checks. Tested by `tests/castleCrashLab.test.js`.
 - `js/lesson.js`, `js/site.class.js`, `js/site.public.js`: same jobs as in the Rocket Cart Lab.
 - `js/kit.js`: the shader, dragon and cart wheel, copied from `rocket-cart-lab/js/scene.js`. A change to the dragon there has to be copied here.
+- `js/ragdoll.js`: the knight's body motion (pure math, tested). `js/knight.js`: the armor hung on it.
 - `js/scene.js` (castle, cart, barriers), `js/scene2d.js` (no WebGL, or `?flat`), `js/graph.js`, `js/audio.js`, `js/app.js`.
 
 ## Physics model
@@ -20,7 +21,8 @@ Same as the Rocket Cart Lab: edit `src.html`, `js/` and `css/`, then run `node s
 - Lessons use a steady force. Each barrier is packed to stop the student's cart in a set time (0.05 s stone, 0.1 planks, 0.2 barrels, 0.3 wool, 0.4 straw, 0.6 feathers), so the impulse is the same for all of them.
 - Straw is held back from the trials and is the untested case students predict.
 - The free lab works the other way: students set the barrier's force and thickness, and the stopping time is the result. A barrier that is too thin lets the cart reach the stone.
-- The crash plays 8 times slower. The timer shows real seconds.
+- Crashes play at real speed (Ryan's request). After each one, two buttons replay it in slow motion (8 times slower, 4 for very long crashes) or at real speed. The timer always shows real seconds. A replay never records anything.
+- The knight is a ragdoll, for looks only. The model treats the cart and knight as one object. The lap belt holds the hips to the cart until `run.T`, so the picture agrees with that. `pop` crashes (over the armor's limit, or more than 50 N per kg) make the knight go limp, lose the helmet and fall off afterward; other crashes make the knight lean and sit back up.
 
 ## Class versions
 | Periods | Version |
@@ -32,6 +34,7 @@ Same as the Rocket Cart Lab: edit `src.html`, `js/` and `css/`, then run `node s
 Periods 1-6 never see a class label. `?preview` or `?view=conceptual|cp|honors` opens the teacher preview.
 
 ## Lessons learned
+- The ragdoll steps at a fixed 480 Hz and keeps its frames, so replays match and slow devices only draw fewer of them.
 - Do not draw the sensor line before contact. A line at t = 0 gives the force away on the axis.
 - Fix the sensor's scale within a set of trials, so tall and thin against short and wide is a fair comparison.
 - To play the whole lab in an automated browser, use `?flat`. Software 3D is more than ten times slower.

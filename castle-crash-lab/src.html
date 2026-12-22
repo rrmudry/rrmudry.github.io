@@ -92,6 +92,7 @@
   <div id="hud" aria-label="Instruments"></div>
   <div id="fig" hidden></div>
   <div id="board" hidden></div>
+  <div id="replay" role="group" aria-label="Replay the crash" hidden><button type="button" data-slow="1">Slow-motion replay</button><button type="button" data-slow="0">Replay at real speed</button></div>
   <section id="dock" aria-label="Crash controls and data"><div id="ctl"></div><div id="table"></div></section>
   <aside id="side">
     <section id="task" aria-live="polite"></section>
@@ -104,7 +105,8 @@
 
 <dialog id="about">
   <h2>How this model works</h2>
-  <p>The rail has no friction and there is no air drag, so the barrier’s push is the net force on the cart. Time starts when the cart touches the barrier. The crash plays in slow motion, but the timer shows real seconds.</p>
+  <p>The rail has no friction and there is no air drag, so the barrier’s push is the net force on the cart. Time starts when the cart touches the barrier. Each crash plays at its real speed. You can replay it in slow motion, and the timer still shows real seconds.</p>
+  <p>The model treats the cart and the knight as one object. The knight’s tumbling is drawn to look real, but it does not change any of the numbers.</p>
   <p>In the lessons, each barrier pushes with a steady force and is packed to stop your cart in the time shown. Nothing bounces unless the page says so. The stone does not move. The cart’s wooden ram breaks instead. In the free play lab, you choose how hard the barrier pushes and how thick it is.</p>
   <p>In a real crash the force rises and falls instead of staying steady. The impulse is still the area under the force graph, and a longer stop still means less force. The dummy’s lean and the flying pieces are only for show.</p>
   <!-- class-only -->
@@ -128,6 +130,8 @@
   <script src="js/lesson.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/kit.js"></script>
+  <script src="js/ragdoll.js"></script>
+  <script src="js/knight.js"></script>
   <script src="js/scene.js"></script>
   <script src="js/scene2d.js"></script>
   <script src="js/graph.js"></script>

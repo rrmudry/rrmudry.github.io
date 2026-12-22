@@ -14,13 +14,6 @@ const CART = merge([[box(2.3, .2, 1.1), WOOD, M4(0, .42, 0)], [box(2.36, .07, 1.
 const RAM = merge([[cyl(.15, .15, 1, 12), WOOD, M4(.5, 0, 0, 0, 0, Math.PI / 2)], ...[.2, .6].map(x => [cyl(.165, .165, .08, 12), PAL.gold, M4(x, 0, 0, 0, 0, Math.PI / 2)])]);
 const CAP = merge([[cyl(.21, .21, .16, 12), IRON, M4(-.08, 0, 0, 0, 0, Math.PI / 2)]]);
 const BLOCKS = ['#2c3192', '#5468ee'].map(c => merge([[box(.5, .29, .42), c], [box(.52, .04, .44), '#fff8e8', M4(0, -.135, 0)], [box(.16, .08, .1), '#1b1330', M4(0, .18, 0)]]));
-// A straw dummy in armor. The waist is at the origin.
-const SEAT = merge([[box(.5, .22, .56), PAL.crimson, M4(0, .1, 0)], ...[-.17, .17].flatMap(z => [[cyl(.1, .12, .55, 8), '#8f9bb8', M4(.28, .22, z, 0, 0, Math.PI / 2 - .1)], [cyl(.08, .1, .4, 8), '#77839f', M4(.56, .06, z)], [box(.26, .1, .15), IRON, M4(.62, -.12, z)]])]);
-const BODY = merge([[cyl(.27, .2, .62, 10), '#a9b5d0', M4(0, .36, 0)], [cyl(.285, .275, .1, 10), PAL.gold, M4(0, .12, 0)], [box(.05, .34, .3), PAL.crimson, M4(.25, .4, 0)], [cyl(.09, .1, .2, 8), PAL.belly, M4(0, .74, 0)], [ball(.19, 2), PAL.belly, M4(0, .92, 0)],
-  ...[-.1, .1].map(z => [ball(.03, 1), '#1b1330', M4(.17, .96, z)]), ...[-1, 1].flatMap(s => [[ball(.16, 2), '#8f9bb8', M4(0, .6, s * .3)], [cyl(.075, .065, .5, 8), '#a9b5d0', M4(.18, .42, s * .33, 0, 0, .85)], [ball(.09, 1), IRON, M4(.38, .25, s * .31)]])]);
-const HELM = merge([[cyl(.22, .24, .3, 12), '#a9b5d0', M4(0, -.02, 0)], [new T.SphereGeometry(.22, 14, 8, 0, TAU, 0, Math.PI / 2), '#a9b5d0', M4(0, .13, 0)], [box(.1, .05, .34), '#1b1330', M4(.19, .06, 0)], [box(.06, .3, .05), PAL.gold, M4(.23, 0, 0)],
-  ...[0, 1, 2, 3].map(i => [cone(.09, .4, 6), PAL.crimson, M4(-.06 - i * .09, .42 - i * .06, 0, 0, 0, .5 + i * .35)])]);
-
 // One slice of each barrier, 1 unit thick along x. Slices are squashed one after another as the cart pushes in.
 const pile = (n, k, h, make) => { const p = []; for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) p.push(...make((i - (n - 1) / 2) * (1.9 / n), (j + .5) * h / k, i + j)); return merge(p); };
 const PADS = {
@@ -126,7 +119,7 @@ window.createYard = function (canvas, hooks) {
   const tagG = new T.PlaneGeometry(.42, .19), tagMat = new T.MeshBasicMaterial({ transparent: true });
   const blocks = Array.from({ length: 6 }, (_, i) => { const b = mesh(BLOCKS[i % 2]); b.position.set(-.8, .73 + (i % 3) * .32, i < 3 ? .27 : -.27); const l = new T.Mesh(tagG, tagMat); l.position.set(0, .02, .215); l.visible = false; b.add(l); return b; });
   document.fonts.load('900 60px "Zen Kaku Gothic New"').catch(() => 0).then(() => { tagMat.map = textTex('20 kg', '#fff8e8', '#1b1330').map; tagMat.needsUpdate = true; blocks.forEach(b => { b.children[0].visible = true; }); });
-  const seat = mesh(SEAT), body = new T.Group(); seat.position.set(-.05, .6, 0); body.position.set(-.05, .78, 0); deck.add(body); mesh(BODY, cartMat, body); const helm = new T.Mesh(HELM, cartMat); helm.castShadow = true; scene.add(helm);
+  mesh(window.Knight.SEAT, cartMat, cart); const knight = window.Knight.create(scene, cartMat);
   const plate = sprite(.42, true);
   function arrow(color) { const mt = new T.MeshBasicMaterial({ color, depthTest: false, transparent: true }), g = new T.Group(), a = new T.Mesh(box(1, .2, .2), mt), b = new T.Mesh(cone(.27, .5, 10).rotateZ(-Math.PI / 2), mt); a.renderOrder = b.renderOrder = 15; g.add(a, b); scene.add(g); return { g, a, b, s: sprite(.46, true), color }; }
   const aF = arrow('#d0142c'), aV = arrow('#067f77');
@@ -156,21 +149,17 @@ window.createYard = function (canvas, hooks) {
 
   /* ---- drawing ---- */
   // actor: { m, v, run, t, idle, kind (barrier or null for bare stone), depth (how far it can crush), pop (the helmet flies off), covered }
-  const S = { actors: [], title: false, visible: true, inset: { l: 0, r: 0, t: 0, b: 0 } }, h1 = new V3();
+  const S = { actors: [], title: false, visible: true, inset: { l: 0, r: 0, t: 0, b: 0 } };
   let time = 0, quality = 1, slow = 0, frames = 0, tier = 0, W = 1, H = 1;
   function pose(a, dt) {
     const depth = a.kind ? a.depth : 0, full = a.kind ? wallOf(depth, a.kind) : 0, touch = WALL - full - NOSE, start = Math.min(-.6, (WAIT - touch) / a.run.v0), t = a.idle ? start : a.t, now = a.run.at(t);
     a.start = start; const x = touch + now.x, most = now.v < 0 || t > a.run.T ? a.run.deep : Math.max(0, now.x), crush = Math.min(most, depth), broke = clamp(most - depth, 0, .42);
     cart.position.x = x; wheels.forEach(w => { w.rotation.z = -now.x / WHEEL_R; }); drawPads(a.kind, full, crush);
     const L = NOSE - 1.15 - broke; ram.scale.x = L; cap.position.x = 1.15 + L; blocks.forEach((b, i) => { b.visible = i < Math.round((a.m - 60) / 20); });
-    // The dummy leans with the push it feels. Only the lean is smoothed; the cart itself is exact.
-    const want = -clamp(now.F / a.m / 60, 0, 1) * 1.05; if (a.idle) a.lean = 0; a.lean = lerp(a.lean || 0, want, 1 - Math.exp(-dt * 14)); body.rotation.z = a.lean;
-    const off = a.pop && t > a.run.T * .5; if (off && !a.popAt) { a.popAt = t; a.popX = x; } if (!off) a.popAt = 0;
-    h1.set(0, .98, 0).applyAxisAngle(new V3(0, 0, 1), a.lean); if (off) { const q = t - a.popAt, vx = a.run.v0 * .75; let hx = a.popX + h1.x + vx * q; const stop = WALL - .3; if (hx > stop) hx = stop - (hx - stop) * .35; const hy = Math.max(.1, LIFT + .78 + h1.y + 3.6 * q - 5 * q * q); helm.position.set(hx, hy, q * 1.2); helm.rotation.set(q * 2, 0, hy > .1 ? -q * 8 : -5.2); }
-    else { helm.position.set(x - .05 + h1.x, LIFT + .78 + h1.y, 0); helm.rotation.set(0, 0, a.lean); }
+    knight.pose(window.Ragdoll.of(a, full), t, touch);     // the ragdoll only draws the knight; the cart above is exact
     drawBits(a, WALL - full);
     say(plate, S.title || a.hideMass ? '' : `${a.m} kg`); plate.position.set(x + .28, .42 + LIFT, .75);
-    if (S.title) { point(aF, 0); point(aV, 0); } else { point(aF, a.idle ? 0 : -now.F * .00035, x, 2.75, 'force on cart'); point(aV, a.idle ? 0 : now.v * .4, x, 3.3, 'velocity'); }
+    if (S.title) { point(aF, 0); point(aV, 0); } else { point(aF, a.idle ? 0 : -now.F * .00035, x, 2.85, 'force on cart'); point(aV, a.idle ? 0 : now.v * .4, x, 3.38, 'velocity'); }
     drawMotes();
   }
   function view(y, h) {                                            // one camera, or two stacked for the side-by-side crash
@@ -182,7 +171,7 @@ window.createYard = function (canvas, hooks) {
     sky.position.copy(camera.position); renderer.setViewport(0, y, W, h); renderer.setScissor(0, y, W, h); renderer.setScissorTest(split); renderer.render(scene, camera);
   }
   function draw(dt) {
-    if (!S.actors.length) return; renderer.clear(); drawDragon();
+    if (!S.actors.length) return; renderer.setScissorTest(false); renderer.clear(); drawDragon();
     if (S.actors.length > 1) { const mid = Math.round(H / 2 + (S.inset.b - S.inset.t) / 2); S.actors.forEach((a, i) => { pose(a, dt); view(i ? 0 : mid, i ? mid : H - mid); }); }
     else { pose(S.actors[0], dt); view(0, H); }
   }
