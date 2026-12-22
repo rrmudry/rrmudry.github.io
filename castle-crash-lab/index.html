@@ -1560,12 +1560,19 @@ const BANNER = (() => {
 
 // One slice of each barrier, 1 unit thick along x. Slices are squashed one after another as the cart pushes in.
 const pile = (n, k, h, make) => { const p = []; for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) p.push(...make((i - (n - 1) / 2) * (1.9 / n), (j + .5) * h / k, i + j)); return merge(p); };
+// A pillow, 1 long (x), .98 wide (z) and .46 thick: a top, a bottom and the piping between them. The sides curve in and leave pointed corners.
+const PILLOW = (() => {
+  const at = (u, v, up) => new V3(u * .52 * (1 - .15 * (1 - v * v)), up * .23 * ((1 - u ** 4) * (1 - v ** 4)) ** .6, v * .51 * (1 - .13 * (1 - u * u)));
+  const face = up => { const g = new T.PlaneGeometry(2, 2, 14, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const q = at(p.getX(i), -up * p.getY(i), up); p.setXYZ(i, q.x, q.y, q.z); } g.computeVertexNormals(); return g; };
+  const edge = [], N = 8; for (const [u, v, du, dv] of [[-1, -1, 1, 0], [1, -1, 0, 1], [1, 1, -1, 0], [-1, 1, 0, -1]]) for (let i = 0; i < N; i++) edge.push(at(u + du * 2 * i / N, v + dv * 2 * i / N, 0));
+  return [face(1), face(-1), new T.TubeGeometry(new T.CatmullRomCurve3(edge, true), 64, .018, 5, true)];
+})();
 const PADS = {
   planks: { w: .23, sq: .3, stand: true },
   barrels: { w: .7, sq: .2, stand: true, g: pile(2, 2, 1.7, (z, y) => [[cyl(.38, .38, .8, 12), WOOD, M4(0, y, z, 0, 0, 0, 1.18, 1, 1.05)], [cyl(.45, .45, .34, 12), '#c4854a', M4(0, y, z, 0, 0, 0, 1.08, 1, 1)], ...[-.27, .27].map(q => [cyl(.425, .425, .07, 12), IRON, M4(0, y + q, z, 0, 0, 0, 1.14, 1, 1.02)])]) },
   wool: { w: .75, sq: .2, bits: 'tuft', g: pile(2, 2, 1.7, (z, y) => [[ball(.5, 2), '#efe6e4', M4(0, y, z, 0, 0, 0, 1, .86, .95)], [ball(.2, 1), '#fffaf2', M4(-.12, y + .4, z)], [cyl(.12, .12, .07, 8), '#6f8fc4', M4(-.05, y + .34, z)], [ball(.3, 1), '#fffaf2', M4(-.32, y - .04, z + .2)]]) },
   straw: { w: .8, sq: .2, bits: 'straw', g: pile(2, 3, 1.7, (z, y, i) => [[box(.97, .54, .92), i % 2 ? '#f0c04e' : '#e3ae3d', M4(0, y, z)], ...[-.24, .24].map(x => [box(.05, .56, .94), '#a8662f', M4(x, y, z)])]) },
-  feathers: { w: .8, sq: .2, bits: 'feather', g: pile(1, 4, 1.7, (z, y, i) => [[ball(.5, 2), ['#ffffff', '#ffc9d6', '#ffffff', '#bfe6f5'][i], M4(0, y, 0, 0, 0, 0, 1.04, .5, 1.98)], [ball(.5, 2), ['#d9cfe0', '#e88fa6', '#d9cfe0', '#8fc3da'][i], M4(0, y, 0, 0, 0, 0, 1.09, .06, 2.06)]]) }
+  feathers: { w: .8, sq: .2, bits: 'feather', flip: true, g: pile(2, 4, 1.7, (z, y, i) => { const c = [['#ffffff', '#d3c8dc'], ['#ffc9d6', '#e88fa6'], ['#bfe6f5', '#86bdd6']][(i * 2) % 3], m = M4((i % 2) * .02, y, z, 0, (i % 3 - 1) * .05); return [[PILLOW[0], c[0], m], [PILLOW[1], c[0], m], [PILLOW[2], c[1], m]]; }) }
 };
 const wallOf = (depth, kind) => depth / (1 - PADS[kind].sq);   // a pad can crush down to a fifth of its thickness (planks: about a third)
 
@@ -1676,7 +1683,7 @@ window.createYard = function (canvas, hooks) {
   // Straw, wool and feathers squash. Barrels and planks do not: they stand until the ram reaches them, then come apart (below).
   function drawPads(a, kind, full, crush, late) {
     pads.visible = !!kind && full > 0; drawWreck(a, kind, full, crush, late); if (!pads.visible) return; const P = PADS[kind], n = layers(P, full), w = full / n; let left = crush, x = WALL - full + crush;
-    slices.forEach((m, i) => { m.visible = i < n && !!P.g; if (!m.visible) return; if (P.stand) { m.visible = !(late >= hits(a, P, full)[i]); m.geometry = P.g; m.position.set(WALL - full + (i + .5) * w, -.1, 0); m.scale.set(w, 1, 1); return; }
+    slices.forEach((m, i) => { m.visible = i < n && !!P.g; m.rotation.y = P.flip && i % 2 ? Math.PI : 0; if (!m.visible) return; if (P.stand) { m.visible = !(late >= hits(a, P, full)[i]); m.geometry = P.g; m.position.set(WALL - full + (i + .5) * w, -.1, 0); m.scale.set(w, 1, 1); return; }
       const c = Math.min(left, w * (1 - P.sq)), t = w - c, q = c / w; left -= c; if (m.geometry !== P.g) m.geometry = P.g; m.position.set(x + t / 2, -.1, 0); m.scale.set(t, 1 - q * .12, 1 + q * .22); x += t; });
   }
   const layers = (P, full) => clamp(Math.round(full / P.w), 1, slices.length);
