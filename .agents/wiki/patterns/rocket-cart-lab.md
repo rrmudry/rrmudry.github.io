@@ -31,5 +31,8 @@ Periods 1-6 never see a class label.
 `?preview`, or `?view=conceptual|cp|honors`, adds "View as" and a step jump with sample data. Nothing is saved.
 
 ## Lessons learned
-- The answer card and the calculator share one column. At 1366x650 the longest card is the free-choice impulse question with a wrong-answer note. Check that one first after any text change.
+- The real Desmos scientific keypad is about 210 px tall. A shorter container hides the line where students see what they typed. The calculator has its own panel over the scene (`body.calcing`), and any Desmos stand-in used for testing must include that keypad height.
+- The empty cart is 1 kg, so an 8 kg cart carries 7 blocks.
+- Do not add a small engine shake to the cart. At 60 frames a second it reads as bumping.
+- One flame is one tube shaded from a white core to a red edge. Nested solid cones hide each other.
 - Desmos may be blocked. The answer box then accepts typing.

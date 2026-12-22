@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
 /* === rocket-cart-lab/css/style.css === */
-:root { --ink: #1b1330; --x: #d0142c; --x2: #8f1730; --teal: #067f77; --gold: #ffc23d; --paper: #fff8e8; --panel: #1b1330; --on: #fff8e8; --card: #fff8e8; --text: #1b1330; --field: #fff; --line: #8d83a8; --soft: #f1e6cd; --good: #0b6a3c; --goodbg: #dff5e3; --bad: #a30f25; --badbg: #ffe3e1; --grid: #d9cfb8; --side: 26.5rem; --dock: 10.4rem; --top: 3.9rem; font-size: 16px; }
+:root { --ink: #1b1330; --x: #d0142c; --x2: #8f1730; --teal: #067f77; --gold: #ffc23d; --paper: #fff8e8; --panel: #1b1330; --on: #fff8e8; --card: #fff8e8; --text: #1b1330; --field: #fff; --line: #8d83a8; --soft: #f1e6cd; --good: #0b6a3c; --goodbg: #dff5e3; --bad: #a30f25; --badbg: #ffe3e1; --grid: #d9cfb8; --side: 26.5rem; --calc: 25rem; --dock: 10.4rem; --top: 3.9rem; font-size: 16px; }
 html.theme-dark { --card: #1b1330; --text: #fff8e8; --field: #2b2150; --line: #8f84bd; --soft: #2e2455; --good: #a5f0c0; --goodbg: #123f33; --bad: #ffc2c2; --badbg: #55172b; --grid: #453a72; --panel: #0e0920; --teal: #0b9c93; }
 html.projector { font-size: clamp(16px, min(2.3vh, 1.17vw), 24px); }
 * { box-sizing: border-box; }
@@ -63,7 +63,7 @@ body[data-screen=menu] #top, body[data-screen=menu] #lab { opacity: 0; visibilit
 #board { position: fixed; left: .7rem; right: calc(var(--side) + 1.4rem); top: calc(var(--top) + .7rem); bottom: calc(var(--dock) + 1.4rem); background: var(--card); border-radius: .9rem; padding: .3rem .6rem; } #board svg { width: 100%; height: 100%; cursor: crosshair; }
 
 /* controls */
-#ctl .hint { background: #3a2f5c; margin: 0; font-size: 1.1rem; } #ctl .more { color: var(--gold); } #task h2.tight { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#ctl .hint { background: #3a2f5c; margin: 0; font-size: 1.1rem; } #ctl .more { color: var(--gold); }
 .row { display: flex; align-items: center; gap: .7rem; } .row > label { width: 5.6rem; font-weight: 700; line-height: 1.15; } .row input[type=range] { flex: 1; min-width: 0; accent-color: var(--gold); height: 1.8rem; } .row output { min-width: 4.3rem; font-size: 1.25rem; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; } .lock { font-size: .92rem; font-weight: 700; color: #ded5f3; }
 #btnGo { width: 100%; background: var(--x); color: #fff; font-family: "Dela Gothic One", "Arial Black", sans-serif; font-weight: 400; font-size: 1.2rem; min-height: 2.9rem; } #btnGo:hover:not(:disabled) { background: #e2203a; } #btnGo:disabled { background: #54496f; color: #ece6fa; }
 .two { display: flex; gap: .5rem; } .two button { flex: 1; } .two .alt { background: #54467f; color: #fff; }
@@ -78,7 +78,7 @@ body[data-screen=menu] #top, body[data-screen=menu] #lab { opacity: 0; visibilit
 .note { border-radius: .6rem; padding: .55rem .8rem; margin-bottom: .6rem; } .note.ok { background: var(--goodbg); color: var(--good); } .note.bad { background: var(--badbg); color: var(--bad); } .note b { font-weight: 900; } .hint { background: var(--soft); border-radius: .6rem; padding: .45rem .8rem; margin-bottom: .5rem; } .more { background: none; text-decoration: underline; padding: 0 .3rem; min-height: 2rem; align-self: flex-start; }
 .stack { display: grid; grid-template-columns: max-content max-content 1fr; column-gap: .4rem; font-weight: 900; margin-top: .25rem; white-space: nowrap; }
 .pick { display: grid; gap: .5rem; margin-bottom: .6rem; } .pick button { background: var(--soft); text-align: left; padding: .55rem .9rem; border: 2px solid transparent; } .pick button:hover:not(:disabled) { border-color: var(--text); } .pick [aria-pressed=true] { border-color: var(--x); }
-#calc { background: var(--card); border-radius: .9rem; padding: .5rem; height: 19.5rem; display: flex; flex-direction: column; gap: .4rem; } #calcHost { flex: 1; min-height: 0; } #calcMsg { margin: 0; color: var(--bad); font-weight: 700; font-size: .95rem; } #btnUse { background: var(--teal); color: #fff; } #btnUse:hover { filter: brightness(1.1); }
+#calc { background: var(--card); border-radius: .9rem; padding: .5rem; position: fixed; right: calc(var(--side) + 1.4rem); top: calc(var(--top) + .7rem); bottom: calc(var(--dock) + 1.4rem); width: var(--calc); display: flex; flex-direction: column; gap: .4rem; } #calcHost { flex: 1; min-height: 0; } .calcing :is(#hud, #board) { right: calc(var(--side) + var(--calc) + 2.1rem); } #calcMsg { margin: 0; color: var(--bad); font-weight: 700; font-size: .95rem; } #btnUse { background: var(--teal); color: #fff; } #btnUse:hover { filter: brightness(1.1); }
 .read { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .8rem; margin-bottom: .5rem; } .read div { background: var(--soft); border-radius: .5rem; padding: .25rem .7rem; } .read span { display: block; font-size: .88rem; font-weight: 700; } .read b { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; } .chart svg { display: block; width: 100%; }
 
 /* graphs */
@@ -88,13 +88,13 @@ body[data-screen=menu] #top, body[data-screen=menu] #lab { opacity: 0; visibilit
 #about { max-width: 34rem; border: 0; border-radius: .9rem; background: var(--card); color: var(--text); padding: 1.3rem 1.5rem; } #about::backdrop { background: rgb(14 9 32 / .6); } #about h2 { margin: 0 0 .6rem; font-size: 1.4rem; } #about form { margin-top: 1rem; }
 
 /* short Chromebook windows */
-@media (max-height: 700px) and (min-width: 901px) { html:not(.projector) { font-size: 14.6px; } html:not(.projector) #calc { height: 17.4rem; padding: .35rem; gap: .3rem; } html:not(.projector) .calcing #task, html:not(.projector) #side { gap: .45rem; } html:not(.projector) #task p { margin-bottom: .3rem; } html:not(.projector) .say { font-size: 1.06rem; line-height: 1.3; } html:not(.projector) :is(.formula, .ans) { margin-bottom: .35rem; } html:not(.projector) .note { padding-block: .35rem; margin-bottom: .3rem; } }
+@media (max-height: 700px) and (min-width: 901px) { html:not(.projector) { font-size: 14.6px; } html:not(.projector) #calc { padding: .35rem; gap: .25rem; } html:not(.projector) #btnUse { min-height: 2.2rem; } html:not(.projector) #calcMsg { line-height: 1.2; } html:not(.projector) #task p { margin-bottom: .3rem; } html:not(.projector) .say { font-size: 1.06rem; line-height: 1.3; } html:not(.projector) :is(.formula, .ans) { margin-bottom: .35rem; } html:not(.projector) .note { padding-block: .35rem; margin-bottom: .3rem; } }
 @media (max-width: 1200px) and (min-width: 901px) { html:not(.projector) { font-size: 14px; } #parts button { padding: .1rem .5rem .3rem; } }
 /* phones and tall tablets: picture on top, then the task, then the controls */
 @media (max-width: 900px) {
   body[data-screen=lab], body[data-screen=lab] #lab { overflow: visible; } html:has(body[data-screen=lab]) { overflow: auto; } body[data-screen=lab] { height: auto; overflow: visible; }
   #stage { height: 100vh; } #top { height: auto; flex-wrap: wrap; padding: .4rem; } #parts { order: 3; width: 100%; overflow-x: auto; } #lab { position: relative; padding: 46vh .6rem 1rem; display: flex; flex-direction: column; gap: .6rem; margin-top: 5.6rem; }
-  #hud { left: .4rem; right: .4rem; top: 6.3rem; } .ins { min-width: 0; padding: .2rem .5rem; } .ins b { font-size: 1.05rem; } #side, #dock, #board, #fig { position: static; width: auto; height: auto; } #board { aspect-ratio: 860 / 520; order: -1; margin-top: -34vh; } #side { order: 0; } #dock { flex-direction: column; } #task { overflow: visible; }
+  #hud { left: .4rem; right: .4rem; top: 6.3rem; } .ins { min-width: 0; padding: .2rem .5rem; } .ins b { font-size: 1.05rem; } #side, #dock, #board, #fig, #calc { position: static; width: auto; height: auto; } #board { aspect-ratio: 860 / 520; order: -1; margin-top: -34vh; } #side { order: 0; } #calc { height: 25rem; } #dock { flex-direction: column; } #task { overflow: visible; }
   #menu { top: auto; bottom: 1rem; transform: none; } body:not([data-screen=menu]) #menu { transform: translateX(-130%); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -144,17 +144,17 @@ body[data-screen=menu] #top, body[data-screen=menu] #lab { opacity: 0; visibilit
   <section id="dock" aria-label="Cart controls and data"><div id="ctl"></div><div id="table"></div></section>
   <aside id="side">
     <section id="task" aria-live="polite"></section>
-    <section id="calc" hidden aria-label="Calculator">
-      <div id="calcHost"></div><p id="calcMsg" role="alert" hidden></p>
-      <button type="button" id="btnUse">Use calculator answer</button>
-    </section>
   </aside>
+  <section id="calc" hidden aria-label="Calculator">
+    <div id="calcHost"></div><p id="calcMsg" role="alert" hidden></p>
+    <button type="button" id="btnUse">Use calculator answer</button>
+  </section>
 </main>
 
 <dialog id="about">
   <h2>How this model works</h2>
   <p>Each engine pushes with a steady 5 N. The rail has no friction, there is no air drag, and the cart’s mass stays the same while the engines burn. So the net force is only the push of the engines.</p>
-  <p>The ties are 1 meter apart. The posts mark every 10 meters. A yellow flag drops once each second.</p>
+  <p>The empty cart has a mass of 1 kg. Each blue block adds 1 kg. The ties are 1 meter apart. The posts mark every 10 meters. A yellow flag drops once each second.</p>
   <p>A real rocket cart gets lighter as fuel burns, and friction and air slow it down. This lab leaves those out so you can see one idea clearly.</p>
   <div data-ngss="HS-PS2-1,HS-PS2-2"></div>
   <form method="dialog"><button class="btn">Close</button></form>
@@ -1213,6 +1213,30 @@ function toon(o = {}) {
   if (o.cloud) { m.uniforms.uLit = Cloud.lit; m.uniforms.uShade = Cloud.shade; }
   return m;
 }
+/* ---------- Rocket flame ---------- */
+const FLAME_V = `
+uniform float uTime, uSeed, uLive; varying float vU, vA; varying vec3 vN, vW;
+void main(){
+  float u = .5 - position.y, a = atan(position.z, position.x), t = uTime * uLive;   // u: 0 at the nozzle, 1 at the tip
+  float r = (.72 + .5 * sin(min(u * 1.9, 1.) * 3.1416)) * pow(max(1. - u, 0.), .6);
+  r *= 1. + u * .3 * sin(a * 3. + u * 11. - t * 31. + uSeed) + u * .15 * sin(a * 2. - u * 19. + t * 23.);
+  float len = 1. + .07 * sin(t * 29. + uSeed) + .05 * sin(t * 47. + uSeed * 2.);
+  vec2 sway = vec2(sin(u * 8. - t * 24. + uSeed), cos(u * 7. - t * 21. + uSeed)) * u * u * .5;
+  vec4 w = modelMatrix * vec4(-u * len, sin(a) * r + sway.x, cos(a) * r + sway.y, 1.);
+  vU = u; vA = a; vN = vec3(0., sin(a), cos(a)); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const FLAME_F = `
+uniform float uTime, uSeed, uLive; varying float vU, vA; varying vec3 vN, vW;
+void main(){
+  float t = uTime * uLive, lick = sin(vA * 2. + vU * 15. - t * 33. + uSeed) * .5 + .5;
+  if (lick < (vU - .55) * 1.5) discard;                                             // the tail breaks into tongues
+  float face = abs(dot(normalize(vN.yz), normalize((cameraPosition - vW).yz)));
+  float beads = max(0., .5 - abs(fract(vU * 5.5 - .3) - .5) * 2.) * smoothstep(.75, .2, vU);   // bright beads in the jet
+  float h = face * 1.12 - vU * .95 + beads * .5 + (lick - .5) * .16;
+  vec3 c = h > .74 ? vec3(1., .985, .88) : h > .46 ? vec3(1., .84, .27) : h > .14 ? vec3(1., .53, .1) : vec3(.93, .16, .17);
+  gl_FragColor = vec4(c, 1.);
+}`;
+
 /* ---------- Geometry helpers ---------- */
 const M4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) =>
   new T.Matrix4().compose(new V3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new V3(sx, sy, sz));
@@ -1370,7 +1394,8 @@ const WHEEL = merge([[cyl(WHEEL_R, WHEEL_R, .12, 16), '#2b2140', M4(0, 0, 0, Mat
   [box(.36, .05, .145), PAL.steel], [box(.05, .36, .145), PAL.steel]]);
 const ENGINE = merge([[cyl(.16, .16, .62, 12), PAL.steel, M4(-.1, 0, 0, 0, 0, Math.PI / 2)], [cyl(.165, .165, .12, 12), PAL.crimson, M4(.02, 0, 0, 0, 0, Math.PI / 2)],
   [cone(.16, .24, 12), PAL.crimson, M4(.32, 0, 0, 0, 0, -Math.PI / 2)], [cyl(.12, .19, .2, 12), '#3b2b3c', M4(-.5, 0, 0, 0, 0, -Math.PI / 2)]]);
-const BLOCK = merge([[box(.5, .3, .32), PAL.gold], [box(.52, .05, .34), '#c98a12', M4(0, -.13, 0)], [box(.16, .08, .1), PAL.grip, M4(0, .18, 0)]]);
+// Two blues that nothing else on the cart uses, taking turns so the blocks are easy to count.
+const BLOCKS = ['#2c3192', '#5468ee'].map(c => merge([[box(.5, .29, .32), c], [box(.52, .04, .34), '#fff8e8', M4(0, -.135, 0)], [box(.16, .08, .1), '#1b1330', M4(0, .18, 0)]]));
 const ENGINE_AT = [[.76, .33], [.76, -.33], [1.14, .33], [1.14, -.33], [1.5, 0]];
 const BLOCK_AT = i => { const layer = Math.floor(i / 6), k = i % 6; return [-.12 + (k % 3) * .53, .73 + layer * .32, k < 3 ? .3 : -.3]; };
 
@@ -1466,9 +1491,20 @@ window.createRail = function (canvas, hooks) {
   const mesh = (g, m = cartMat) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; cart.add(o); return o; };
   mesh(CART); const wheels = [[-.75, LANE], [.75, LANE], [-.75, -LANE], [.75, -LANE]].map(([x, z]) => { const w = mesh(WHEEL); w.position.set(x, WHEEL_R, z); return w; });
   const engines = ENGINE_AT.map(([y, z]) => { const e = mesh(ENGINE); e.position.set(-.86, y, z); return e; });
-  const blocks = Array.from({ length: 9 }, (_, i) => { const b = mesh(BLOCK), p = BLOCK_AT(i); b.position.set(...p); return b; });
-  const flameG = new T.ConeGeometry(1, 1, 9).rotateZ(Math.PI / 2).translate(-.5, 0, 0), FL = ['#ff5436', '#ffa02e', '#fff3b0'].map(c => new T.MeshBasicMaterial({ color: c }));
-  const flames = ENGINE_AT.map(([y, z]) => FL.map((mt, k) => { const f = new T.Mesh(flameG, mt); f.position.set(-1.44 + k * .01, y, z); cart.add(f); return f; }));
+  const tagG = new T.PlaneGeometry(.38, .19), tagMat = new T.MeshBasicMaterial({ transparent: true });
+  const blocks = Array.from({ length: 9 }, (_, i) => { const b = mesh(BLOCKS[(i + Math.floor(i / 3)) % 2]), p = BLOCK_AT(i); b.position.set(...p);
+    const l = new T.Mesh(tagG, tagMat); l.position.set(0, .02, .165); l.visible = false; b.add(l); return b; });
+  document.fonts.load('900 60px "Zen Kaku Gothic New"').catch(() => 0).then(() => { tagMat.map = textTex('1 kg', '#fff8e8', '#1b1330').map; tagMat.needsUpdate = true; blocks.forEach(b => { b.children[0].visible = true; }); });
+  // One flame per engine: a tube whose color runs from a white core to a red edge, so it reads as layers from any side.
+  const flameG = new T.CylinderGeometry(1, 1, 1, 18, 26, true), flames = ENGINE_AT.map(([y, z], i) => {
+    const f = new T.Mesh(flameG, new T.ShaderMaterial({ uniforms: { uTime: G.uTime, uSeed: { value: i * 2.4 }, uLive: { value: CALM ? 0 : 1 } }, vertexShader: FLAME_V, fragmentShader: FLAME_F, side: T.DoubleSide }));
+    f.position.set(-1.42, y, z); f.frustumCulled = false; cart.add(f); return f; });
+  const sparkN = 40, sparks = new T.InstancedMesh(box(.13, .035, .035), new T.MeshBasicMaterial({ color: '#ffb52e' }), sparkN), sparkAt = seeded(41), sparkR = Array.from({ length: sparkN }, () => [sparkAt(), sparkAt(), sparkAt()]);
+  sparks.frustumCulled = false; cart.add(sparks);
+  function drawSparks(n) { sparks.visible = n > 0 && !CALM; if (!sparks.visible) return;
+    sparkR.forEach(([a, b, c], i) => { const q = (time * (1.3 + b * .9) + a) % 1, [y, z] = ENGINE_AT[i % n], out = .06 + q * .55;
+      sparks.setMatrixAt(i, M4(-1.5 - q * (2.2 + c * 1.6), y + (b - .5) * 2 * out - q * q * .25, z + (c - .5) * 2 * out, 0, 0, (b - .5) * q, i < n * 8 ? 1 - q * q : 0)); });
+    sparks.instanceMatrix.needsUpdate = true; }
   const cover = mesh(merge([[box(.95, 1.25, 1.2), '#5a3f7a'], [box(1, .1, 1.26), PAL.gold, M4(0, .6, 0)]])); cover.position.set(-1, 1.1, 0);
   const plate = sprite(.4, true);
   function arrow(color) { const mt = new T.MeshBasicMaterial({ color, depthTest: false, transparent: true }), g = new T.Group(), a = new T.Mesh(box(1, .2, .2), mt), b = new T.Mesh(cone(.27, .5, 10).rotateZ(-Math.PI / 2), mt); a.renderOrder = b.renderOrder = 15; g.add(a, b); scene.add(g); return { g, a, b, s: sprite(.46, true), color }; }
@@ -1516,32 +1552,32 @@ window.createRail = function (canvas, hooks) {
     wheels.forEach(w => { w.rotation.z = -now.x / WHEEL_R; });
     engines.forEach((e, i) => { e.visible = i < a.engines; }); blocks.forEach((b, i) => { b.visible = i < a.m - 1; });
     const each = a.engines ? now.F / a.engines : 0; cover.visible = !!a.covered;
-    flames.forEach((fs, i) => fs.forEach((f, k) => { const on = i < a.engines && each > .05 && !a.idle; f.visible = on; if (on) { const w = CALM ? 1 : .85 + .15 * Math.sin(time * 47 + i * 2.1 + k), q = Math.sqrt(each / 5), r = [.2, .14, .08][k] * q; f.scale.set([1.7, 1.15, .6][k] * q * w, r, r); } }));
-    cart.position.y = each > .05 && !CALM && !a.idle ? Math.sin(time * 60) * .008 : 0;
+    const lit = each > .05 && !a.idle, q = Math.sqrt(each / 5);
+    flames.forEach((f, i) => { f.visible = lit && i < a.engines; if (f.visible) f.scale.set(2.3 * q, .2 * q, .2 * q); }); drawSparks(lit ? a.engines : 0);
     say(plate, S.title ? '' : a.covered || a.hideMass ? '' : `${a.m} kg`); plate.position.set(.1, .42, .75);
     if (S.title) { point(aF, 0); point(aV, 0); } else { point(aF, a.idle ? 0 : now.F * .13, 2.75, 'net force'); point(aV, clamp(now.v * .11, -7, 7), 3.35, 'velocity'); }
     gate.visible = !!a.gate; if (a.gate) { gate.position.x = a.gate.x - now.x; door.visible = a.gate.state !== 'open'; doorMat.opacity = a.gate.state === 'shut' ? .9 : .62 + .1 * Math.sin(time * 5); say(gateSign, a.gate.label, a.gate.state === 'open' ? '#ffc23d' : '#1b1330', a.gate.state === 'open' ? '#1b1330' : '#fff8e8'); gateSign.position.set(gate.position.x, 5.15, 0); } else gateSign.visible = false;
     drawMotes(now, time); if (a.run && !a.idle) drawSmoke(a, now); else if (smoke.visible) drawSmoke({ t: 0, run: { tb: 0 } }, now);
   }
-  function view(a, y, h) {                                 // one camera, or two stacked for the side-by-side race
+  function view(a, y, h, dt = 0) {                                 // one camera, or two stacked for the side-by-side race
     const { l, r, t, b } = S.inset, split = S.actors.length > 1, freeW = W - l - r, freeH = split ? h - (y ? t : b) : h - t - b;
     const need = S.title ? 9 : split ? 11 : 13.5, tall = S.title ? 7 : split ? 5.6 : 6.9, f = Math.tan(camera.fov * Math.PI / 360);
     let D = Math.max(tall / (2 * f) * h / freeH, need / (2 * f * (W / h)) * W / freeW);
-    const v = a.run ? Math.abs(a.run.at(a.t).v) : 0; zoom += ((CALM ? 0 : Math.min(1, v / 40)) - zoom) * .04; D *= 1 + zoom * .16;
+    const v = a.run ? Math.abs(a.run.at(a.t).v) : 0; zoom += ((CALM ? 0 : Math.min(1, v / 40)) - zoom) * (1 - Math.exp(-2.4 * dt)); D *= 1 + zoom * .16;
     const az = S.title ? .5 : -.1, el = S.title ? .1 : .17, cy = S.title ? 1.4 : split ? 1.45 : 1.95;
     camera.aspect = W / h; camera.position.set(Math.sin(az) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(az) * Math.cos(el) * D); camera.lookAt(0, cy, 0);
     const sx = (r - l) / 2, sy = split ? (y ? -t / 2 : b / 2) : (b - t) / 2; camera.setViewOffset(W, h, sx, sy, W, h); camera.updateProjectionMatrix();
     sky.position.copy(camera.position); renderer.setViewport(0, y, W, h); renderer.setScissor(0, y, W, h); renderer.setScissorTest(split); renderer.render(scene, camera);
   }
-  function draw() {
+  function draw(dt) {
     if (!S.actors.length) return; renderer.clear(); drawDragon(time);
-    if (S.actors.length > 1) { const h = H / 2, cut = S.inset.b / 2; S.actors.forEach((a, i) => { pose(a); view(a, i ? 0 : Math.round(h + cut), i ? Math.round(h + cut) : Math.round(h - cut)); }); }
-    else { pose(S.actors[0]); view(S.actors[0], 0, H); }
+    if (S.actors.length > 1) { const h = H / 2, cut = S.inset.b / 2; S.actors.forEach((a, i) => { pose(a); view(a, i ? 0 : Math.round(h + cut), i ? Math.round(h + cut) : Math.round(h - cut), dt / 2); }); }
+    else { pose(S.actors[0]); view(S.actors[0], 0, H, dt); }
   }
   function resize() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * quality); renderer.setSize(W, H, false); }
   addEventListener('resize', resize);
   let last = performance.now(), running = true;
-  function step(dt) { time += dt; G.uTime.value = time; if (joy > 0) joy = Math.max(0, joy - dt); hooks.frame(dt); if (S.visible) draw(); }
+  function step(dt) { time += dt; G.uTime.value = time; if (joy > 0) joy = Math.max(0, joy - dt); hooks.frame(dt); if (S.visible) draw(dt); }
   function frame(t) {
     if (!running) return; requestAnimationFrame(frame); const real = (t - last) / 1000; last = t;
     // Slow device: drop resolution first, then shadows. The physics clock is not affected.
@@ -1570,7 +1606,7 @@ window.createRail2d = function (canvas, hooks) {
     if (a.run && !a.idle) for (let k = Math.max(0, Math.floor(a.t) - 12); k <= a.t; k++) tag(`${k} s`, X(a.run.at(k).x), y - 12, '#ffc23d', '#1b1330');
     if (a.gate) { const g = X(a.gate.x); c.fillStyle = a.gate.state === 'open' ? '#ffc23d' : '#d0142c'; c.fillRect(g - 5, y - 4 * m, 10, 4 * m); tag(a.gate.label, g, y - 4.4 * m, '#1b1330', '#fff8e8'); }
     c.fillStyle = '#d0142c'; c.fillRect(cx - 1.1 * m, y - .75 * m, 2.2 * m, .45 * m); c.fillStyle = '#1b1330'; for (const q of [-.7, .7]) { c.beginPath(); c.arc(cx + q * m, y - .22 * m, .22 * m, 0, 7); c.fill(); }
-    for (let i = 0; i < a.m - 1; i++) { c.fillStyle = '#ffc23d'; c.strokeStyle = '#1b1330'; c.lineWidth = 1; const bx = cx + (-.45 + (i % 3) * .52) * m, by = y - (1.05 + Math.floor(i / 3) * .32) * m; c.fillRect(bx, by, .48 * m, .29 * m); c.strokeRect(bx, by, .48 * m, .29 * m); }
+    for (let i = 0; i < a.m - 1; i++) { c.fillStyle = (i + Math.floor(i / 3)) % 2 ? '#5468ee' : '#2c3192'; c.strokeStyle = '#1b1330'; c.lineWidth = 1; const bx = cx + (-.45 + (i % 3) * .52) * m, by = y - (1.05 + Math.floor(i / 3) * .32) * m; c.fillRect(bx, by, .48 * m, .29 * m); c.strokeRect(bx, by, .48 * m, .29 * m); }
     for (let i = 0; i < a.engines; i++) { const ey = y - (.5 + i * .3) * m; if (!a.covered) { c.fillStyle = '#fff'; c.strokeStyle = '#1b1330'; c.fillRect(cx - 1.45 * m, ey, .75 * m, .22 * m); c.strokeRect(cx - 1.45 * m, ey, .75 * m, .22 * m); } if (now.F > .05 && !a.idle) { c.fillStyle = '#ff8a2a'; const L = now.F / a.engines / 5 * m * 1.1; c.beginPath(); c.moveTo(cx - 1.45 * m, ey); c.lineTo(cx - 1.45 * m - L, ey + .11 * m); c.lineTo(cx - 1.45 * m, ey + .22 * m); c.fill(); } }
     if (S.title) return; tag(`${a.m} kg`, cx, y - .5 * m, '#1b1330', '#fff8e8');
     arrow(cx, y - 2.8 * m, a.idle ? 0 : now.F * .13 * m, '#d0142c', 'net force'); arrow(cx, y - 3.5 * m, Math.max(-7, Math.min(7, now.v * .11)) * m, '#067f77', 'velocity'); if (a.name) tag(a.name, cx, y - 4.3 * m, '#1b1330', '#fff8e8');
@@ -1593,6 +1629,7 @@ window.createRail2d = function (canvas, hooks) {
 
   // o: { rows, plotted, now, pts, line, proof, aim }
   function momentum(g, o) {
+    B.w = o.narrow ? 560 : 860;                            // narrow: beside the calculator
     let s = `<svg viewBox="0 0 ${B.w} ${B.h}" id="graph" tabindex="0" role="application" aria-label="Graph of momentum against burn time. Click to place a point, or use the arrow keys and Enter."><g class="grid">`;
     for (let x = 0; x <= g.xMax; x += .5) s += `<line class="${x % 1 ? 'minor' : ''}" x1="${sx(g, x)}" x2="${sx(g, x)}" y1="${B.t}" y2="${B.h - B.b}"/>`;
     for (let y = g.yMin, k = 0; y <= g.yMax + 1e-6; y += g.yStep / 2, k++) s += `<line class="${k % 2 ? 'minor' : ''}" x1="${B.l}" x2="${B.w - B.r}" y1="${sy(g, y)}" y2="${sy(g, y)}"/>`;
@@ -1668,7 +1705,7 @@ window.createRail2d = function (canvas, hooks) {
   function fitView() {
     if (body.dataset.screen === 'menu') { const wide = innerWidth > 900; S.inset = { l: wide ? $('menu').getBoundingClientRect().width * .8 : 0, r: 0, t: 0, b: wide ? 0 : innerHeight * .45 }; return; }
     const d = $('dock').getBoundingClientRect(), side = $('side').getBoundingClientRect(), top = $('top').getBoundingClientRect().bottom;
-    S.inset = innerWidth > 900 ? { l: 0, r: innerWidth - side.left, t: S.actors.length > 1 || $('board').hidden === false ? top : Math.max(top, $('hud').getBoundingClientRect().bottom), b: innerHeight - d.top } : { l: 0, r: 0, t: top, b: innerHeight * .44 };
+    S.inset = innerWidth > 900 ? { l: 0, r: innerWidth - ($('calc').hidden ? side : $('calc').getBoundingClientRect()).left, t: S.actors.length > 1 || $('board').hidden === false ? top : Math.max(top, $('hud').getBoundingClientRect().bottom), b: innerHeight - d.top } : { l: 0, r: 0, t: top, b: innerHeight * .44 };
     const h2 = $('hud2'); if (h2) h2.style.top = `${S.inset.t + (innerHeight - S.inset.t - S.inset.b) / 2 + 8}px`;
   }
   addEventListener('resize', fitView);
@@ -1743,14 +1780,11 @@ window.createRail2d = function (canvas, hooks) {
   // One number question. s holds the saved result: { ok, val, bad, until, miss }
   function askHTML(q, s, o = {}) {
     const over = s.ok || s.bad, typed = !q.calc || !window.Desmos;
-    const calcOn = !typed && !over; if (calcOn && A.ui.hints) setTimeout(hintDock);
-    return `<h2 ${calcOn ? 'class="tight"' : ''}>${o.title || page().title}</h2><div id="say">${o.lead ? `<p>${o.lead}</p>` : ''}<p class="say">${q.ask}</p></div><span class="formula">${q.formula}</span>
+    return `<h2>${o.title || page().title}</h2><div id="say">${o.lead ? `<p>${o.lead}</p>` : ''}<p class="say">${q.ask}</p></div><span class="formula">${q.formula}</span>
       <label class="ans"><span class="sym">${q.sym}${q.noEq ? '' : ' ='}</span><input id="answer" type="text" inputmode="text" autocomplete="off" value="${esc(over ? f(s.val) : A.ui.draft)}" ${over ? 'disabled' : typed ? '' : 'readonly placeholder="calculator"'} aria-label="Your answer"><span class="unit">${q.unit}</span></label>
       ${s.ok ? note(true, `<b>Correct.</b> ${q.okMsg || ''}${q.right ? stacks(q.right) : ''}`) : s.bad ? note(false, s.bad) : uiNote()}
-      ${s.ok ? acts(btn('Next', 'next')) : s.bad ? acts(btn('Try new numbers', 'new', s.until), true) : acts(btn('Check', 'check', s.until)) + (calcOn ? (A.ui.hints ? '' : hintsHTML(q.hints)) : hintsHTML(q.hints))}`;
+      ${s.ok ? acts(btn('Next', 'next')) : s.bad ? acts(btn('Try new numbers', 'new', s.until), true) : acts(btn('Check', 'check', s.until)) + hintsHTML(q.hints)}`;
   }
-  // While the calculator is open, hints go in the dark panel under the picture so the question never has to scroll
-  function hintDock() { const q = calcQ(); if (q && window.Desmos && A.ui.hints) $('ctl').innerHTML = math((/\d/.test(stageNow.ctl) && page().view === 'graph' ? stageNow.ctl : '') + hintsHTML(q.hints)); }
   function checkAsk(q, s, key, onOk) {
     if (s.ok || s.bad || (s.until || 0) > Date.now()) return;
     const r = RC.grade(q, A.ui.draft); if (r.mistake === 'blank') { A.ui.note = { msg: r.msg }; return renderTask(); }
@@ -1896,7 +1930,7 @@ window.createRail2d = function (canvas, hooks) {
     const pg = page(), k = K[pg.kind], g = stageNow = k.stage(pg, D());
     $('hud').innerHTML = g.board ? '' : g.hud || ''; const h2 = $('hud2'); if (h2) h2.remove(); if (g.hud2) { $('hud').insertAdjacentHTML('afterend', `<div id="hud2" class="hud2">${g.hud2}</div>`); }
     $('fig').hidden = !g.fig; $('fig').innerHTML = g.fig || ''; $('board').hidden = !g.board; $('ctl').innerHTML = math(g.ctl || ''); $('table').innerHTML = A.st.cur === 'fly' && pg.kind === 'mission' ? `<div class="lock2"><b>Impulse = net force × time</b><br>It equals the change in momentum.<br>Each engine pushes with 5 N.</div>` : math(tableHTML());
-    if (g.board) { S.visible = innerWidth <= 900; A.sim = null; const s = A.st, pts = g.pts || pg.id === 'g_slope' ? s.pts : null; $('board').innerHTML = Graph.momentum(spec(), { rows: s.table, plotted: g.plotted === undefined ? s.table.length : g.plotted, pts, line: g.line && s.pts && s.pts.length === 2 ? s.pts.map(n => s.table[n - 1]) : null }); if (g.pick) Graph.bind(spec(), g.pick);
+    if (g.board) { S.visible = innerWidth <= 900; A.sim = null; const s = A.st, pts = g.pts || pg.id === 'g_slope' ? s.pts : null; const draw = A.drawBoard = () => { $('board').innerHTML = Graph.momentum(spec(), { narrow: body.classList.contains('calcing') && innerWidth > 900, rows: s.table, plotted: g.plotted === undefined ? s.table.length : g.plotted, pts, line: g.line && s.pts && s.pts.length === 2 ? s.pts.map(n => s.table[n - 1]) : null }); }; draw(); if (g.pick) Graph.bind(spec(), g.pick);
       if (g.pickPt) document.querySelectorAll('#board .pt').forEach(c => { c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', `Trial ${c.dataset.pt}`); c.style.cursor = 'pointer'; c.addEventListener('click', () => g.pickPt(+c.dataset.pt)); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') g.pickPt(+c.dataset.pt); }); });
     } else { S.visible = true; if (!keepRun && !g.keep) { rail.calm(); if (g.coast) coast(g.actors); else show(g.actors); } }
     if (k.bindCtl) k.bindCtl(); fitView(); live();
@@ -1914,7 +1948,7 @@ window.createRail2d = function (canvas, hooks) {
   }
   function doneCard() {
     const i = L.PARTS.findIndex(p => p.id === A.st.cur), next = L.PARTS[i + 1], T = Object.values(A.st.tries), first = T.filter(t => t.first).length;
-    ['hud', 'fig', 'ctl', 'board'].forEach(x => { $(x).innerHTML = ''; }); if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = true; $('table').innerHTML = math(tableHTML()); S.visible = true; show([idle(rigCart())]); rail.cheer(); audio.play('gate'); fitView(); $('calc').hidden = true;
+    ['hud', 'fig', 'ctl', 'board'].forEach(x => { $(x).innerHTML = ''; }); if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = true; $('table').innerHTML = math(tableHTML()); S.visible = true; show([idle(rigCart())]); rail.cheer(); audio.play('gate'); calcSync(); fitView();
     $('task').innerHTML = `<h2>${next ? `${L.PARTS[i].name} is finished` : 'You finished the lab'}</h2><p class="say">${next ? { first: 'The same push for the same time gives the same momentum. Next, find out what the burn time does.', test: 'Your table is full. Next, turn it into a graph.', graph: 'Your graph can predict launches. Next, use it to fly missions.' }[A.st.cur] : `You got ${first} of ${T.length} answers right on the first try. Impulse is net force × time, and it equals the change in momentum.`}</p><div class="acts"><button type="button" class="btn2" data-do="back">Back</button>${next ? `<button type="button" class="btn" data-part="${next.id}">${next.name}</button>` : '<button type="button" class="btn" data-do="free">Try the free lab</button>'}</div>`;
   }
   function render(keepRun) { renderParts(); if (!page()) return doneCard(); renderStage(keepRun); renderTask(); }
@@ -1922,7 +1956,7 @@ window.createRail2d = function (canvas, hooks) {
   // ---------- Free lab ----------
   function openFree() {
     A.free = A.free || { m: 1, e: 1, t: 2, v0: 0, forever: false }; body.dataset.screen = 'lab'; S.title = false; $('btnMenu').textContent = A.st ? 'Back to my lab' : 'Menu'; if (A.st) renderParts(); else $('parts').innerHTML = '';
-    if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = $('calc').hidden = true; S.visible = true; rail.calm(); freeReset();
+    if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = true; calcSync(); S.visible = true; rail.calm(); freeReset();
   }
   const freeRun = () => { const o = A.free; return RC.makeRun({ m: o.m, engines: o.e, burn: o.forever ? Infinity : o.t, v0: o.v0 }); };
   function freeReset() {
@@ -1948,7 +1982,7 @@ window.createRail2d = function (canvas, hooks) {
   let desmos = null;
   function calcQ() { if (A.free || !A.st || !page()) return null; const pg = page(), k = K[pg.kind], d = D(), q = k.q ? k.q(pg, d) : null, s = pg.kind === 'trial' ? d.ask || {} : d; return q && q.calc && !s.ok && !s.bad ? q : null; }
   function calcSync() {
-    const on = !!(calcQ() && window.Desmos); $('calc').hidden = !on; if (!on) return;
+    const on = !!(calcQ() && window.Desmos); $('calc').hidden = !on; if (body.classList.contains('calcing') !== on) { body.classList.toggle('calcing', on); fitView(); if (!$('board').hidden && A.drawBoard) A.drawBoard(); } if (!on) return;
     if (!desmos) desmos = window.Desmos.ScientificCalculator($('calcHost'), { degreeMode: true, invertedColors: root.classList.contains('theme-dark'), settingsMenu: false }); else if (desmos.resize) desmos.resize();
   }
   const calcSay = m => { $('calcMsg').hidden = !m; $('calcMsg').textContent = m || ''; };

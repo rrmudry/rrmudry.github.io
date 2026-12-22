@@ -104,6 +104,30 @@ function toon(o = {}) {
   if (o.cloud) { m.uniforms.uLit = Cloud.lit; m.uniforms.uShade = Cloud.shade; }
   return m;
 }
+/* ---------- Rocket flame ---------- */
+const FLAME_V = `
+uniform float uTime, uSeed, uLive; varying float vU, vA; varying vec3 vN, vW;
+void main(){
+  float u = .5 - position.y, a = atan(position.z, position.x), t = uTime * uLive;   // u: 0 at the nozzle, 1 at the tip
+  float r = (.72 + .5 * sin(min(u * 1.9, 1.) * 3.1416)) * pow(max(1. - u, 0.), .6);
+  r *= 1. + u * .3 * sin(a * 3. + u * 11. - t * 31. + uSeed) + u * .15 * sin(a * 2. - u * 19. + t * 23.);
+  float len = 1. + .07 * sin(t * 29. + uSeed) + .05 * sin(t * 47. + uSeed * 2.);
+  vec2 sway = vec2(sin(u * 8. - t * 24. + uSeed), cos(u * 7. - t * 21. + uSeed)) * u * u * .5;
+  vec4 w = modelMatrix * vec4(-u * len, sin(a) * r + sway.x, cos(a) * r + sway.y, 1.);
+  vU = u; vA = a; vN = vec3(0., sin(a), cos(a)); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const FLAME_F = `
+uniform float uTime, uSeed, uLive; varying float vU, vA; varying vec3 vN, vW;
+void main(){
+  float t = uTime * uLive, lick = sin(vA * 2. + vU * 15. - t * 33. + uSeed) * .5 + .5;
+  if (lick < (vU - .55) * 1.5) discard;                                             // the tail breaks into tongues
+  float face = abs(dot(normalize(vN.yz), normalize((cameraPosition - vW).yz)));
+  float beads = max(0., .5 - abs(fract(vU * 5.5 - .3) - .5) * 2.) * smoothstep(.75, .2, vU);   // bright beads in the jet
+  float h = face * 1.12 - vU * .95 + beads * .5 + (lick - .5) * .16;
+  vec3 c = h > .74 ? vec3(1., .985, .88) : h > .46 ? vec3(1., .84, .27) : h > .14 ? vec3(1., .53, .1) : vec3(.93, .16, .17);
+  gl_FragColor = vec4(c, 1.);
+}`;
+
 /* ---------- Geometry helpers ---------- */
 const M4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) =>
   new T.Matrix4().compose(new V3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new V3(sx, sy, sz));
@@ -261,7 +285,8 @@ const WHEEL = merge([[cyl(WHEEL_R, WHEEL_R, .12, 16), '#2b2140', M4(0, 0, 0, Mat
   [box(.36, .05, .145), PAL.steel], [box(.05, .36, .145), PAL.steel]]);
 const ENGINE = merge([[cyl(.16, .16, .62, 12), PAL.steel, M4(-.1, 0, 0, 0, 0, Math.PI / 2)], [cyl(.165, .165, .12, 12), PAL.crimson, M4(.02, 0, 0, 0, 0, Math.PI / 2)],
   [cone(.16, .24, 12), PAL.crimson, M4(.32, 0, 0, 0, 0, -Math.PI / 2)], [cyl(.12, .19, .2, 12), '#3b2b3c', M4(-.5, 0, 0, 0, 0, -Math.PI / 2)]]);
-const BLOCK = merge([[box(.5, .3, .32), PAL.gold], [box(.52, .05, .34), '#c98a12', M4(0, -.13, 0)], [box(.16, .08, .1), PAL.grip, M4(0, .18, 0)]]);
+// Two blues that nothing else on the cart uses, taking turns so the blocks are easy to count.
+const BLOCKS = ['#2c3192', '#5468ee'].map(c => merge([[box(.5, .29, .32), c], [box(.52, .04, .34), '#fff8e8', M4(0, -.135, 0)], [box(.16, .08, .1), '#1b1330', M4(0, .18, 0)]]));
 const ENGINE_AT = [[.76, .33], [.76, -.33], [1.14, .33], [1.14, -.33], [1.5, 0]];
 const BLOCK_AT = i => { const layer = Math.floor(i / 6), k = i % 6; return [-.12 + (k % 3) * .53, .73 + layer * .32, k < 3 ? .3 : -.3]; };
 
@@ -357,9 +382,20 @@ window.createRail = function (canvas, hooks) {
   const mesh = (g, m = cartMat) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; cart.add(o); return o; };
   mesh(CART); const wheels = [[-.75, LANE], [.75, LANE], [-.75, -LANE], [.75, -LANE]].map(([x, z]) => { const w = mesh(WHEEL); w.position.set(x, WHEEL_R, z); return w; });
   const engines = ENGINE_AT.map(([y, z]) => { const e = mesh(ENGINE); e.position.set(-.86, y, z); return e; });
-  const blocks = Array.from({ length: 9 }, (_, i) => { const b = mesh(BLOCK), p = BLOCK_AT(i); b.position.set(...p); return b; });
-  const flameG = new T.ConeGeometry(1, 1, 9).rotateZ(Math.PI / 2).translate(-.5, 0, 0), FL = ['#ff5436', '#ffa02e', '#fff3b0'].map(c => new T.MeshBasicMaterial({ color: c }));
-  const flames = ENGINE_AT.map(([y, z]) => FL.map((mt, k) => { const f = new T.Mesh(flameG, mt); f.position.set(-1.44 + k * .01, y, z); cart.add(f); return f; }));
+  const tagG = new T.PlaneGeometry(.38, .19), tagMat = new T.MeshBasicMaterial({ transparent: true });
+  const blocks = Array.from({ length: 9 }, (_, i) => { const b = mesh(BLOCKS[(i + Math.floor(i / 3)) % 2]), p = BLOCK_AT(i); b.position.set(...p);
+    const l = new T.Mesh(tagG, tagMat); l.position.set(0, .02, .165); l.visible = false; b.add(l); return b; });
+  document.fonts.load('900 60px "Zen Kaku Gothic New"').catch(() => 0).then(() => { tagMat.map = textTex('1 kg', '#fff8e8', '#1b1330').map; tagMat.needsUpdate = true; blocks.forEach(b => { b.children[0].visible = true; }); });
+  // One flame per engine: a tube whose color runs from a white core to a red edge, so it reads as layers from any side.
+  const flameG = new T.CylinderGeometry(1, 1, 1, 18, 26, true), flames = ENGINE_AT.map(([y, z], i) => {
+    const f = new T.Mesh(flameG, new T.ShaderMaterial({ uniforms: { uTime: G.uTime, uSeed: { value: i * 2.4 }, uLive: { value: CALM ? 0 : 1 } }, vertexShader: FLAME_V, fragmentShader: FLAME_F, side: T.DoubleSide }));
+    f.position.set(-1.42, y, z); f.frustumCulled = false; cart.add(f); return f; });
+  const sparkN = 40, sparks = new T.InstancedMesh(box(.13, .035, .035), new T.MeshBasicMaterial({ color: '#ffb52e' }), sparkN), sparkAt = seeded(41), sparkR = Array.from({ length: sparkN }, () => [sparkAt(), sparkAt(), sparkAt()]);
+  sparks.frustumCulled = false; cart.add(sparks);
+  function drawSparks(n) { sparks.visible = n > 0 && !CALM; if (!sparks.visible) return;
+    sparkR.forEach(([a, b, c], i) => { const q = (time * (1.3 + b * .9) + a) % 1, [y, z] = ENGINE_AT[i % n], out = .06 + q * .55;
+      sparks.setMatrixAt(i, M4(-1.5 - q * (2.2 + c * 1.6), y + (b - .5) * 2 * out - q * q * .25, z + (c - .5) * 2 * out, 0, 0, (b - .5) * q, i < n * 8 ? 1 - q * q : 0)); });
+    sparks.instanceMatrix.needsUpdate = true; }
   const cover = mesh(merge([[box(.95, 1.25, 1.2), '#5a3f7a'], [box(1, .1, 1.26), PAL.gold, M4(0, .6, 0)]])); cover.position.set(-1, 1.1, 0);
   const plate = sprite(.4, true);
   function arrow(color) { const mt = new T.MeshBasicMaterial({ color, depthTest: false, transparent: true }), g = new T.Group(), a = new T.Mesh(box(1, .2, .2), mt), b = new T.Mesh(cone(.27, .5, 10).rotateZ(-Math.PI / 2), mt); a.renderOrder = b.renderOrder = 15; g.add(a, b); scene.add(g); return { g, a, b, s: sprite(.46, true), color }; }
@@ -407,32 +443,32 @@ window.createRail = function (canvas, hooks) {
     wheels.forEach(w => { w.rotation.z = -now.x / WHEEL_R; });
     engines.forEach((e, i) => { e.visible = i < a.engines; }); blocks.forEach((b, i) => { b.visible = i < a.m - 1; });
     const each = a.engines ? now.F / a.engines : 0; cover.visible = !!a.covered;
-    flames.forEach((fs, i) => fs.forEach((f, k) => { const on = i < a.engines && each > .05 && !a.idle; f.visible = on; if (on) { const w = CALM ? 1 : .85 + .15 * Math.sin(time * 47 + i * 2.1 + k), q = Math.sqrt(each / 5), r = [.2, .14, .08][k] * q; f.scale.set([1.7, 1.15, .6][k] * q * w, r, r); } }));
-    cart.position.y = each > .05 && !CALM && !a.idle ? Math.sin(time * 60) * .008 : 0;
+    const lit = each > .05 && !a.idle, q = Math.sqrt(each / 5);
+    flames.forEach((f, i) => { f.visible = lit && i < a.engines; if (f.visible) f.scale.set(2.3 * q, .2 * q, .2 * q); }); drawSparks(lit ? a.engines : 0);
     say(plate, S.title ? '' : a.covered || a.hideMass ? '' : `${a.m} kg`); plate.position.set(.1, .42, .75);
     if (S.title) { point(aF, 0); point(aV, 0); } else { point(aF, a.idle ? 0 : now.F * .13, 2.75, 'net force'); point(aV, clamp(now.v * .11, -7, 7), 3.35, 'velocity'); }
     gate.visible = !!a.gate; if (a.gate) { gate.position.x = a.gate.x - now.x; door.visible = a.gate.state !== 'open'; doorMat.opacity = a.gate.state === 'shut' ? .9 : .62 + .1 * Math.sin(time * 5); say(gateSign, a.gate.label, a.gate.state === 'open' ? '#ffc23d' : '#1b1330', a.gate.state === 'open' ? '#1b1330' : '#fff8e8'); gateSign.position.set(gate.position.x, 5.15, 0); } else gateSign.visible = false;
     drawMotes(now, time); if (a.run && !a.idle) drawSmoke(a, now); else if (smoke.visible) drawSmoke({ t: 0, run: { tb: 0 } }, now);
   }
-  function view(a, y, h) {                                 // one camera, or two stacked for the side-by-side race
+  function view(a, y, h, dt = 0) {                                 // one camera, or two stacked for the side-by-side race
     const { l, r, t, b } = S.inset, split = S.actors.length > 1, freeW = W - l - r, freeH = split ? h - (y ? t : b) : h - t - b;
     const need = S.title ? 9 : split ? 11 : 13.5, tall = S.title ? 7 : split ? 5.6 : 6.9, f = Math.tan(camera.fov * Math.PI / 360);
     let D = Math.max(tall / (2 * f) * h / freeH, need / (2 * f * (W / h)) * W / freeW);
-    const v = a.run ? Math.abs(a.run.at(a.t).v) : 0; zoom += ((CALM ? 0 : Math.min(1, v / 40)) - zoom) * .04; D *= 1 + zoom * .16;
+    const v = a.run ? Math.abs(a.run.at(a.t).v) : 0; zoom += ((CALM ? 0 : Math.min(1, v / 40)) - zoom) * (1 - Math.exp(-2.4 * dt)); D *= 1 + zoom * .16;
     const az = S.title ? .5 : -.1, el = S.title ? .1 : .17, cy = S.title ? 1.4 : split ? 1.45 : 1.95;
     camera.aspect = W / h; camera.position.set(Math.sin(az) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(az) * Math.cos(el) * D); camera.lookAt(0, cy, 0);
     const sx = (r - l) / 2, sy = split ? (y ? -t / 2 : b / 2) : (b - t) / 2; camera.setViewOffset(W, h, sx, sy, W, h); camera.updateProjectionMatrix();
     sky.position.copy(camera.position); renderer.setViewport(0, y, W, h); renderer.setScissor(0, y, W, h); renderer.setScissorTest(split); renderer.render(scene, camera);
   }
-  function draw() {
+  function draw(dt) {
     if (!S.actors.length) return; renderer.clear(); drawDragon(time);
-    if (S.actors.length > 1) { const h = H / 2, cut = S.inset.b / 2; S.actors.forEach((a, i) => { pose(a); view(a, i ? 0 : Math.round(h + cut), i ? Math.round(h + cut) : Math.round(h - cut)); }); }
-    else { pose(S.actors[0]); view(S.actors[0], 0, H); }
+    if (S.actors.length > 1) { const h = H / 2, cut = S.inset.b / 2; S.actors.forEach((a, i) => { pose(a); view(a, i ? 0 : Math.round(h + cut), i ? Math.round(h + cut) : Math.round(h - cut), dt / 2); }); }
+    else { pose(S.actors[0]); view(S.actors[0], 0, H, dt); }
   }
   function resize() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * quality); renderer.setSize(W, H, false); }
   addEventListener('resize', resize);
   let last = performance.now(), running = true;
-  function step(dt) { time += dt; G.uTime.value = time; if (joy > 0) joy = Math.max(0, joy - dt); hooks.frame(dt); if (S.visible) draw(); }
+  function step(dt) { time += dt; G.uTime.value = time; if (joy > 0) joy = Math.max(0, joy - dt); hooks.frame(dt); if (S.visible) draw(dt); }
   function frame(t) {
     if (!running) return; requestAnimationFrame(frame); const real = (t - last) / 1000; last = t;
     // Slow device: drop resolution first, then shadows. The physics clock is not affected.

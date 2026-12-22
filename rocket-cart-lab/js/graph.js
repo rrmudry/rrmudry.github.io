@@ -7,6 +7,7 @@
 
   // o: { rows, plotted, now, pts, line, proof, aim }
   function momentum(g, o) {
+    B.w = o.narrow ? 560 : 860;                            // narrow: beside the calculator
     let s = `<svg viewBox="0 0 ${B.w} ${B.h}" id="graph" tabindex="0" role="application" aria-label="Graph of momentum against burn time. Click to place a point, or use the arrow keys and Enter."><g class="grid">`;
     for (let x = 0; x <= g.xMax; x += .5) s += `<line class="${x % 1 ? 'minor' : ''}" x1="${sx(g, x)}" x2="${sx(g, x)}" y1="${B.t}" y2="${B.h - B.b}"/>`;
     for (let y = g.yMin, k = 0; y <= g.yMax + 1e-6; y += g.yStep / 2, k++) s += `<line class="${k % 2 ? 'minor' : ''}" x1="${B.l}" x2="${B.w - B.r}" y1="${sy(g, y)}" y2="${sy(g, y)}"/>`;

@@ -21,7 +21,7 @@
   function fitView() {
     if (body.dataset.screen === 'menu') { const wide = innerWidth > 900; S.inset = { l: wide ? $('menu').getBoundingClientRect().width * .8 : 0, r: 0, t: 0, b: wide ? 0 : innerHeight * .45 }; return; }
     const d = $('dock').getBoundingClientRect(), side = $('side').getBoundingClientRect(), top = $('top').getBoundingClientRect().bottom;
-    S.inset = innerWidth > 900 ? { l: 0, r: innerWidth - side.left, t: S.actors.length > 1 || $('board').hidden === false ? top : Math.max(top, $('hud').getBoundingClientRect().bottom), b: innerHeight - d.top } : { l: 0, r: 0, t: top, b: innerHeight * .44 };
+    S.inset = innerWidth > 900 ? { l: 0, r: innerWidth - ($('calc').hidden ? side : $('calc').getBoundingClientRect()).left, t: S.actors.length > 1 || $('board').hidden === false ? top : Math.max(top, $('hud').getBoundingClientRect().bottom), b: innerHeight - d.top } : { l: 0, r: 0, t: top, b: innerHeight * .44 };
     const h2 = $('hud2'); if (h2) h2.style.top = `${S.inset.t + (innerHeight - S.inset.t - S.inset.b) / 2 + 8}px`;
   }
   addEventListener('resize', fitView);
@@ -96,14 +96,11 @@
   // One number question. s holds the saved result: { ok, val, bad, until, miss }
   function askHTML(q, s, o = {}) {
     const over = s.ok || s.bad, typed = !q.calc || !window.Desmos;
-    const calcOn = !typed && !over; if (calcOn && A.ui.hints) setTimeout(hintDock);
-    return `<h2 ${calcOn ? 'class="tight"' : ''}>${o.title || page().title}</h2><div id="say">${o.lead ? `<p>${o.lead}</p>` : ''}<p class="say">${q.ask}</p></div><span class="formula">${q.formula}</span>
+    return `<h2>${o.title || page().title}</h2><div id="say">${o.lead ? `<p>${o.lead}</p>` : ''}<p class="say">${q.ask}</p></div><span class="formula">${q.formula}</span>
       <label class="ans"><span class="sym">${q.sym}${q.noEq ? '' : ' ='}</span><input id="answer" type="text" inputmode="text" autocomplete="off" value="${esc(over ? f(s.val) : A.ui.draft)}" ${over ? 'disabled' : typed ? '' : 'readonly placeholder="calculator"'} aria-label="Your answer"><span class="unit">${q.unit}</span></label>
       ${s.ok ? note(true, `<b>Correct.</b> ${q.okMsg || ''}${q.right ? stacks(q.right) : ''}`) : s.bad ? note(false, s.bad) : uiNote()}
-      ${s.ok ? acts(btn('Next', 'next')) : s.bad ? acts(btn('Try new numbers', 'new', s.until), true) : acts(btn('Check', 'check', s.until)) + (calcOn ? (A.ui.hints ? '' : hintsHTML(q.hints)) : hintsHTML(q.hints))}`;
+      ${s.ok ? acts(btn('Next', 'next')) : s.bad ? acts(btn('Try new numbers', 'new', s.until), true) : acts(btn('Check', 'check', s.until)) + hintsHTML(q.hints)}`;
   }
-  // While the calculator is open, hints go in the dark panel under the picture so the question never has to scroll
-  function hintDock() { const q = calcQ(); if (q && window.Desmos && A.ui.hints) $('ctl').innerHTML = math((/\d/.test(stageNow.ctl) && page().view === 'graph' ? stageNow.ctl : '') + hintsHTML(q.hints)); }
   function checkAsk(q, s, key, onOk) {
     if (s.ok || s.bad || (s.until || 0) > Date.now()) return;
     const r = RC.grade(q, A.ui.draft); if (r.mistake === 'blank') { A.ui.note = { msg: r.msg }; return renderTask(); }
@@ -249,7 +246,7 @@
     const pg = page(), k = K[pg.kind], g = stageNow = k.stage(pg, D());
     $('hud').innerHTML = g.board ? '' : g.hud || ''; const h2 = $('hud2'); if (h2) h2.remove(); if (g.hud2) { $('hud').insertAdjacentHTML('afterend', `<div id="hud2" class="hud2">${g.hud2}</div>`); }
     $('fig').hidden = !g.fig; $('fig').innerHTML = g.fig || ''; $('board').hidden = !g.board; $('ctl').innerHTML = math(g.ctl || ''); $('table').innerHTML = A.st.cur === 'fly' && pg.kind === 'mission' ? `<div class="lock2"><b>Impulse = net force × time</b><br>It equals the change in momentum.<br>Each engine pushes with 5 N.</div>` : math(tableHTML());
-    if (g.board) { S.visible = innerWidth <= 900; A.sim = null; const s = A.st, pts = g.pts || pg.id === 'g_slope' ? s.pts : null; $('board').innerHTML = Graph.momentum(spec(), { rows: s.table, plotted: g.plotted === undefined ? s.table.length : g.plotted, pts, line: g.line && s.pts && s.pts.length === 2 ? s.pts.map(n => s.table[n - 1]) : null }); if (g.pick) Graph.bind(spec(), g.pick);
+    if (g.board) { S.visible = innerWidth <= 900; A.sim = null; const s = A.st, pts = g.pts || pg.id === 'g_slope' ? s.pts : null; const draw = A.drawBoard = () => { $('board').innerHTML = Graph.momentum(spec(), { narrow: body.classList.contains('calcing') && innerWidth > 900, rows: s.table, plotted: g.plotted === undefined ? s.table.length : g.plotted, pts, line: g.line && s.pts && s.pts.length === 2 ? s.pts.map(n => s.table[n - 1]) : null }); }; draw(); if (g.pick) Graph.bind(spec(), g.pick);
       if (g.pickPt) document.querySelectorAll('#board .pt').forEach(c => { c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', `Trial ${c.dataset.pt}`); c.style.cursor = 'pointer'; c.addEventListener('click', () => g.pickPt(+c.dataset.pt)); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') g.pickPt(+c.dataset.pt); }); });
     } else { S.visible = true; if (!keepRun && !g.keep) { rail.calm(); if (g.coast) coast(g.actors); else show(g.actors); } }
     if (k.bindCtl) k.bindCtl(); fitView(); live();
@@ -267,7 +264,7 @@
   }
   function doneCard() {
     const i = L.PARTS.findIndex(p => p.id === A.st.cur), next = L.PARTS[i + 1], T = Object.values(A.st.tries), first = T.filter(t => t.first).length;
-    ['hud', 'fig', 'ctl', 'board'].forEach(x => { $(x).innerHTML = ''; }); if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = true; $('table').innerHTML = math(tableHTML()); S.visible = true; show([idle(rigCart())]); rail.cheer(); audio.play('gate'); fitView(); $('calc').hidden = true;
+    ['hud', 'fig', 'ctl', 'board'].forEach(x => { $(x).innerHTML = ''; }); if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = true; $('table').innerHTML = math(tableHTML()); S.visible = true; show([idle(rigCart())]); rail.cheer(); audio.play('gate'); calcSync(); fitView();
     $('task').innerHTML = `<h2>${next ? `${L.PARTS[i].name} is finished` : 'You finished the lab'}</h2><p class="say">${next ? { first: 'The same push for the same time gives the same momentum. Next, find out what the burn time does.', test: 'Your table is full. Next, turn it into a graph.', graph: 'Your graph can predict launches. Next, use it to fly missions.' }[A.st.cur] : `You got ${first} of ${T.length} answers right on the first try. Impulse is net force × time, and it equals the change in momentum.`}</p><div class="acts"><button type="button" class="btn2" data-do="back">Back</button>${next ? `<button type="button" class="btn" data-part="${next.id}">${next.name}</button>` : '<button type="button" class="btn" data-do="free">Try the free lab</button>'}</div>`;
   }
   function render(keepRun) { renderParts(); if (!page()) return doneCard(); renderStage(keepRun); renderTask(); }
@@ -275,7 +272,7 @@
   // ---------- Free lab ----------
   function openFree() {
     A.free = A.free || { m: 1, e: 1, t: 2, v0: 0, forever: false }; body.dataset.screen = 'lab'; S.title = false; $('btnMenu').textContent = A.st ? 'Back to my lab' : 'Menu'; if (A.st) renderParts(); else $('parts').innerHTML = '';
-    if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = $('calc').hidden = true; S.visible = true; rail.calm(); freeReset();
+    if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = true; calcSync(); S.visible = true; rail.calm(); freeReset();
   }
   const freeRun = () => { const o = A.free; return RC.makeRun({ m: o.m, engines: o.e, burn: o.forever ? Infinity : o.t, v0: o.v0 }); };
   function freeReset() {
@@ -301,7 +298,7 @@
   let desmos = null;
   function calcQ() { if (A.free || !A.st || !page()) return null; const pg = page(), k = K[pg.kind], d = D(), q = k.q ? k.q(pg, d) : null, s = pg.kind === 'trial' ? d.ask || {} : d; return q && q.calc && !s.ok && !s.bad ? q : null; }
   function calcSync() {
-    const on = !!(calcQ() && window.Desmos); $('calc').hidden = !on; if (!on) return;
+    const on = !!(calcQ() && window.Desmos); $('calc').hidden = !on; if (body.classList.contains('calcing') !== on) { body.classList.toggle('calcing', on); fitView(); if (!$('board').hidden && A.drawBoard) A.drawBoard(); } if (!on) return;
     if (!desmos) desmos = window.Desmos.ScientificCalculator($('calcHost'), { degreeMode: true, invertedColors: root.classList.contains('theme-dark'), settingsMenu: false }); else if (desmos.resize) desmos.resize();
   }
   const calcSay = m => { $('calcMsg').hidden = !m; $('calcMsg').textContent = m || ''; };
