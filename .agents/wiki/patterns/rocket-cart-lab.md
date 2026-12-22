@@ -1,0 +1,35 @@
+# Rocket Cart Lab (`rocket-cart-lab/`)
+
+> **Tags**: `impulse`, `momentum`, `three.js`, `cel-shading`, `differentiation`, `desmos`, `graphing`, `webgl-fallback`, `build-phase`
+> **Last Updated**: 2026-12-22
+
+## Status
+Building and testing. **Not assigned to students.** There is no sign-in, Firestore saving, Classroom grading, Mastery Check or certificate yet; Ryan wants to try the lab first. Work is kept only in `localStorage` (`rcl_state_v1`). `Lesson.newState()` is plain JSON with no nested arrays, so it can go to Firestore as is.
+
+## Build
+Edit `src.html`, `js/` and `css/`, then run `node scripts/inline-studio.js rocket-cart-lab`. Never edit `index.html` by hand. `readable.html` and `patch.js` belong to the lab used in January 2026.
+
+## Files
+- `js/physics.js` (`RC`): the model, carts, trial rules, questions, missions and work checks. No DOM, so jest can load it.
+- `js/lesson.js` (`Lesson`): the pages of each part for each class, and saved-state validation.
+- `js/scene.js`: the 3D rail. The toon shader and dragon come from `swords-vs-dragons/stage.js`. `js/scene2d.js` takes over with no WebGL (`?flat` forces it).
+- `js/graph.js`, `js/audio.js` (off by default), `js/app.js` (pages, controls, calculator).
+
+## Physics model
+Constant mass, level frictionless rail, no drag, 5 N per engine. `RC.makeRun` uses exact piecewise formulas, not time steps, so the signs, graph and answers agree. One scene unit is 1 m. The "The model" button states these simplifications to students.
+
+## Class versions
+| Periods | Version |
+|---|---|
+| 1-3 | Whole numbers, no division, forward motion only |
+| 4-6 | Slope of the momentum graph is the net force, solving for time or force |
+| 0 | Carts that start with a velocity (including backward), intercepts, area under a changing force |
+
+Periods 1-6 never see a class label.
+
+## Teacher preview
+`?preview`, or `?view=conceptual|cp|honors`, adds "View as" and a step jump with sample data. Nothing is saved.
+
+## Lessons learned
+- The answer card and the calculator share one column. At 1366x650 the longest card is the free-choice impulse question with a wrong-answer note. Check that one first after any text change.
+- Desmos may be blocked. The answer box then accepts typing.
