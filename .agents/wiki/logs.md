@@ -2166,4 +2166,6 @@ Append-only log tracking pattern changes across recent sessions.
 
 - **2026-12-22**: Rebuilt `rocket-cart-lab/` as a cel-shaded 3D impulse and momentum lab in the style of Swords vs. Dragons, with an exact frictionless model (5 N per engine) and separate versions for periods 1-3, 4-6 and 0. In testing and not assigned: sign-in, Firestore, Classroom grading, Mastery Check and certificate wait for Ryan's trial. Added `patterns/rocket-cart-lab.md` and `tests/rocketCartLab.test.js`.
 
+- **2026-12-22**: Built `castle-crash-lab/`, a crash force companion to the Rocket Cart Lab, for the class and public sites from one source. In testing and not assigned. Added `patterns/castle-crash-lab.md` and `tests/castleCrashLab.test.js`.
+
 - **2026-12-22**: `swords-vs-dragons/stage.js`: replaced the giant dragon's legs with the jointed legs from `rocket-cart-lab/js/scene.js` (`taper()`, `leg()`). The two files keep separate copies, so change both.
