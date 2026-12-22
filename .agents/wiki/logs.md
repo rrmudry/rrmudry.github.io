@@ -2165,3 +2165,5 @@ Append-only log tracking pattern changes across recent sessions.
 - **2026-12-16**: Built **Santa's Workshop v1.3 (Midnight Drop #3)**: Hot Cocoa Cannon (tower #6, melts frozen foes), The Nutcrawler elf war-jeep call-in (`E`), 8% Candy Bank interest, new Thursday map *Peppermint Crossroads* (self-crossing road), call-ins panel, frame-rate-independent burn damage, and a 1080p60 trailer with synced game audio (`trailer/generate-trailer-v1.3.mjs`). Added `patterns/santas-workshop.md`.
 
 - **2026-12-22**: Rebuilt `rocket-cart-lab/` as a cel-shaded 3D impulse and momentum lab in the style of Swords vs. Dragons, with an exact frictionless model (5 N per engine) and separate versions for periods 1-3, 4-6 and 0. In testing and not assigned: sign-in, Firestore, Classroom grading, Mastery Check and certificate wait for Ryan's trial. Added `patterns/rocket-cart-lab.md` and `tests/rocketCartLab.test.js`.
+
+- **2026-12-22**: Built `castle-crash-lab/`, a crash force companion to the Rocket Cart Lab, for the class and public sites from one source. In testing and not assigned. Added `patterns/castle-crash-lab.md` and `tests/castleCrashLab.test.js`.

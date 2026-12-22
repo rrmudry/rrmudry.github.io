@@ -1,0 +1,27 @@
+/* Castle Crash Lab — a flat picture of the same crash, for a Chromebook where 3D will not start. Same inputs as scene.js. */
+window.createYard2d = function (canvas, hooks) {
+  const c = canvas.getContext('2d'), S = { actors: [], title: false, visible: true, inset: { l: 0, r: 0, t: 0, b: 0 } }, WALL = 4, NOSE = 1.75, WAIT = -5.3;
+  if (!c) return null;
+  let night = false, W = 1, H = 1, last = performance.now();
+  const COL = { planks: '#a8662f', barrels: '#8a4f26', wool: '#efe6e4', straw: '#f0c04e', feathers: '#ffc9d6' }, fullOf = a => (a.kind ? a.depth / (a.kind === 'planks' ? .7 : .8) : 0), touchOf = a => WALL - fullOf(a) - NOSE, startOf = a => Math.min(-.6, (WAIT - touchOf(a)) / a.run.v0);
+  const resize = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * d; canvas.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
+  addEventListener('resize', resize); resize();
+  const tag = (s, x, y, bg, fg) => { c.font = '700 14px system-ui'; const w = c.measureText(s).width + 12; c.fillStyle = bg; c.fillRect(x - w / 2, y - 11, w, 22); c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y + 1); };
+  const arrow = (x, y, len, col, s) => { if (Math.abs(len) < 2) return; const d = Math.sign(len); c.strokeStyle = c.fillStyle = col; c.lineWidth = 7; c.beginPath(); c.moveTo(x, y); c.lineTo(x + len - d * 10, y); c.stroke(); c.beginPath(); c.moveTo(x + len, y); c.lineTo(x + len - d * 14, y - 10); c.lineTo(x + len - d * 14, y + 10); c.fill(); tag(s, x - d * 58, y, col, '#fff'); };
+  function lane(a, x0, y0, w, h) {
+    const depth = a.kind ? a.depth : 0, t = a.idle ? startOf(a) : a.t, now = a.run.at(t), most = now.v < 0 || t > a.run.T ? a.run.deep : Math.max(0, now.x), crush = Math.min(most, depth), broke = Math.min(.42, Math.max(0, most - depth));
+    const m = Math.min(w / 13.6, h / 6.6), X = q => x0 + w / 2 + (q + .35) * m, y = y0 + h * .8, x = touchOf(a) + now.x, front = WALL - fullOf(a) + crush, r = (px, py, pw, ph, col) => { c.fillStyle = col; c.fillRect(X(px), y - (py + ph) * m, pw * m, ph * m); };
+    c.fillStyle = '#7cc054'; c.fillRect(X(0), y + 8, W, 12); c.fillStyle = '#8a5a50'; c.fillRect(0, y, X(WALL), 8); for (let i = -12; i < WALL; i++) { c.fillStyle = '#5b3b36'; c.fillRect(X(i) - 2, y + 8, 4, 7); }
+    r(WALL, -.2, 30, 4.2, '#cfc3bd'); for (let i = 0; i < 20; i++) r(WALL + i * .9, 4, .5, .5, '#cfc3bd'); if (a.kind) { r(front, 0, WALL - front, 1.7, COL[a.kind]); c.strokeStyle = '#1b1330'; c.lineWidth = 2; c.strokeRect(X(front), y - 1.7 * m, (WALL - front) * m, 1.7 * m); }
+    r(x - 1.15, .35, 2.3, .3, '#a8662f'); r(x + 1.15, .5, NOSE - 1.15 - broke, .25, '#8a4f26'); for (let i = 0; i < Math.round((a.m - 60) / 20); i++) { r(x - 1.05 + (i >= 3 ? .55 : 0), .7 + (i % 3) * .32, .5, .29, i % 2 ? '#5468ee' : '#2c3192'); }
+    c.save(); c.translate(X(x), y - .8 * m); c.rotate(Math.min(1, now.F / a.m / 60)); c.fillStyle = '#8f9bb8'; c.fillRect(-.2 * m, -.7 * m, .4 * m, .7 * m); c.beginPath(); c.arc(0, -.95 * m, .23 * m, 0, 7); c.fill(); c.fillStyle = '#ee3346'; c.fillRect(-.05 * m, -1.4 * m, .1 * m, .25 * m); c.restore();
+    for (const q of [-.75, .75]) { c.fillStyle = '#6d3f20'; c.beginPath(); c.arc(X(x + q), y - .3 * m, .3 * m, 0, 7); c.fill(); }
+    if (S.title) return; if (!a.hideMass) tag(`${a.m} kg`, X(x), y - .5 * m, '#1b1330', '#fff8e8'); arrow(X(x), y - 2.8 * m, a.idle ? 0 : -now.F * .00035 * m, '#d0142c', 'force on cart'); arrow(X(x), y - 3.4 * m, (a.idle ? 0 : now.v) * .4 * m, '#067f77', 'velocity');
+  }
+  function draw() { const g = c.createLinearGradient(0, 0, 0, H); (night ? ['#0b1038', '#7f7fd0'] : ['#6fcdf0', '#fff0c4']).forEach((k, i) => g.addColorStop(i, k)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const { l, r, t, b } = S.inset, n = S.actors.length, h = (H - t - b) / n; S.actors.forEach((a, i) => lane(a, l, t + i * h, W - l - r, h)); }
+  function step(dt) { hooks.frame(dt); if (S.visible && S.actors.length) draw(); }
+  function frame(t) { requestAnimationFrame(frame); step(Math.min(.1, (t - last) / 1000)); last = t; }
+  requestAnimationFrame(frame);
+  return { S, theme: n => { night = n === 'night'; }, cheer() {}, calm() {}, stop() {}, step, startOf, flat: true, info: () => ({}) };
+};

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Castle Crash Lab</title>
+  <meta name="description" content="Crash a knight’s cart into stone, wood, straw and feathers. Measure the force and the stopping time, graph your own data, and design a barrier that keeps the force low.">
+  <meta name="theme-color" content="#1c7fd6">
+  <link rel="icon" type="image/svg+xml" href="../assets/unit4-favicon.svg">
+  <!-- public-only -->
+  <link rel="canonical" href="https://physicshero.net/castle-crash-lab/">
+  <meta property="og:title" content="Castle Crash Lab">
+  <meta property="og:description" content="A free 3D lab about impulse and crash forces. Crash a cart, collect data and keep the knight safe.">
+  <!-- /public-only -->
+  <!-- Source page for both sites. See .agents/wiki/patterns/class-and-public-builds.md for how to build each one. -->
+  <script>
+    try {
+      if (localStorage.getItem('rcl_projector') === 'on') document.documentElement.classList.add('projector');
+      if (localStorage.getItem('rcl_theme') === 'dark') document.documentElement.classList.add('theme-dark');
+    } catch (e) { /* storage blocked */ }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- public-only -->
+  <link rel="stylesheet" href="css/public.css">
+  <!-- /public-only -->
+  <!-- class-only -->
+  <!-- Desmos Scientific Calculator API (same key as the other studios). Without it, answers can be typed. -->
+  <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6" defer></script>
+  <script src="../assets/ngss-helper.js" defer></script>
+  <!-- /class-only -->
+</head>
+<body data-screen="menu">
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<section id="menu" aria-label="Start">
+  <!-- public-only -->
+  <a class="home" href="../">PhysicsHero</a>
+  <!-- /public-only -->
+  <h1><span class="a">Castle</span><span class="b">Crash Lab</span></h1>
+  <p class="sub">Impulse and crash forces</p>
+  <!-- public-only -->
+  <button type="button" id="btnFree" class="big">Open lab</button>
+  <!-- /public-only -->
+  <div id="resume" hidden>
+    <!-- class-only -->
+    <button type="button" id="btnResume" class="big">Keep going</button>
+    <!-- /class-only -->
+    <!-- public-only -->
+    <button type="button" id="btnResume" class="plain">Keep going with the guided lab</button>
+    <!-- /public-only -->
+    <button type="button" id="btnFresh" class="plain">Start over</button>
+  </div>
+  <div id="pickPeriod">
+    <!-- class-only -->
+    <p class="lbl" id="perLbl">Which period are you in?</p>
+    <!-- /class-only -->
+    <!-- public-only -->
+    <p class="lbl" id="perLbl">Guided lab: choose a path</p>
+    <!-- /public-only -->
+    <div class="seg" id="periods" role="group" aria-labelledby="perLbl"></div>
+    <!-- class-only -->
+    <button type="button" id="btnStart" class="big" disabled>Start the lab</button>
+    <!-- /class-only -->
+  </div>
+  <!-- class-only -->
+  <button type="button" id="btnFree" class="plain wide">Free lab: build any crash</button>
+  <p class="small">Your work saves on this Chromebook. It is not graded yet.</p>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <p class="small">Free to use. No account. Your work stays in this browser.</p>
+  <!-- /public-only -->
+</section>
+
+<header id="top">
+  <button type="button" id="btnMenu" class="tool">Menu</button>
+  <nav id="parts" aria-label="Parts of the lab"></nav>
+  <div id="tools">
+    <!-- class-only -->
+    <label id="viewWrap" hidden>View as <select id="viewSel"><option value="conceptual">Periods 1–3</option><option value="cp">Periods 4–6</option><option value="honors">Period 0</option></select></label>
+    <!-- /class-only -->
+    <button type="button" id="btnAbout" class="tool" aria-expanded="false">The model</button>
+    <button type="button" id="btnSound" class="tool">Sound</button>
+    <button type="button" id="btn-theme-toggle" class="tool">Night</button>
+    <button type="button" id="btn-projector-mode" class="tool">Projector</button>
+  </div>
+</header>
+
+<main id="lab">
+  <div id="hud" aria-label="Instruments"></div>
+  <div id="fig" hidden></div>
+  <div id="board" hidden></div>
+  <section id="dock" aria-label="Crash controls and data"><div id="ctl"></div><div id="table"></div></section>
+  <aside id="side">
+    <section id="task" aria-live="polite"></section>
+  </aside>
+  <section id="calc" hidden aria-label="Calculator">
+    <div id="calcHost"></div><p id="calcMsg" role="alert" hidden></p>
+    <button type="button" id="btnUse">Use calculator answer</button>
+  </section>
+</main>
+
+<dialog id="about">
+  <h2>How this model works</h2>
+  <p>The rail has no friction and there is no air drag, so the barrier’s push is the net force on the cart. Time starts when the cart touches the barrier. The crash plays in slow motion, but the timer shows real seconds.</p>
+  <p>In the lessons, each barrier pushes with a steady force and is packed to stop your cart in the time shown. Nothing bounces unless the page says so. The stone does not move. The cart’s wooden ram breaks instead. In the free play lab, you choose how hard the barrier pushes and how thick it is.</p>
+  <p>In a real crash the force rises and falls instead of staying steady. The impulse is still the area under the force graph, and a longer stop still means less force. The dummy’s lean and the flying pieces are only for show.</p>
+  <!-- class-only -->
+  <div data-ngss="HS-PS2-1,HS-PS2-3"></div>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <p>For teachers: this lab supports NGSS HS-PS2-1 and HS-PS2-3.</p>
+  <!-- /public-only -->
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+
+  <script src="../assets/vendor/three.min.js"></script>
+  <!-- class-only -->
+  <script src="../Unit_2/vector_decomposition_studio/js/engine.js"></script>
+  <script src="js/site.class.js"></script>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <script src="js/site.public.js"></script>
+  <!-- /public-only -->
+  <script src="js/physics.js"></script>
+  <script src="js/lesson.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/kit.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/scene2d.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
