@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swords vs. Dragons: Tic-Tac-Toe</title>
+<meta name="description" content="Tic-tac-toe on floating islands. X is a pair of greatswords, O is a living dragon. Three rulesets: Classic, Vanishing and Quantum.">
+<meta name="theme-color" content="#1c7fd6">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-screen="menu">
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="lines" aria-hidden="true"></div>
+
+<main>
+  <section id="title" aria-label="Game setup">
+    <h1><span class="x">Swords</span><span class="vs">vs.</span><span class="o">Dragons</span></h1>
+    <p class="sub">Tic-tac-toe above the clouds</p>
+
+    <div class="tabs" data-opt="mode" role="group" aria-label="Rules">
+      <button type="button" value="classic">Classic</button><button type="button" value="vanish">Vanishing</button><button type="button" value="quantum">Quantum</button>
+    </div>
+    <p id="blurb"></p>
+
+    <div class="row" data-opt="foe" role="group" aria-label="Opponent">
+      <button type="button" value="ai">Play the computer</button><button type="button" value="friend">Two players</button>
+    </div>
+    <div id="ai-only">
+      <div class="row" data-opt="level" role="group" aria-label="Difficulty">
+        <button type="button" value="0">Novice</button><button type="button" value="1">Skilled</button><button type="button" value="2">Master</button>
+      </div>
+      <div class="row" data-opt="side" role="group" aria-label="Your side">
+        <button type="button" value="0">Be the swords</button><button type="button" value="1">Be the dragons</button>
+      </div>
+    </div>
+    <button id="start" type="button">Play</button>
+  </section>
+
+  <section id="game" aria-label="Game">
+    <header id="hud">
+      <div class="side x"><b>Swords</b><output id="s0">0</output></div>
+      <div class="side o"><output id="s1">0</output><b>Dragons</b></div>
+    </header>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="cells" role="group" aria-label="Board"></div>
+    <div id="result">
+      <h2 id="verdict"></h2><p id="why"></p>
+      <button id="again" type="button">Play again</button><button id="menu2" class="plain" type="button">Change rules</button>
+    </div>
+    <nav id="tools"><button id="menu" type="button">Menu</button><button id="restart" type="button">Restart</button></nav>
+  </section>
+</main>
+<button id="sound" type="button" aria-pressed="true">Sound on</button>
+
+<script src="../assets/vendor/three.min.js"></script>
+<script src="rules.js?v=1"></script>
+<script src="audio.js?v=1"></script>
+<script src="stage.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
