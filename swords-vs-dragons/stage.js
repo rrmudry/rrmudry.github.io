@@ -235,11 +235,32 @@ const HEAD = (() => {                       // faces +Z, body radius = 1
   p.push([cone(.4, 1.9, 5), f, M4(0, 1.15, -1.0, -1.35)]);
   return merge(p);
 })();
-const LIMB = (() => {
-  const p = [[ball(.55, 1), PAL.teal, M4(.3, -.1, 0, 0, 0, 0, 1, 1, 1.4)], [cyl(.22, .34, 1.5, 7), PAL.teal, M4(.7, -.7, -.4, .5, 0, .6)]];
-  for (let i = -1; i < 2; i++) p.push([cone(.15, .9, 5), PAL.belly, M4(1.15 + i * .1, -1.45, -.75 + i * .28, 2.4, 0, .4)]);
-  const g = merge(p); return g;
-})();
+// Legs, in units of the body's radius where they join, measured from the center of the body: +x out, +y up, +z forward.
+// A flat muscle lies along the flank, and the leg grows out of it as one tapering tube bent at the joints.
+function taper(pts, n = 26, m = 10) {                    // [x, y, z, radius] at each joint
+  const at = new T.CatmullRomCurve3(pts.map(p => new V3(p[0], p[1], p[2])), false, 'centripetal'), P = [], N = [], idx = [], X = new V3(1, 0, 0);
+  for (let i = 0; i <= n; i++) {
+    const u = i / n * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(u)), c = at.getPoint(i / n), t = at.getTangent(i / n), rad = lerp(pts[k][3], pts[k + 1][3], smooth(0, 1, u - k));
+    const a = X.clone().addScaledVector(t, -t.x).normalize(), b = new V3().crossVectors(t, a);
+    for (let q = 0; q < m; q++) { const w = q / m * TAU, d = a.clone().multiplyScalar(Math.cos(w)).addScaledVector(b, Math.sin(w)); N.push(d.x, d.y, d.z); P.push(c.x + d.x * rad, c.y + d.y * rad, c.z + d.z * rad);
+      if (i < n) { const e = i * m + q, g = i * m + (q + 1) % m; idx.push(e, g, e + m, g, g + m, e + m); } }
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setIndex(idx); return g;
+}
+function leg(muscle, joints, tuft) {
+  const p = [[ball(1, 3), PAL.teal, muscle], [taper(joints), PAL.teal]], [x, y, z] = joints[joints.length - 1];
+  p.push([ball(.25, 2), PAL.teal, M4(x, y - .02, z + .08, .2, 0, 0, 1.05, .7, 1.25)]);                         // palm
+  for (const [dx, dz] of [[-.32, .55], [0, .68], [.32, .55], [.08, -.42]]) {                                   // three toes in front, one behind
+    p.push([taper([[x + dx * .3, y, z + dz * .2, .13], [x + dx * .75, y + .03, z + dz * .75, .12], [x + dx, y - .14, z + dz * 1.12, .1]], 8, 7), PAL.teal]);
+    p.push([cone(.1, .42, 6), PAL.belly, M4(x + dx * 1.08, y - .3, z + dz * 1.27, dz > 0 ? 2.65 : -2.65)]);
+  }
+  tuft.forEach(([ty, tz, len, rx]) => p.push([cone(.13, len, 5), PAL.fin, M4(joints[2][0], ty, tz, rx)]));      // fringe behind the joint
+  return merge(p);
+}
+const FORELEG = leg(M4(.66, -.12, -.02, .35, 0, .12, .46, .8, .62), [[.72, -.2, .05, .5], [1.0, -.75, -.25, .4], [1.16, -1.3, -.6, .27], [1.14, -1.75, -.1, .22], [1.12, -2.1, .35, .17]],
+  [[-1.12, -.98, .75, -1.9], [-1.36, -.98, .85, -1.65], [-1.55, -.8, .6, -1.4]]);
+const HINDLEG = leg(M4(.62, -.2, -.1, -.45, 0, .12, .54, .8, .8), [[.7, -.2, -.05, .66], [1.05, -.75, .4, .52], [1.22, -1.3, .62, .34], [1.18, -1.75, -.15, .23], [1.15, -2.1, -.62, .18], [1.15, -2.5, -.25, .17]],
+  [[-1.8, -.85, .7, -1.75], [-2.02, -1.02, .8, -1.55], [-2.25, -.95, .55, -1.35]]);
 const _p = new V3(), _q = new V3(), _t = new V3(), _u = new V3(), _r = new V3(), _m = new T.Matrix4(), UP = new V3(0, 1, 0);
 class Dragon {
   constructor({ R = .225, L = 4.55, segs = 60, rad = 10, limbs = false } = {}) {
@@ -264,8 +285,8 @@ class Dragon {
     this.group = new T.Group();
     this.head = new T.Mesh(HEAD, this.headMat);
     this.group.add(new T.Mesh(g, this.mat), new T.Mesh(f, this.finMat), this.head);
-    if (limbs) this.limbs = [.17, .2, .56, .59].map((at, i) => {
-      const s = i % 2 ? 1 : -1, m = new T.Mesh(LIMB, this.headMat); m.userData = { at, s }; this.group.add(m); return m; });
+    if (limbs) this.limbs = [.19, .19, .57, .57].map((at, i) => {
+      const s = i % 2 ? 1 : -1, m = new T.Mesh(i < 2 ? FORELEG : HINDLEG, this.headMat); m.userData = { at, s, i }; this.group.add(m); return m; });
     this.group.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
     this.h = 0; this.speed = 0;
   }
@@ -298,8 +319,8 @@ class Dragon {
       F[o + 3] = _p.x + up.x * ft + _t.x * lag; F[o + 4] = _p.y + up.y * ft + _t.y * lag; F[o + 5] = _p.z + up.z * ft + _t.z * lag;
       if (this.limbs) for (const m of this.limbs) if (Math.round(m.userData.at * segs) === i) {
         _m.makeBasis(_r, up, _t); m.quaternion.setFromRotationMatrix(_m);
-        m.position.copy(_p).addScaledVector(_r, m.userData.s * r * .8).addScaledVector(up, -r * .4);
-        m.scale.set(R * m.userData.s, R, R);
+        m.rotateX((i < segs / 2 ? .25 : .5) + (CALM ? 0 : .13 * Math.sin(G.uTime.value * 1.7 + m.userData.i * 1.9)));   // legs trail in flight and paddle slowly
+        const k = r * 1.02; m.position.copy(_p); m.scale.set(k * m.userData.s, k, k);
       }
     }
     for (const g of [this.geo, this.fin]) g.attributes.position.needsUpdate = true;
