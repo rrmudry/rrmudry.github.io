@@ -276,7 +276,7 @@
   function freeReset() {
     show([freeCart()]); $('hud').innerHTML = massIns(A.free.m) + speedIns(A.free.v) + forceIns() + timeIns() + slowIns();
     $('ctl').innerHTML = freeRows().map(([k, n, min, max, step, sh]) => slider(`f-${k}`, n, { min, max, step, v: A.free[k], show: sh })).join('');
-    $('table').innerHTML = `<div class="freebtns"><p>${A.free.mat ? 'Each barrier crushes at its own steady force.' : 'Barrier force is how hard it pushes while it crushes.'} Thickness is how far it can crush.</p>${matBtns()}<div class="two"><button type="button" id="btnGo" data-do="launch">Crash the cart</button><button type="button" class="alt" data-do="reset">Reset</button></div></div>`;
+    $('table').innerHTML = `<div class="freebtns"><p>${A.free.mat ? 'Each barrier crushes at its own steady force.' : 'Barrier force is how hard it pushes while it crushes.'} Thickness is how far it can crush.</p>${matBtns()}<div class="two"><button type="button" id="btnGo" data-do="launch">Crash the cart</button><button type="button" class="alt" data-do="reset">Reset the cart</button></div></div>`;
     freeRows().forEach(([k, , , , , sh]) => bindSlider(`f-${k}`, sh, v => { A.free[k] = v; show([freeCart()]); $('hud').innerHTML = massIns(A.free.m) + speedIns(A.free.v) + forceIns() + timeIns() + slowIns(); live(); freeRead(); }));
     freeCard(); fitView(); live();
   }
