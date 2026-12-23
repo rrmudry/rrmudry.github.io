@@ -1,9 +1,11 @@
 // Jumpeez Pop-Up Energy Lab — draws the part strip, stage, semantic data table, and task card.
 (function () {
-  const A = window.JLApp, { $, esc } = A, JL = window.JL, Lesson = window.Lesson, Scene = window.Scene;
+  const Site = window.Site, A = window.JLApp, { $, esc } = A, JL = window.JL, Lesson = window.Lesson, Scene = window.Scene;
 
   A.renderStrip = () => {
     const st = A.state;
+    $('partStrip').hidden = !!A.mode();
+    if (A.mode()) return;
     $('partStrip').innerHTML = Lesson.PARTS.map(p => {
       const open = A.isUnlocked(p.id), on = st.current === p.id;
       const pct = p.id === 'quiz' ? (st.quiz.best || 0) : Math.round(Lesson.partProgress(st, p.id, A.tier) * 100);
@@ -16,6 +18,7 @@
   };
 
   A.updateScoreChip = () => {
+    if (!Site.graded) return;
     const el = $('scoreChip');
     if (el && A.state) {
       if (A.state.quizOnly) {
@@ -54,6 +57,7 @@
   };
 
   A.renderTable = () => {
+    if (A.mode()) { $('dataTable').hidden = false; $('dataTable').innerHTML = window.subHTML(A.mode().table()); return; }
     const el = $('dataTable'), show = ['measure', 'graph', 'predict'].includes(A.state.current);
     el.hidden = !show;
     el.innerHTML = show ? window.subHTML(A.tableHTML()) : '';
@@ -63,7 +67,7 @@
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
     return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
       <h2 class="task-title">${list[idx].name} finished!</h2>
-      <p>Your work for this part is saved.</p>
+      <p>${Site.graded ? 'Your work for this part is saved.' : 'Your work is saved in this browser.'}</p>
       <div class="task-actions">${A.backBtn()}
         <button type="button" class="btn-secondary" id="btnReview">Go through it again</button>
         ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
@@ -74,6 +78,7 @@
 
   A.renderTask = () => {
     if (A.state.current === 'quiz') { A.quizTask(); A.syncCalc(); return; }
+    if (A.mode()) { $('taskCard').innerHTML = window.subHTML(A.mode().task()); bindTask(); A.mode().bindTask(); return; }
     const pg = A.page(), k = A.kind();
     $('taskCard').innerHTML = window.subHTML(pg ? A.header() + k.task(pg, A.d()) : doneHTML());
     bindTask();
@@ -82,6 +87,7 @@
   };
 
   A.renderStage = () => {
+    if (A.mode()) { $('stage').innerHTML = A.mode().scene(); $('stageCtl').innerHTML = window.subHTML(A.mode().ctl()); A.mode().bindStage(); return; }
     const pg = A.page(), k = A.kind();
     if (A.state.current === 'quiz') {
       $('stage').innerHTML = A.quizScene();

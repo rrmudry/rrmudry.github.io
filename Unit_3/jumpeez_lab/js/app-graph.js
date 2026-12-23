@@ -12,7 +12,7 @@
     const mKg = t.m_kg || mG / 1000;
     const want = JL.peG(mKg, t.h_m);
     return {
-      ask: `Use the calculator to find your 0-Washer Jumpee's peak Gravitational Potential Energy (PE_g) from Trial 1 (m = ${JL.fmt(mG, 1)} g, h = ${JL.fmt(t.h_m, 3)} m).`,
+      ask: `${window.Site.graded ? 'Use the calculator to find' : 'Find'} your 0-Washer Jumpee's peak Gravitational Potential Energy (PE_g) from Trial 1 (m = ${JL.fmt(mG, 1)} g, h = ${JL.fmt(t.h_m, 3)} m).`,
       formula: 'PE_g = (m_g ÷ 1,000) × 10 × h',
       sym: 'PE_g', unit: 'J', want, abs: 0.004, rel: 0.04, calc: true, needs: { op: true },
       hints: [
@@ -122,8 +122,8 @@
       return `${A.title('Interpret your Trendline: How can it identify mystery objects?')}
         <p class="task-sub">Look at your 5 plotted washer points, your smooth curve, and your <strong>PE_g (J)</strong> row below.</p>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${d.pick === o.id ? 'opt-picked' : ''}" data-pat="${o.id}" ${done ? 'disabled' : ''}>${o.label}</button>`).join('')}</div>
-        ${done ? A.okNote(`Ready for the Showdown! Because E_total ≈ ${JL.fmt(eAvg(), 3)} J stays steady, measuring any mystery mass’s jump height lets your trendline reveal its total mass!`) : A.fbHTML()}
-        ${A.actions(done ? A.nextBtn('Start Mystery Masses Showdown ▶') : '')}`;
+        ${done ? A.okNote(`${window.Site.graded ? 'Ready for the Showdown! ' : ''}Because E_total ≈ ${JL.fmt(eAvg(), 3)} J stays steady, measuring any mystery mass’s jump height lets your trendline reveal its total mass!`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn(window.Site.graded ? 'Start Mystery Masses Showdown ▶' : 'Find the mystery masses ▶') : '')}`;
     },
     bindTask: (pg, d) => {
       document.querySelectorAll('#taskCard [data-pat]').forEach(b => b.addEventListener('click', () => {

@@ -30,8 +30,13 @@
   </script>
   <title>Jumpeez Pop-Up Energy Challenge</title>
   <meta name="description" content="Calibrate one Jumpee with 0–4 washers, build an inverse Height vs. Mass trendline, and identify 3 Mystery Masses from the basket.">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
-  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js Unit_3/jumpeez_lab -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- public-only -->
+  <link rel="canonical" href="https://physicshero.net/jumpeez-lab/">
+  <meta property="og:title" content="Jumpeez Pop-Up Energy Challenge">
+  <meta property="og:description" content="A free lab about stored energy. Pop a virtual spring toy, measure how high it jumps, and use a graph to find mystery masses.">
+  <!-- /public-only -->
+  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js Unit_3/jumpeez_lab (for the public page, see .agents/wiki/patterns/class-and-public-builds.md) -->
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,6 +69,12 @@
     .g-axis { stroke: #0f172a; stroke-width: 2.4; stroke-linecap: round; }
     .theme-dark .g-axis { stroke: #e2e8f0; }
     .graph-svg { cursor: crosshair; }
+    .popper-picker { display: grid; gap: 0.4rem; padding: 0.55rem 0.7rem; background: var(--bg-subcard); border: 1.5px solid var(--accent); border-radius: 0.6rem; margin-bottom: 0.35rem; }
+    .popper-picker select { font: inherit; font-weight: 700; padding: 0.35rem 0.55rem; border: 2px solid var(--accent); border-radius: 0.45rem; background: var(--bg-card); color: var(--text-main); }
+    .popper-desc { font-size: 0.88rem; color: var(--text-main); background: color-mix(in srgb, var(--accent) 10%, var(--bg-card)); border-left: 3px solid var(--accent); padding: 0.35rem 0.6rem; border-radius: 0.35rem; }
+  </style>
+  <!-- class-only -->
+  <style>
     .team-checkin { display: flex; flex-direction: column; gap: 0.65rem; }
     .team-members-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; }
     .member-count { font-size: 0.8rem; font-weight: 700; color: var(--text-dim); background: var(--bg-subcard); border: 1px solid var(--border-color); border-radius: 999px; padding: 0.1rem 0.55rem; }
@@ -80,13 +91,15 @@
     .teammate-status .status-ok { color: var(--good); }
     .teammate-status .status-warn { color: #d97706; }
     .teammate-status .status-bad { color: var(--bad, #dc2626); }
-    .popper-picker { display: grid; gap: 0.4rem; padding: 0.55rem 0.7rem; background: var(--bg-subcard); border: 1.5px solid var(--accent); border-radius: 0.6rem; margin-bottom: 0.35rem; }
-    .popper-picker select { font: inherit; font-weight: 700; padding: 0.35rem 0.55rem; border: 2px solid var(--accent); border-radius: 0.45rem; background: var(--bg-card); color: var(--text-main); }
-    .popper-desc { font-size: 0.88rem; color: var(--text-main); background: color-mix(in srgb, var(--accent) 10%, var(--bg-card)); border-left: 3px solid var(--accent); padding: 0.35rem 0.6rem; border-radius: 0.35rem; }
     .quiz-only-box { margin-top: 0.7rem; padding: 0.65rem 0.8rem; border: 1.5px dashed var(--accent); border-radius: 0.6rem; background: color-mix(in srgb, var(--accent) 7%, var(--bg-card)); display: grid; gap: 0.45rem; font-size: 0.9rem; color: var(--text-main); }
     @media (max-width: 560px) { .add-teammate-row { grid-template-columns: 1fr; } }
   </style>
+  <!-- /class-only -->
 
+  <!-- public-only -->
+  <link rel="stylesheet" href="../../assets/public-lab/start.css">
+  <!-- /public-only -->
+  <!-- class-only -->
   <!-- Firebase (compat SDK, same as the rest of the site) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -107,9 +120,11 @@
   <!-- Desmos Scientific Calculator API -->
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
   <script src="../../assets/ngss-helper.js" defer></script>
+  <!-- /class-only -->
 </head>
-<body oncontextmenu="return false;">
+<body>
 
+  <!-- class-only -->
   <!-- Sign-in gate -->
   <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
     <div class="gate-card">
@@ -135,6 +150,11 @@
     </div>
   </div>
 
+  <!-- /class-only -->
+  <!-- public-only -->
+  <div id="publicStart" class="public-start" hidden></div>
+  <!-- /public-only -->
+
   <header class="app-header">
     <div class="header-row">
       <div class="header-left">
@@ -142,6 +162,11 @@
         <h1 class="app-title">Jumpeez Pop-Up Energy Challenge</h1>
       </div>
       <div class="header-right">
+  <!-- public-only -->
+        <span id="publicWhere" class="public-where"></span>
+        <button type="button" id="btnStartMenu" class="btn-tool">☰ Menu</button>
+  <!-- /public-only -->
+  <!-- class-only -->
         <label id="viewWrap" class="view-wrap" hidden>View as
           <select id="viewSelect" aria-label="Teacher: view the studio as">
             <option value="teacher">Teacher</option>
@@ -152,8 +177,10 @@
         </label>
         <button type="button" id="btnSampleData" class="btn-tool" title="Fill in realistic sample Jumpeez data so you can inspect the graphs and questions" hidden>🧪 Sample Data</button>
         <button type="button" id="btn-calc-toggle" class="btn-tool" title="Show or hide the Desmos scientific calculator">🧮 Calculator</button>
+  <!-- /class-only -->
         <button type="button" id="btn-projector-mode" class="btn-tool" title="Big text and extra contrast for the classroom projector">🖥️ Projector</button>
         <button type="button" id="btn-theme-toggle" class="btn-tool" title="Toggle light / dark theme">🌙 Dark</button>
+  <!-- class-only -->
         <a id="btnMonitor" href="../../admin/jumpeez_lab_monitor.html" target="_blank" class="btn-tool" title="See class progress and common mistakes" hidden>📊 Class Progress</a>
         <button type="button" id="btnCert" class="cert-chip" title="Download your certificate as a PDF" hidden>🎓 Certificate</button>
         <a href="../../unit3-dashboard.html" class="btn-tool" title="Back to Unit 3 Dashboard">🏠 Unit 3</a>
@@ -165,6 +192,7 @@
           <button type="button" id="btnSignOut" class="btn-signout" title="Sign out">Sign out</button>
           <button type="button" id="btnChipSignIn" class="btn-signout" title="Sign in for credit" hidden>Sign in for credit</button>
         </div>
+  <!-- /class-only -->
       </div>
     </div>
     <nav id="partStrip" class="part-strip" aria-label="Parts"></nav>
@@ -182,6 +210,7 @@
     <section class="card task-card" id="taskCard" aria-live="polite"></section>
   </main>
 
+  <!-- class-only -->
   <!-- Floating Desmos Scientific Calculator -->
   <div id="calcPanel" class="calc-panel" hidden>
     <div id="calcHead" class="calc-head" title="Drag to move the calculator"><strong>🧮 Calculator</strong><span class="calc-drag" aria-hidden="true">⠿ drag to move</span><button type="button" id="btnCloseCalc" class="btn-calc-close" title="Hide calculator" aria-label="Hide calculator">✕</button></div>
@@ -192,24 +221,51 @@
     </div>
   </div>
 
+  <!-- /class-only -->
+  <!-- class-only -->
   <script src="js/ngss-data.js"></script>
+  <!-- /class-only -->
+  <!-- class-only -->
+  <script src="js/site.class.js"></script>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <script src="js/site.public.js"></script>
+  <!-- /public-only -->
   <script src="js/text.js"></script>
+  <!-- class-only -->
   <script src="../../Unit_2/vector_decomposition_studio/js/engine.js"></script>
+  <!-- /class-only -->
   <script src="js/physics.js"></script>
   <script src="js/questions.js"></script>
   <script src="js/scene.js"></script>
   <script src="js/scene-graph.js"></script>
   <script src="js/lesson.js"></script>
+  <!-- class-only -->
   <script src="js/certificate.js"></script>
   <script src="js/integrity.js"></script>
+  <!-- /class-only -->
   <script src="js/app-core.js"></script>
   <script src="js/app-shell.js"></script>
   <script src="js/app-setup.js"></script>
+  <!-- class-only -->
+  <script src="js/app-team.js"></script>
+  <!-- /class-only -->
   <script src="js/app-measure.js"></script>
   <script src="js/app-graph.js"></script>
   <script src="js/app-predict.js"></script>
   <script src="js/app-quiz.js"></script>
+  <!-- public-only -->
+  <script src="js/scene-bench.js"></script>
+  <script src="js/app-bench.js"></script>
+  <script src="js/app-open.js"></script>
+  <!-- /public-only -->
   <script src="js/app.js"></script>
+  <!-- class-only -->
   <script src="js/auth.js"></script>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <script src="../../assets/public-lab/start.js"></script>
+  <script>window.PublicLab.boot(window.JumpeezLab);</script>
+  <!-- /public-only -->
 </body>
 </html>

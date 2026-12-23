@@ -10,12 +10,14 @@
 
   function pages(partId, tier = 'cp') {
     if (partId === 'setup') {
-      return [
+      const all = [
         { id: 's_team', kind: 'team',     title: 'Team Check-In' },
         { id: 's_safe', kind: 'safety',   title: 'Lab Safety & Hardware Check' },
         { id: 's_base', kind: 'baseline', title: 'Enter Jumpee, Rivet & Washer Masses' },
         { id: 's_pred', kind: 'pred0',    title: 'Your Prediction' }
       ];
+      // The virtual bench needs no team and no safety check
+      return root.Site && root.Site.virtual ? all.filter(p => p.kind === 'baseline' || p.kind === 'pred0') : all;
     }
     if (partId === 'measure') {
       return [

@@ -11,6 +11,7 @@
   }
 
   function getCatalog() {
+    if (A.basket) return A.basket.items();   // the public site's virtual basket
     return (A.cloud && Array.isArray(A.cloud.mysteryCatalog) && A.cloud.mysteryCatalog.length) ? A.cloud.mysteryCatalog : [];
   }
 
@@ -111,11 +112,11 @@
       let actionButtons;
       let statusHTML = '';
       if (confirm) {
-        statusHTML = `<div class="feedback fb-retry" role="status">Are you sure you want to submit <strong>${A.esc(confirm.dispName)} = ${JL.fmt(confirm.mObj, 1)} g</strong> (Total ${JL.fmt(confirm.mTot, 1)} g − Base ${JL.fmt(base, 1)} g) to the class leaderboard?</div>`;
+        statusHTML = `<div class="feedback fb-retry" role="status">Are you sure you want to submit <strong>${A.esc(confirm.dispName)} = ${JL.fmt(confirm.mObj, 1)} g</strong> (Total ${JL.fmt(confirm.mTot, 1)} g − Base ${JL.fmt(base, 1)} g)${window.Site.graded ? ' to the class leaderboard' : ''}?</div>`;
         actionButtons = '<button type="button" class="btn-secondary" id="btnCancelMysM">Keep Editing</button><button type="button" class="btn-primary" id="btnConfirmMysM">✓ Yes, Submit Mass</button>';
       } else if (done) {
-        statusHTML = A.okNote(`Locked in <strong>${A.esc(dispName)}</strong> = <strong>${JL.fmt(m.m_obj_g, 1)} g</strong> (Total ${JL.fmt(m.m_total_g, 1)} g − Base ${JL.fmt(base, 1)} g)! Your entry is live on Mr. Mudry's showdown leaderboard.`);
-        actionButtons = `<button type="button" class="btn-secondary" id="btnEditMysH">Edit / Re-test</button>${A.nextBtn(key === 'C' ? 'Finish Mystery Showdown ▶' : `Next: Mystery Mass ${slotNum + 1} ▶`)}`;
+        statusHTML = A.okNote(`Locked in <strong>${A.esc(dispName)}</strong> = <strong>${JL.fmt(m.m_obj_g, 1)} g</strong> (Total ${JL.fmt(m.m_total_g, 1)} g − Base ${JL.fmt(base, 1)} g)! ${A.basket ? A.basket.reveal(m) : window.Site.entryNote}`);
+        actionButtons = `<button type="button" class="btn-secondary" id="btnEditMysH">Edit / Re-test</button>${A.nextBtn(key === 'C' ? window.Site.graded ? 'Finish Mystery Showdown ▶' : 'Finish ▶' : `Next: Mystery Mass ${slotNum + 1} ▶`)}`;
       } else {
         statusHTML = A.fbHTML();
         actionButtons = '<button type="button" class="btn-secondary" id="btnEditMysH">Edit Heights</button><button type="button" class="btn-primary" id="btnSaveMysM">Submit Object Mass</button>';

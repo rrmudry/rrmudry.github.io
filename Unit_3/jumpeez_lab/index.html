@@ -30,7 +30,7 @@
   </script>
   <title>Jumpeez Pop-Up Energy Challenge</title>
   <meta name="description" content="Calibrate one Jumpee with 0–4 washers, build an inverse Height vs. Mass trendline, and identify 3 Mystery Masses from the basket.">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2115,6 +2115,12 @@ html.short .opt {
   font-size: 0.86rem;
   font-weight: 700;
 }
+
+/* ---------- Choice buttons that stay on (public site) ---------- */
+.btn-test { background: var(--bg-subcard); color: var(--text-main); border: 2px solid var(--border-color); border-radius: 0.55rem; padding: 0.3rem 0.6rem; font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+.btn-test:hover:not(:disabled) { border-color: var(--accent); }
+.btn-test.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.btn-test:disabled { opacity: 0.6; }
 </style>
   <style>
     .scene-svg { width: 100%; height: auto; display: block; border-radius: 12px; }
@@ -2143,6 +2149,11 @@ html.short .opt {
     .g-axis { stroke: #0f172a; stroke-width: 2.4; stroke-linecap: round; }
     .theme-dark .g-axis { stroke: #e2e8f0; }
     .graph-svg { cursor: crosshair; }
+    .popper-picker { display: grid; gap: 0.4rem; padding: 0.55rem 0.7rem; background: var(--bg-subcard); border: 1.5px solid var(--accent); border-radius: 0.6rem; margin-bottom: 0.35rem; }
+    .popper-picker select { font: inherit; font-weight: 700; padding: 0.35rem 0.55rem; border: 2px solid var(--accent); border-radius: 0.45rem; background: var(--bg-card); color: var(--text-main); }
+    .popper-desc { font-size: 0.88rem; color: var(--text-main); background: color-mix(in srgb, var(--accent) 10%, var(--bg-card)); border-left: 3px solid var(--accent); padding: 0.35rem 0.6rem; border-radius: 0.35rem; }
+  </style>
+  <style>
     .team-checkin { display: flex; flex-direction: column; gap: 0.65rem; }
     .team-members-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; }
     .member-count { font-size: 0.8rem; font-weight: 700; color: var(--text-dim); background: var(--bg-subcard); border: 1px solid var(--border-color); border-radius: 999px; padding: 0.1rem 0.55rem; }
@@ -2159,9 +2170,6 @@ html.short .opt {
     .teammate-status .status-ok { color: var(--good); }
     .teammate-status .status-warn { color: #d97706; }
     .teammate-status .status-bad { color: var(--bad, #dc2626); }
-    .popper-picker { display: grid; gap: 0.4rem; padding: 0.55rem 0.7rem; background: var(--bg-subcard); border: 1.5px solid var(--accent); border-radius: 0.6rem; margin-bottom: 0.35rem; }
-    .popper-picker select { font: inherit; font-weight: 700; padding: 0.35rem 0.55rem; border: 2px solid var(--accent); border-radius: 0.45rem; background: var(--bg-card); color: var(--text-main); }
-    .popper-desc { font-size: 0.88rem; color: var(--text-main); background: color-mix(in srgb, var(--accent) 10%, var(--bg-card)); border-left: 3px solid var(--accent); padding: 0.35rem 0.6rem; border-radius: 0.35rem; }
     .quiz-only-box { margin-top: 0.7rem; padding: 0.65rem 0.8rem; border: 1.5px dashed var(--accent); border-radius: 0.6rem; background: color-mix(in srgb, var(--accent) 7%, var(--bg-card)); display: grid; gap: 0.45rem; font-size: 0.9rem; color: var(--text-main); }
     @media (max-width: 560px) { .add-teammate-row { grid-template-columns: 1fr; } }
   </style>
@@ -2340,7 +2348,7 @@ html.short .opt {
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
   <script src="../../assets/ngss-helper.js" defer></script>
 </head>
-<body oncontextmenu="return false;">
+<body>
 
   <!-- Sign-in gate -->
   <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -2366,6 +2374,7 @@ html.short .opt {
       <div class="gate-ngss" data-ngss="HS-PS3-1,HS-PS3-2"></div>
     </div>
   </div>
+
 
   <header class="app-header">
     <div class="header-row">
@@ -2461,6 +2470,17 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     keywords: ["conservation of energy", "potential energy", "washer calibration", "jumpeez", "mystery mass"]
   }
 ];
+
+// === Unit_3/jumpeez_lab/js/site.class.js ===
+// Jumpeez Pop-Up Energy Lab — what only the class site has. Sign-in, saving and grading are in auth.js.
+window.Site = {
+  id: 'class',
+  graded: true,      // scores, the certificate, teams and "your grade" wording
+  anyPart: false,    // each part opens when the one before it is finished
+  readTime: true,    // after a miss, the explanation stays up for a few seconds before the next try
+  virtual: false,    // groups pop a real toy beside real meter sticks
+  entryNote: "Your entry is live on Mr. Mudry's showdown leaderboard."
+};
 
 // === Unit_3/jumpeez_lab/js/text.js ===
 // Jumpeez Pop-Up Energy Challenge — real subscripts and no-wrap math in the task card.
@@ -3690,6 +3710,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     </svg>`;
   }
 
+  drawJumpee.defs = meshDefs;   // the pattern every drawing needs once
   window.Scene = Object.assign(window.Scene || {}, { benchScene, quizProblem, drawJumpee });
 })();
 
@@ -3787,7 +3808,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     let dots = '';
     for (let i = 0; i < Math.min(plotted, trials.length); i++) {
       const t = trials[i];
-      dots += `<circle cx="${px(massG(t))}" cy="${py(t.h_m)}" r="7" fill="#0f766e" stroke="#ffffff" stroke-width="2.5"/>`;
+      dots += `<circle cx="${px(massG(t))}" cy="${py(t.h_m)}" r="7" fill="${t.color || '#0f766e'}" ${t.faint ? 'opacity="0.3"' : ''} stroke="#ffffff" stroke-width="2.5"/>`;
     }
 
     let guideHtml = '';
@@ -3905,12 +3926,14 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   function pages(partId, tier = 'cp') {
     if (partId === 'setup') {
-      return [
+      const all = [
         { id: 's_team', kind: 'team',     title: 'Team Check-In' },
         { id: 's_safe', kind: 'safety',   title: 'Lab Safety & Hardware Check' },
         { id: 's_base', kind: 'baseline', title: 'Enter Jumpee, Rivet & Washer Masses' },
         { id: 's_pred', kind: 'pred0',    title: 'Your Prediction' }
       ];
+      // The virtual bench needs no team and no safety check
+      return root.Site && root.Site.virtual ? all.filter(p => p.kind === 'baseline' || p.kind === 'pred0') : all;
     }
     if (partId === 'measure') {
       return [
@@ -4154,11 +4177,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/jumpeez_lab/js/app-core.js ===
 // Jumpeez Pop-Up Energy Lab — shared state, credit, step navigation, wait timers, and task-card helpers.
 (function () {
-  if (typeof document !== 'undefined') document.addEventListener('contextmenu', e => e.preventDefault());
+  const Site = window.Site;   // site.class.js or site.public.js
+  if (Site.graded) document.addEventListener('contextmenu', e => e.preventDefault());
   const $ = id => document.getElementById(id);
   const JL = window.JL, Lesson = window.Lesson;
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-  const A = window.JLApp = { $, esc, kinds: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
+  const A = window.JLApp = { $, esc, kinds: {}, modes: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
   A.ui = { fb: null, draft: '', work: null, hints: 0 };
 
   A.newState = () => {
@@ -4186,72 +4210,6 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     };
   };
   A.validState = s => !!(s && s.v === 2 && s.parts && s.parts.setup && s.quiz && s.pg && typeof s.current === 'string');
-
-  // Import a lab group's shared Parts 1-4 data into the signed-in student's own state so they can
-  // pick up right where the group left off and complete the Mastery Check individually.
-  A.importGroupData = groupDoc => {
-    if (!groupDoc || !groupDoc.sharedState || !A.state) return false;
-    const src = JSON.parse(JSON.stringify(groupDoc.sharedState));
-    const st = A.state;
-    const clone = v => JSON.parse(JSON.stringify(v));
-    if (src.setup && typeof src.setup === 'object') {
-      st.setup = Object.assign(A.newState().setup, clone(src.setup));
-    }
-    if (src.prediction !== undefined) st.prediction = src.prediction;
-    if (src.parts && typeof src.parts === 'object') {
-      Lesson.PARTS.filter(p => p.id !== 'quiz').forEach(p => {
-        if (src.parts[p.id]) st.parts[p.id] = Object.assign({ i: 0, far: 0, done: false }, clone(src.parts[p.id]));
-      });
-    }
-    if (src.pg && typeof src.pg === 'object') st.pg = clone(src.pg);
-    if (Array.isArray(src.trials)) st.trials = clone(src.trials);
-    if (src.graph && typeof src.graph === 'object') st.graph = Object.assign({ plotted: 0, eAvg: null }, clone(src.graph));
-    if (src.mysteries && typeof src.mysteries === 'object') st.mysteries = Object.assign({ A: null, B: null, C: null }, clone(src.mysteries));
-
-    // Ensure the signed-in student is recorded in their own copy of groupMembers
-    const myId = (A.cloud && A.cloud.studentId) || 'student';
-    const myName = (A.profile && A.profile.name) || myId;
-    if (!Array.isArray(st.setup.groupMembers)) st.setup.groupMembers = [];
-    const hasMe = st.setup.groupMembers.some(m => m && (
-      String(m.studentId || '').toLowerCase() === String(myId).toLowerCase() ||
-      String(m.name || '').trim().toLowerCase() === String(myName).trim().toLowerCase()
-    ));
-    if (!hasMe && myName) {
-      st.setup.groupMembers.push({ studentId: String(myId), name: myName, isPrimary: false, rosterVerified: true });
-    }
-    if (!st.pg.s_team) st.pg.s_team = {};
-    st.pg.s_team.ok = true;
-    st.quizOnly = false;
-    st.importedFrom = {
-      leaderId: String(groupDoc.leaderId || ''),
-      leaderName: String(groupDoc.leaderName || ''),
-      teamName: String(groupDoc.teamName || ''),
-      at: Date.now()
-    };
-
-    // Jump straight to where the group left off (or Mastery Check if Parts 1-4 are done)
-    const order = ['setup', 'measure', 'graph', 'predict'];
-    const nextOpen = order.find(id => !(st.parts[id] && st.parts[id].done));
-    if (!nextOpen) {
-      st.current = 'quiz';
-    } else {
-      st.current = nextOpen;
-      const pLen = Lesson.pages(nextOpen, A.tier).length;
-      const curIdx = st.parts[nextOpen] ? (st.parts[nextOpen].i || 0) : 0;
-      st.parts[nextOpen].i = Math.min(Math.max(0, curIdx), Math.max(0, pLen - 1));
-      // If group hadn't moved past s_team yet, step to safety check
-      if (nextOpen === 'setup' && st.parts.setup.i === 0) {
-        st.parts.setup.i = 1;
-        st.parts.setup.far = Math.max(st.parts.setup.far || 0, 1);
-      }
-    }
-
-    A.ui.fb = null;
-    if (A.enter) A.enter();
-    A.save(true);
-    if (A.render) A.render();
-    return true;
-  };
 
   A.scoreState = (st, forTier) => {
     const tier = forTier || A.tier || st.tier || 'cp';
@@ -4296,7 +4254,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   // ---------- Wait timers ----------
   A.fast = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
-  A.wait = secs => Date.now() + secs * (A.fast ? 50 : 1000);
+  A.wait = secs => (Site.readTime ? Date.now() + secs * (A.fast ? 50 : 1000) : 0);
   A.left = until => { const ms = (until || 0) - Date.now(); return ms > 0 && ms < 120000 ? Math.ceil(ms / 1000) : 0; };
   A.btn = (id, label, cls = 'btn-primary', until = 0, attrs = '') => {
     const left = A.left(until);
@@ -4326,18 +4284,19 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.page = () => (A.state.current === 'quiz' || !A.part() || A.part().i >= A.pages().length ? null : A.pages()[A.part().i]);
   A.d = id => { const k = id || A.page().id; return A.state.pg[k] || (A.state.pg[k] = {}); };
   A.kind = () => { const pg = A.page(); return pg ? A.kinds[pg.kind] : null; };
+  A.mode = () => A.modes[A.state.current] || null;   // a whole screen that is not a lesson part, such as the open lab
   A.partName = id => Lesson.PARTS.find(p => p.id === id).name;
 
   const unlockedAll = () => A.profile && ((A.profile.teacher && !A.profile.simStudent) || A.profile.preview);
   A.isUnlocked = id => {
-    if (unlockedAll()) return true;
+    if (unlockedAll() || Site.anyPart) return true;
     if (id === 'quiz' && A.state && A.state.quizOnly) return true;
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
     return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
   };
 
   A.fillSampleData = (opts = {}) => {
-    if (!unlockedAll()) return;
+    if (!unlockedAll() && !Site.anyPart) return;
     const st = A.state, tier = A.tier;
     const s = JL.sampleData();
     if (!st.setup.m_base_g || opts.force) st.setup = { ...s.setup, groupMembers: (s.setup.groupMembers || []).map(m => ({ ...m })) };
@@ -4365,6 +4324,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.enter = () => {
     A.fresh();
     if (A.resetCalcPref) A.resetCalcPref();
+    if (A.mode()) { A.mode().enter(); return; }
     const pg = A.page(), k = A.kind();
     if (pg && k && k.enter) k.enter(pg, A.d());
     if (A.quizEnter) A.quizEnter();
@@ -4388,7 +4348,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.openPart = id => {
     if (!id || !A.isUnlocked(id)) return;
     A.state.current = id;
-    if ((id === 'graph' || id === 'predict') && unlockedAll() && (!A.state.trials || A.state.trials.length < 5)) {
+    if ((id === 'graph' || id === 'predict') && (unlockedAll() || Site.anyPart) && (!A.state.trials || A.state.trials.length < 5)) {
       A.fillSampleData({ markMeasureDone: true, plotAll: id === 'predict' });
     }
     A.enter(); A.save(); A.render();
@@ -4476,10 +4436,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/jumpeez_lab/js/app-shell.js ===
 // Jumpeez Pop-Up Energy Lab — draws the part strip, stage, semantic data table, and task card.
 (function () {
-  const A = window.JLApp, { $, esc } = A, JL = window.JL, Lesson = window.Lesson, Scene = window.Scene;
+  const Site = window.Site, A = window.JLApp, { $, esc } = A, JL = window.JL, Lesson = window.Lesson, Scene = window.Scene;
 
   A.renderStrip = () => {
     const st = A.state;
+    $('partStrip').hidden = !!A.mode();
+    if (A.mode()) return;
     $('partStrip').innerHTML = Lesson.PARTS.map(p => {
       const open = A.isUnlocked(p.id), on = st.current === p.id;
       const pct = p.id === 'quiz' ? (st.quiz.best || 0) : Math.round(Lesson.partProgress(st, p.id, A.tier) * 100);
@@ -4492,6 +4454,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.updateScoreChip = () => {
+    if (!Site.graded) return;
     const el = $('scoreChip');
     if (el && A.state) {
       if (A.state.quizOnly) {
@@ -4530,6 +4493,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.renderTable = () => {
+    if (A.mode()) { $('dataTable').hidden = false; $('dataTable').innerHTML = window.subHTML(A.mode().table()); return; }
     const el = $('dataTable'), show = ['measure', 'graph', 'predict'].includes(A.state.current);
     el.hidden = !show;
     el.innerHTML = show ? window.subHTML(A.tableHTML()) : '';
@@ -4539,7 +4503,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
     return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
       <h2 class="task-title">${list[idx].name} finished!</h2>
-      <p>Your work for this part is saved.</p>
+      <p>${Site.graded ? 'Your work for this part is saved.' : 'Your work is saved in this browser.'}</p>
       <div class="task-actions">${A.backBtn()}
         <button type="button" class="btn-secondary" id="btnReview">Go through it again</button>
         ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
@@ -4550,6 +4514,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   A.renderTask = () => {
     if (A.state.current === 'quiz') { A.quizTask(); A.syncCalc(); return; }
+    if (A.mode()) { $('taskCard').innerHTML = window.subHTML(A.mode().task()); bindTask(); A.mode().bindTask(); return; }
     const pg = A.page(), k = A.kind();
     $('taskCard').innerHTML = window.subHTML(pg ? A.header() + k.task(pg, A.d()) : doneHTML());
     bindTask();
@@ -4558,6 +4523,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.renderStage = () => {
+    if (A.mode()) { $('stage').innerHTML = A.mode().scene(); $('stageCtl').innerHTML = window.subHTML(A.mode().ctl()); A.mode().bindStage(); return; }
     const pg = A.page(), k = A.kind();
     if (A.state.current === 'quiz') {
       $('stage').innerHTML = A.quizScene();
@@ -4626,7 +4592,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 })();
 
 // === Unit_3/jumpeez_lab/js/app-setup.js ===
-// Jumpeez Pop-Up Energy Lab — Part 1: Setup (safety check, team name + rivet/washer/Jumpee masses, prediction).
+// Jumpeez Pop-Up Energy Lab — Part 1: Setup (safety check, rivet/washer/Jumpee masses, prediction). The team check-in is in app-team.js.
 (function () {
   const A = window.JLApp, JL = window.JL, Scene = window.Scene;
 
@@ -4635,6 +4601,167 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     'Slide the washers onto the aluminum pop rivet in the foam head so nothing wobbles off mid-air.',
     'Keep faces and eyes clear above the Jumpee before launching.'
   ];
+
+  A.kinds.safety = {
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Lab Setup: Foam Head + Rivet + Washers + 2 Meter Sticks' }),
+    task: () => {
+      const saf = A.state.setup.safety || [false, false, false];
+      const all = saf.every(Boolean);
+      const list = CHECKS.map((txt, i) => `<label class="check-row"><input type="checkbox" data-saf="${i}" ${saf[i] ? 'checked' : ''}><span>${txt}</span></label>`).join('');
+      return `${A.title('Check off your lab bench & hardware setup')}
+        <div class="task-body"><p>Confirm these three steps with your team before measuring:</p><div class="check-list">${list}</div></div>
+        ${A.actions(all ? A.nextBtn() : '<button type="button" class="btn-primary" disabled>Check all 3 boxes first</button>')}`;
+    },
+    bindTask: () => {
+      document.querySelectorAll('#taskCard [data-saf]').forEach(cb => cb.addEventListener('change', () => {
+        A.state.setup.safety[Number(cb.dataset.saf)] = cb.checked;
+        A.save(); A.renderTask();
+      }));
+    }
+  };
+
+  A.kinds.baseline = {
+    enter: () => {
+      const s = A.state.setup;
+      A.rec = {
+        team: s.team || '',
+        m_jumpee_g: s.m_jumpee_g !== null && s.m_jumpee_g !== undefined ? JL.fmt(s.m_jumpee_g) : '',
+        m_screw_g:  s.m_screw_g  !== null && s.m_screw_g  !== undefined ? JL.fmt(s.m_screw_g)  : '',
+        m_washer_g: s.m_washer_g !== null && s.m_washer_g !== undefined ? JL.fmt(s.m_washer_g) : '',
+        m_base_g:   s.m_base_g   !== null && s.m_base_g   !== undefined ? JL.fmt(s.m_base_g)   : ''
+      };
+    },
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Record Known Masses: Jumpee, Rivet & 1 Washer (grams)' }),
+    task: (pg, d) => {
+      const done = !!d.ok;
+      const fields = `<div class="rec-grid">
+        ${A.recInput('m_jumpee_g', 'Bare Jumpee mass', 'g', 'Foam head + mesh only')}
+        ${A.recInput('m_screw_g',  'Rivet mass', 'g', 'Aluminum pop rivet')}
+        ${A.recInput('m_washer_g', '1 Washer mass', 'g', 'Mass of one washer')}
+        ${A.recInput('m_base_g',   'Base mass (Jumpee + Rivet)', 'g', '0 washers on head', 'rec-mass')}
+      </div>`;
+      const teamBadge = A.state.setup.team ? `Team <strong>${A.esc(A.state.setup.team)}</strong> — ` : '';
+      return `${A.title('Record your Jumpee, rivet & washer masses')}
+        <p class="task-sub">Enter the given mass (in grams) for your Jumpee, rivet, and 1 washer, then add Jumpee + Rivet for your base mass. Later, you will subtract this base mass to find your mystery objects!</p>
+        ${fields}
+        ${done ? A.okNote(`${teamBadge}Base (Jumpee + Rivet) = ${JL.fmt(A.state.setup.m_base_g, 2)} g, 1 Washer = ${JL.fmt(A.state.setup.m_washer_g, 2)} g.`) : A.fbHTML()}
+        ${A.actions(done ? `<button type="button" class="btn-secondary" id="btnCheckBase">Update Masses</button>${A.nextBtn()}` : '<button type="button" class="btn-primary" id="btnCheckBase">Save Hardware Masses</button>')}
+        ${done ? '' : A.hintsHTML(['Add your bare Jumpee mass + rivet mass to get Base mass (0 washers).'])}`;
+    },
+    bindTask: (pg, d) => {
+      const submit = () => {
+        const res = JL.auditSetup(A.rec);
+        A.recordTry('s_base', res.ok);
+        if (!res.ok) {
+          A.recordMistake(res.mistake);
+          A.ui.fb = { retry: true, msg: res.msg };
+          return A.renderTask();
+        }
+        Object.assign(A.state.setup, res.data);
+        d.ok = true;
+        A.ui.fb = null;
+        A.save(); A.render();
+      };
+      A.bindRec(submit);
+      A.on('btnCheckBase', submit);
+    }
+  };
+
+  A.kinds.pred0 = {
+    scene: () => Scene.benchScene({ mode: 'jump', masses: 2, label: 'Predict: What happens as you stack on more washers?' }),
+    task: (pg, d) => {
+      const picked = A.state.prediction;
+      const opts = [
+        { id: 'higher', label: 'Higher — heavier objects have more energy' },
+        { id: 'same',   label: 'The same height — same spring, same jump' },
+        { id: 'lower',  label: 'Lower — the same stored energy must lift more mass' }
+      ];
+      return `${A.title('Predict before you test (ungraded)')}
+        <p class="task-sub">As you stack 1, 2, 3, and 4 washers onto the Jumpee’s pop rivet, what will happen to its maximum jump height?</p>
+        <div class="opts">${opts.map(o => `<button type="button" class="opt ${picked === o.id ? 'opt-picked' : ''}" data-p0="${o.id}">${o.label}</button>`).join('')}</div>
+        ${picked ? A.note('fb-ok', '<strong>Prediction locked in!</strong> Now let’s calibrate with 0 to 4 washers to build your trendline.') : ''}
+        ${A.actions(picked ? A.nextBtn('Start Calibrating ▶') : '<button type="button" class="btn-primary" disabled>Pick a prediction first</button>')}`;
+    },
+    bindTask: (pg, d) => {
+      document.querySelectorAll('#taskCard [data-p0]').forEach(b => b.addEventListener('click', () => {
+        A.state.prediction = b.dataset.p0;
+        d.ok = true;
+        A.save(); A.renderTask();
+      }));
+    }
+  };
+})();
+
+// === Unit_3/jumpeez_lab/js/app-team.js ===
+// Jumpeez Pop-Up Energy Lab — team check-in and shared group data (class site only, because it uses the class roster).
+(function () {
+  const A = window.JLApp, Scene = window.Scene, Lesson = window.Lesson;
+
+  // Import a lab group's shared Parts 1-4 data into the signed-in student's own state so they can
+  // pick up right where the group left off and complete the Mastery Check individually.
+  A.importGroupData = groupDoc => {
+    if (!groupDoc || !groupDoc.sharedState || !A.state) return false;
+    const src = JSON.parse(JSON.stringify(groupDoc.sharedState));
+    const st = A.state;
+    const clone = v => JSON.parse(JSON.stringify(v));
+    if (src.setup && typeof src.setup === 'object') {
+      st.setup = Object.assign(A.newState().setup, clone(src.setup));
+    }
+    if (src.prediction !== undefined) st.prediction = src.prediction;
+    if (src.parts && typeof src.parts === 'object') {
+      Lesson.PARTS.filter(p => p.id !== 'quiz').forEach(p => {
+        if (src.parts[p.id]) st.parts[p.id] = Object.assign({ i: 0, far: 0, done: false }, clone(src.parts[p.id]));
+      });
+    }
+    if (src.pg && typeof src.pg === 'object') st.pg = clone(src.pg);
+    if (Array.isArray(src.trials)) st.trials = clone(src.trials);
+    if (src.graph && typeof src.graph === 'object') st.graph = Object.assign({ plotted: 0, eAvg: null }, clone(src.graph));
+    if (src.mysteries && typeof src.mysteries === 'object') st.mysteries = Object.assign({ A: null, B: null, C: null }, clone(src.mysteries));
+
+    // Ensure the signed-in student is recorded in their own copy of groupMembers
+    const myId = (A.cloud && A.cloud.studentId) || 'student';
+    const myName = (A.profile && A.profile.name) || myId;
+    if (!Array.isArray(st.setup.groupMembers)) st.setup.groupMembers = [];
+    const hasMe = st.setup.groupMembers.some(m => m && (
+      String(m.studentId || '').toLowerCase() === String(myId).toLowerCase() ||
+      String(m.name || '').trim().toLowerCase() === String(myName).trim().toLowerCase()
+    ));
+    if (!hasMe && myName) {
+      st.setup.groupMembers.push({ studentId: String(myId), name: myName, isPrimary: false, rosterVerified: true });
+    }
+    if (!st.pg.s_team) st.pg.s_team = {};
+    st.pg.s_team.ok = true;
+    st.quizOnly = false;
+    st.importedFrom = {
+      leaderId: String(groupDoc.leaderId || ''),
+      leaderName: String(groupDoc.leaderName || ''),
+      teamName: String(groupDoc.teamName || ''),
+      at: Date.now()
+    };
+
+    // Jump straight to where the group left off (or Mastery Check if Parts 1-4 are done)
+    const order = ['setup', 'measure', 'graph', 'predict'];
+    const nextOpen = order.find(id => !(st.parts[id] && st.parts[id].done));
+    if (!nextOpen) {
+      st.current = 'quiz';
+    } else {
+      st.current = nextOpen;
+      const pLen = Lesson.pages(nextOpen, A.tier).length;
+      const curIdx = st.parts[nextOpen] ? (st.parts[nextOpen].i || 0) : 0;
+      st.parts[nextOpen].i = Math.min(Math.max(0, curIdx), Math.max(0, pLen - 1));
+      // If group hadn't moved past s_team yet, step to safety check
+      if (nextOpen === 'setup' && st.parts.setup.i === 0) {
+        st.parts.setup.i = 1;
+        st.parts.setup.far = Math.max(st.parts.setup.far || 0, 1);
+      }
+    }
+
+    A.ui.fb = null;
+    if (A.enter) A.enter();
+    A.save(true);
+    if (A.render) A.render();
+    return true;
+  };
 
   function ensurePrimaryMember() {
     if (!Array.isArray(A.state.setup.groupMembers)) A.state.setup.groupMembers = [];
@@ -4878,95 +5005,6 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       });
     }
   };
-
-  A.kinds.safety = {
-    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Lab Setup: Foam Head + Rivet + Washers + 2 Meter Sticks' }),
-    task: () => {
-      const saf = A.state.setup.safety || [false, false, false];
-      const all = saf.every(Boolean);
-      const list = CHECKS.map((txt, i) => `<label class="check-row"><input type="checkbox" data-saf="${i}" ${saf[i] ? 'checked' : ''}><span>${txt}</span></label>`).join('');
-      return `${A.title('Check off your lab bench & hardware setup')}
-        <div class="task-body"><p>Confirm these three steps with your team before measuring:</p><div class="check-list">${list}</div></div>
-        ${A.actions(all ? A.nextBtn() : '<button type="button" class="btn-primary" disabled>Check all 3 boxes first</button>')}`;
-    },
-    bindTask: () => {
-      document.querySelectorAll('#taskCard [data-saf]').forEach(cb => cb.addEventListener('change', () => {
-        A.state.setup.safety[Number(cb.dataset.saf)] = cb.checked;
-        A.save(); A.renderTask();
-      }));
-    }
-  };
-
-  A.kinds.baseline = {
-    enter: () => {
-      const s = A.state.setup;
-      A.rec = {
-        team: s.team || '',
-        m_jumpee_g: s.m_jumpee_g !== null && s.m_jumpee_g !== undefined ? JL.fmt(s.m_jumpee_g) : '',
-        m_screw_g:  s.m_screw_g  !== null && s.m_screw_g  !== undefined ? JL.fmt(s.m_screw_g)  : '',
-        m_washer_g: s.m_washer_g !== null && s.m_washer_g !== undefined ? JL.fmt(s.m_washer_g) : '',
-        m_base_g:   s.m_base_g   !== null && s.m_base_g   !== undefined ? JL.fmt(s.m_base_g)   : ''
-      };
-    },
-    scene: () => Scene.benchScene({ mode: 'jump', masses: 1, label: 'Record Known Masses: Jumpee, Rivet & 1 Washer (grams)' }),
-    task: (pg, d) => {
-      const done = !!d.ok;
-      const fields = `<div class="rec-grid">
-        ${A.recInput('m_jumpee_g', 'Bare Jumpee mass', 'g', 'Foam head + mesh only')}
-        ${A.recInput('m_screw_g',  'Rivet mass', 'g', 'Aluminum pop rivet')}
-        ${A.recInput('m_washer_g', '1 Washer mass', 'g', 'Mass of one washer')}
-        ${A.recInput('m_base_g',   'Base mass (Jumpee + Rivet)', 'g', '0 washers on head', 'rec-mass')}
-      </div>`;
-      const teamBadge = A.state.setup.team ? `Team <strong>${A.esc(A.state.setup.team)}</strong> — ` : '';
-      return `${A.title('Record your Jumpee, rivet & washer masses')}
-        <p class="task-sub">Enter the given mass (in grams) for your Jumpee, rivet, and 1 washer, then add Jumpee + Rivet for your base mass. Later, you will subtract this base mass to find your mystery objects!</p>
-        ${fields}
-        ${done ? A.okNote(`${teamBadge}Base (Jumpee + Rivet) = ${JL.fmt(A.state.setup.m_base_g, 2)} g, 1 Washer = ${JL.fmt(A.state.setup.m_washer_g, 2)} g.`) : A.fbHTML()}
-        ${A.actions(done ? `<button type="button" class="btn-secondary" id="btnCheckBase">Update Masses</button>${A.nextBtn()}` : '<button type="button" class="btn-primary" id="btnCheckBase">Save Hardware Masses</button>')}
-        ${done ? '' : A.hintsHTML(['Add your bare Jumpee mass + rivet mass to get Base mass (0 washers).'])}`;
-    },
-    bindTask: (pg, d) => {
-      const submit = () => {
-        const res = JL.auditSetup(A.rec);
-        A.recordTry('s_base', res.ok);
-        if (!res.ok) {
-          A.recordMistake(res.mistake);
-          A.ui.fb = { retry: true, msg: res.msg };
-          return A.renderTask();
-        }
-        Object.assign(A.state.setup, res.data);
-        d.ok = true;
-        A.ui.fb = null;
-        A.save(); A.render();
-      };
-      A.bindRec(submit);
-      A.on('btnCheckBase', submit);
-    }
-  };
-
-  A.kinds.pred0 = {
-    scene: () => Scene.benchScene({ mode: 'jump', masses: 2, label: 'Predict: What happens as you stack on more washers?' }),
-    task: (pg, d) => {
-      const picked = A.state.prediction;
-      const opts = [
-        { id: 'higher', label: 'Higher — heavier objects have more energy' },
-        { id: 'same',   label: 'The same height — same spring, same jump' },
-        { id: 'lower',  label: 'Lower — the same stored energy must lift more mass' }
-      ];
-      return `${A.title('Predict before you test (ungraded)')}
-        <p class="task-sub">As you stack 1, 2, 3, and 4 washers onto the Jumpee’s pop rivet, what will happen to its maximum jump height?</p>
-        <div class="opts">${opts.map(o => `<button type="button" class="opt ${picked === o.id ? 'opt-picked' : ''}" data-p0="${o.id}">${o.label}</button>`).join('')}</div>
-        ${picked ? A.note('fb-ok', '<strong>Prediction locked in!</strong> Now let’s calibrate with 0 to 4 washers to build your trendline.') : ''}
-        ${A.actions(picked ? A.nextBtn('Start Calibrating ▶') : '<button type="button" class="btn-primary" disabled>Pick a prediction first</button>')}`;
-    },
-    bindTask: (pg, d) => {
-      document.querySelectorAll('#taskCard [data-p0]').forEach(b => b.addEventListener('click', () => {
-        A.state.prediction = b.dataset.p0;
-        d.ok = true;
-        A.save(); A.renderTask();
-      }));
-    }
-  };
 })();
 
 // === Unit_3/jumpeez_lab/js/app-measure.js ===
@@ -5061,7 +5099,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const mKg = t.m_kg || mG / 1000;
     const want = JL.peG(mKg, t.h_m);
     return {
-      ask: `Use the calculator to find your 0-Washer Jumpee's peak Gravitational Potential Energy (PE_g) from Trial 1 (m = ${JL.fmt(mG, 1)} g, h = ${JL.fmt(t.h_m, 3)} m).`,
+      ask: `${window.Site.graded ? 'Use the calculator to find' : 'Find'} your 0-Washer Jumpee's peak Gravitational Potential Energy (PE_g) from Trial 1 (m = ${JL.fmt(mG, 1)} g, h = ${JL.fmt(t.h_m, 3)} m).`,
       formula: 'PE_g = (m_g ÷ 1,000) × 10 × h',
       sym: 'PE_g', unit: 'J', want, abs: 0.004, rel: 0.04, calc: true, needs: { op: true },
       hints: [
@@ -5171,8 +5209,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       return `${A.title('Interpret your Trendline: How can it identify mystery objects?')}
         <p class="task-sub">Look at your 5 plotted washer points, your smooth curve, and your <strong>PE_g (J)</strong> row below.</p>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${d.pick === o.id ? 'opt-picked' : ''}" data-pat="${o.id}" ${done ? 'disabled' : ''}>${o.label}</button>`).join('')}</div>
-        ${done ? A.okNote(`Ready for the Showdown! Because E_total ≈ ${JL.fmt(eAvg(), 3)} J stays steady, measuring any mystery mass’s jump height lets your trendline reveal its total mass!`) : A.fbHTML()}
-        ${A.actions(done ? A.nextBtn('Start Mystery Masses Showdown ▶') : '')}`;
+        ${done ? A.okNote(`${window.Site.graded ? 'Ready for the Showdown! ' : ''}Because E_total ≈ ${JL.fmt(eAvg(), 3)} J stays steady, measuring any mystery mass’s jump height lets your trendline reveal its total mass!`) : A.fbHTML()}
+        ${A.actions(done ? A.nextBtn(window.Site.graded ? 'Start Mystery Masses Showdown ▶' : 'Find the mystery masses ▶') : '')}`;
     },
     bindTask: (pg, d) => {
       document.querySelectorAll('#taskCard [data-pat]').forEach(b => b.addEventListener('click', () => {
@@ -5200,6 +5238,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   }
 
   function getCatalog() {
+    if (A.basket) return A.basket.items();   // the public site's virtual basket
     return (A.cloud && Array.isArray(A.cloud.mysteryCatalog) && A.cloud.mysteryCatalog.length) ? A.cloud.mysteryCatalog : [];
   }
 
@@ -5300,11 +5339,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       let actionButtons;
       let statusHTML = '';
       if (confirm) {
-        statusHTML = `<div class="feedback fb-retry" role="status">Are you sure you want to submit <strong>${A.esc(confirm.dispName)} = ${JL.fmt(confirm.mObj, 1)} g</strong> (Total ${JL.fmt(confirm.mTot, 1)} g − Base ${JL.fmt(base, 1)} g) to the class leaderboard?</div>`;
+        statusHTML = `<div class="feedback fb-retry" role="status">Are you sure you want to submit <strong>${A.esc(confirm.dispName)} = ${JL.fmt(confirm.mObj, 1)} g</strong> (Total ${JL.fmt(confirm.mTot, 1)} g − Base ${JL.fmt(base, 1)} g)${window.Site.graded ? ' to the class leaderboard' : ''}?</div>`;
         actionButtons = '<button type="button" class="btn-secondary" id="btnCancelMysM">Keep Editing</button><button type="button" class="btn-primary" id="btnConfirmMysM">✓ Yes, Submit Mass</button>';
       } else if (done) {
-        statusHTML = A.okNote(`Locked in <strong>${A.esc(dispName)}</strong> = <strong>${JL.fmt(m.m_obj_g, 1)} g</strong> (Total ${JL.fmt(m.m_total_g, 1)} g − Base ${JL.fmt(base, 1)} g)! Your entry is live on Mr. Mudry's showdown leaderboard.`);
-        actionButtons = `<button type="button" class="btn-secondary" id="btnEditMysH">Edit / Re-test</button>${A.nextBtn(key === 'C' ? 'Finish Mystery Showdown ▶' : `Next: Mystery Mass ${slotNum + 1} ▶`)}`;
+        statusHTML = A.okNote(`Locked in <strong>${A.esc(dispName)}</strong> = <strong>${JL.fmt(m.m_obj_g, 1)} g</strong> (Total ${JL.fmt(m.m_total_g, 1)} g − Base ${JL.fmt(base, 1)} g)! ${A.basket ? A.basket.reveal(m) : window.Site.entryNote}`);
+        actionButtons = `<button type="button" class="btn-secondary" id="btnEditMysH">Edit / Re-test</button>${A.nextBtn(key === 'C' ? window.Site.graded ? 'Finish Mystery Showdown ▶' : 'Finish ▶' : `Next: Mystery Mass ${slotNum + 1} ▶`)}`;
       } else {
         statusHTML = A.fbHTML();
         actionButtons = '<button type="button" class="btn-secondary" id="btnEditMysH">Edit Heights</button><button type="button" class="btn-primary" id="btnSaveMysM">Submit Object Mass</button>';
@@ -5469,7 +5508,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/jumpeez_lab/js/app-quiz.js ===
 // Jumpeez Pop-Up Energy Lab — Part 5: Mastery Check (5 fresh situations, no right/wrong until finish) & Certificate.
 (function () {
-  const A = window.JLApp, { $ } = A, JL = window.JL, Scene = window.Scene, Lesson = window.Lesson;
+  const Site = window.Site, A = window.JLApp, { $ } = A, JL = window.JL, Scene = window.Scene, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -5490,6 +5529,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     A.state.cert = { code, at: (A.state.cert && A.state.cert.at) || Date.now() };
   };
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -5612,8 +5652,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       : (members.length ? `<p class="sub" style="margin-top:0.25rem;"><strong>Shared lab group (6 pts):</strong> ${A.esc(members.join(', '))} <span class="sub">(each teammate takes their own 4-pt Mastery Check)</span></p>` : '');
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      ${gradeLine}
-      ${groupLine}
+      ${Site.graded ? gradeLine + groupLine : ''}
       ${certHTML()}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
       ${misses ? `<p><strong>Read these before you try again:</strong></p><ul class="misses">${misses}</ul>` : ''}</div>
@@ -5624,7 +5663,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     <div class="task-body" id="readable">
       <p><strong>5 new situations.</strong> You will read a Height vs. Mass trendline to find total mass, subtract Jumpee + rivet base mass, predict washer mass scaling, calculate PE_g, and explain real-world energy losses.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before you finish.</p>
-      <p>You can retake it with new situations. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
+      <p>You can retake it with new situations. ${Site.graded ? 'Your <strong>best score</strong> counts for 4 of your 10 points.' : 'Your best score is kept in this browser.'}</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
 
   A.quizTask = () => {
@@ -5672,9 +5711,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     }
   }
   window.addEventListener('resize', () => {
-    if (desmos && desmos.resize && !$('calcPanel').hidden) desmos.resize();
+    if (desmos && desmos.resize && $('calcPanel') && !$('calcPanel').hidden) desmos.resize();
   });
-  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
+  function sayCalc(msg) { if (!$('calcMsg')) return; $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 
   function calcQuestion() {
@@ -5695,6 +5734,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   }
 
   A.syncCalc = () => {
+    if (!$('calcPanel')) return;
     const q = calcQuestion();
     const scratchDock = q ? 'right' : scratchpadStep();
     const shouldOpen = !!(window.Desmos && calcOpen);
@@ -5807,8 +5847,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         Object.assign(s, A.newState(), { tier: A.tier, bestPoints: keep });
       }
     }
-    if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'setup';
-    $('btnUseCalc').addEventListener('click', grabAnswer);
+    if (prof.open) s.current = 'open';
+    if (s.current !== 'quiz' && !A.modes[s.current] && !s.parts[s.current]) s.current = 'setup';
+    A.on('btnUseCalc', grabAnswer);
     const calcToggle = $('btn-calc-toggle');
     if (calcToggle) {
       calcToggle.addEventListener('click', () => {
@@ -5824,8 +5865,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         A.syncCalc();
       });
     }
-    $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
-    bindCalcDrag();
+    A.on('btnCert', () => A.downloadCertificate($('btnCert')));
+    if ($('calcPanel')) bindCalcDrag();
     bindTools();
     if (prof.teacher || prof.preview) {
       $('viewWrap').hidden = false;
