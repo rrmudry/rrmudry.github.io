@@ -1,7 +1,7 @@
 # Mechanical Work Studio (Unit 3, Day 2)
 
 > **Tags**: `work`, `energy`, `investigation`, `data-table`, `graphing`, `work-meter`, `differentiation`, `svg`, `desmos`, `firestore`, `monitor`, `inline-build`
-> **Last Updated**: 2026-11-16
+> **Last Updated**: 2026-12-23
 
 Code: `Unit_3/work_studio/` (edit `src.html`, `js/`, `css/`; `index.html` is built), monitor at `admin/work_studio_monitor.html` (built from `admin/work_studio_monitor.src.html`), tests in `tests/workStudio.test.js`.
 Assignment ID: `unit3_day2_work_studio`. Built on the Centripetal Force Lab's saving, table, graph, Desmos checking, certificate and monitor. See [centripetal-force-lab](centripetal-force-lab.md).
@@ -46,6 +46,11 @@ Periods 1–6 never see a class label. The first hint is already open for Period
 `node scripts/inline-studio.js Unit_3/work_studio` and `node scripts/inline-studio.js admin/work_studio_monitor.src.html`. Rebuild after every edit to `js/` or `css/`.
 
 Preview without saving: `index.html?preview&view=conceptual` (or `cp`, `honors`). `?fast` on localhost shortens wait timers.
+
+## Class and public builds (2026-12-23)
+- Add `--public ../physicshero` to the build command for the public page (served at `/work-studio/`). `js/site.class.js` and `js/site.public.js` hold the switches, as in `ke_crash_lab`.
+- **Open lab** (`js/app-open.js`, public only): force 5 to 50 N, distance 1 to 8 m, rope angle 0° to 60°. The newest 8 pulls go in the table, with work graphed against distance, force or angle. Solid dots are the pulls where the other two settings match the last pull.
+- On the public page every part is open. Opening Graph It early keeps the trials already recorded, fills in the rest, and says so under the table.
 
 ## Status (as of 2026-11-16)
 - Built and reviewed with the teacher. A scripted honest play-through finishes every part for all three classes in headless Chrome, scoring 10/10, and the real save data has no values Firestore rejects (about 8 KB per student).

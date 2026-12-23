@@ -176,7 +176,7 @@
   function grade(q, raw) {
     const v = parseNum(raw);
     const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
-    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
+    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
     if (near(v, q.target, q.rel === undefined ? 0.02 : q.rel, q.abs === undefined ? 0.05 : q.abs)) return { ok: true, msg: q.right ? stack(q.right) : '' };
     const hit = q.mistake ? q.mistake(v) : null;
     // The student's own data is never dealt again, and its answer is never given away.

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mechanical Work Studio</title>
   <meta name="description" content="Pull a crate, read the spring scale, tape and work meter, graph your own data, and find out when a force does work.">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
   <script>
     // Apply saved theme + projector mode before first paint to avoid a flash
@@ -782,7 +782,7 @@ html.projector .wk-bay-truss { stroke: #94a3b8; opacity: 0.5; }
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
   <script src="../../assets/ngss-helper.js" defer></script>
 </head>
-<body oncontextmenu="return false;">
+<body>
 
   <!-- Sign-in gate: sign in with a school Google account, or continue as an ungraded guest -->
   <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -808,6 +808,7 @@ html.projector .wk-bay-truss { stroke: #94a3b8; opacity: 0.5; }
       <div class="gate-ngss" data-ngss="HS-PS3-1"></div>
     </div>
   </div>
+
 
   <header class="app-header">
     <div class="header-row">
@@ -888,6 +889,15 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
   unitLink: "../../unit3-dashboard.html",
   keywords: ["work", "joules", "force", "distance", "energy", "mechanical work"]
 }];
+
+// === Unit_3/work_studio/js/site.class.js ===
+// Mechanical Work Studio — what only the class site has. Sign-in, saving and grading are in auth.js.
+window.Site = {
+  id: 'class',
+  graded: true,      // scores, the certificate and "your grade" wording
+  anyPart: false,    // each part opens when the one before it is finished
+  readTime: true     // after a miss, the explanation stays up for a few seconds before the next try
+};
 
 // === Unit_3/work_studio/js/text.js ===
 // Mechanical Work Studio — real subscripts and no-wrap math in the task card.
@@ -1601,7 +1611,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
   function grade(q, raw) {
     const v = parseNum(raw);
     const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
-    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
+    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
     if (near(v, q.target, q.rel === undefined ? 0.02 : q.rel, q.abs === undefined ? 0.05 : q.abs)) return { ok: true, msg: q.right ? stack(q.right) : '' };
     const hit = q.mistake ? q.mistake(v) : null;
     // The student's own data is never dealt again, and its answer is never given away.
@@ -3131,11 +3141,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
 // Saved after every step, so a student resumes on any device with the same numbers. Credit never drops.
 
 (function () {
-  if (typeof document !== 'undefined') document.addEventListener('contextmenu', e => e.preventDefault());
+  const Site = window.Site;   // site.class.js or site.public.js
+  if (Site.graded) document.addEventListener('contextmenu', e => e.preventDefault());
   const $ = id => document.getElementById(id);
   const FL = window.FL, Lesson = window.Lesson;
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-  const A = window.FLApp = { $, esc, kinds: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
+  const A = window.FLApp = { $, esc, kinds: {}, modes: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
   A.ui = { fb: null, draft: '', work: null, hints: 0 };   // what is on screen right now; never saved
 
   // ---------- Saved work ----------
@@ -3174,7 +3185,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
 
   // ---------- Wait timers: a button that counts down before it can be pressed. The end time is saved, so a reload does not skip it. ----------
   A.fast = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
-  A.wait = secs => Date.now() + secs * (A.fast ? 50 : 1000);
+  A.wait = secs => (Site.readTime ? Date.now() + secs * (A.fast ? 50 : 1000) : 0);
   A.left = until => { const ms = (until || 0) - Date.now(); return ms > 0 && ms < 120000 ? Math.ceil(ms / 1000) : 0; };
   A.btn = (id, label, cls = 'btn-primary', until = 0, attrs = '') => {
     const left = A.left(until);
@@ -3203,21 +3214,27 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
   A.page = () => (A.state.current === 'quiz' || !A.part() || A.part().i >= A.pages().length ? null : A.pages()[A.part().i]);
   A.d = id => { const k = id || A.page().id; return A.state.pg[k] || (A.state.pg[k] = {}); };
   A.kind = () => { const pg = A.page(); return pg ? A.kinds[pg.kind] : null; };
+  A.mode = () => A.modes[A.state.current] || null;   // a whole screen that is not a lesson part, such as the open lab
   A.partName = id => Lesson.PARTS.find(p => p.id === id).name;
 
   const unlockedAll = () => A.profile.teacher || A.profile.preview;
   A.isUnlocked = id => {
-    if (unlockedAll()) return true;
+    if (unlockedAll() || Site.anyPart) return true;
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
     return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
   };
 
   // Teacher / preview helper: fill in a simulated data table (and optionally mark points plotted) so Graph It can be inspected at once
   A.fillSampleData = (opts = {}) => {
-    if (!unlockedAll()) return;
+    if (!unlockedAll() && !Site.anyPart) return;
     const st = A.state, tier = A.tier, rig = st.rig || (st.rig = FL.newRig(tier));
     const nTrials = FL.TRIALS[tier];
-    if (!st.table || st.table.length < nTrials || opts.force) st.table = FL.sampleTable(tier, rig);
+    if (opts.force) st.table = [];
+    if (!st.table || st.table.length < nTrials) {
+      const mine = st.table || [];   // trials already recorded are kept
+      st.table = FL.sampleTable(tier, rig).map((row, i) => mine[i] || row);
+      if (Site.anyPart) st.filled = true;
+    }
     for (let n = 1; n <= nTrials; n++) { const td = A.d(`t${n}`); td.set = st.table[n - 1].set; td.step = 'done'; }
     if (opts.plotAll) {
       A.d('g_axes').ok = true;
@@ -3240,6 +3257,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
   };
   A.enter = () => {
     A.fresh();
+    if (A.mode()) { A.mode().enter(); return; }
     const pg = A.page(), k = A.kind();
     if (pg && k && k.enter) k.enter(pg, A.d());
     if (A.quizEnter) A.quizEnter();
@@ -3264,7 +3282,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
   A.openPart = id => {
     if (!id || !A.isUnlocked(id)) return;
     A.state.current = id;
-    if (id === 'graph' && unlockedAll() && (!A.state.table || A.state.table.length < FL.TRIALS[A.tier])) {
+    if (id === 'graph' && (unlockedAll() || Site.anyPart) && (!A.state.table || A.state.table.length < FL.TRIALS[A.tier])) {
       A.fillSampleData();
     }
     A.enter(); A.save(); A.render();
@@ -3356,11 +3374,13 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
 // and the task card. The data table is always on screen and is never filled in for the student.
 
 (function () {
-  const A = window.FLApp, { $, esc } = A, FL = window.FL, Lesson = window.Lesson, Scene = window.Scene;
+  const Site = window.Site, A = window.FLApp, { $, esc } = A, FL = window.FL, Lesson = window.Lesson, Scene = window.Scene;
 
   // ---------- Part strip + score ----------
   A.renderStrip = () => {
     const st = A.state;
+    $('partStrip').hidden = !!A.mode();
+    if (A.mode()) return;
     $('partStrip').innerHTML = Lesson.PARTS.map(p => {
       const open = A.isUnlocked(p.id), on = st.current === p.id;
       const pct = p.id === 'quiz' ? (st.quiz.best || 0) : Math.round(Lesson.partProgress(st, p.id, A.tier) * 100);
@@ -3372,6 +3392,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
     document.querySelectorAll('#partStrip [data-part]').forEach(b => b.addEventListener('click', () => A.openPart(b.dataset.part)));
   };
   A.updateScoreChip = () => {
+    if (!Site.graded) return;
     const el = $('scoreChip');
     if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
     if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
@@ -3394,9 +3415,10 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
   };
   // The table only shows in the parts that use it, so the other parts get a taller picture
   A.renderTable = () => {
+    if (A.mode()) { $('dataTable').hidden = false; $('dataTable').innerHTML = window.subHTML(A.mode().table()); return; }
     const el = $('dataTable'), show = ['measure', 'graph'].includes(A.state.current);
     el.hidden = !show;
-    el.innerHTML = show ? window.subHTML(A.tableHTML()) : '';
+    el.innerHTML = show ? window.subHTML(A.tableHTML()) + (A.state.filled ? '<p class="ctl-note">You skipped some trials, so the lab filled them in.</p>' : '') : '';
   };
 
   // ---------- A finished part ----------
@@ -3404,7 +3426,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
     return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
       <h2 class="task-title">${list[idx].name} finished!</h2>
-      <p>Your credit for this part is saved.</p>
+      <p>${Site.graded ? 'Your credit for this part is saved.' : 'Your work is saved in this browser.'}</p>
       <div class="task-actions">${A.backBtn()}
         <button type="button" class="btn-secondary" id="btnReview">Go through it again</button>
         ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
@@ -3415,6 +3437,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
   // ---------- Drawing ----------
   A.renderTask = () => {
     if (A.state.current === 'quiz') { A.quizTask(); A.syncCalc(); return; }
+    if (A.mode()) { $('taskCard').innerHTML = window.subHTML(A.mode().task()); bindTask(); A.mode().bindTask(); return; }
     const pg = A.page(), k = A.kind();
     $('taskCard').innerHTML = window.subHTML(pg ? A.header() + k.task(pg, A.d()) : doneHTML());
     bindTask();
@@ -3424,6 +3447,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
   // Draws only the picture and the controls under it
   A.renderStage = () => {
     if (A.stopAnim) A.stopAnim();
+    if (A.mode()) { $('stage').innerHTML = A.mode().scene(); $('stageCtl').innerHTML = window.subHTML(A.mode().ctl()); A.mode().bindStage(); return; }
     const pg = A.page(), k = A.kind();
     if (A.state.current === 'quiz') { $('stage').innerHTML = A.quizScene(); $('stageCtl').innerHTML = A.quizCtl ? A.quizCtl() : ''; if (A.quizBindStage) A.quizBindStage(); return; }
     $('stage').innerHTML = pg ? k.scene(pg, A.d()) : restScene();
@@ -3598,7 +3622,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
     scene: () => { S.mode = 'hold'; return Scene.hoist({ y: 0, W: 0 }); },
     task(pg, d) {
       const opts = `<div class="opts">${CHOICES.map(c => `<button type="button" class="opt ${d.pick === c.id ? 'opt-picked' : ''}" data-pick="${c.id}" ${d.ok ? 'disabled' : ''}>${c.t}</button>`).join('')}</div>`;
-      const s = A.title(pg.title) + '<p class="task-body">In physics, <strong>work</strong> is done when a force moves something. All three take effort. Which one does <strong>mechanical work</strong> on the crate? This one is not graded.</p>' + opts;
+      const s = A.title(pg.title) + '<p class="task-body">In physics, <strong>work</strong> is done when a force moves something. All three take effort. Which one does <strong>mechanical work</strong> on the crate?' + (window.Site.graded ? ' This one is not graded.' : '') + '</p>' + opts;
       if (d.ok) return s + A.note('fb-ok', 'Your prediction is locked in. Next you will test it with the hoist and the work meter.') + A.actions(A.nextBtn());
       return s + A.fbHTML() + A.actions('<button type="button" class="btn-primary" id="btnLock">Lock in my prediction</button>');
     },
@@ -4111,7 +4135,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
       A.on('btnCheck', () => {
         if (!isPrediction(pg)) return A.checkQ(BUILD[pg.q](), d, pg.id, { okMsg: OK[pg.q], onOk: KEEP[pg.q] });
         const v = FL.parseNum(A.ui.draft);
-        if (v === null) { A.ui.fb = { retry: true, msg: 'Use the calculator, then press "Use calculator answer".' }; return A.renderTask(); }
+        if (v === null) { A.ui.fb = { retry: true, msg: window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' }; return A.renderTask(); }
         d.ok = true; d.val = FL.round(v, 1); if (A.ui.work) d.work = A.ui.work;
         A.state.predW = d.val; A.ui.fb = null; A.ui.draft = ''; A.ui.work = null;
         if (A.clearCalc) A.clearCalc();
@@ -4256,7 +4280,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
 // Mechanical Work Studio — the Mastery Check (five new situations, no right or wrong until the end) and the certificate.
 
 (function () {
-  const A = window.FLApp, { $ } = A, FL = window.FL, Scene = window.Scene, Lesson = window.Lesson;
+  const Site = window.Site, A = window.FLApp, { $ } = A, FL = window.FL, Scene = window.Scene, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -4279,6 +4303,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
     A.state.cert = { code, at: (A.state.cert && A.state.cert.at) || Date.now() };
   };
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -4371,11 +4396,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
   function resultsHTML() {
     const q = Q(), last = q.attempts[q.attempts.length - 1], s = A.scoreState(A.state);
     const g = q.last ? FL.gradeQuiz(q.last.items, q.last.answers) : null;
-    const right = g ? g.results.filter(r => r.ok).map(r => FL.QUIZ_SKILLS[r.skill]) : [];
+    const right = g ? [...new Set(g.results.filter(r => r.ok).map(r => FL.QUIZ_SKILLS[r.skill]))] : [];
     const misses = g ? g.results.filter(r => !r.ok).map(r => `<li><strong>${FL.QUIZ_SKILLS[r.skill]}.</strong> ${r.msg}</li>`).join('') : '';
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      <p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>
+      ${Site.graded ? `<p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>` : ''}
       ${certHTML()}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
       ${misses ? `<p><strong>Read these before you try again:</strong></p><ul class="misses">${misses}</ul>` : ''}</div>
@@ -4383,9 +4408,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
   }
   const introHTML = () => `${A.top('Mastery Check')}<h2 class="task-title">Mastery Check</h2>
     <div class="task-body" id="readable">
-      <p><strong>5 new situations.</strong> You will aim force and motion arrows, calculate work, and read a graph you did not make.</p>
+      <p><strong>5 new situations.</strong> You will choose +W, 0 J or −W, calculate work, and read a graph you did not make.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before you finish.</p>
-      <p>You can retake it with new situations. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
+      <p>You can retake it with new situations. ${Site.graded ? 'Your <strong>best score</strong> counts for 4 of your 10 points.' : 'Your best score is kept in this browser.'}</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
 
   A.quizTask = () => {
@@ -4408,6 +4433,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
 
   // ---------- Calculator ----------
   function toggleCalc(open) {
+    if (!$('calcPanel')) return;
     $('calcPanel').hidden = !open;
     document.body.classList.toggle('calc-open', open);
     if (!open || !window.Desmos) return;
@@ -4421,7 +4447,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
       } catch (e) { $('calcHost').innerHTML = '<p class="calc-missing">The calculator did not load.</p>'; }
     } else if (desmos.resize) desmos.resize();
   }
-  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
+  function sayCalc(msg) { if (!$('calcMsg')) return; $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 
   // The question whose answer the calculator should fill in right now
@@ -4503,10 +4529,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [{
       Object.keys(s).forEach(k => delete s[k]);
       Object.assign(s, A.newState(), { tier: A.tier, rig: FL.newRig(A.tier), bestPoints: keep });
     }
-    if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'dir';
-    $('btnUseCalc').addEventListener('click', grabAnswer);
-    $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
-    bindCalcDrag();
+    if (prof.open) s.current = 'open';
+    if (s.current !== 'quiz' && !A.modes[s.current] && !s.parts[s.current]) s.current = 'dir';
+    A.on('btnUseCalc', grabAnswer);
+    A.on('btnCert', () => A.downloadCertificate($('btnCert')));
+    if ($('calcPanel')) bindCalcDrag();
     bindTools();
     if (prof.teacher || prof.preview) {
       $('viewWrap').hidden = false;

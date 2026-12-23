@@ -2,11 +2,13 @@
 // and the task card. The data table is always on screen and is never filled in for the student.
 
 (function () {
-  const A = window.FLApp, { $, esc } = A, FL = window.FL, Lesson = window.Lesson, Scene = window.Scene;
+  const Site = window.Site, A = window.FLApp, { $, esc } = A, FL = window.FL, Lesson = window.Lesson, Scene = window.Scene;
 
   // ---------- Part strip + score ----------
   A.renderStrip = () => {
     const st = A.state;
+    $('partStrip').hidden = !!A.mode();
+    if (A.mode()) return;
     $('partStrip').innerHTML = Lesson.PARTS.map(p => {
       const open = A.isUnlocked(p.id), on = st.current === p.id;
       const pct = p.id === 'quiz' ? (st.quiz.best || 0) : Math.round(Lesson.partProgress(st, p.id, A.tier) * 100);
@@ -18,6 +20,7 @@
     document.querySelectorAll('#partStrip [data-part]').forEach(b => b.addEventListener('click', () => A.openPart(b.dataset.part)));
   };
   A.updateScoreChip = () => {
+    if (!Site.graded) return;
     const el = $('scoreChip');
     if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
     if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
@@ -40,9 +43,10 @@
   };
   // The table only shows in the parts that use it, so the other parts get a taller picture
   A.renderTable = () => {
+    if (A.mode()) { $('dataTable').hidden = false; $('dataTable').innerHTML = window.subHTML(A.mode().table()); return; }
     const el = $('dataTable'), show = ['measure', 'graph'].includes(A.state.current);
     el.hidden = !show;
-    el.innerHTML = show ? window.subHTML(A.tableHTML()) : '';
+    el.innerHTML = show ? window.subHTML(A.tableHTML()) + (A.state.filled ? '<p class="ctl-note">You skipped some trials, so the lab filled them in.</p>' : '') : '';
   };
 
   // ---------- A finished part ----------
@@ -50,7 +54,7 @@
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
     return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
       <h2 class="task-title">${list[idx].name} finished!</h2>
-      <p>Your credit for this part is saved.</p>
+      <p>${Site.graded ? 'Your credit for this part is saved.' : 'Your work is saved in this browser.'}</p>
       <div class="task-actions">${A.backBtn()}
         <button type="button" class="btn-secondary" id="btnReview">Go through it again</button>
         ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
@@ -61,6 +65,7 @@
   // ---------- Drawing ----------
   A.renderTask = () => {
     if (A.state.current === 'quiz') { A.quizTask(); A.syncCalc(); return; }
+    if (A.mode()) { $('taskCard').innerHTML = window.subHTML(A.mode().task()); bindTask(); A.mode().bindTask(); return; }
     const pg = A.page(), k = A.kind();
     $('taskCard').innerHTML = window.subHTML(pg ? A.header() + k.task(pg, A.d()) : doneHTML());
     bindTask();
@@ -70,6 +75,7 @@
   // Draws only the picture and the controls under it
   A.renderStage = () => {
     if (A.stopAnim) A.stopAnim();
+    if (A.mode()) { $('stage').innerHTML = A.mode().scene(); $('stageCtl').innerHTML = window.subHTML(A.mode().ctl()); A.mode().bindStage(); return; }
     const pg = A.page(), k = A.kind();
     if (A.state.current === 'quiz') { $('stage').innerHTML = A.quizScene(); $('stageCtl').innerHTML = A.quizCtl ? A.quizCtl() : ''; if (A.quizBindStage) A.quizBindStage(); return; }
     $('stage').innerHTML = pg ? k.scene(pg, A.d()) : restScene();

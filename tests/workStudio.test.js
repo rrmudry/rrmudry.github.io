@@ -247,3 +247,20 @@ describe('credit and saved work', () => {
     expect(Certificate.code('a', 100)).not.toBe(Certificate.code('a', 75));
   });
 });
+
+describe('the public open lab', () => {
+  require('../Unit_3/work_studio/js/site.public.js');
+  const W = (F, d, theta = 0) => FL.meter({ F, theta }, d);
+  test('the ideas have the answers they hint at', () => {
+    expect(global.Site.ideas).toHaveLength(7);
+    expect(W(20, 4)).toBe(2 * W(20, 2));
+    expect([W(20, 6), W(30, 4), W(40, 3)]).toEqual([120, 120, 120]);
+    expect(W(20, 4, 60)).toBe(W(20, 4) / 2);
+    expect(W(20, 8)).toBeGreaterThan(W(50, 1));
+    expect(W(40, 2)).toBe(W(10, 8));
+  });
+  test('the biggest pull fits on the graph and the spring scale', () => {
+    expect(FL.workAxis(W(50, 8) / FL.TRACK.max / 1.02).max).toBeGreaterThanOrEqual(W(50, 8));
+    expect(FL.DIAL.max).toBeGreaterThanOrEqual(50);
+  });
+});

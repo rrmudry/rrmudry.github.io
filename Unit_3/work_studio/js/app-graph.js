@@ -201,7 +201,7 @@
       A.on('btnCheck', () => {
         if (!isPrediction(pg)) return A.checkQ(BUILD[pg.q](), d, pg.id, { okMsg: OK[pg.q], onOk: KEEP[pg.q] });
         const v = FL.parseNum(A.ui.draft);
-        if (v === null) { A.ui.fb = { retry: true, msg: 'Use the calculator, then press "Use calculator answer".' }; return A.renderTask(); }
+        if (v === null) { A.ui.fb = { retry: true, msg: window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' }; return A.renderTask(); }
         d.ok = true; d.val = FL.round(v, 1); if (A.ui.work) d.work = A.ui.work;
         A.state.predW = d.val; A.ui.fb = null; A.ui.draft = ''; A.ui.work = null;
         if (A.clearCalc) A.clearCalc();
