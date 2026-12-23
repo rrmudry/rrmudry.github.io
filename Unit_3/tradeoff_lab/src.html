@@ -5,13 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pulleys and Ramps Lab</title>
   <meta name="description" content="Lift a load with pulleys and ramps by tapping P. Record force and rope distance, and see how machines trade force for distance.">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
-  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js Unit_3/tradeoff_lab -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- public-only -->
+  <link rel="canonical" href="https://physicshero.net/tradeoff-lab/">
+  <meta property="og:title" content="Pulleys and Ramps Lab">
+  <meta property="og:description" content="A free lab about simple machines. Lift a load with pulleys and ramps, and see how they trade force for distance.">
+  <!-- /public-only -->
+  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js Unit_3/tradeoff_lab (for the public page, see .agents/wiki/patterns/class-and-public-builds.md) -->
   <script>try { if (localStorage.getItem('tol_theme') === 'dark') document.documentElement.classList.add('theme-dark'); if (localStorage.getItem('tol_big') === 'on') document.documentElement.classList.add('big'); } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <!-- public-only -->
+  <link rel="stylesheet" href="../../assets/public-lab/start.css">
+  <!-- /public-only -->
+  <!-- class-only -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -31,8 +40,13 @@
   <!-- Desmos Scientific Calculator (same key as the other studios) -->
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
   <script src="../../assets/ngss-helper.js" defer></script>
+  <!-- /class-only -->
 </head>
 <body>
+  <!-- public-only -->
+  <script>document.body.classList.add('is-public');</script>
+  <!-- /public-only -->
+  <!-- class-only -->
   <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
     <div class="gate-card">
       <div class="badge big-badge" aria-hidden="true">W</div>
@@ -53,12 +67,26 @@
     <span class="small">or press the full-screen key ( ⛶ ) on your Chromebook</span>
     <button type="button" class="fs-x" id="btnFsClose" aria-label="Hide this">✕</button>
   </div>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <div id="publicStart" class="public-start" hidden></div>
+  <!-- /public-only -->
   <header class="top">
     <div class="brand">
       <div class="badge" aria-hidden="true">W</div>
+  <!-- class-only -->
       <div><h1>Work-Energy Trade-Off</h1><div class="muted small">Pulleys and Ramps Lab</div></div>
+  <!-- /class-only -->
+  <!-- public-only -->
+      <div><h1>Pulleys and Ramps Lab</h1><div class="muted small">Trade force for distance</div></div>
+  <!-- /public-only -->
     </div>
     <div class="top-right">
+  <!-- public-only -->
+      <span id="publicWhere" class="public-where"></span>
+      <button type="button" id="btnStartMenu" class="chip">☰ Menu</button>
+  <!-- /public-only -->
+  <!-- class-only -->
       <div class="teach-wrap" id="teachWrap" hidden>
         <button type="button" id="btnTeach" class="chip teach">🧑‍🏫 Teacher</button>
         <div id="teachPanel" class="teach-panel" hidden>
@@ -71,15 +99,18 @@
         </div>
       </div>
       <a id="btnMonitor" class="chip" href="../../admin/tradeoff_lab_monitor.html" target="_blank" hidden>📊 Class</a>
+  <!-- /class-only -->
       <button type="button" id="btnFull" class="chip" title="Full screen">⛶ Full screen</button>
       <button type="button" id="btnBig" class="chip" title="Bigger text for the projector">🖥️ Big</button>
       <button type="button" id="btn-theme-toggle" class="chip">🌙</button>
+  <!-- class-only -->
       <button type="button" id="btnCertChip" class="chip cert-chip" hidden>🎓 Certificate</button>
       <span id="scoreChip" class="chip score" title="Your points"></span>
       <span id="saveIndicator" class="muted small" aria-live="polite"></span>
       <span id="userName" class="small strong"></span>
       <button type="button" id="btnSignOut" class="chip" hidden>Sign out</button>
       <button type="button" id="btnChipSignIn" class="chip" hidden>Sign in</button>
+  <!-- /class-only -->
     </div>
   </header>
 
@@ -93,6 +124,11 @@
           <button type="button" class="mach" data-mach="ramp"><span class="mach-ico">📐</span>Ramp</button>
         </div>
       </div>
+  <!-- public-only -->
+      <div id="ctlLoad" class="ctl" hidden>
+        <div class="slider-row"><label for="loadM">Load (kg)</label><input type="range" id="loadM" min="5" max="25" step="1" value="20"><b id="loadVal">20</b></div>
+      </div>
+  <!-- /public-only -->
       <div id="ctlPulley" class="ctl">
         <div class="slider-row"><label for="ropes">Ropes</label><input type="range" id="ropes" min="1" max="4" step="1" value="1"><b id="ropesVal">1</b></div>
       </div>
@@ -103,11 +139,16 @@
         <button type="button" id="btnPull" class="btn btn-blue pull">PULL <kbd>P</kbd></button>
         <button type="button" id="btnReset" class="btn btn-plain" title="Start this lift over">↺ Reset</button>
       </div>
+  <!-- public-only -->
+      <button type="button" id="btnLift" class="btn btn-plain" hidden>⬆️ Lift it for me</button>
+  <!-- /public-only -->
+  <!-- class-only -->
       <div class="calc">
         <div id="calcHost" class="calc-host"></div>
         <p id="calcMsg" class="miss" hidden></p>
         <button type="button" id="btnUseCalc" class="btn btn-purple" disabled>📥 Use answer</button>
       </div>
+  <!-- /class-only -->
     </section>
 
     <div id="simBackdrop" class="sim-backdrop" hidden></div>
@@ -161,12 +202,31 @@
     </div>
   </div>
 
+  <!-- class-only -->
   <script src="js/ngss-data.js"></script>
+  <!-- /class-only -->
+  <!-- class-only -->
   <script src="../../Unit_2/vector_decomposition_studio/js/engine.js"></script>
+  <!-- /class-only -->
   <script src="js/physics.js"></script>
   <script src="js/scene.js"></script>
+  <!-- class-only -->
   <script src="js/certificate.js"></script>
+  <!-- /class-only -->
+  <!-- class-only -->
+  <script src="js/site.class.js"></script>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <script src="js/site.public.js"></script>
+  <!-- /public-only -->
   <script src="js/app.js"></script>
+  <!-- class-only -->
   <script src="js/auth.js"></script>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <script src="js/app-open.js"></script>
+  <script src="../../assets/public-lab/start.js"></script>
+  <script>window.PublicLab.boot(window.TradeoffLab.forPublic());</script>
+  <!-- /public-only -->
 </body>
 </html>

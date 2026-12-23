@@ -1,4 +1,4 @@
-// Coaster Forge 3D — UI controller, 6-Contract Engineering Campaign, Free-Build Sandbox, animation loop & Firestore sync.
+// Coaster Forge 3D — UI controller, 6-Contract Engineering Campaign, Free-Build Sandbox, animation loop. Saving is passed in by auth.js (class site) or save.public.js (public site).
 (function () {
   const Track = window.CoasterTrack;
   const Sim = window.CoasterSim;
@@ -66,9 +66,7 @@
   }
 
   function updateScorePill() {
-    const sum = window.CoasterAuth
-      ? window.CoasterAuth.summarizeProgress(snapshotProgress())
-      : { totalPoints: 0, totalStars: 0 };
+    const sum = window.CoasterProgress.summarize(snapshotProgress());
     $('hdrScorePill').textContent = `⭐ ${sum.totalPoints} / 900 pts`;
     $('contractStarsMeta').textContent = `${sum.totalStars} / 18 ★`;
   }
@@ -448,42 +446,6 @@
     $('orbitHint').hidden = mode !== 'orbit';
   }
 
-  async function openLeaderboard() {
-    $('lbBody').innerHTML = '<p class="lb-empty">Loading class rankings…</p>';
-    $('leaderDialog').showModal();
-    if (!cloud || typeof cloud.fetchLeaderboard !== 'function') {
-      $('lbBody').innerHTML = '<p class="lb-empty">Sign in with your school account to view the Class Leaderboard.</p>';
-      return;
-    }
-    const rows = await cloud.fetchLeaderboard();
-    if (!rows.length) {
-      $('lbBody').innerHTML = '<p class="lb-empty">No certified coasters yet — pass Contract #1 to claim #1 on the board!</p>';
-      return;
-    }
-    const myId = cloud.prof ? cloud.prof.studentId : '';
-    $('lbBody').innerHTML = `
-      <table class="lb-table">
-        <thead><tr><th>#</th><th>Engineer</th><th>Per</th><th>Stars</th><th>Points</th><th>Thrill</th></tr></thead>
-        <tbody>
-          ${rows.map((r, i) => `
-            <tr class="${r.student_id === myId ? 'lb-me' : ''}">
-              <td>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
-              <td>${escapeHtml(r.display_name || 'Engineer')}</td>
-              <td>${escapeHtml(r.period ? 'P' + r.period : '—')}</td>
-              <td>${Number(r.stars) || 0} ★</td>
-              <td><strong>${Number(r.engineering_points) || 0}</strong></td>
-              <td>${Number(r.best_thrill) || 0}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  }
-
   function bindControls() {
     $('btnModeContract').addEventListener('click', () => {
       if (state.mode === 'contract') return;
@@ -510,7 +472,7 @@
         selectContract(state.contractIdx + 1);
       }
     });
-    $('btnLeaderboard').addEventListener('click', openLeaderboard);
+    if ($('btnLeaderboard')) $('btnLeaderboard').addEventListener('click', () => window.CoasterBoard.open(cloud));
 
     $('btnUndo').addEventListener('click', () => {
       if (!state.pieces.length) return;

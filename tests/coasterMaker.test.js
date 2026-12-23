@@ -25,7 +25,8 @@ describe('Coaster Forge 3D (coaster-maker)', () => {
   test('conserves mechanical energy cleanly on frictionless hills (g = 10 m/s²)', () => {
     const t = Track.compileTrack(['lift', 'drop']);
     const run = Sim.simulateToEnd(t, { cars: 2, riders: true, friction: 0 }, 30);
-    expect(run.phase).toBe('finished');
+    // There is no Brake Run, so the train runs off the end of the open track
+    expect(run.phase).toBe('derailed');
     expect(run.eThermal).toBe(0);
     // Max speed at bottom after a 17 m drop from lift exit >= sqrt(2 * 10 * 17) ~ 18.4 m/s (+ lift speed 7.5)
     expect(run.maxV).toBeGreaterThan(18);
@@ -54,6 +55,24 @@ describe('Coaster Forge 3D (coaster-maker)', () => {
     expect(run.phase).toBe('stalled');
     const score = Sim.scoreRide(run, fixMe);
     expect(score.finished).toBe(false);
-    expect(score.verdict).toBe('Stalled on Track');
+    expect(score.verdict).toBe('⚠️ Stalled on Track');
+  });
+
+  test('every contract can be passed with 3 stars', () => {
+    const answers = {
+      c1_staller: ['lift', 'drop', 'hillTall', 'brake'],
+      c2_gravity_loop: ['lift', 'drop', 'loop', 'hill', 'brake'],
+      c3_airtime: ['liftSm', 'boost', 'hill', 'hill', 'brake'],
+      c4_gforce_tamer: ['lift', 'lift', 'drop', 'drop', 'trim', 'trim', 'loop', 'brake'],
+      c5_rough_rails: ['lift', 'drop', 'loop', 'hillTall', 'brake'],
+      c6_flagship: ['turnR', 'lift', 'drop', 'hill', 'loop', 'lift', 'turnR', 'drop', 'brake']
+    };
+    Sim.CONTRACTS.forEach(c => {
+      const t = Track.compileTrack(answers[c.id]);
+      const run = Sim.simulateToEnd(t, { cars: 3, riders: true, friction: c.friction });
+      expect([c.id, Sim.evaluateContract(c, run, t).stars]).toEqual([c.id, 3]);
+      const start = Track.compileTrack(c.starter);
+      expect(Sim.evaluateContract(c, Sim.simulateToEnd(start, { friction: c.friction }), start).passed).toBe(false);
+    });
   });
 });

@@ -5,31 +5,32 @@
 // Points (10): 1 for each correct row up to 6 (3 pulley + 3 ramp), 1 for each of two questions, 2 for a tested prediction.
 
 (function () {
-  const FL = window.FL = window.FLcore, Scene = window.Scene;
+  const FL = window.FL = window.FLcore, Scene = window.Scene, Site = window.Site;   // site.class.js or site.public.js
   const $ = id => document.getElementById(id);
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
   const fmt = FL.fmt;
   const N_PER_TAP_RATE = 55, DAMP = 30, HOLD_T = 1.2, FORGET = 3000, ZONE_TOL = 0.20;
   const NEED_EACH = 3, MAX_EACH = 4;   // each table needs 3 rows and holds up to 4
   const fast = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
-  const wait = s => Date.now() + s * (fast ? 50 : 1000);
+  const wait = s => (Site.readTime ? Date.now() + s * (fast ? 50 : 1000) : 0);
   const left = t => Math.max(0, Math.ceil(((t || 0) - Date.now()) / 1000));
 
   let st = null, cloud = null, profile = null;
+  let open = null;   // the open lab (app-open.js, public site only) while it is running
   // Periods 1–3 (conceptual) also get a digital readout under the spring scale. The teacher can switch views.
   let viewTier = null;
   const tier = () => viewTier || (profile && profile.tier) || 'cp';
-  const sim = { x: 0, v: 0, effort: 0, taps: [], hold: 0, locked: false, last: 0 };
+  const sim = { x: 0, v: 0, effort: 0, taps: [], hold: 0, locked: false, last: 0, auto: false };
   const ui = { rec: {}, msg: '', recMsg: '', predDraft: '', readDraft: '' };
 
   // ---------- Saved work ----------
   const newState = () => ({ v: 2, rig: null, setup: { mach: 'pulley', n: 1, L: 3 }, rows: [], ask: {}, pred: null, tries: {}, mistakes: {}, time: {}, bestPoints: 0, savedAt: 0 });
   const validState = s => !!(s && s.v === 2 && Array.isArray(s.rows) && s.setup);
   const counts = s => ({ pulley: s.rows.filter(r => r.mach === 'pulley').length, ramp: s.rows.filter(r => r.mach === 'ramp').length });
-  function earned(s) {
+  function earned(s, t = tier()) {
     const c = counts(s);
     const rowPts = Math.min(NEED_EACH, c.pulley) + Math.min(NEED_EACH, c.ramp);
-    const steps = STEPS(tier()), total = steps.reduce((t, id) => t + WEIGHT[id], 0);
+    const steps = STEPS(t), total = steps.reduce((t, id) => t + WEIGHT[id], 0);
     const got = steps.filter(id => stepDone(s, id)).reduce((t, id) => t + WEIGHT[id], 0);
     return Math.round((rowPts + 4 * got / total) * 10) / 10;
   }
@@ -66,7 +67,7 @@
   // ---------- The machine ----------
   const machine = () => (st.setup.mach === 'pulley' ? { mach: 'pulley', n: st.setup.n } : { mach: 'ramp', L: st.setup.L });
   const sameMachine = (a, b) => a.mach === b.mach && (a.mach === 'pulley' ? a.n === b.set : Math.abs(a.L - b.set) < 0.01);
-  const already = () => st.rows.find(r => sameMachine(machine(), r));
+  const already = () => st.rows.find(r => sameMachine(machine(), r) && (!open || r.m === st.rig.m));
   const label = r => (r.mach === 'pulley' ? `⚙️ ${r.set} rope${r.set > 1 ? 's' : ''}` : `📐 ${fmt(r.set)} m ramp`);
   // Short row names used everywhere: P1, P2… for pulley rows and R1, R2… for ramp rows
   const tag = i => { const r = st.rows[i]; return `${r.mach === 'pulley' ? 'P' : 'R'}${st.rows.slice(0, i + 1).filter(x => x.mach === r.mach).length}`; };
@@ -74,17 +75,18 @@
   function tablesHTML(o = {}) {
     const hi = o.hi || [], cols = o.cols || [], c = k => (cols.includes(k) ? 'col-on' : '');
     return [['pulley', '⚙️ Pulley trials', 'Ropes'], ['ramp', '📐 Ramp trials', 'Ramp']].map(([m, title, setHead]) => {
+      const load = r => (open ? `<td>${r ? r.m : ''}</td>` : '');
       const idx = st.rows.map((r, i) => i).filter(i => st.rows[i].mach === m);
-      const body = idx.map(i => { const r = st.rows[i]; return `<tr class="${hi.includes(i) ? 'row-on' : ''}"><td class="tag-cell">${tag(i)}</td><td>${m === 'pulley' ? r.set : `${fmt(r.set)} m`}</td><td class="${c('d')}">${fmt(r.d)}</td><td class="${c('F')}">${fmt(r.F)}</td><td class="${c('W')}">${fmt(r.W)}</td></tr>`; });
-      for (let k = idx.length; k < (o.big ? 0 : NEED_EACH); k++) body.push(`<tr class="empty"><td class="tag-cell">${m === 'pulley' ? 'P' : 'R'}${k + 1}</td><td></td><td></td><td></td><td></td></tr>`);
-      return `<div class="tbl-block"><div class="tbl-title">${title}</div><table class="tbl ${o.big ? 'big-tbl' : ''}"><thead><tr><th></th><th>${setHead}</th><th class="c-d ${c('d')}">d (m)</th><th class="c-F ${c('F')}">F (N)</th><th class="c-W ${c('W')}">W (J)</th></tr></thead><tbody>${body.join('')}</tbody></table></div>`;
+      const body = idx.map(i => { const r = st.rows[i]; return `<tr class="${hi.includes(i) ? 'row-on' : ''}"><td class="tag-cell">${tag(i)}</td>${load(r)}<td>${m === 'pulley' ? r.set : `${fmt(r.set)} m`}</td><td class="${c('d')}">${fmt(r.d)}</td><td class="${c('F')}">${fmt(r.F)}</td><td class="${c('W')}">${fmt(r.W)}</td></tr>`; });
+      for (let k = idx.length; k < (o.big ? 0 : NEED_EACH); k++) body.push(`<tr class="empty"><td class="tag-cell">${m === 'pulley' ? 'P' : 'R'}${k + 1}</td>${load()}<td></td><td></td><td></td><td></td></tr>`);
+      return `<div class="tbl-block"><div class="tbl-title">${title}</div><table class="tbl ${o.big ? 'big-tbl' : ''}"><thead><tr><th></th>${open ? '<th>Load (kg)</th>' : ''}<th>${setHead}</th><th class="c-d ${c('d')}">d (m)</th><th class="c-F ${c('F')}">F (N)</th><th class="c-W ${c('W')}">W (J)</th></tr></thead><tbody>${body.join('')}</tbody></table></div>`;
     }).join('');
   }
 
-  function resetLift() { Object.assign(sim, { x: 0, v: 0, effort: 0, taps: [], hold: 0, locked: false }); ui.rec = {}; ui.recMsg = ''; drawScene(); paintRec(); paintAsk(); }
+  function resetLift() { Object.assign(sim, { x: 0, v: 0, effort: 0, taps: [], hold: 0, locked: false, auto: false }); ui.rec = {}; ui.recMsg = ''; drawScene(); paintRec(); paintAsk(); }
 
   // ---------- Tapping ----------
-  function tap() { if (!sim.locked) sim.taps.push(performance.now()); }
+  function tap() { sim.auto = false; if (!sim.locked) sim.taps.push(performance.now()); }
   window.addEventListener('keydown', e => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target && e.target.tagName;
@@ -110,6 +112,14 @@
   const maxRope = mc => (mc.mach === 'pulley' ? mc.n : mc.L / st.rig.h) * (st.rig.h + 0.28);
   function step(dt) {
     const mc = machine(), r = st.rig, now = performance.now();
+    if (sim.auto && !sim.locked) {   // open lab: a steady pull, so the scale shows the force needed
+      const need = FL.forceNeed(r, mc), gap = FL.ropeDist(r, mc) - sim.x;
+      sim.effort += (need - sim.effort) * (1 - Math.exp(-8 * dt));
+      if (sim.effort > need * 0.97) sim.x += Math.min(gap, 0.6 * FL.factor(r, mc) * dt);   // the load rises at 0.6 m/s
+      sim.hold = inZone(mc, sim.x) ? sim.hold + dt : 0;
+      if (sim.hold >= HOLD_T) latch(mc);
+      return;
+    }
     sim.effort += (tapRate(now) * N_PER_TAP_RATE - sim.effort) * (1 - Math.exp(-8 * dt));
     if (sim.locked) return;
     const need = FL.forceNeed(r, mc), k = FL.factor(r, mc);
@@ -119,8 +129,11 @@
     if (sim.x <= 0) { sim.x = 0; if (sim.v < 0) sim.v = 0; }
     if (sim.x >= maxRope(mc)) { sim.x = maxRope(mc); if (sim.v > 0) sim.v = 0; }
     sim.hold = inZone(mc, sim.x) ? sim.hold + dt : Math.max(0, sim.hold - dt * 1.5);
-    if (sim.hold >= HOLD_T) { sim.locked = true; sim.x = FL.ropeDist(r, mc); sim.v = 0; ui.rec = {}; ui.recMsg = ''; paintRec(); paintAsk(); }
+    if (sim.hold >= HOLD_T) latch(mc);
   }
+  function latch(mc) { sim.locked = true; sim.auto = false; sim.x = FL.ropeDist(st.rig, mc); sim.v = 0; ui.rec = {}; ui.recMsg = ''; paintRec(); paintAsk(); }
+  // Narrow or touch screens have no P key, and the picture already fills the width
+  const isPhone = () => window.matchMedia('(max-width: 700px)').matches;
   function status() {
     const mc = machine(), y = heightOf(mc, sim.x), h = st.rig.h;
     let m, cls = '';
@@ -128,7 +141,7 @@
     else if (inZone(mc, sim.x) && sim.hold > 0) { m = `Hold it… ${'🟩'.repeat(Math.ceil(sim.hold / HOLD_T * 3))}${'⬜'.repeat(3 - Math.ceil(sim.hold / HOLD_T * 3))}`; cls = 'ok'; }
     else if (y > h + ZONE_TOL) { m = 'Too high. Slow down.'; cls = 'warn'; }
     else if (sim.v < -0.05) { m = 'Slipping! Tap faster.'; cls = 'warn'; }
-    else if (sim.x < 0.01) m = 'Tap P fast! Hold it in the green zone.';
+    else if (sim.x < 0.01) m = isPhone() ? 'Tap PULL fast! Hold it in the green zone.' : 'Tap P fast! Hold it in the green zone.';
     else m = 'Up, up…';
     if (m + cls !== ui.msg) { ui.msg = m + cls; $('status').textContent = m; $('status').className = `status ${cls}`; }
   }
@@ -167,7 +180,7 @@
 
   // ---------- 2 Simulation ----------
   function drawScene() {
-    $('stage').innerHTML = Scene.lab({ rig: st.rig, mc: machine(), x: sim.x, F: sim.locked ? FL.forceNeed(st.rig, machine()) : sim.effort, hold: 0, locked: sim.locked, digital: tier() === 'conceptual' });
+    $('stage').innerHTML = Scene.lab({ rig: st.rig, mc: machine(), x: sim.x, F: sim.locked ? FL.forceNeed(st.rig, machine()) : sim.effort, hold: 0, locked: sim.locked, digital: !!open || tier() === 'conceptual' });
   }
 
   // ---------- 3 My Data ----------
@@ -180,10 +193,11 @@
   const inp = (k, unit, cls, fromCalc) => `<label class="rec-in ${cls}"><span>${k}</span><input type="text" inputmode="decimal" autocomplete="off" data-rec="${k}" value="${esc(ui.rec[k] || '')}" aria-label="${k} in ${unit}${fromCalc ? ', from the calculator' : ''}" ${fromCalc ? 'readonly tabindex="-1" class="calc-fill" placeholder="🧮"' : ''}><span>${unit}</span></label>`;
   function paintRec() {
     const box = $('recBox');
+    if (open) { open.paintRec(box); return; }
     const callout = (cls, ico, big, small) => `<div class="callout ${cls}"><span class="ico">${ico}</span><div>${big}${small ? `<small>${small}</small>` : ''}</div></div>`;
     if (counts(st)[st.setup.mach] >= MAX_EACH && !already()) { box.innerHTML = callout('callout-full', '✅', `Your ${st.setup.mach} table is full.`, `Try the ${st.setup.mach === 'pulley' ? 'ramp' : 'pulley'}, or answer the questions.`); syncCalc(); return; }
     if (already()) { box.innerHTML = callout('callout-done', '🔁', 'This setup is already in your table.', `Change to a different ${st.setup.mach === 'pulley' ? 'number of ropes' : 'ramp length'} or machine in 1 Setup.`); syncCalc(); return; }
-    if (!sim.locked) { box.innerHTML = callout('callout-info', '⬆️', 'Lift and hold to record.', 'Tap P. Keep the load in the green zone.'); syncCalc(); return; }
+    if (!sim.locked) { box.innerHTML = callout('callout-info', '⬆️', 'Lift and hold to record.', isPhone() ? 'Tap PULL. Keep the load in the green zone.' : 'Tap P. Keep the load in the green zone.'); syncCalc(); return; }
     const until = ui.recUntil || 0, l = left(until);
     box.innerHTML = `<div class="rec-row">${inp('d', 'm', 'c-d')}${inp('F', 'N', 'c-F')}${inp('W', 'J', 'c-W', !!desmos)}
       <button type="button" class="btn btn-green" id="btnAdd" ${l ? 'disabled' : ''}>${l ? `Wait ${l}` : 'Add ✓'}</button></div>
@@ -228,7 +242,7 @@
   // o = { big, hi: [row indexes to highlight], curve: true, readX: number }
   function graphSVG(o = {}) {
     const W = o.big ? 600 : 320, H = o.big ? 380 : 214, b = o.big ? { x0: 84, x1: 584, y0: 318, y1: 34 } : { x0: 56, x1: 312, y0: 172, y1: 26 };
-    const fs = o.big ? 1.4 : 1, ymax = FL.forceAxis(FL.weight(st.rig)).max, xmax = 7, hi = o.hi || [];
+    const fs = o.big ? 1.4 : 1, ymax = FL.forceAxis(Math.max(FL.weight(st.rig), ...st.rows.map(r => r.F))).max, xmax = 7, hi = o.hi || [];
     const px = (x, y) => ({ x: b.x0 + x / xmax * (b.x1 - b.x0), y: b.y0 - y / ymax * (b.y0 - b.y1) });
     let g = `<text x="${W / 2}" y="${16 * fs}" class="ch-title" style="font-size:${15 * fs}px" text-anchor="middle">Force vs. rope pulled</text>`;
     const step = o.big ? 25 : 50;
@@ -259,7 +273,7 @@
   function barsSVG(o = {}) {
     const W = o.big ? 600 : 320, H = o.big ? 380 : 214, b = o.big ? { x0: 84, x1: 584, y0: 318, y1: 34 } : { x0: 56, x1: 312, y0: 172, y1: 26 };
     const fs = o.big ? 1.4 : 1, hi = o.hi || [];
-    const wmax = Math.ceil((FL.workOut(st.rig) * 1.3) / 50) * 50, n = Math.max(6, st.rows.length), slot = (b.x1 - b.x0) / n;
+    const wmax = Math.ceil((Math.max(FL.workOut(st.rig), ...st.rows.map(r => r.W)) * 1.3) / 50) * 50, n = Math.max(6, st.rows.length), slot = (b.x1 - b.x0) / n;
     let w = `<text x="${W / 2}" y="${16 * fs}" class="ch-title" style="font-size:${15 * fs}px" text-anchor="middle">Work in each trial</text>`;
     for (let y = 0; y <= wmax; y += (o.big ? 50 : 100)) { const yy = b.y0 - y / wmax * (b.y0 - b.y1); w += `<line x1="${b.x0}" y1="${yy}" x2="${b.x1}" y2="${yy}" class="ch-grid"/><text x="${b.x0 - 6}" y="${yy + 4}" class="ch-num" style="font-size:${13 * fs}px" text-anchor="end">${y}</text>`; }
     w += `<path d="M ${b.x0} ${b.y1} V ${b.y0} H ${b.x1}" class="ch-axis"/><text transform="translate(${16 * fs} ${(b.y0 + b.y1) / 2}) rotate(-90)" class="ch-lab c-W-fill" style="font-size:${13.5 * fs}px" text-anchor="middle">work, W (J)</text>`;
@@ -295,10 +309,10 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && chartOpen) closeChart(); });
     $('graph').title = $('bars').title = 'Click to see it full screen';
   }
-  function paintCharts() { $('graph').innerHTML = graphSVG(); $('bars').innerHTML = barsSVG(); if (!$('think').hidden) paintThink(); paintChartModal(); }
+  function paintCharts() { $('graph').innerHTML = graphSVG(open ? open.graph() : {}); $('bars').innerHTML = barsSVG(); if (!$('think').hidden) paintThink(); paintChartModal(); }
 
   // ---------- Think about your data: a big view, opened once the table is ready ----------
-  function ready() { const c = counts(st); return c.pulley >= NEED_EACH && c.ramp >= NEED_EACH; }
+  function ready() { if (open) return false; const c = counts(st); return c.pulley >= NEED_EACH && c.ramp >= NEED_EACH; }
   function testLengths() { const used = st.rows.map(r => r.d); return [2.5, 3.5, 4.5, 5, 5.5].filter(L => used.every(u => Math.abs(u - L) > 0.2)); }
   const FRAC = { 2: '½', 3: '⅓', 4: '¼' };
   // Two of their pulley rows where one rope distance is a whole number of times the other (2× if possible)
@@ -391,7 +405,7 @@
         <div class="think-q"><div class="q-text">${st.pred.lastMsg ? `<p class="miss">${st.pred.lastMsg} Try this one.</p>` : ''}<p>A <b class="c-d">${fmt(L)} m</b> ramp is <b>not</b> in your tables.</p><p>The curve goes through your points. The dashed line is at ${fmt(L)} m.</p></div>
         <p class="q-ask">Predict the <span class="c-F">force</span> on the rope.</p>
         <div class="rec-row">${numBox('predIn', 'F', 'N', 'c-F')}<button type="button" class="btn btn-blue" id="btnPred">Lock it in</button></div>
-        <p class="hint">Read the curve, or use the calculator: F = W ÷ d.</p>${bigTable([], ['d', 'F', 'W'])}</div>`;
+        <p class="hint">Read the curve, or ${Site.calculator ? 'use the calculator' : 'work it out'}: F = W ÷ d.</p>${bigTable([], ['d', 'F', 'W'])}</div>`;
       bindNumBoxes(box, () => $('btnPred').click());
       $('btnPred').addEventListener('click', () => {
         const v = draft('predIn');
@@ -409,7 +423,7 @@
       box.innerHTML = left2(graphSVG(o), 'graph', o) + `
         <div class="think-q"><div class="q-text"><p><b>Mechanical advantage (MA)</b> tells how many times a machine multiplies your force.</p>
           <p>Look at <b>${tag(a.i)}</b> (${label(r)}). Your load is <b>${st.rig.m} kg</b>, so its weight is F<sub>g</sub> = m × g.</p></div>
-        <p class="q-ask">Find both. Use the calculator.</p>
+        <p class="q-ask">Find both.${Site.calculator ? ' Use the calculator.' : ''}</p>
         <div class="ma-grid"><span class="formula-chip">MA = F<sub>g</sub> ÷ F</span>${numBox('maIn', 'MA', '', 'c-F')}
           <span class="formula-chip">rope distance ÷ height = d ÷ h</span>${numBox('ratioIn', 'd ÷ h', '', 'c-d')}</div>
         <button type="button" class="btn btn-green" id="btnMa" ${l ? 'disabled' : ''}>${l ? `Wait ${l}` : 'Check'}</button>
@@ -489,12 +503,12 @@
     box.innerHTML = left2(q.chart === 'graph' ? graphSVG(o) : barsSVG(o), q.chart, o) + `
       <div class="think-q"><div class="q-text">${q.text}</div><p class="q-ask">${q.ask}</p>
         <div class="q-opts big-opts">${order.map(k => { const op = q.opts.find(x => x[0] === k); return `<button type="button" class="opt" data-a="${k}" ${l ? 'disabled' : ''}>${op[1]}</button>`; }).join('')}</div>
-        ${l ? `<p class="miss">Not quite. ${q.look} (${l})</p>` : ''}${bigTable(q.hi, q.cols)}</div>`;
+        ${l || (a.missed && !Site.readTime) ? `<p class="miss">Not quite. ${q.look}${l ? ` (${l})` : ''}</p>` : ''}${bigTable(q.hi, q.cols)}</div>`;
     box.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
       if (left(a.until)) return;
       const ok = b.dataset.a === q.right;
       recordTry(`q_${stp}`, ok);
-      if (ok) a.ok = true; else { mistake(`q_${stp}_${b.dataset.a}`); a.until = wait(6); a.order = FL.shuffle(q.opts.map(x => x[0])); }
+      if (ok) a.ok = true; else { a.missed = true; mistake(`q_${stp}_${b.dataset.a}`); a.until = wait(6); a.order = FL.shuffle(q.opts.map(x => x[0])); }
       save(true); paintThink(); paintAsk();
     }));
     if (l) setTimeout(paintThink, Math.min(1000, Math.max(50, (a.until || 0) - Date.now())));
@@ -503,6 +517,7 @@
 
   // ---------- In My Data: the way into the questions, then testing the prediction or the design ----------
   function paintAsk() {
+    if (open) { open.paintAsk($('askBox')); return; }
     const box = $('askBox'), stp = thinkStep();
     const callout = (cls, ico, big, small, btn) => `<div class="callout ${cls}"><span class="ico">${ico}</span><div>${big}${small ? `<small>${small}</small>` : ''}${btn || ''}</div></div>`;
     if (!stp) { box.innerHTML = ''; if ($('btnUseCalc')) syncCalc(); return; }
@@ -567,7 +582,7 @@
   // Certificates are for signed-in students. A preview gets a SAMPLE. A guest is asked to sign in.
   const certKind = () => (profile.preview || profile.teacher ? 'sample' : profile.guest ? 'guest' : 'real');
   function ensureCert() {
-    if (!finished() || certKind() === 'guest') return null;
+    if (!Site.graded || !finished() || certKind() === 'guest') return null;
     const id = certKind() === 'sample' ? 'SAMPLE' : (cloud && cloud.studentId) || 'STUDENT';
     const code = window.Certificate.code(id, st.bestPoints);
     if (!st.cert || st.cert.code !== code) st.cert = { code, at: (st.cert && st.cert.at) || Date.now() };
@@ -589,12 +604,13 @@
     btn.disabled = false;
     save(true);
   }
-  const certButton = () => (certKind() === 'guest'
+  const certButton = () => (!Site.graded ? '' : certKind() === 'guest'
     ? '<p class="done-note">🎓 Certificates are for signed-in students. Sign in with your school account to get yours.</p>'
     : '<button type="button" class="btn btn-green done-cert" data-cert>📄 Download my certificate (PDF)</button>');
   function bindCertButtons(root) { root.querySelectorAll('[data-cert]').forEach(b => b.addEventListener('click', () => downloadCert(b))); }
   function showDone() {
     const c = counts(st), p = st.pred;
+    $('doneScore').parentElement.hidden = !Site.graded;
     $('doneScore').textContent = `${fmt(st.bestPoints)} / 10`;
     const items = [`✅ ${c.pulley} pulley trials and ${c.ramp} ramp trials, read and recorded`, '✅ Found that more rope distance means less force', '✅ Showed the work stays the same'];
     if (st.ask.ma && st.ask.ma.ok) items.push(`✅ Found a mechanical advantage of ${fmt(st.ask.ma.ma)}, the same as d ÷ h`);
@@ -608,7 +624,7 @@
   }
   function checkFinished() {
     const done = finished();
-    $('btnCertChip').hidden = !done || certKind() === 'guest';
+    if ($('btnCertChip')) $('btnCertChip').hidden = !done || certKind() === 'guest';
     if (done) ensureCert();
     if (done && !st.celebrated) { st.celebrated = true; save(true); showDone(); }
   }
@@ -618,6 +634,7 @@
   // ---------- Calculator: W (and the prediction) come from here, and the line has to be real work ----------
   let desmos = null;
   function setupCalc() {
+    if (!Site.calculator) return;
     if (!window.Desmos) { st.calcUnavailable = true; $('calcHost').innerHTML = '<p class="hint" style="padding:0.6rem">The calculator did not load. Type W yourself.</p>'; return; }
     try {
       desmos = window.Desmos.ScientificCalculator($('calcHost'), { degreeMode: true, invertedColors: document.documentElement.classList.contains('theme-dark') });
@@ -633,6 +650,7 @@
   }
   function syncCalc() {
     const t = calcTarget(), b = $('btnUseCalc');
+    if (!b) return;
     b.disabled = !desmos || !t;
     b.textContent = t === 'W' ? '📥 Use as W' : t === 'think' ? ($('predIn') ? '📥 Use as prediction' : '📥 Use as answer') : '📥 Use answer';
   }
@@ -711,10 +729,10 @@
     const isFull = () => !!document.fullscreenElement || (window.innerHeight >= screen.height - 2);
     const goFull = () => { const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
     let fsDismissed = false;
-    const fsPaint = () => { $('fsBanner').hidden = fsDismissed || isFull(); $('btnFull').textContent = document.fullscreenElement ? '⛶ Exit full screen' : '⛶ Full screen'; };
+    const fsPaint = () => { if ($('fsBanner')) $('fsBanner').hidden = fsDismissed || isFull(); $('btnFull').textContent = document.fullscreenElement ? '⛶ Exit full screen' : '⛶ Full screen'; };
     $('btnFull').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else goFull(); });
-    $('btnFsBanner').addEventListener('click', goFull);
-    $('btnFsClose').addEventListener('click', () => { fsDismissed = true; fsPaint(); });
+    if ($('btnFsBanner')) $('btnFsBanner').addEventListener('click', goFull);
+    if ($('btnFsClose')) $('btnFsClose').addEventListener('click', () => { fsDismissed = true; fsPaint(); });
     document.addEventListener('fullscreenchange', fsPaint);
     window.addEventListener('resize', fsPaint);
     fsPaint();
@@ -726,16 +744,20 @@
     st = s; cloud = c; profile = prof;
     if (!st.rig) st.rig = FL.newRig('cp');
     if (st.setup.L > 6) st.setup.L = 6;
+    if (prof.open) {
+      open = window.OpenLab({ FL, $, fmt, sim, save, machine, already, tag, label, st: () => st, resetLift, repaint: () => { paintRows(); paintRec(); paintCharts(); paintAsk(); } });
+      open.setup();
+    }
     bindSetup(); bindTools(); setupCalc(); setupTeacher();
     $('btnDoneClose').addEventListener('click', () => { $('doneModal').hidden = true; });
-    $('btnCertChip').addEventListener('click', e => downloadCert(e.currentTarget));
+    if ($('btnCertChip')) $('btnCertChip').addEventListener('click', e => downloadCert(e.currentTarget));
     $('btnThinkBack').addEventListener('click', closeThink);
     // The simulation, full screen: click it to open. It stays live, so P still pulls. ✕, Esc or a click outside closes it.
     const simFull = on => {
       document.querySelector('.sim').classList.toggle('sim-full', on);
       $('simBackdrop').hidden = !on; $('btnSimClose').hidden = !on;
     };
-    $('stage').addEventListener('click', () => { if (!document.querySelector('.sim').classList.contains('sim-full')) simFull(true); });
+    $('stage').addEventListener('click', () => { if (!isPhone() && !document.querySelector('.sim').classList.contains('sim-full')) simFull(true); });
     $('btnSimClose').addEventListener('click', () => simFull(false));
     $('simBackdrop').addEventListener('click', () => simFull(false));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.sim').classList.contains('sim-full')) simFull(false); });
@@ -746,5 +768,7 @@
     requestAnimationFrame(frame);
   }
 
-  window.TradeoffLab = { start, newState, validState, scoreState, debug: () => ({ st, sim, tap, machine }) };
+  // The public start screen shows how far along each path is, counting the questions as well as the rows
+  const forPublic = () => ({ start, newState, validState, scoreState: (s, t) => ({ progress: { all: Math.round(10 * earned(s, t)) } }) });
+  window.TradeoffLab = { start, newState, validState, scoreState, forPublic, debug: () => ({ st, sim, tap, machine }) };
 })();
