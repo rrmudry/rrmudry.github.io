@@ -4,9 +4,11 @@
 
 (function () {
   const B = window.CarBookPhysics;
+  const Site = window.Site;   // site.class.js or site.public.js
   const $ = id => document.getElementById(id);
 
   let state = null, cloud = null, profile = null;
+  let open = null;   // the open lab (app-open.js, public site only) while it is running
   let animId = null;
   let cooldownTimer = null;
   let anim = { prog: 0, running: false, hp: 10, timeLabel: '', rideId: 'horse' };
@@ -195,7 +197,10 @@
     const canvas = $('storyCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
+    // Drawn at 760 x 270, with as many real pixels as the screen shows, so text stays sharp
+    const W = 760, H = 270, k = Math.min(3, Math.max(1, (canvas.clientWidth / W) * (window.devicePixelRatio || 1)));
+    if (canvas.width !== Math.round(W * k)) { canvas.width = Math.round(W * k); canvas.height = Math.round(H * k); }
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     const dark = isDark();
     const page = state.page;
 
@@ -268,7 +273,7 @@
       ctx.fillStyle = dark ? '#34d399' : '#15803d';
       ctx.font = '800 14px Outfit, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('UNIT 3 · MECHANICAL POWER & HORSEPOWER', W / 2, 92);
+      ctx.fillText(`${Site.graded ? 'UNIT 3 · ' : ''}MECHANICAL POWER & HORSEPOWER`, W / 2, 92);
 
       ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
       ctx.font = '900 30px Outfit, sans-serif';
@@ -282,7 +287,7 @@
 
     // Test Track Grade (Steps 1–5 & 7)
     const baseY = H - 44;
-    const topY = 98;
+    const topY = open ? open.topY(baseY) : 98;
     const startX = 128;
     const topX = W - 156;
 
@@ -329,7 +334,7 @@
     ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
     ctx.font = '800 13px Outfit, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('h = 10 m', gx, (baseY + topY) / 2 - 6);
+    ctx.fillText(open ? open.hillLabel() : 'h = 10 m', gx, (baseY + topY) / 2 - 6);
 
     ctx.fillStyle = dark ? '#94a3b8' : '#475569';
     ctx.font = '700 11px Outfit, sans-serif';
@@ -346,6 +351,11 @@
       angle = Math.atan2(topY - baseY, topX - startX);
     } else {
       cx = topX + 20; cy = topY - 12; angle = 0;
+    }
+
+    if (open) {
+      open.draw(ctx, { cx, cy, angle, dark, drawGauge, drawVehicle, prog: p });
+      return;
     }
 
     if (page === 2) {
@@ -461,6 +471,16 @@
           ck.need = 2;
           ck.v = (ck.v + 1) % variants.length;
           saveState();
+          if (!Site.readTime) {
+            fb.className = 'bubble err';
+            fb.textContent = `✗ Not quite. ${q.explain}`;
+            const again = document.createElement('button');
+            Object.assign(again, { type: 'button', className: 'btn-big', textContent: 'Try a new one →' });
+            again.addEventListener('click', renderPage);
+            wrap.appendChild(again);
+            again.focus();
+            return;
+          }
 
           let secs = 3;
           fb.className = 'bubble err';
@@ -501,7 +521,7 @@
   function updateHeaderAndDots() {
     const sc = B.scoreState(state);
     const best = Math.max(Number(state.bestPoints || 0), sc.points);
-    $('scoreChip').textContent = `${best.toFixed(1)} / 10`;
+    if (Site.graded) $('scoreChip').textContent = `${best.toFixed(1)} / 10`;
     $('pageCounter').textContent = `Step ${state.page} of ${B.TOTAL_PAGES}`;
 
     const dots = $('pageDots');
@@ -518,7 +538,7 @@
 
     $('btnPrev').disabled = (state.page <= 1);
     $('btnNext').hidden = (state.page >= B.TOTAL_PAGES);
-    $('btnNext').disabled = !pageIsUnlocked(state.page);
+    $('btnNext').disabled = !Site.anyPart && !pageIsUnlocked(state.page);
   }
 
   function goPage(p) {
@@ -675,22 +695,23 @@
       speakText = `Mastery Check, question ${qi + 1} of 3. ${qPrompt}`;
     } else if (p === 8) {
       const sc = B.scoreState(state);
-      h.textContent = '8. Completion Certificate';
-      txt.innerHTML = 'You have completed all steps of the <strong>Cars &amp; Horsepower</strong> Mechanical Power Lab.';
-      speakText = 'Lab complete. You have finished the Cars and Horsepower Mechanical Power Lab.';
+      h.textContent = Site.graded ? '8. Completion Certificate' : sc.complete ? '8. Lab Complete' : '8. The Two Big Ideas';
+      if (!Site.graded && !sc.complete) txt.textContent = 'You still have steps to finish. The numbers at the top turn green when a step is done.';
+      else txt.innerHTML = 'You have completed all steps of the <strong>Cars &amp; Horsepower</strong> Mechanical Power Lab.';
+      speakText = Site.graded || sc.complete ? 'Lab complete. You have finished the Cars and Horsepower Mechanical Power Lab.' : 'You still have steps to finish.';
       zone.innerHTML = `
         <div class="trophy-box">
-          <h3 style="margin:0 0 0.25rem;font-size:1.25rem;">Completion Certificate</h3>
+          ${!Site.graded ? '' : `<h3 style="margin:0 0 0.25rem;font-size:1.25rem;">Completion Certificate</h3>
           <p style="margin:0.2rem 0;font-weight:800;">Student: ${profile ? (profile.name || profile.studentId) : 'Guest'} · Score: ${Math.max(state.bestPoints, sc.points).toFixed(1)} / 10</p>
-          <p style="margin:0.2rem 0;color:var(--text-muted);font-weight:700;">Mr. Mudry's Physics · Unit 3: Mechanical Power</p>
+          <p style="margin:0.2rem 0;color:var(--text-muted);font-weight:700;">${Site.course} · Unit 3: Mechanical Power</p>`}
           <div class="trophy-rules">
             <div>✓ <strong>P = W ÷ t:</strong> Same hill = same Work. Half the time → 2× the Power (hp).</div>
             <div>✓ <strong>W = m × g × h:</strong> Twice the mass → 2× Work and 2× Horsepower for the same climb time.</div>
           </div>
-          <button type="button" class="btn-big green" id="btnPrintTrophy" style="max-width:16rem;margin:0 auto;">🖨️ Print Certificate</button>
+          ${Site.graded ? '<button type="button" class="btn-big green" id="btnPrintTrophy" style="max-width:16rem;margin:0 auto;">🖨️ Print Certificate</button>' : ''}
         </div>
       `;
-      $('btnPrintTrophy').addEventListener('click', () => window.print());
+      if (Site.graded) $('btnPrintTrophy').addEventListener('click', () => window.print());
     }
 
     readBtn.onclick = () => speak(speakText);
@@ -705,7 +726,7 @@
     if (prof.teacher || prof.preview) {
       $('btnMonitor').hidden = false;
     }
-    if (prof.teacher || prof.preview || prof.guest) {
+    if (Site.graded && (prof.teacher || prof.preview || prof.guest)) {
       $('btnReset').hidden = false;
       $('btnReset').addEventListener('click', () => {
         if (animId) cancelAnimationFrame(animId);
@@ -721,6 +742,12 @@
 
     $('btn-theme-toggle').addEventListener('click', () => applyTheme(!isDark()));
     $('btn-font-size').addEventListener('click', cycleFont);
+    window.addEventListener('resize', drawScene);
+    if (prof.open) {
+      open = window.OpenLab({ B, $, state, saveState: () => cloud.save(state), drawScene, animateClimb, speak });
+      drawScene();
+      return;
+    }
     $('btnPrev').addEventListener('click', () => goPage(state.page - 1));
     $('btnNext').addEventListener('click', () => goPage(state.page + 1));
 
@@ -728,5 +755,12 @@
     drawScene();
   }
 
-  window.CarBookApp = { newState, validState, start };
+  // What assets/public-lab/start.js expects of a studio
+  const forPublic = () => ({
+    newState, validState,
+    scoreState: s => ({ progress: { lab: B.scoreState(s).score } }),
+    start: (s, c, prof) => start(s, { save: () => c.queueSave() }, prof)
+  });
+
+  window.CarBookApp = { newState, validState, start, forPublic, debug: () => ({ state, anim }) };
 })();

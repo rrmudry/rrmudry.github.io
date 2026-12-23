@@ -43,7 +43,7 @@
         <h1>${esc(Site.title)}</h1>
         <p class="ps-about">${esc(Site.about)}</p>
         ${Site.ideas ? `<button type="button" class="ps-open" id="btnOpenLab"><strong>Open lab</strong><span>${esc(Site.openAbout)}</span></button>` : ''}
-        <h2>Guided lab: choose a path</h2>
+        <h2>Guided lab${Site.paths.length > 1 ? ': choose a path' : ''}</h2>
         ${paths}
         <p class="ps-small">Free to use. No account. Your work stays in this browser.<br>For teachers: supports NGSS ${esc(Site.ngss)}.</p>
       </div>`;
