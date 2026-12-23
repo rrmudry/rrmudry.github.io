@@ -91,7 +91,7 @@
       const target = 0.5 * xMax * fLine;
       return {
         id: 'area', sym: 'Area', unit: 'J', calc: true, own: true, target, rel: 0.08, abs: 0.04, skill: 'graph',
-        ask: 'Preview of tomorrow: find the shaded triangle area under your 1-band line. (Notice 1 N·m = 1 J of stored elastic energy!)',
+        ask: 'Find the shaded triangle area under your 1-band line. (Notice 1 N·m = 1 J of stored elastic energy!)',
         formula: 'Area = ½ × x_max × F_max',
         hints: ['A triangle area is ½ × base × height.', `In the calculator: 0.5 × ${fmt(xMax)} × ${fmt(fLine)}`],
         needs: { routes: [[0.5, xMax, fLine], [0.5, xMax, last.F], [xMax, fLine, 2]], from: '0.5, base x_max, and height F_max' },
@@ -177,7 +177,7 @@
     stiffness: 'Comparing stiffness on an F vs. x graph',
     graph: 'Reading or finding k from an F vs. x graph',
     hooke: 'Using Hooke’s Law (F = k × x)',
-    review: 'Connecting Hooke’s Law to Unit 3 work & energy'
+    review: 'Connecting Hooke’s Law to work & energy'
   };
 
   function makeStretchItem() {
@@ -318,7 +318,7 @@
     if (it.kind === 'rev_work') {
       return {
         id: 'q_rev_work', sym: 'W', unit: 'J', calc: true, target: it.W, rel: 0.02, abs: 0.1, skill: 'review',
-        ask: 'From Day 2: find the mechanical work done pulling this cart.',
+        ask: 'Find the mechanical work done pulling this cart.',
         formula: 'W = F × d',
         needs: { routes: [[it.F, it.d]], from: 'the force and distance' },
         mistake: v => (near(v, it.F / it.d, 0.03) ? ['predict_divide', 'Work is F × d, not F ÷ d.'] : null),

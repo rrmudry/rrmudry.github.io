@@ -1,7 +1,7 @@
 # Staircase Mechanical Power Lab — Paper + Live Data & Calculation Audit (Unit 3)
 
 > **Tags**: `power`, `work`, `staircase`, `data-audit`, `self-correction`, `worksheet`, `svg`, `firestore`, `monitor`, `inline-build`
-> **Last Updated**: 2026-11-29
+> **Last Updated**: 2026-12-23
 
 Code: `Unit_3/staircase_power_lab/` (edit `src.html`, `js/`, `css/`; `index.html` is built), printable 1-page lab sheet at `Unit_3/worksheets/Staircase_Power_Lab.{html,pdf}`, monitor at `admin/staircase_power_lab_monitor.html` (built from `admin/staircase_power_lab_monitor.src.html`), 3D dash entry in `admin/sprint_progress_3d.html`, tests in `tests/staircasePowerLab.test.js`.
 Assignment ID: `unit3_staircase_power_lab`.
@@ -23,3 +23,10 @@ Preview without saving: `Unit_3/staircase_power_lab/index.html?preview&view=cp` 
 - Printable 1-page PDF (`Staircase_Power_Lab.pdf`) verified at `Pages: 1` with zero bottom clipping.
 - Verified with Jest (`tests/staircasePowerLab.test.js`, 5/5 passed), headless Chrome E2E (catches lbs/cm flags, passes 10.0/10 with sample data, floating Desmos calculator verified live, monitor `?demo` renders cleanly, 0 console errors), `audit-firestore-rules-coverage.js`, `audit-web-filter-cdn.js`, and `npm run verify -- --id unit3_staircase_power_lab --app Unit_3/staircase_power_lab` (all checks green).
 - **Scheduled in Classroom on 2026-11-29** for Periods 0, 4, 5, 6 under topic `"Unit 3: Work and Energy"`, 10 points, due Tue `2026-12-01` at `6:00 PM PST`, posting at Mon `11/30` Regular Bell Schedule starts (P0 `8:30 AM`, P4 `12:20 PM`, P5 `1:45 PM`, P6 `2:40 PM`). Linked on Day 6 in `assets/lessons-data.js` and `Unit_3/outline.md`.
+
+## Class and public builds (2026-12-23)
+One source builds both pages; see [class-and-public-builds](class-and-public-builds.md). Public page: physicshero.net/staircase-power-lab/.
+- `js/site.class.js` and `js/site.public.js` set `Site.graded`, which switches points, "paper lab sheet" and "submit" wording.
+- `js/app-public.js` (public only) adds a card above Part 1: a virtual climber to measure, or steps, safety notes and a stopwatch for a visitor's own stairs. It also holds the open lab (mass, steps, time, last 8 climbs, bars against a blender and 1 hp). `js/scene-stairs.js` draws the stairs.
+- `auditAll(data, tier, truth)`: `truth` is the virtual climber's numbers, so misread values are caught. In class it is left out.
+- Guided paths: Virtual stairs (cp), Virtual stairs with vertical speed (honors), Your own stairs (cp).

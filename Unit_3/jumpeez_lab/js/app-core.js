@@ -1,10 +1,11 @@
 // Jumpeez Pop-Up Energy Lab — shared state, credit, step navigation, wait timers, and task-card helpers.
 (function () {
-  if (typeof document !== 'undefined') document.addEventListener('contextmenu', e => e.preventDefault());
+  const Site = window.Site;   // site.class.js or site.public.js
+  if (Site.graded) document.addEventListener('contextmenu', e => e.preventDefault());
   const $ = id => document.getElementById(id);
   const JL = window.JL, Lesson = window.Lesson;
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-  const A = window.JLApp = { $, esc, kinds: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
+  const A = window.JLApp = { $, esc, kinds: {}, modes: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
   A.ui = { fb: null, draft: '', work: null, hints: 0 };
 
   A.newState = () => {
@@ -32,72 +33,6 @@
     };
   };
   A.validState = s => !!(s && s.v === 2 && s.parts && s.parts.setup && s.quiz && s.pg && typeof s.current === 'string');
-
-  // Import a lab group's shared Parts 1-4 data into the signed-in student's own state so they can
-  // pick up right where the group left off and complete the Mastery Check individually.
-  A.importGroupData = groupDoc => {
-    if (!groupDoc || !groupDoc.sharedState || !A.state) return false;
-    const src = JSON.parse(JSON.stringify(groupDoc.sharedState));
-    const st = A.state;
-    const clone = v => JSON.parse(JSON.stringify(v));
-    if (src.setup && typeof src.setup === 'object') {
-      st.setup = Object.assign(A.newState().setup, clone(src.setup));
-    }
-    if (src.prediction !== undefined) st.prediction = src.prediction;
-    if (src.parts && typeof src.parts === 'object') {
-      Lesson.PARTS.filter(p => p.id !== 'quiz').forEach(p => {
-        if (src.parts[p.id]) st.parts[p.id] = Object.assign({ i: 0, far: 0, done: false }, clone(src.parts[p.id]));
-      });
-    }
-    if (src.pg && typeof src.pg === 'object') st.pg = clone(src.pg);
-    if (Array.isArray(src.trials)) st.trials = clone(src.trials);
-    if (src.graph && typeof src.graph === 'object') st.graph = Object.assign({ plotted: 0, eAvg: null }, clone(src.graph));
-    if (src.mysteries && typeof src.mysteries === 'object') st.mysteries = Object.assign({ A: null, B: null, C: null }, clone(src.mysteries));
-
-    // Ensure the signed-in student is recorded in their own copy of groupMembers
-    const myId = (A.cloud && A.cloud.studentId) || 'student';
-    const myName = (A.profile && A.profile.name) || myId;
-    if (!Array.isArray(st.setup.groupMembers)) st.setup.groupMembers = [];
-    const hasMe = st.setup.groupMembers.some(m => m && (
-      String(m.studentId || '').toLowerCase() === String(myId).toLowerCase() ||
-      String(m.name || '').trim().toLowerCase() === String(myName).trim().toLowerCase()
-    ));
-    if (!hasMe && myName) {
-      st.setup.groupMembers.push({ studentId: String(myId), name: myName, isPrimary: false, rosterVerified: true });
-    }
-    if (!st.pg.s_team) st.pg.s_team = {};
-    st.pg.s_team.ok = true;
-    st.quizOnly = false;
-    st.importedFrom = {
-      leaderId: String(groupDoc.leaderId || ''),
-      leaderName: String(groupDoc.leaderName || ''),
-      teamName: String(groupDoc.teamName || ''),
-      at: Date.now()
-    };
-
-    // Jump straight to where the group left off (or Mastery Check if Parts 1-4 are done)
-    const order = ['setup', 'measure', 'graph', 'predict'];
-    const nextOpen = order.find(id => !(st.parts[id] && st.parts[id].done));
-    if (!nextOpen) {
-      st.current = 'quiz';
-    } else {
-      st.current = nextOpen;
-      const pLen = Lesson.pages(nextOpen, A.tier).length;
-      const curIdx = st.parts[nextOpen] ? (st.parts[nextOpen].i || 0) : 0;
-      st.parts[nextOpen].i = Math.min(Math.max(0, curIdx), Math.max(0, pLen - 1));
-      // If group hadn't moved past s_team yet, step to safety check
-      if (nextOpen === 'setup' && st.parts.setup.i === 0) {
-        st.parts.setup.i = 1;
-        st.parts.setup.far = Math.max(st.parts.setup.far || 0, 1);
-      }
-    }
-
-    A.ui.fb = null;
-    if (A.enter) A.enter();
-    A.save(true);
-    if (A.render) A.render();
-    return true;
-  };
 
   A.scoreState = (st, forTier) => {
     const tier = forTier || A.tier || st.tier || 'cp';
@@ -142,7 +77,7 @@
 
   // ---------- Wait timers ----------
   A.fast = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
-  A.wait = secs => Date.now() + secs * (A.fast ? 50 : 1000);
+  A.wait = secs => (Site.readTime ? Date.now() + secs * (A.fast ? 50 : 1000) : 0);
   A.left = until => { const ms = (until || 0) - Date.now(); return ms > 0 && ms < 120000 ? Math.ceil(ms / 1000) : 0; };
   A.btn = (id, label, cls = 'btn-primary', until = 0, attrs = '') => {
     const left = A.left(until);
@@ -172,18 +107,19 @@
   A.page = () => (A.state.current === 'quiz' || !A.part() || A.part().i >= A.pages().length ? null : A.pages()[A.part().i]);
   A.d = id => { const k = id || A.page().id; return A.state.pg[k] || (A.state.pg[k] = {}); };
   A.kind = () => { const pg = A.page(); return pg ? A.kinds[pg.kind] : null; };
+  A.mode = () => A.modes[A.state.current] || null;   // a whole screen that is not a lesson part, such as the open lab
   A.partName = id => Lesson.PARTS.find(p => p.id === id).name;
 
   const unlockedAll = () => A.profile && ((A.profile.teacher && !A.profile.simStudent) || A.profile.preview);
   A.isUnlocked = id => {
-    if (unlockedAll()) return true;
+    if (unlockedAll() || Site.anyPart) return true;
     if (id === 'quiz' && A.state && A.state.quizOnly) return true;
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
     return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
   };
 
   A.fillSampleData = (opts = {}) => {
-    if (!unlockedAll()) return;
+    if (!unlockedAll() && !Site.anyPart) return;
     const st = A.state, tier = A.tier;
     const s = JL.sampleData();
     if (!st.setup.m_base_g || opts.force) st.setup = { ...s.setup, groupMembers: (s.setup.groupMembers || []).map(m => ({ ...m })) };
@@ -211,6 +147,7 @@
   A.enter = () => {
     A.fresh();
     if (A.resetCalcPref) A.resetCalcPref();
+    if (A.mode()) { A.mode().enter(); return; }
     const pg = A.page(), k = A.kind();
     if (pg && k && k.enter) k.enter(pg, A.d());
     if (A.quizEnter) A.quizEnter();
@@ -234,7 +171,7 @@
   A.openPart = id => {
     if (!id || !A.isUnlocked(id)) return;
     A.state.current = id;
-    if ((id === 'graph' || id === 'predict') && unlockedAll() && (!A.state.trials || A.state.trials.length < 5)) {
+    if ((id === 'graph' || id === 'predict') && (unlockedAll() || Site.anyPart) && (!A.state.trials || A.state.trials.length < 5)) {
       A.fillSampleData({ markMeasureDone: true, plotAll: id === 'predict' });
     }
     A.enter(); A.save(); A.render();

@@ -358,3 +358,38 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
 .calc-close:hover { border-color: var(--bad); color: var(--bad); }
 .calc-host { width: 100%; height: 295px; }
 .calc-missing { padding: 1rem; color: var(--text-muted); font-size: 0.88rem; text-align: center; }
+
+/* ---------- Virtual stairs, stopwatch and open lab (public site) ---------- */
+.btn-test { background: var(--bg-subcard); color: var(--text-main); border: 2px solid var(--border-color); border-radius: 0.55rem; padding: 0.35rem 0.7rem; font-weight: 700; font-size: 0.92rem; white-space: nowrap; }
+.btn-test:hover { border-color: var(--accent); }
+.btn-test.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.stair-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.7rem; }
+.stair-sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 0.5rem 1rem; align-items: center; margin: 0.7rem 0; }
+.stair-sliders input { accent-color: var(--accent); }
+.stair-steps { fill: #a8a29e; stroke: #44403c; stroke-width: 2; stroke-linejoin: round; }
+.stair-num { fill: #0f172a; font-family: var(--font-sans); font-weight: 800; }
+.stair-climber { stroke: var(--accent); fill: var(--accent); stroke-linecap: round; }
+.stair-inset { fill: #ffffff; stroke: #475569; stroke-width: 2; }
+.stair-inset ~ .viz-text, .stair-inset ~ .viz-dim { fill: #0f172a; }
+.stair-measure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 1rem; align-items: center; max-width: 60rem; margin: 0 auto; }
+.stair-ruler { fill: #fde68a; stroke: #44403c; stroke-width: 1.5; }
+.stair-clock { fill: #052e16; stroke: #44403c; stroke-width: 2; }
+.stair-time { fill: #4ade80; font-family: var(--font-sans); font-weight: 800; font-variant-numeric: tabular-nums; }
+.stair-height { stroke: var(--bad); stroke-width: 2.5; stroke-dasharray: 6 4; }
+#openSide { display: grid; gap: 0.7rem; }
+.open-math { background: var(--accent-soft); border-radius: 0.55rem; padding: 0.6rem 0.8rem; font-weight: 700; display: grid; gap: 0.3rem; }
+table.audit-table.open-climbs { table-layout: fixed; }
+table.audit-table.open-climbs thead th:first-child { width: 6.4rem; }
+table.audit-table.open-climbs tbody th, table.audit-table.open-climbs td { padding: 0.32rem 0.5rem; text-align: center; font-size: 0.92rem; }
+table.audit-table.open-climbs tbody th { text-align: left; }
+table.audit-table.open-climbs thead th { padding: 0.32rem 0.5rem; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0.8rem 1.4rem; }
+.home-steps { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.45rem; }
+.home-watch { display: grid; gap: 0.5rem; align-content: start; justify-items: center; }
+.home-time { font-size: 2.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.home-safe { grid-column: 1 / -1; margin: 0; padding: 0.6rem 0.8rem; border: 2px solid var(--warn); border-radius: 0.6rem; background: var(--warn-bg); }
+@media (max-width: 720px) {
+  .home-grid, .stair-measure { grid-template-columns: 1fr; }
+  .stair-measure > .viz-svg { max-width: 15rem; margin: 0 auto; }
+  .stair-sliders { grid-template-columns: 1fr; }
+}

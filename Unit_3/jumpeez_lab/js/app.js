@@ -29,9 +29,9 @@
     }
   }
   window.addEventListener('resize', () => {
-    if (desmos && desmos.resize && !$('calcPanel').hidden) desmos.resize();
+    if (desmos && desmos.resize && $('calcPanel') && !$('calcPanel').hidden) desmos.resize();
   });
-  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
+  function sayCalc(msg) { if (!$('calcMsg')) return; $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 
   function calcQuestion() {
@@ -52,6 +52,7 @@
   }
 
   A.syncCalc = () => {
+    if (!$('calcPanel')) return;
     const q = calcQuestion();
     const scratchDock = q ? 'right' : scratchpadStep();
     const shouldOpen = !!(window.Desmos && calcOpen);
@@ -164,8 +165,9 @@
         Object.assign(s, A.newState(), { tier: A.tier, bestPoints: keep });
       }
     }
-    if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'setup';
-    $('btnUseCalc').addEventListener('click', grabAnswer);
+    if (prof.open) s.current = 'open';
+    if (s.current !== 'quiz' && !A.modes[s.current] && !s.parts[s.current]) s.current = 'setup';
+    A.on('btnUseCalc', grabAnswer);
     const calcToggle = $('btn-calc-toggle');
     if (calcToggle) {
       calcToggle.addEventListener('click', () => {
@@ -181,8 +183,8 @@
         A.syncCalc();
       });
     }
-    $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
-    bindCalcDrag();
+    A.on('btnCert', () => A.downloadCertificate($('btnCert')));
+    if ($('calcPanel')) bindCalcDrag();
     bindTools();
     if (prof.teacher || prof.preview) {
       $('viewWrap').hidden = false;

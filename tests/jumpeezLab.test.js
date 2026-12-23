@@ -282,3 +282,70 @@ describe('Jumpeez Pop-Up Energy Challenge (Washer Calibration & Mystery Masses)'
     expect(out[0].rawPercentage).toBe(88);
   });
 });
+
+describe('the public version', () => {
+  const fs = require('fs'), path = require('path');
+  const read = name => fs.readFileSync(path.join(__dirname, '../Unit_3/jumpeez_lab', name), 'utf8');
+  // Runs app-bench.js and app-open.js with only what they need from the page
+  const load = tier => {
+    const kinds = {};
+    ['trial', 'mystery', 'baseline', 'pred0'].forEach(k => { kinds[k] = { enter() {}, scene() {} }; });
+    const app = { kinds, modes: {}, tier, state: { trials: [], mysteries: {} }, page: () => ({ kind: 'trial', n: 1, washers: 0 }), $: () => null };
+    const win = { JLApp: app, JL: Object.assign({}, JL), Scene: {} };
+    new Function('window', read('js/site.public.js'))(win);
+    ['app-bench', 'app-open'].forEach(f => new Function('window', 'document', read(`js/${f}.js`))(win, { addEventListener() {} }));
+    return { win, app };
+  };
+
+  test('has two paths, no grades, and no team or roster code', () => {
+    const { win } = load('cp');
+    expect(win.Site.paths.map(p => p.tier)).toEqual(['conceptual', 'cp']);
+    expect(win.Site.graded).toBe(false);
+    const src = read('src.html').replace(/<!-- class-only -->[\s\S]*?<!-- \/class-only -->/g, '');
+    expect(src).not.toMatch(/app-team|auth\.js|teammate/i);
+    ['app-core', 'app-setup'].forEach(f => expect(read(`js/${f}.js`)).not.toMatch(/roster(?!Loaded|Verified)|classmate/i));
+  });
+
+  test('every virtual trial also passes the class checks', () => {
+    ['conceptual', 'cp'].forEach(tier => {
+      const d = load(tier).win.JL.sampleData();
+      expect(JL.auditSetup(d.setup).ok).toBe(true);
+      d.trials.forEach((r, i) => {
+        const raw = { m_g: r.m_g, h1_cm: r.pops[0], h2_cm: r.pops[1], h3_cm: r.pops[2], h_avg_cm: r.h_avg_cm, h_m: r.h_m };
+        expect(JL.auditTrial(raw, d.trials.slice(0, i), d.setup, r.washers).ok).toBe(true);
+      });
+    });
+  });
+
+  test('every mystery mass in the basket can be found from the trendline', () => {
+    ['conceptual', 'cp'].forEach(tier => {
+      const { win, app } = load(tier), d = win.JL.sampleData(), E = JL.avgEnergy(d.trials), base = d.setup.m_base_g;
+      app.toy.BASKET.forEach(b => {
+        const p = app.toy.pops(app.toy.TOYS[tier].E, base + b.g), h = (p[0] + p[1] + p[2]) / 300;
+        expect(Math.abs(JL.predictTotalMassG(E, h) - base - b.g)).toBeLessThan(0.7);
+      });
+    });
+  });
+
+  test('a height counts only after that pop', () => {
+    const { win, app } = load('conceptual'), t = win.JL.sampleData().trials[0], setup = win.JL.sampleData().setup;
+    const raw = { m_g: t.m_g, h1_cm: t.pops[0], h2_cm: t.pops[1], h3_cm: t.pops[2], h_avg_cm: t.h_avg_cm, h_m: t.h_m };
+    app.kinds.trial.enter(app.page(), {});
+    expect(win.JL.auditTrial({}, [], setup, 0).mistake).toBe('blank');
+    expect(win.JL.auditTrial(raw, [], setup, 0).mistake).toBe('bench_pop');
+    app.state.trials = [t];                       // a finished trial has all three pops
+    app.kinds.trial.enter(app.page(), {});
+    expect(win.JL.auditTrial(Object.assign({}, raw, { h2_cm: t.pops[1] + 3 }), [], setup, 0).mistake).toBe('bench_read');
+    expect(win.JL.auditTrial(raw, [], setup, 0).ok).toBe(true);
+  });
+
+  test('the open lab ideas have the answers they hint at', () => {
+    const { pop } = load('cp').app.modes.open, cm = (spring, press, w) => pop({ spring, press, w }).cm;
+    expect(cm('medium', 'full', 2)).toBe(cm('medium', 'full', 0) / 2);
+    expect(cm('medium', 'full', 4)).toBe(cm('medium', 'full', 0) / 3);
+    expect(cm('medium', 'half', 0)).toBe(cm('medium', 'full', 0) / 4);
+    expect(cm('stiff', 'full', 1)).toBe(cm('medium', 'full', 0));
+    expect([cm('medium', 'full', 2), cm('stiff', 'full', 4)]).toEqual([60, 60]);
+    expect(cm('stiff', 'full', 0)).toBeLessThanOrEqual(200);
+  });
+});

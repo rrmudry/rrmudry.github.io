@@ -1,6 +1,6 @@
 // Jumpeez Pop-Up Energy Lab — Part 5: Mastery Check (5 fresh situations, no right/wrong until finish) & Certificate.
 (function () {
-  const A = window.JLApp, { $ } = A, JL = window.JL, Scene = window.Scene, Lesson = window.Lesson;
+  const Site = window.Site, A = window.JLApp, { $ } = A, JL = window.JL, Scene = window.Scene, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -21,6 +21,7 @@
     A.state.cert = { code, at: (A.state.cert && A.state.cert.at) || Date.now() };
   };
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -143,8 +144,7 @@
       : (members.length ? `<p class="sub" style="margin-top:0.25rem;"><strong>Shared lab group (6 pts):</strong> ${A.esc(members.join(', '))} <span class="sub">(each teammate takes their own 4-pt Mastery Check)</span></p>` : '');
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      ${gradeLine}
-      ${groupLine}
+      ${Site.graded ? gradeLine + groupLine : ''}
       ${certHTML()}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
       ${misses ? `<p><strong>Read these before you try again:</strong></p><ul class="misses">${misses}</ul>` : ''}</div>
@@ -155,7 +155,7 @@
     <div class="task-body" id="readable">
       <p><strong>5 new situations.</strong> You will read a Height vs. Mass trendline to find total mass, subtract Jumpee + rivet base mass, predict washer mass scaling, calculate PE_g, and explain real-world energy losses.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before you finish.</p>
-      <p>You can retake it with new situations. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
+      <p>You can retake it with new situations. ${Site.graded ? 'Your <strong>best score</strong> counts for 4 of your 10 points.' : 'Your best score is kept in this browser.'}</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
 
   A.quizTask = () => {

@@ -91,7 +91,7 @@
     let dots = '';
     for (let i = 0; i < Math.min(plotted, trials.length); i++) {
       const t = trials[i];
-      dots += `<circle cx="${px(massG(t))}" cy="${py(t.h_m)}" r="7" fill="#0f766e" stroke="#ffffff" stroke-width="2.5"/>`;
+      dots += `<circle cx="${px(massG(t))}" cy="${py(t.h_m)}" r="7" fill="${t.color || '#0f766e'}" ${t.faint ? 'opacity="0.3"' : ''} stroke="#ffffff" stroke-width="2.5"/>`;
     }
 
     let guideHtml = '';

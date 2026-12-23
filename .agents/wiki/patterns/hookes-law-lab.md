@@ -1,7 +1,7 @@
 # Rubber Band Stretch Lab — Hooke's Law (Unit 3, Day 7)
 
 > **Tags**: `hookes-law`, `rubber-band`, `spring-scale`, `stiffness`, `investigation`, `data-table`, `graphing`, `differentiation`, `svg`, `desmos`, `firestore`, `monitor`, `inline-build`
-> **Last Updated**: 2026-11-30
+> **Last Updated**: 2026-12-23
 
 Code: `Unit_3/hookes_law_lab/` (edit `src.html`, `js/`, `css/`; `index.html` is built), monitor at `admin/hookes_law_lab_monitor.html` (built from `admin/hookes_law_lab_monitor.src.html`), 3D dash entry in `admin/sprint_progress_3d.html`, tests in `tests/hookesLawLab.test.js`.
 Assignment ID: `unit3_day7_hookes_law_lab`. Built on the `Unit_3/work_studio/` and `Unit_3/pe_studio/` two-column Chromebook workbench shell, Desmos work checking, certificate, and live monitor.
@@ -25,3 +25,10 @@ A stretched Size #18 rubber band pulls harder the farther it stretches past its 
 ## Inline build & preview
 `node scripts/inline-studio.js Unit_3/hookes_law_lab` and `node scripts/inline-studio.js admin/hookes_law_lab_monitor.src.html`.
 Preview without saving: `Unit_3/hookes_law_lab/index.html?preview&view=conceptual` (or `cp`, `honors`). `?fast` on localhost shortens wait timers. Monitor sample view: `admin/hookes_law_lab_monitor.html?demo`.
+
+## Class and public builds (2026-12-23)
+One source builds both pages; see [class-and-public-builds](class-and-public-builds.md). Public page: physicshero.net/hookes-law-lab/.
+- `Site.virtual` (`js/site.class.js` false, `js/site.public.js` true) is the main switch. In class, students measure real bands. On the public page `js/scene-bench.js` draws a band, ruler and spring scale with close-ups (0.1 cm and 0.1 N marks), and `js/app-bench.js` adds the pull slider. The checklist and spring scale choice are skipped.
+- `app-bench.js` wraps the class checks: blanks first, then the pull (scale must be at the target) and the reading (within 0.15 cm), then the class subtraction and unit checks. One band per path: 20, 25 and 20 N/m.
+- `js/app-open.js` is the open lab: three bands (12, 20, 40 N/m), four ways to hook them up, 0 to 5 N, last 8 pulls on an F vs. x graph with a best-fit line.
+- Guided paths: Patterns (conceptual), Graphs and slope (cp), Bands in combination (honors).

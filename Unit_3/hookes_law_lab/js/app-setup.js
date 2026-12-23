@@ -67,11 +67,11 @@
       const L0 = A.state.setup.L0;
       const val = L0 ? HL.fmt(L0) : A.ui.draft;
       return A.title('Measure your rubber band’s resting length L_0.')
-        + '<p class="task-body">Line the left end up with <strong>0 cm</strong>. Pull just enough to remove slack (the spring scale still reads <strong>0 N</strong>), and read its length in <strong>cm</strong>.</p>'
+        + '<p class="task-body">' + (window.Site.virtual ? 'The left end is at <strong>0 cm</strong> and the scale reads <strong>0 N</strong>. Read the right end of the band in <strong>cm</strong>. The close-up shows millimeter marks.' : 'Line the left end up with <strong>0 cm</strong>. Pull just enough to remove slack (the spring scale still reads <strong>0 N</strong>), and read its length in <strong>cm</strong>.') + '</p>'
         + `<label class="ans-row"><span class="ans-sym hl-x-text">L_0 =</span><input id="answer" type="text" inputmode="decimal" autocomplete="off" value="${esc(val)}" ${d.ok ? '' : ''}><span class="ans-unit">cm</span></label>`
         + (d.ok ? A.okNote(`Resting length recorded: <strong>L_0 = ${HL.fmt(L0)} cm</strong>. Every trial will subtract L_0 so we only count how far the band <em>stretched</em>.`) : A.fbHTML())
         + A.actions(d.ok ? `<button type="button" class="btn-secondary" id="btnEditL0">Change L_0</button>${A.nextBtn()}` : A.btn('btnCheck', 'Save L_0', 'btn-primary', d.until))
-        + (d.ok ? '' : A.hintsHTML(['Read the centimeter (cm) numbers on your ruler, not millimeters.', 'A resting Size #18 rubber band is usually around 7 to 9 cm long.']));
+        + (d.ok ? '' : A.hintsHTML(['Read the centimeter (cm) numbers on your ruler, not millimeters.', (window.Site.virtual ? 'This' : 'A resting Size #18') + ' rubber band is usually around 7 to 9 cm long.']));
     },
     bindTask(pg, d) {
       const submit = () => {
@@ -109,7 +109,7 @@
       return A.title('Predict: what happens with 2 bands side-by-side?')
         + '<p class="task-body">Suppose 1 rubber band takes <strong>2 N</strong> to stretch 10 cm. If you hook <strong>2 identical bands side-by-side</strong> and stretch them the same 10 cm, how much force will the scale show?</p>'
         + `<div class="opts">${opts}</div>`
-        + (picked ? A.okNote('Prediction saved! You will test this with your real rubber bands in the next part.') : '')
+        + (picked ? A.okNote(`Prediction saved! You will test this ${window.Site.virtual ? '' : 'with your real rubber bands '}in the next part.`) : '')
         + A.actions(picked ? A.nextBtn('Start Measuring ▶') : '<button type="button" class="btn-primary" disabled>Pick a prediction above</button>');
     },
     bindTask() {

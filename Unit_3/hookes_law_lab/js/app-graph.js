@@ -1,6 +1,6 @@
 // Rubber Band Stretch Lab — Part 3: Graph & Stiffness (axes, point plotting, 1-band vs 2-band comparison, slopes, and triangle area).
 (function () {
-  const A = window.HLApp, { $ } = A, HL = window.HL, Scene = window.Scene;
+  const REAL = window.Site.virtual ? '' : 'real ', A = window.HLApp, { $ } = A, HL = window.HL, Scene = window.Scene;
   const T1 = () => A.state.table1 || [], T2 = () => A.state.table2 || [], TS = () => A.state.series || [];
   const G = () => A.state.graph;
   const spec = () => HL.graphSpec(A.state);
@@ -169,7 +169,7 @@
       });
     },
     task(pg, d) {
-      const predTxt = A.state.prediction === 'double' ? 'You predicted 2× force — look how close your real purple points came!' : A.state.prediction ? 'Compare your prediction with your real purple points on the graph.' : '';
+      const predTxt = A.state.prediction === 'double' ? `You predicted 2× force — look how close your ${REAL}purple points came!` : A.state.prediction ? `Compare your prediction with your ${REAL}purple points on the graph.` : '';
       const opts = COMPARE_OPTS.map(([id, lbl]) => `<button type="button" class="opt ${d.pick === id ? 'opt-picked' : ''}" data-opt="${id}" ${d.ok || A.left(d.until) ? 'disabled' : ''}>${lbl}</button>`).join('');
       const msg = d.ok ? A.okNote(`Yes! Two bands side-by-side double the stiffness, so the purple line rises about twice as steeply. ${predTxt}`)
         : d.bad ? A.note('fb-bad', `<strong>✗ Not yet.</strong> ${d.bad}`) : '';
@@ -318,7 +318,7 @@
       const k1 = G().k1 || HL.olsSlope(T1());
       return `End-to-end stiffness k_s = ${HL.fmt(HL.round(v, 1))} N/m — roughly half of k_1 (${HL.fmt(k1)} N/m) because each band only stretches half the distance!`;
     },
-    area: v => `Area = ${HL.fmt(HL.round(v, 3))} J! Tomorrow we will see that this triangle area equals Elastic Potential Energy: PE_s = ½ · k · x².`
+    area: v => `Area = ${HL.fmt(HL.round(v, 3))} J! This triangle area equals Elastic Potential Energy: PE_s = ½ · k · x².`
   };
   const ON_OK = {
     slope2: v => { G().k2 = HL.round(v, 2); },

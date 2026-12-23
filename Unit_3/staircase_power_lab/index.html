@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <title>Staircase Mechanical Power Lab — Data &amp; Calculation Audit</title>
   <meta name="description" content="Enter your Staircase Mechanical Power Lab measurements and calculations to audit data accuracy, catch unit or math errors, and submit.">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
   <script>
     try {
@@ -393,6 +393,41 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
 .calc-close:hover { border-color: var(--bad); color: var(--bad); }
 .calc-host { width: 100%; height: 295px; }
 .calc-missing { padding: 1rem; color: var(--text-muted); font-size: 0.88rem; text-align: center; }
+
+/* ---------- Virtual stairs, stopwatch and open lab (public site) ---------- */
+.btn-test { background: var(--bg-subcard); color: var(--text-main); border: 2px solid var(--border-color); border-radius: 0.55rem; padding: 0.35rem 0.7rem; font-weight: 700; font-size: 0.92rem; white-space: nowrap; }
+.btn-test:hover { border-color: var(--accent); }
+.btn-test.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.stair-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.7rem; }
+.stair-sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 0.5rem 1rem; align-items: center; margin: 0.7rem 0; }
+.stair-sliders input { accent-color: var(--accent); }
+.stair-steps { fill: #a8a29e; stroke: #44403c; stroke-width: 2; stroke-linejoin: round; }
+.stair-num { fill: #0f172a; font-family: var(--font-sans); font-weight: 800; }
+.stair-climber { stroke: var(--accent); fill: var(--accent); stroke-linecap: round; }
+.stair-inset { fill: #ffffff; stroke: #475569; stroke-width: 2; }
+.stair-inset ~ .viz-text, .stair-inset ~ .viz-dim { fill: #0f172a; }
+.stair-measure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 1rem; align-items: center; max-width: 60rem; margin: 0 auto; }
+.stair-ruler { fill: #fde68a; stroke: #44403c; stroke-width: 1.5; }
+.stair-clock { fill: #052e16; stroke: #44403c; stroke-width: 2; }
+.stair-time { fill: #4ade80; font-family: var(--font-sans); font-weight: 800; font-variant-numeric: tabular-nums; }
+.stair-height { stroke: var(--bad); stroke-width: 2.5; stroke-dasharray: 6 4; }
+#openSide { display: grid; gap: 0.7rem; }
+.open-math { background: var(--accent-soft); border-radius: 0.55rem; padding: 0.6rem 0.8rem; font-weight: 700; display: grid; gap: 0.3rem; }
+table.audit-table.open-climbs { table-layout: fixed; }
+table.audit-table.open-climbs thead th:first-child { width: 6.4rem; }
+table.audit-table.open-climbs tbody th, table.audit-table.open-climbs td { padding: 0.32rem 0.5rem; text-align: center; font-size: 0.92rem; }
+table.audit-table.open-climbs tbody th { text-align: left; }
+table.audit-table.open-climbs thead th { padding: 0.32rem 0.5rem; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0.8rem 1.4rem; }
+.home-steps { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.45rem; }
+.home-watch { display: grid; gap: 0.5rem; align-content: start; justify-items: center; }
+.home-time { font-size: 2.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.home-safe { grid-column: 1 / -1; margin: 0; padding: 0.6rem 0.8rem; border: 2px solid var(--warn); border-radius: 0.6rem; background: var(--warn-bg); }
+@media (max-width: 720px) {
+  .home-grid, .stair-measure { grid-template-columns: 1fr; }
+  .stair-measure > .viz-svg { max-width: 15rem; margin: 0 auto; }
+  .stair-sliders { grid-template-columns: 1fr; }
+}
 </style>
 
   <!-- Firebase (compat SDK, same as the rest of the site) -->
@@ -596,6 +631,7 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
     </div>
   </div>
 
+
   <!-- Sticky Header -->
   <header class="app-header">
     <div class="header-row">
@@ -628,7 +664,7 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
     </nav>
   </header>
 
-  <main class="container">
+  <main class="container" id="guidedLab">
     <!-- Top Row: Part 1 + Live Power Benchmark Visualizer -->
     <div class="top-grid">
       <section class="card" id="sec-part1">
@@ -829,6 +865,13 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
   </div>
 
   <script>
+// === Unit_3/staircase_power_lab/js/site.class.js ===
+// Staircase Power Lab — what only the class site has. Sign-in, saving and grading are in auth.js.
+window.Site = {
+  id: 'class',
+  graded: true       // points, the paper lab sheet and "submit" wording
+};
+
 // === Unit_3/staircase_power_lab/js/audit.js ===
 // Staircase Mechanical Power Lab — real-time physical data & calculation audit engine.
 // Zero auto-filling: students enter their paper measurements and calculations, and every value
@@ -836,6 +879,8 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
 // Mistake IDs feed the teacher monitor so the instructor sees what to reteach immediately.
 
 (function () {
+  const Site = (typeof window !== 'undefined' && window.Site) || { graded: true };   // site.class.js or site.public.js
+  const CARD = Site.graded ? '60.0 kg reference card' : '60 kg';
   const G = 10;          // m/s², class standard
   const HP_WATTS = 746;  // 1 hp = 746 W
 
@@ -859,7 +904,8 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
   }
 
   // ---------- Part 1: Pre-Climb Measurements & Vertical Lifting Work ----------
-  function auditPart1(raw = {}) {
+  // truth holds the virtual climber's numbers (public site). In class it is left out, because every student's are their own.
+  function auditPart1(raw = {}, truth = null) {
     const m = parseNum(raw.m);
     const Fg = parseNum(raw.Fg);
     const hStep = parseNum(raw.hStep);
@@ -871,11 +917,11 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
 
     // 1. Mass m (kg)
     if (m === null) {
-      fields.m = { ok: false, state: 'blank', mistake: 'blank', msg: 'Enter your mass in kg (lbs ÷ 2.2, or 60.0 kg reference card).' };
+      fields.m = { ok: false, state: 'blank', mistake: 'blank', msg: `Enter ${Site.graded ? 'your' : 'the'} mass in kg (lbs ÷ 2.2, or ${CARD}).` };
     } else if (m <= 0) {
       fields.m = { ok: false, state: 'err', mistake: 'mass_low', msg: 'Mass must be a positive number in kilograms (kg).' };
     } else if (m > 150) {
-      fields.m = { ok: false, state: 'err', mistake: 'mass_lbs', msg: 'That looks like pounds (or newtons). Convert pounds to kg by dividing by 2.2, or use the 60.0 kg card.' };
+      fields.m = { ok: false, state: 'err', mistake: 'mass_lbs', msg: `That looks like pounds (or newtons). Convert pounds to kg by dividing by 2.2, or use ${Site.graded ? 'the 60.0 kg card' : CARD}.` };
     } else if (m < 25) {
       fields.m = { ok: false, state: 'err', mistake: 'mass_low', msg: 'That mass is unusually low for a person (typically 35–130 kg). Check lbs ÷ 2.2 or use 60.0 kg.' };
     } else {
@@ -890,7 +936,7 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
     } else if (near(Fg, m * G, 0.01, 1)) {
       fields.Fg = { ok: true, state: 'ok', val: Fg, msg: 'Matches m × 10.' };
     } else if (near(Fg, m * 9.8, 0.012, 1.5)) {
-      fields.Fg = { ok: false, state: 'err', mistake: 'used_98', msg: 'In this class, use g = 10 m/s² (not 9.8). Multiply your mass by 10.' };
+      fields.Fg = { ok: false, state: 'err', mistake: 'used_98', msg: `In this ${Site.graded ? 'class' : 'lab'}, use g = 10 m/s² (not 9.8). Multiply your mass by 10.` };
     } else if (near(Fg, m / 10, 0.03, 0.2)) {
       fields.Fg = { ok: false, state: 'err', mistake: 'fg_divided', msg: 'You divided by 10 instead of multiplying. Weight is F_g = m × 10.' };
     } else if (near(Fg, m, 0.02, 0.5)) {
@@ -923,6 +969,12 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
       fields.N = { ok: false, state: 'err', mistake: 'n_unphysical', msg: 'Check your step count: a staircase flight should be between 4 and 60 steps.' };
     } else {
       fields.N = { ok: true, state: 'ok', val: Math.round(N), msg: 'Valid step count.' };
+    }
+
+    if (truth) {
+      [['m', truth.m, 0.5, 'Read the climber’s mass on the picture again.'], ['hStep', truth.hStep, 0.003, 'Read the ruler on the picture again. Divide cm by 100.'], ['N', truth.N, 0, 'Count the steps on the picture again.']].forEach(([k, want, tol, msg]) => {
+        if (fields[k].ok && Math.abs(fields[k].val - want) > tol + 1e-9) fields[k] = { ok: false, state: 'err', mistake: 'bench_read', msg };
+      });
     }
 
     // 5. Total Height h_total = N × h_step (m)
@@ -977,7 +1029,7 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
   // ---------- Table 1: 3-Trial Staircase Power Log ----------
   const TRIAL_NAMES = ['Trial 1 (Slow Walk)', 'Trial 2 (Normal Brisk)', 'Trial 3 (Fast Safe)'];
 
-  function auditTrials(rawTrials = [{}, {}, {}], p1) {
+  function auditTrials(rawTrials = [{}, {}, {}], p1, truth = null) {
     const rows = [0, 1, 2].map(i => {
       const r = rawTrials[i] || {};
       const W = parseNum(r.W);
@@ -1006,6 +1058,8 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
         f.t = { ok: false, state: 'err', mistake: 'time_too_slow', msg: 'Over 180 s (3 min) for one flight? Check that your time is in seconds.' };
       } else if (p1 && p1.fields.hTotal.ok && (p1.vals.hTotal / t) > 3.5) {
         f.t = { ok: false, state: 'err', mistake: 'speed_superhuman', msg: `Vertical speed would be ${fmt(p1.vals.hTotal / t, 1)} m/s (superhuman!). Double-check your time or total height.` };
+      } else if (truth && Math.abs(t - truth.times[i]) > 0.051) {
+        f.t = { ok: false, state: 'err', mistake: 'bench_read', msg: 'Press this climb’s button and read the stopwatch again.' };
       } else {
         f.t = { ok: true, state: 'ok', val: t, msg: 'Realistic climb time.' };
       }
@@ -1193,9 +1247,9 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
   }
 
   // ---------- Overall Audit & Score (0–10 pts) ----------
-  function auditAll(data = {}, tier = 'cp') {
-    const p1 = auditPart1(data.part1 || {});
-    const trials = auditTrials(data.trials || [{}, {}, {}], p1);
+  function auditAll(data = {}, tier = 'cp', truth = null) {
+    const p1 = auditPart1(data.part1 || {}, truth);
+    const trials = auditTrials(data.trials || [{}, {}, {}], p1, truth);
     const analysis = auditAnalysis(data.analysis || {}, p1, trials, tier);
 
     // Points breakdown (10.0 total):
@@ -1307,13 +1361,13 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
 // real-time diagnostic rendering, mistake/fix telemetry, and display controls.
 
 (function () {
-  const Audit = window.StairAudit;
+  const Site = window.Site, Audit = window.StairAudit;
   const $ = id => document.getElementById(id);
 
   const P1_KEYS = ['m', 'Fg', 'hStep', 'N', 'hTotal', 'W'];
   const T_KEYS = ['W', 't', 'P', 'hp'];
 
-  let state = null, cloud = null, profile = null, tier = 'cp';
+  let state = null, cloud = null, profile = null, tier = 'cp', truth = null;
   let activeErrors = new Set();
   let desmos = null;
 
@@ -1394,7 +1448,7 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
   }
 
   function pullInputs() {
-    state.partner = ($('inPartner').value || '').trim();
+    if ($('inPartner')) state.partner = ($('inPartner').value || '').trim();
     P1_KEYS.forEach(k => { state.part1[k] = ($('in-' + k).value || '').trim(); });
     for (let i = 0; i < 3; i++) {
       T_KEYS.forEach(k => { state.trials[i][k] = ($(`t${i}-${k}`).value || '').trim(); });
@@ -1408,7 +1462,7 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
   }
 
   function pushInputs() {
-    $('inPartner').value = state.partner || '';
+    if ($('inPartner')) $('inPartner').value = state.partner || '';
     P1_KEYS.forEach(k => { $('in-' + k).value = (state.part1 && state.part1[k]) || ''; });
     for (let i = 0; i < 3; i++) {
       T_KEYS.forEach(k => { $(`t${i}-${k}`).value = (state.trials[i] && state.trials[i][k]) || ''; });
@@ -1424,6 +1478,8 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
   function esc(s) {
     return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
+
+  const verified = pts => (Site.graded ? `✓ Verified (${pts}/${pts} pts)` : '✓ All correct');
 
   function renderViz(res) {
     const p1 = res.trials.rows[0].fields.P.ok ? res.trials.rows[0].vals.P : 0;
@@ -1555,7 +1611,7 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
     const pb = $('paceBanner');
     pb.className = 'pace-banner';
     if (!showT1) {
-      pb.innerHTML = 'Enter all 3 trials and click <strong>Audit Table 1</strong> to check your pace order and math.';
+      pb.innerHTML = `Enter all 3 trials and click <strong>${Site.graded ? 'Audit' : 'Check'} Table 1</strong> to check your pace order and math.`;
     } else if (res.trials.paceOrder.ok) {
       pb.classList.add('ok'); pb.textContent = '✓ ' + res.trials.paceOrder.msg;
     } else if (res.trials.paceOrder.state === 'err') {
@@ -1593,33 +1649,36 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
     $('pillPart1').classList.toggle('done', res.p1.ok);
     $('pillPart1').classList.toggle('has-err', showP1 && res.p1.errors.length > 0);
     $('tagPart1').className = 'card-tag ' + (res.p1.ok ? 'ok' : showP1 && res.p1.errors.length ? 'err' : '');
-    $('tagPart1').textContent = res.p1.ok ? '✓ Verified (3.5/3.5 pts)' : showP1 ? `${res.p1.okCount}/6 verified` : 'g = 10 m/s²';
+    $('tagPart1').textContent = res.p1.ok ? verified('3.5') : showP1 ? `${res.p1.okCount}/6 verified` : 'g = 10 m/s²';
 
     $('badgeTable1').textContent = res.trials.ok ? '✓ 12/12' : `${res.trials.cellsOk}/12`;
     $('pillTable1').classList.toggle('done', res.trials.ok);
     $('pillTable1').classList.toggle('has-err', showT1 && res.trials.errors.length > 0);
     $('tagTable1').className = 'card-tag ' + (res.trials.ok ? 'ok' : showT1 && res.trials.errors.length ? 'err' : '');
-    $('tagTable1').textContent = res.trials.ok ? '✓ Verified (4.0/4.0 pts)' : showT1 ? `${res.trials.cellsOk}/12 verified` : 'P = W ÷ t · hp = P ÷ 746';
+    $('tagTable1').textContent = res.trials.ok ? verified('4.0') : showT1 ? `${res.trials.cellsOk}/12 verified` : 'P = W ÷ t · hp = P ÷ 746';
 
     $('badgePart2').textContent = res.analysis.ok ? '✓ Done' : showP2 ? 'Fix items' : 'Pending';
     $('pillPart2').classList.toggle('done', res.analysis.ok);
     $('pillPart2').classList.toggle('has-err', showP2 && res.analysis.errors.length > 0);
     $('tagPart2').className = 'card-tag ' + (res.analysis.ok ? 'ok' : showP2 && res.analysis.errors.length ? 'err' : '');
-    $('tagPart2').textContent = res.analysis.ok ? '✓ Verified (2.5/2.5 pts)' : 'Use Trial 1 vs. Trial 3';
+    $('tagPart2').textContent = res.analysis.ok ? verified('2.5') : 'Use Trial 1 vs. Trial 3';
 
     // Score & best retention
     state.points = res.points;
     state.bestPoints = Math.max(state.bestPoints || 0, res.points);
     state.score = Math.round((state.bestPoints / 10) * 100);
     state.complete = res.complete;
-    $('scoreChip').textContent = `${state.bestPoints.toFixed(1)} / 10`;
+    if ($('scoreChip')) $('scoreChip').textContent = `${state.bestPoints.toFixed(1)} / 10`;
 
     // Audit summary box
     const sum = $('auditSummary');
     if (showP2) {
       sum.hidden = false;
       sum.className = 'audit-summary ' + (res.complete ? 'ok' : 'err');
-      if (res.complete) {
+      if (!Site.graded) {
+        sum.innerHTML = res.complete ? `<h3>🎉 Every number checks out!</h3><p style="margin:0;font-weight:600;">${Site.doneNote}</p>`
+          : `<h3>⚠️ Some boxes need another look</h3><ul class="audit-list">${res.allErrors.map(e => `<li>${esc(e.msg)}</li>`).join('') || '<li>Fill in the boxes that are still blank, then check again.</li>'}</ul>`;
+      } else if (res.complete) {
         sum.innerHTML = `<h3>🎉 All Lab Data &amp; Calculations Passed Audit! (${state.bestPoints.toFixed(1)} / 10 pts)</h3>
           <p style="margin:0;font-weight:600;">Your measurements are physically realistic, your pace order makes sense, and every calculation matches your data. Your verified lab score is saved automatically.</p>`;
       } else {
@@ -1644,7 +1703,7 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
     if (scope === 'analysis' || scope === 'all') {
       state.audited.part1 = true; state.audited.trials = true; state.audited.analysis = true;
     }
-    const res = Audit.auditAll(state, tier);
+    const res = Audit.auditAll(state, tier, truth);
     applyAuditUI(res, { record, scope });
     if (cloud && cloud.save) cloud.save(state, true);
   }
@@ -1698,6 +1757,12 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
     syncDisplay();
   }
 
+  // Puts a stopwatch reading in the table (public site)
+  function setTime(i, seconds) {
+    $(`t${i}-t`).value = seconds.toFixed(1);
+    scheduleDraftSave();
+  }
+
   let draftTimer = 0;
   function scheduleDraftSave() {
     clearTimeout(draftTimer);
@@ -1708,7 +1773,7 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
   }
 
   function start(s, c, prof) {
-    state = s; cloud = c; profile = prof; tier = prof.tier || 'cp';
+    state = s; cloud = c; profile = prof; tier = prof.tier || 'cp'; truth = prof.truth || null;
     state.tier = tier;
     if (!state.audited) state.audited = { part1: false, trials: false, analysis: false };
     if (!state.mistakes) state.mistakes = {};
@@ -1742,11 +1807,11 @@ html.theme-dark .viz-bar3, :root:has(> head > meta[name="color-scheme"][content=
     }
     if (prof.teacher) $('btnMonitor').hidden = false;
 
-    const initialRes = Audit.auditAll(state, tier);
+    const initialRes = Audit.auditAll(state, tier, truth);
     applyAuditUI(initialRes, { record: false, scope: 'all' });
   }
 
-  window.StairLabApp = { start, newState, validState, debug: () => ({ state, tier }) };
+  window.StairLabApp = { start, newState, validState, bindTools, setTime, debug: () => ({ state, tier }) };
 })();
 
 // === Unit_3/staircase_power_lab/js/auth.js ===

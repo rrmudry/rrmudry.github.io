@@ -275,5 +275,6 @@
     </svg>`;
   }
 
+  drawJumpee.defs = meshDefs;   // the pattern every drawing needs once
   window.Scene = Object.assign(window.Scene || {}, { benchScene, quizProblem, drawJumpee });
 })();

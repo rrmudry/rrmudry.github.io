@@ -2,13 +2,13 @@
 // real-time diagnostic rendering, mistake/fix telemetry, and display controls.
 
 (function () {
-  const Audit = window.StairAudit;
+  const Site = window.Site, Audit = window.StairAudit;
   const $ = id => document.getElementById(id);
 
   const P1_KEYS = ['m', 'Fg', 'hStep', 'N', 'hTotal', 'W'];
   const T_KEYS = ['W', 't', 'P', 'hp'];
 
-  let state = null, cloud = null, profile = null, tier = 'cp';
+  let state = null, cloud = null, profile = null, tier = 'cp', truth = null;
   let activeErrors = new Set();
   let desmos = null;
 
@@ -89,7 +89,7 @@
   }
 
   function pullInputs() {
-    state.partner = ($('inPartner').value || '').trim();
+    if ($('inPartner')) state.partner = ($('inPartner').value || '').trim();
     P1_KEYS.forEach(k => { state.part1[k] = ($('in-' + k).value || '').trim(); });
     for (let i = 0; i < 3; i++) {
       T_KEYS.forEach(k => { state.trials[i][k] = ($(`t${i}-${k}`).value || '').trim(); });
@@ -103,7 +103,7 @@
   }
 
   function pushInputs() {
-    $('inPartner').value = state.partner || '';
+    if ($('inPartner')) $('inPartner').value = state.partner || '';
     P1_KEYS.forEach(k => { $('in-' + k).value = (state.part1 && state.part1[k]) || ''; });
     for (let i = 0; i < 3; i++) {
       T_KEYS.forEach(k => { $(`t${i}-${k}`).value = (state.trials[i] && state.trials[i][k]) || ''; });
@@ -119,6 +119,8 @@
   function esc(s) {
     return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
+
+  const verified = pts => (Site.graded ? `✓ Verified (${pts}/${pts} pts)` : '✓ All correct');
 
   function renderViz(res) {
     const p1 = res.trials.rows[0].fields.P.ok ? res.trials.rows[0].vals.P : 0;
@@ -250,7 +252,7 @@
     const pb = $('paceBanner');
     pb.className = 'pace-banner';
     if (!showT1) {
-      pb.innerHTML = 'Enter all 3 trials and click <strong>Audit Table 1</strong> to check your pace order and math.';
+      pb.innerHTML = `Enter all 3 trials and click <strong>${Site.graded ? 'Audit' : 'Check'} Table 1</strong> to check your pace order and math.`;
     } else if (res.trials.paceOrder.ok) {
       pb.classList.add('ok'); pb.textContent = '✓ ' + res.trials.paceOrder.msg;
     } else if (res.trials.paceOrder.state === 'err') {
@@ -288,33 +290,36 @@
     $('pillPart1').classList.toggle('done', res.p1.ok);
     $('pillPart1').classList.toggle('has-err', showP1 && res.p1.errors.length > 0);
     $('tagPart1').className = 'card-tag ' + (res.p1.ok ? 'ok' : showP1 && res.p1.errors.length ? 'err' : '');
-    $('tagPart1').textContent = res.p1.ok ? '✓ Verified (3.5/3.5 pts)' : showP1 ? `${res.p1.okCount}/6 verified` : 'g = 10 m/s²';
+    $('tagPart1').textContent = res.p1.ok ? verified('3.5') : showP1 ? `${res.p1.okCount}/6 verified` : 'g = 10 m/s²';
 
     $('badgeTable1').textContent = res.trials.ok ? '✓ 12/12' : `${res.trials.cellsOk}/12`;
     $('pillTable1').classList.toggle('done', res.trials.ok);
     $('pillTable1').classList.toggle('has-err', showT1 && res.trials.errors.length > 0);
     $('tagTable1').className = 'card-tag ' + (res.trials.ok ? 'ok' : showT1 && res.trials.errors.length ? 'err' : '');
-    $('tagTable1').textContent = res.trials.ok ? '✓ Verified (4.0/4.0 pts)' : showT1 ? `${res.trials.cellsOk}/12 verified` : 'P = W ÷ t · hp = P ÷ 746';
+    $('tagTable1').textContent = res.trials.ok ? verified('4.0') : showT1 ? `${res.trials.cellsOk}/12 verified` : 'P = W ÷ t · hp = P ÷ 746';
 
     $('badgePart2').textContent = res.analysis.ok ? '✓ Done' : showP2 ? 'Fix items' : 'Pending';
     $('pillPart2').classList.toggle('done', res.analysis.ok);
     $('pillPart2').classList.toggle('has-err', showP2 && res.analysis.errors.length > 0);
     $('tagPart2').className = 'card-tag ' + (res.analysis.ok ? 'ok' : showP2 && res.analysis.errors.length ? 'err' : '');
-    $('tagPart2').textContent = res.analysis.ok ? '✓ Verified (2.5/2.5 pts)' : 'Use Trial 1 vs. Trial 3';
+    $('tagPart2').textContent = res.analysis.ok ? verified('2.5') : 'Use Trial 1 vs. Trial 3';
 
     // Score & best retention
     state.points = res.points;
     state.bestPoints = Math.max(state.bestPoints || 0, res.points);
     state.score = Math.round((state.bestPoints / 10) * 100);
     state.complete = res.complete;
-    $('scoreChip').textContent = `${state.bestPoints.toFixed(1)} / 10`;
+    if ($('scoreChip')) $('scoreChip').textContent = `${state.bestPoints.toFixed(1)} / 10`;
 
     // Audit summary box
     const sum = $('auditSummary');
     if (showP2) {
       sum.hidden = false;
       sum.className = 'audit-summary ' + (res.complete ? 'ok' : 'err');
-      if (res.complete) {
+      if (!Site.graded) {
+        sum.innerHTML = res.complete ? `<h3>🎉 Every number checks out!</h3><p style="margin:0;font-weight:600;">${Site.doneNote}</p>`
+          : `<h3>⚠️ Some boxes need another look</h3><ul class="audit-list">${res.allErrors.map(e => `<li>${esc(e.msg)}</li>`).join('') || '<li>Fill in the boxes that are still blank, then check again.</li>'}</ul>`;
+      } else if (res.complete) {
         sum.innerHTML = `<h3>🎉 All Lab Data &amp; Calculations Passed Audit! (${state.bestPoints.toFixed(1)} / 10 pts)</h3>
           <p style="margin:0;font-weight:600;">Your measurements are physically realistic, your pace order makes sense, and every calculation matches your data. Your verified lab score is saved automatically.</p>`;
       } else {
@@ -339,7 +344,7 @@
     if (scope === 'analysis' || scope === 'all') {
       state.audited.part1 = true; state.audited.trials = true; state.audited.analysis = true;
     }
-    const res = Audit.auditAll(state, tier);
+    const res = Audit.auditAll(state, tier, truth);
     applyAuditUI(res, { record, scope });
     if (cloud && cloud.save) cloud.save(state, true);
   }
@@ -393,6 +398,12 @@
     syncDisplay();
   }
 
+  // Puts a stopwatch reading in the table (public site)
+  function setTime(i, seconds) {
+    $(`t${i}-t`).value = seconds.toFixed(1);
+    scheduleDraftSave();
+  }
+
   let draftTimer = 0;
   function scheduleDraftSave() {
     clearTimeout(draftTimer);
@@ -403,7 +414,7 @@
   }
 
   function start(s, c, prof) {
-    state = s; cloud = c; profile = prof; tier = prof.tier || 'cp';
+    state = s; cloud = c; profile = prof; tier = prof.tier || 'cp'; truth = prof.truth || null;
     state.tier = tier;
     if (!state.audited) state.audited = { part1: false, trials: false, analysis: false };
     if (!state.mistakes) state.mistakes = {};
@@ -437,9 +448,9 @@
     }
     if (prof.teacher) $('btnMonitor').hidden = false;
 
-    const initialRes = Audit.auditAll(state, tier);
+    const initialRes = Audit.auditAll(state, tier, truth);
     applyAuditUI(initialRes, { record: false, scope: 'all' });
   }
 
-  window.StairLabApp = { start, newState, validState, debug: () => ({ state, tier }) };
+  window.StairLabApp = { start, newState, validState, bindTools, setTime, debug: () => ({ state, tier }) };
 })();
