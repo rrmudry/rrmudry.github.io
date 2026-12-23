@@ -4,14 +4,14 @@
   --page: #f8fafc; --card: #ffffff; --line: #e2e8f0; --line-2: #cbd5e1; --ink: #0f172a; --muted: #475569;
   --blue: #2563eb; --blue-soft: #dbeafe; --green: #059669; --green-soft: #d1fae5; --amber-soft: #fef3c7; --red: #b91c1c;
   --c-d: #b45309; --c-F: #0e7490; --c-W: #047857; --sky: #ffffff; --text-main: #0f172a; --text-dim: #475569; --bad: #dc2626;
-  --border-color: #cbd5e1; --bg-card: #ffffff; --font-sans: 'Inter', system-ui, sans-serif;
+  --border-color: #cbd5e1; --bg-card: #ffffff; --bg-page: #f8fafc; --accent: #1d4ed8; --good: #047857; --font-sans: 'Inter', system-ui, sans-serif;
   font-size: 16px;
 }
 html.theme-dark {
   --page: #0b1220; --card: #111a2e; --line: #1e293b; --line-2: #334155; --ink: #f1f5f9; --muted: #cbd5e1;
   --blue: #60a5fa; --blue-soft: #1e3a8a; --green: #34d399; --green-soft: #064e3b; --amber-soft: #451a03; --red: #fca5a5;
   --c-d: #fbbf24; --c-F: #22d3ee; --c-W: #34d399; --sky: #0f172a; --text-main: #f1f5f9; --text-dim: #cbd5e1;
-  --border-color: #334155; --bg-card: #111a2e;
+  --border-color: #334155; --bg-card: #111a2e; --bg-page: #0b1220; --accent: #93c5fd; --good: #34d399;
 }
 html.big { font-size: 19px; }
 * { box-sizing: border-box; }
@@ -392,4 +392,46 @@ html.theme-dark .big-tbl tr.row-on td { background: #713f12; }
   .formula-chip { font-size: 0.85rem; padding: 0.2rem 0.45rem; }
   .ma-grid { gap: 0.3rem 0.6rem; }
   .think-q { gap: 0.4rem; }
+}
+
+/* One column: every card keeps its full height and the page scrolls */
+@media (max-width: 1100px) {
+  html, body { height: auto; }
+  .lab { flex: none; grid-auto-rows: auto; }
+  .card { min-height: auto; }
+  .data, .think-body { overflow: visible; }
+  .calc-host { min-height: 20rem; }
+  .think { grid-area: auto; order: -1; }
+}
+@media (max-width: 700px) {
+  .top { flex-direction: column; align-items: stretch; gap: 0.5rem; padding: 0.55rem 0.8rem; }
+  .top-right { justify-content: flex-start; }
+  .lab { padding: 0.7rem; }
+  .sim h2 { flex-wrap: wrap; }
+  .stage { min-height: 0; cursor: default; }
+  .stage::after { display: none; }
+  .stage svg { height: auto; }
+  .big-opts { grid-template-columns: 1fr; }
+  .charts { grid-template-columns: 1fr; }
+  .chart svg { max-height: none; }
+  .think-chart { min-height: 15rem; }
+}
+
+/* ---------- Public site: no calculator, so the charts sit under Setup and the picture gets the full height ---------- */
+.public-start[hidden] { display: none; }
+.is-public .public-start button { font-family: inherit; cursor: pointer; }
+.calc-stack { display: inline-grid; grid-template-columns: auto auto 1fr; gap: 0.2rem 0.4rem; font-weight: 700; font-size: 0.95rem; }
+.open-read { display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 800; font-size: 1.1rem; padding: 0.5rem 0.7rem; background: var(--page); border: 1px solid var(--line-2); border-radius: 0.6rem; }
+.open-add { width: 100%; margin-top: 0.45rem; }
+.open-idea { background: var(--amber-soft); border-radius: 0.7rem; padding: 0.6rem 0.75rem; }
+.open-idea p { margin: 0.15rem 0 0.45rem; line-height: 1.4; }
+.open-math { font-weight: 700; display: flex; gap: 0.45rem; align-items: center; }
+.open-clear { align-self: flex-start; }
+.is-open .progress { display: none; }
+.is-open .data h2 { order: -3; } .is-open .rec { order: -2; margin: 0 0 0.6rem; } .is-open .ask { order: -1; margin: 0 0 0.7rem; }
+@media (min-width: 1101px) {
+  .is-public .lab { grid-template-columns: 21rem minmax(0, 1fr) 23rem; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "setup sim data" "shows sim data"; }
+  .is-public .charts { flex: 1; min-height: 0; grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  .is-public .chart { min-height: 0; }
+  .is-public .chart svg { height: 100%; max-height: none; }
 }

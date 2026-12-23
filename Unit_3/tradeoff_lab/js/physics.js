@@ -167,6 +167,8 @@
     if (!steps.length) return `<span class="formula">${calc}</span>`;
     return `<span class="calc-stack">${steps.map(s => `<span class="calc-sym">${sym}</span><span>=</span><span>${s}</span>`).join('')}</span>`;
   }
+  // Several lines of math with the = signs lined up. rows = [symbol, right side]
+  const stackRows = rows => `<span class="calc-stack">${rows.map(([sym, r]) => `<span class="calc-sym">${sym}</span><span>=</span><span>${r}</span>`).join('')}</span>`;
   function grade(q, raw) {
     const v = parseNum(raw);
     const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
@@ -181,6 +183,6 @@
     pick, shuffle, round, fmt, near, parseNum, G, H, SCALE, TAPE, ROPES, RAMP_C, RAMP_RANGE, TRIALS, MASSES, newRig, weight, workOut,
     factor, ropeDist, forceNeed, machLabel, trialMachine, rampRule, sampleTable, rowMachine, checkForce, checkDist,
     BOX, X_AXIS, forceAxis, graphSpec, specFor, toPx, fromPx, rowXY, PLOT_TOL, checkPlot, readSpot, testLength, testForce,
-    workProblem, stack, grade
+    workProblem, stack, stackRows, grade
   };
 })();

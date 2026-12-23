@@ -45,3 +45,24 @@ describe('block and tackle animation speeds', () => {
     });
   });
 });
+
+describe('the public open lab', () => {
+  require('../Unit_3/tradeoff_lab/js/site.public.js');
+  const need = (m, mc) => FL.forceNeed({ m, h: FL.H }, mc);
+  test('every load it offers fits on the spring scale, and the rounded force times distance still gives m × g × h', () => {
+    for (let m = 5; m <= 25; m++) {
+      const rig = { m, h: FL.H };
+      expect(m * FL.G).toBeLessThanOrEqual(FL.SCALE.max);
+      [1, 2, 3, 4].map(n => ({ mach: 'pulley', n })).concat([1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6].map(L => ({ mach: 'ramp', L })))
+        .forEach(mc => expect(Math.round(FL.round(FL.forceNeed(rig, mc), 1) * FL.ropeDist(rig, mc))).toBe(m * 15));
+    }
+  });
+  test('the ideas have the answers they hint at', () => {
+    expect(global.Site.ideas).toHaveLength(6);
+    expect(need(20, { mach: 'ramp', L: 4.5 })).toBeCloseTo(need(20, { mach: 'pulley', n: 3 }), 6);
+    expect(need(20, { mach: 'pulley', n: 4 })).toBe(50);
+    expect(need(20, { mach: 'ramp', L: 6 })).toBe(50);
+    expect(need(24, { mach: 'ramp', L: 3 })).toBe(2 * need(12, { mach: 'ramp', L: 3 }));
+    expect(need(19, { mach: 'pulley', n: 4 })).toBeLessThan(50);
+  });
+});

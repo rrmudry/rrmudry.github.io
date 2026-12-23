@@ -1,7 +1,7 @@
 # Pulleys and Ramps Lab (Unit 3 Day 3)
 
 > **Tags**: `work`, `simple-machines`, `pulley`, `ramp`, `tap-to-pull`, `data-table`, `single-page`, `pulley-work-style`, `firestore`, `monitor`, `inline-build`
-> **Last Updated**: 2026-11-18
+> **Last Updated**: 2026-12-23
 
 `Unit_3/tradeoff_lab/` (assignment `unit3_day3_tradeoff_lab`). A copy of the **Ideal Pulley System Lab's style** (`pulley-work/`): one page of numbered white cards (1 Setup, 2 Simulation, 3 My Data, 4 What It Shows), the student moves freely, very few words. Pulleys and smooth ramps share one scene. No friction and no force components. Monitor: `admin/tradeoff_lab_monitor.html`.
 
@@ -45,6 +45,13 @@
 
 ## Posted (2026-11-18)
 - Scheduled in Classroom on 2026-11-18 in all 7 periods as "Pulleys and Ramps Lab: The Force–Distance Trade-Off", topic Unit 3: Work and Energy, 10 points, due Wed 11/18 at 6:00 PM PST. Each period's copy posts itself at that period's start (P0 8:30, P1 9:20, P2 10:10, P3 11:10, P4 12:35, P5 1:55, P6 2:45, the same times as Day 2) with `deploy-assignment.js --schedule`. `npm run verify -- --id unit3_day3_tradeoff_lab --app Unit_3/tradeoff_lab` passed every check, then Day 3 was linked in `assets/lessons-data.js`, `Unit_3/outline.md` and the Unit 3 dashboard. The standalone `ramp-work/` link was replaced.
+
+## Class and public builds (2026-12-23)
+- Build the class page with `node scripts/inline-studio.js Unit_3/tradeoff_lab`, and the public page by adding `--public ../physicshero` (served at `/tradeoff-lab/`).
+- `js/site.class.js` and `js/site.public.js` hold the switches: `graded`, `readTime`, `calculator`. The public page has no calculator, so W is typed, and the charts sit under Setup.
+- **Open lab** (`js/app-open.js`, public only): any load from 5 to 25 kg, a digital readout, "Lift it for me" (a steady pull at the force needed), one press to record, ideas to try, and the math. The newest 8 lifts stay, with a load column.
+- **Guided paths** use the same question sets as the class views: find the pattern, mechanical advantage, design a ramp.
+- **Phones**: cards no longer shrink below their content, which had drawn the picture on top of the next cards. At 700 px and below, tapping the picture does not open it full screen, because PULL would be out of reach.
 
 ## Testing
 Use puppeteer with an in-page tapping bot (`TradeoffLab.debug()` exposes `st`, `sim`, `tap`, `machine`). It reaches 10/10 with no console errors at 1366 × 768. At 1366 × 650 only the My Data card scrolls.
