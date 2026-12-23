@@ -4,6 +4,8 @@
 // Mistake IDs feed the teacher monitor so the instructor sees what to reteach immediately.
 
 (function () {
+  const Site = (typeof window !== 'undefined' && window.Site) || { graded: true };   // site.class.js or site.public.js
+  const CARD = Site.graded ? '60.0 kg reference card' : '60 kg';
   const G = 10;          // m/s², class standard
   const HP_WATTS = 746;  // 1 hp = 746 W
 
@@ -27,7 +29,8 @@
   }
 
   // ---------- Part 1: Pre-Climb Measurements & Vertical Lifting Work ----------
-  function auditPart1(raw = {}) {
+  // truth holds the virtual climber's numbers (public site). In class it is left out, because every student's are their own.
+  function auditPart1(raw = {}, truth = null) {
     const m = parseNum(raw.m);
     const Fg = parseNum(raw.Fg);
     const hStep = parseNum(raw.hStep);
@@ -39,11 +42,11 @@
 
     // 1. Mass m (kg)
     if (m === null) {
-      fields.m = { ok: false, state: 'blank', mistake: 'blank', msg: 'Enter your mass in kg (lbs ÷ 2.2, or 60.0 kg reference card).' };
+      fields.m = { ok: false, state: 'blank', mistake: 'blank', msg: `Enter ${Site.graded ? 'your' : 'the'} mass in kg (lbs ÷ 2.2, or ${CARD}).` };
     } else if (m <= 0) {
       fields.m = { ok: false, state: 'err', mistake: 'mass_low', msg: 'Mass must be a positive number in kilograms (kg).' };
     } else if (m > 150) {
-      fields.m = { ok: false, state: 'err', mistake: 'mass_lbs', msg: 'That looks like pounds (or newtons). Convert pounds to kg by dividing by 2.2, or use the 60.0 kg card.' };
+      fields.m = { ok: false, state: 'err', mistake: 'mass_lbs', msg: `That looks like pounds (or newtons). Convert pounds to kg by dividing by 2.2, or use ${Site.graded ? 'the 60.0 kg card' : CARD}.` };
     } else if (m < 25) {
       fields.m = { ok: false, state: 'err', mistake: 'mass_low', msg: 'That mass is unusually low for a person (typically 35–130 kg). Check lbs ÷ 2.2 or use 60.0 kg.' };
     } else {
@@ -58,7 +61,7 @@
     } else if (near(Fg, m * G, 0.01, 1)) {
       fields.Fg = { ok: true, state: 'ok', val: Fg, msg: 'Matches m × 10.' };
     } else if (near(Fg, m * 9.8, 0.012, 1.5)) {
-      fields.Fg = { ok: false, state: 'err', mistake: 'used_98', msg: 'In this class, use g = 10 m/s² (not 9.8). Multiply your mass by 10.' };
+      fields.Fg = { ok: false, state: 'err', mistake: 'used_98', msg: `In this ${Site.graded ? 'class' : 'lab'}, use g = 10 m/s² (not 9.8). Multiply your mass by 10.` };
     } else if (near(Fg, m / 10, 0.03, 0.2)) {
       fields.Fg = { ok: false, state: 'err', mistake: 'fg_divided', msg: 'You divided by 10 instead of multiplying. Weight is F_g = m × 10.' };
     } else if (near(Fg, m, 0.02, 0.5)) {
@@ -91,6 +94,12 @@
       fields.N = { ok: false, state: 'err', mistake: 'n_unphysical', msg: 'Check your step count: a staircase flight should be between 4 and 60 steps.' };
     } else {
       fields.N = { ok: true, state: 'ok', val: Math.round(N), msg: 'Valid step count.' };
+    }
+
+    if (truth) {
+      [['m', truth.m, 0.5, 'Read the climber’s mass on the picture again.'], ['hStep', truth.hStep, 0.003, 'Read the ruler on the picture again. Divide cm by 100.'], ['N', truth.N, 0, 'Count the steps on the picture again.']].forEach(([k, want, tol, msg]) => {
+        if (fields[k].ok && Math.abs(fields[k].val - want) > tol + 1e-9) fields[k] = { ok: false, state: 'err', mistake: 'bench_read', msg };
+      });
     }
 
     // 5. Total Height h_total = N × h_step (m)
@@ -145,7 +154,7 @@
   // ---------- Table 1: 3-Trial Staircase Power Log ----------
   const TRIAL_NAMES = ['Trial 1 (Slow Walk)', 'Trial 2 (Normal Brisk)', 'Trial 3 (Fast Safe)'];
 
-  function auditTrials(rawTrials = [{}, {}, {}], p1) {
+  function auditTrials(rawTrials = [{}, {}, {}], p1, truth = null) {
     const rows = [0, 1, 2].map(i => {
       const r = rawTrials[i] || {};
       const W = parseNum(r.W);
@@ -174,6 +183,8 @@
         f.t = { ok: false, state: 'err', mistake: 'time_too_slow', msg: 'Over 180 s (3 min) for one flight? Check that your time is in seconds.' };
       } else if (p1 && p1.fields.hTotal.ok && (p1.vals.hTotal / t) > 3.5) {
         f.t = { ok: false, state: 'err', mistake: 'speed_superhuman', msg: `Vertical speed would be ${fmt(p1.vals.hTotal / t, 1)} m/s (superhuman!). Double-check your time or total height.` };
+      } else if (truth && Math.abs(t - truth.times[i]) > 0.051) {
+        f.t = { ok: false, state: 'err', mistake: 'bench_read', msg: 'Press this climb’s button and read the stopwatch again.' };
       } else {
         f.t = { ok: true, state: 'ok', val: t, msg: 'Realistic climb time.' };
       }
@@ -361,9 +372,9 @@
   }
 
   // ---------- Overall Audit & Score (0–10 pts) ----------
-  function auditAll(data = {}, tier = 'cp') {
-    const p1 = auditPart1(data.part1 || {});
-    const trials = auditTrials(data.trials || [{}, {}, {}], p1);
+  function auditAll(data = {}, tier = 'cp', truth = null) {
+    const p1 = auditPart1(data.part1 || {}, truth);
+    const trials = auditTrials(data.trials || [{}, {}, {}], p1, truth);
     const analysis = auditAnalysis(data.analysis || {}, p1, trials, tier);
 
     // Points breakdown (10.0 total):

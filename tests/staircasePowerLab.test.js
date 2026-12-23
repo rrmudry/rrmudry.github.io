@@ -96,3 +96,47 @@ describe('Staircase Mechanical Power Lab Audit Engine', () => {
     expect(badP2.fields.vy.mistake).toBe('vy_wrong');
   });
 });
+
+describe('the public version', () => {
+  const read = name => require('fs').readFileSync(require('path').join(__dirname, '../Unit_3/staircase_power_lab', name), 'utf8');
+  // Runs app-public.js with only what it needs from the page
+  const win = { StairAudit: Audit, StairLabApp: {}, Stairs: {} };
+  new Function('window', read('js/site.public.js'))(win);
+  new Function('window', 'document', read('js/app-public.js'))(win, { getElementById: () => null });
+  const { CLIMBS, climb } = win.StairPublic;
+
+  const answers = c => {
+    const Fg = c.m * 10, h = c.hStep * c.N, W = Fg * h, d = Audit.sampleData();
+    d.part1 = { m: `${c.m}`, Fg: `${Fg}`, hStep: `${c.hStep}`, N: `${c.N}`, hTotal: h.toFixed(2), W: W.toFixed(0) };
+    d.trials = c.times.map(t => ({ W: W.toFixed(0), t: `${t}`, P: (W / t).toFixed(0), hp: (W / t / 746).toFixed(2) }));
+    Object.assign(d.analysis, { bulbs: (W / c.times[2] / 10).toFixed(1), vy: (h / c.times[2]).toFixed(2), pCheck: (W / c.times[2]).toFixed(0) });
+    return d;
+  };
+
+  test('every virtual path has a climber whose numbers pass every check', () => {
+    expect(win.Site.graded).toBe(false);
+    win.Site.paths.filter(p => p.id !== 'home').forEach(p => {
+      const res = Audit.auditAll(answers(CLIMBS[p.id]), p.tier, CLIMBS[p.id]);
+      expect(res.allErrors).toEqual([]);
+      expect(res.complete).toBe(true);
+    });
+  });
+
+  test('misreading the virtual climber is caught, and real stairs are never compared with it', () => {
+    const c = CLIMBS.virtual, d = answers(c);
+    d.part1.N = '19'; d.trials[1].t = '8';
+    const res = Audit.auditAll(d, 'cp', c);
+    expect(res.p1.fields.N.mistake).toBe('bench_read');
+    expect(res.trials.rows[1].fields.t.mistake).toBe('bench_read');
+    expect(Audit.auditAll(d, 'cp').p1.fields.N.ok).toBe(true);
+  });
+
+  test('the open lab ideas have the answers they hint at', () => {
+    const go = (m, N, t) => climb({ m, N, t });
+    expect([go(60, 20, 10).W, go(60, 20, 10).P]).toEqual([go(60, 20, 5).W, go(60, 20, 5).P / 2]);
+    expect(go(60, 40, 10).P).toBe(go(60, 20, 5).P);
+    expect(go(60, 20, 5).W).toBe(go(120, 10, 5).W);
+    expect(go(60, 20, 8).P).toBe(300);
+    expect(go(80, 20, 10).P).toBe(go(40, 20, 5).P);
+  });
+});

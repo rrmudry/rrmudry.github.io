@@ -28,7 +28,7 @@
       const q = new URLSearchParams(location.search);
       q.delete('open'); q.delete('path'); q.set(id === 'open' ? 'open' : 'path', id === 'open' ? '1' : id);
       try { history.replaceState(null, '', `?${q}`); } catch (e) { /* opened as a file */ }
-      Lab.start(state, cloud, { guest: true, name: '', period: null, tier, open: id === 'open' });
+      Lab.start(state, cloud, { guest: true, name: '', period: null, tier, open: id === 'open', path: id });
       const where = document.getElementById('publicWhere');
       if (where) where.textContent = id === 'open' ? 'Open lab' : Site.paths.find(p => p.id === id).label;
     }
