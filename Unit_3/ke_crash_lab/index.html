@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kinetic Energy Crash Lab</title>
   <meta name="description" content="Load cars, vans and trucks, crash them into an energy-absorbing barrier in 3D, read the scale and the energy meter, and graph your own data to find how mass and speed set kinetic energy.">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
   <script>
     // Apply saved theme + projector mode before first paint to avoid a flash
@@ -711,7 +711,7 @@ html.tiny body.calc-open .task-card { padding-bottom: 0.9rem; }
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
   <script src="../../assets/ngss-helper.js" defer></script>
 </head>
-<body oncontextmenu="return false;">
+<body>
 
   <!-- Sign-in gate: sign in with a school Google account, or continue as an ungraded guest -->
   <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -737,6 +737,7 @@ html.tiny body.calc-open .task-card { padding-bottom: 0.9rem; }
       <div class="gate-ngss" data-ngss="HS-PS3-1,HS-PS3-2"></div>
     </div>
   </div>
+
 
   <header class="app-header">
     <div class="header-row">
@@ -854,6 +855,15 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     keywords: ["gravitational potential energy", "reference frame", "position", "field"]
   }
 ];
+
+// === Unit_3/ke_crash_lab/js/site.class.js ===
+// Kinetic Energy Crash Lab — what only the class site has. Sign-in, saving and grading are in auth.js.
+window.Site = {
+  id: 'class',
+  graded: true,      // scores, the certificate and "your grade" wording
+  anyPart: false,    // each part opens when the one before it is finished
+  readTime: true     // after a miss, the explanation stays up for a few seconds before the next try
+};
 
 // === Unit_3/ke_crash_lab/js/text.js ===
 // Kinetic Energy Crash Lab — real subscripts and no-wrap math in the task card.
@@ -1538,7 +1548,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     v2: { key: 'v2', sym: 'v²', label: 'speed squared, v² (m²/s²)', max: 600, step: 100, minor: 25 }
   };
   // Tall enough for the biggest energy, in clean counting steps
-  const KE_TOPS = [20000, 40000, 50000, 80000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 600000, 800000, 1000000];
+  const KE_TOPS = [20000, 40000, 50000, 80000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 600000, 800000, 1000000, 1500000];
   function keAxis(top) {
     const max = KE_TOPS.find(t => t >= top * 1.02) || 1000000;
     // the smallest clean step that gives at most 8 numbered lines
@@ -1608,7 +1618,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   function grade(q, raw) {
     const v = parseNum(raw);
     const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
-    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
+    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
     if (near(v, q.target, q.rel === undefined ? 0.02 : q.rel, q.abs === undefined ? 0.05 : q.abs)) return { ok: true, msg: q.right ? stack(q.right) : '' };
     const hit = q.mistake ? q.mistake(v) : null;
     if (q.own || (hit && hit[2])) return { ok: false, retry: true, mistake: hit ? hit[0] : 'other', msg: hit ? hit[1] : 'Not quite. Check the numbers you used.' };
@@ -2374,7 +2384,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
     // Painted labels on the asphalt
     function paint(text, x, z, size = 1.6, color = '#f8fafc', rot = 0) {
-      const { tex } = canvasTex(512, 128, (g, w, h) => { g.font = '800 92px Outfit, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, w / 2, h / 2 + 4); });
+      const { tex } = canvasTex(512, 128, (g, w, h) => { g.font = '800 92px Outfit, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, w / 2, h / 2 + 4, w - 16); });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(size * 4, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.85, depthWrite: false }));
       m.rotation.x = -Math.PI / 2; m.rotation.z = rot; m.position.set(x, 0.015, z); world.add(m);
       return m;
@@ -3080,11 +3090,13 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // Saved after every step, so a student resumes on any device with the same numbers. Credit never drops.
 
 (function () {
-  if (typeof document !== 'undefined') document.addEventListener('contextmenu', e => e.preventDefault());
+  const Site = window.Site;   // site.class.js or site.public.js
+  if (Site.graded) document.addEventListener('contextmenu', e => e.preventDefault());
   const $ = id => document.getElementById(id);
   const FL = window.FL, Lesson = window.Lesson;
+  if (Site.skills) Object.assign(FL.QUIZ_SKILLS, Site.skills);
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-  const A = window.FLApp = { $, esc, kinds: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
+  const A = window.FLApp = { $, esc, kinds: {}, modes: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
   A.ui = { fb: null, draft: '', work: null, hints: 0 };   // what is on screen right now; never saved
 
   // ---------- Saved work ----------
@@ -3123,7 +3135,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   // ---------- Wait timers: a button that counts down before it can be pressed. The end time is saved, so a reload does not skip it. ----------
   A.fast = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
-  A.wait = secs => Date.now() + secs * (A.fast ? 50 : 1000);
+  A.wait = secs => (Site.readTime ? Date.now() + secs * (A.fast ? 50 : 1000) : 0);
   A.left = until => { const ms = (until || 0) - Date.now(); return ms > 0 && ms < 120000 ? Math.ceil(ms / 1000) : 0; };
   A.btn = (id, label, cls = 'btn-primary', until = 0, attrs = '') => {
     const left = A.left(until);
@@ -3157,12 +3169,13 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.pages = () => Lesson.pages(A.state.current, A.tier);
   A.page = () => (A.state.current === 'quiz' || !A.part() || A.part().i >= A.pages().length ? null : A.pages()[A.part().i]);
   A.d = id => { const k = id || A.page().id; return A.state.pg[k] || (A.state.pg[k] = {}); };
+  A.mode = () => A.modes[A.state.current] || null;   // a whole screen that is not a lesson part, such as the open lab
   A.kind = () => { const pg = A.page(); return pg ? A.kinds[pg.kind] : null; };
   A.partName = id => Lesson.PARTS.find(p => p.id === id).name;
 
   const unlockedAll = () => A.profile.teacher || A.profile.preview;
   A.isUnlocked = id => {
-    if (unlockedAll()) return true;
+    if (unlockedAll() || Site.anyPart) return true;
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
     return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
   };
@@ -3208,6 +3221,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     A.fresh();
     const pg = A.page(), k = A.kind();
     if (pg && k && k.enter) k.enter(pg, A.d());
+    if (A.mode() && A.mode().enter) A.mode().enter();
     if (A.quizEnter) A.quizEnter();
   };
   A.goTo = i => { const p = A.part(); p.far = Math.max(p.far || 0, i); p.i = i; A.enter(); A.save(); A.render(); };
@@ -3323,11 +3337,13 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // the student's own data table, and the task card. The data table is always on screen and is never filled in for the student.
 
 (function () {
-  const A = window.FLApp, { $, esc } = A, FL = window.FL, Lesson = window.Lesson, Scene = window.Scene;
+  const Site = window.Site, A = window.FLApp, { $, esc } = A, FL = window.FL, Lesson = window.Lesson, Scene = window.Scene;
 
   // ---------- Part strip + score ----------
   A.renderStrip = () => {
     const st = A.state;
+    $('partStrip').hidden = !!A.mode();
+    if (A.mode()) return;
     $('partStrip').innerHTML = Lesson.PARTS.map(p => {
       const open = A.isUnlocked(p.id), on = st.current === p.id;
       const pct = p.id === 'quiz' ? (st.quiz.best || 0) : Math.round(Lesson.partProgress(st, p.id, A.tier) * 100);
@@ -3341,6 +3357,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.updateScoreChip = () => {
     const el = $('scoreChip');
     if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
+    if (!Site.graded) return;
     if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
     const btnGame = $('btnGameReward');
     if (btnGame) btnGame.hidden = !(A.certStatus && (A.certStatus().ready || (A.state && A.state.quiz && A.state.quiz.attempts && A.state.quiz.attempts.length > 0)));
@@ -3356,6 +3373,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
   const testNow = () => (A.state.current === 'mass' ? 'mass' : A.state.current === 'look' ? 'look' : 'speed');
   A.tableHTML = () => {
+    if (A.mode()) return A.mode().table();
     const test = testNow(), rig = A.state.rig;
     if (test === 'look') {
       const D = A.state.duel || {}, cars = FL.DUEL;
@@ -3383,7 +3401,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
     return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
       <h2 class="task-title">${list[idx].name} finished!</h2>
-      <p>Your credit for this part is saved.</p>
+      <p>${Site.graded ? 'Your credit for this part is saved.' : 'Your work is saved in this browser.'}</p>
       <div class="task-actions">${A.backBtn()}
         <button type="button" class="btn-secondary" id="btnReview">Go through it again</button>
         ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
@@ -3394,6 +3412,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   // ---------- Drawing ----------
   A.renderTask = () => {
     if (A.state.current === 'quiz') { A.quizTask(); A.syncCalc(); return; }
+    if (A.mode()) { $('taskCard').innerHTML = window.subHTML(A.mode().task()); bindTask(); A.mode().bindTask(); return; }
     const pg = A.page(), k = A.kind();
     $('taskCard').innerHTML = window.subHTML(pg ? A.header() + k.task(pg, A.d()) : doneHTML());
     bindTask();
@@ -3406,6 +3425,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     if (A.stopAnim) A.stopAnim();
     const pg = A.page(), k = A.kind();
     let cfg = null, svg = '';
+    if (A.mode()) {
+      const M = A.mode();
+      $('stageCtl').innerHTML = M.ctl(); $('stageSvg').innerHTML = M.scene();
+      A.show3d(M.world()); M.bindStage();
+      return;
+    }
     if (A.state.current === 'quiz') { svg = A.quizScene(); $('stageCtl').innerHTML = ''; } else {
       cfg = pg ? (k.world ? k.world(pg, A.d()) : null) : A.restWorld();
       svg = pg ? k.scene(pg, A.d()) : restScene();
@@ -3642,7 +3667,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   const duelCards = () => FL.DUEL.map(c => ({ id: c.id, icon: c.icon, name: c.name, m: c.m, v: c.v }));
   A.kinds.pick = {
     scene(pg, d) {
-      return Scene.duel({ a: duelCards()[0], b: duelCards()[1], pick: d.pick, pickSame: true, clickable: !d.ok, note: d.ok ? 'Prediction locked in' : 'Click your prediction. It is not graded.' });
+      return Scene.duel({ a: duelCards()[0], b: duelCards()[1], pick: d.pick, pickSame: true, clickable: !d.ok, note: d.ok ? 'Prediction locked in' : `Click your prediction.${window.Site.graded ? ' It is not graded.' : ''}` });
     },
     bindStage(pg, d) {
       if (d.ok) return;
@@ -4125,7 +4150,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       A.on('btnCheck', () => {
         if (!isPrediction(pg)) return A.checkQ(BUILD[pg.test][pg.q](), d, pg.id, { okMsg: v => OK[pg.q](pg, v) });
         const v = FL.parseNum(A.ui.draft);
-        if (v === null) { A.ui.fb = { retry: true, msg: 'Use the calculator, then press "Use calculator answer".' }; return A.renderTask(); }
+        if (v === null) { A.ui.fb = { retry: true, msg: window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' }; return A.renderTask(); }
         d.ok = true; d.val = FL.round(v, 0); if (A.ui.work) d.work = A.ui.work;
         A.state.predKE = d.val; A.ui.fb = null; A.ui.draft = ''; A.ui.work = null;
         if (A.clearCalc) A.clearCalc();
@@ -4323,7 +4348,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // Kinetic Energy Crash Lab — the Mastery Check (five new situations, no right or wrong until the end) and the certificate.
 
 (function () {
-  const A = window.FLApp, { $ } = A, FL = window.FL, Scene = window.Scene, Lesson = window.Lesson;
+  const Site = window.Site, A = window.FLApp, { $ } = A, FL = window.FL, Scene = window.Scene, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -4346,6 +4371,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     A.state.cert = { code, at: (A.state.cert && A.state.cert.at) || Date.now() };
   };
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -4370,7 +4396,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   // ---------- Pictures: every item is a small table of new numbers ----------
-  A.quizScene = () => (cur() ? Scene.dataTable(FL.quizTable(item())) : Scene.dataTable({ title: 'Mastery Check: 5 new situations', head: ['you will use', ''], rows: [['📦 mass patterns', '🏁 speed patterns'], ['🧮 KE = ½ × m × v²', '⛰️ PE_g from Day 6']] }));
+  A.quizScene = () => (cur() ? Scene.dataTable(FL.quizTable(item())) : Scene.dataTable({ title: 'Mastery Check: 5 new situations', head: ['you will use', ''], rows: [['📦 mass patterns', '🏁 speed patterns'], ['🧮 KE = ½ × m × v²', Site.graded ? '⛰️ PE_g from Day 6' : '⛰️ PE_g = m × g × h']] }));
   A.quizBindStage = () => {};
 
   // ---------- Moving through it ----------
@@ -4416,9 +4442,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   function resultsHTML() {
     const q = Q(), last = q.attempts[q.attempts.length - 1], s = A.scoreState(A.state);
     const g = q.last ? FL.gradeQuiz(q.last.items, q.last.answers) : null;
-    const right = g ? g.results.filter(r => r.ok).map(r => FL.QUIZ_SKILLS[r.skill]) : [];
+    const right = g ? [...new Set(g.results.filter(r => r.ok).map(r => FL.QUIZ_SKILLS[r.skill]))] : [];
     const misses = g ? g.results.filter(r => !r.ok).map(r => `<li><strong>${FL.QUIZ_SKILLS[r.skill]}.</strong> ${r.msg}</li>`).join('') : '';
-    const gameRewardHTML = `<div class="game-reward-card">
+    const gameRewardHTML = !Site.graded ? '' : `<div class="game-reward-card">
         <div class="game-reward-info">
           <span class="game-reward-badge">🎮 Finished Early?</span>
           <span class="game-reward-title">Play Monkeys vs. Bats vs. Frogs!</span>
@@ -4428,7 +4454,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       </div>`;
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      <p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>
+      ${Site.graded ? `<p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>` : ''}
       ${certHTML()}
       ${gameRewardHTML}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
@@ -4437,9 +4463,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   }
   const introHTML = () => `${A.top('Mastery Check')}<h2 class="task-title">Mastery Check</h2>
     <div class="task-body" id="readable">
-      <p><strong>5 new situations.</strong> Each one gives you a small table of numbers. Use the calculator for every answer.</p>
+      <p><strong>5 new situations.</strong> Each one gives you a small table of numbers. ${window.Desmos ? 'Use the calculator' : 'Use any calculator'} for every answer.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before you finish.</p>
-      <p>You can retake it with new situations. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
+      <p>You can retake it with new situations. ${Site.graded ? 'Your <strong>best score</strong> counts for 4 of your 10 points.' : 'Your best score is kept in this browser.'}</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
 
   A.quizTask = () => {
@@ -4589,13 +4615,14 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       Object.keys(s).forEach(k => delete s[k]);
       Object.assign(s, A.newState(), { tier: A.tier, rig: FL.newRig(), bestPoints: keep });
     }
-    if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'look';
+    if (prof.open) s.current = 'open';
+    if (s.current !== 'quiz' && !A.modes[s.current] && !s.parts[s.current]) s.current = 'look';
     const mode = window.World.init($('view3d'));
     window.World.setup({ veh: 'car', crates: 0 });
     if (mode !== 'gl') document.documentElement.classList.add('no-webgl');
     bindCam();
     $('btnUseCalc').addEventListener('click', grabAnswer);
-    $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
+    A.on('btnCert', () => A.downloadCertificate($('btnCert')));
     bindCalcDrag();
     bindTools();
     if (prof.teacher || prof.preview) {

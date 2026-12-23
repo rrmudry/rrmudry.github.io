@@ -1,7 +1,7 @@
 // Kinetic Energy Crash Lab — the Mastery Check (five new situations, no right or wrong until the end) and the certificate.
 
 (function () {
-  const A = window.FLApp, { $ } = A, FL = window.FL, Scene = window.Scene, Lesson = window.Lesson;
+  const Site = window.Site, A = window.FLApp, { $ } = A, FL = window.FL, Scene = window.Scene, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -24,6 +24,7 @@
     A.state.cert = { code, at: (A.state.cert && A.state.cert.at) || Date.now() };
   };
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -48,7 +49,7 @@
   };
 
   // ---------- Pictures: every item is a small table of new numbers ----------
-  A.quizScene = () => (cur() ? Scene.dataTable(FL.quizTable(item())) : Scene.dataTable({ title: 'Mastery Check: 5 new situations', head: ['you will use', ''], rows: [['📦 mass patterns', '🏁 speed patterns'], ['🧮 KE = ½ × m × v²', '⛰️ PE_g from Day 6']] }));
+  A.quizScene = () => (cur() ? Scene.dataTable(FL.quizTable(item())) : Scene.dataTable({ title: 'Mastery Check: 5 new situations', head: ['you will use', ''], rows: [['📦 mass patterns', '🏁 speed patterns'], ['🧮 KE = ½ × m × v²', Site.graded ? '⛰️ PE_g from Day 6' : '⛰️ PE_g = m × g × h']] }));
   A.quizBindStage = () => {};
 
   // ---------- Moving through it ----------
@@ -94,9 +95,9 @@
   function resultsHTML() {
     const q = Q(), last = q.attempts[q.attempts.length - 1], s = A.scoreState(A.state);
     const g = q.last ? FL.gradeQuiz(q.last.items, q.last.answers) : null;
-    const right = g ? g.results.filter(r => r.ok).map(r => FL.QUIZ_SKILLS[r.skill]) : [];
+    const right = g ? [...new Set(g.results.filter(r => r.ok).map(r => FL.QUIZ_SKILLS[r.skill]))] : [];
     const misses = g ? g.results.filter(r => !r.ok).map(r => `<li><strong>${FL.QUIZ_SKILLS[r.skill]}.</strong> ${r.msg}</li>`).join('') : '';
-    const gameRewardHTML = `<div class="game-reward-card">
+    const gameRewardHTML = !Site.graded ? '' : `<div class="game-reward-card">
         <div class="game-reward-info">
           <span class="game-reward-badge">🎮 Finished Early?</span>
           <span class="game-reward-title">Play Monkeys vs. Bats vs. Frogs!</span>
@@ -106,7 +107,7 @@
       </div>`;
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      <p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>
+      ${Site.graded ? `<p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>` : ''}
       ${certHTML()}
       ${gameRewardHTML}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
@@ -115,9 +116,9 @@
   }
   const introHTML = () => `${A.top('Mastery Check')}<h2 class="task-title">Mastery Check</h2>
     <div class="task-body" id="readable">
-      <p><strong>5 new situations.</strong> Each one gives you a small table of numbers. Use the calculator for every answer.</p>
+      <p><strong>5 new situations.</strong> Each one gives you a small table of numbers. ${window.Desmos ? 'Use the calculator' : 'Use any calculator'} for every answer.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before you finish.</p>
-      <p>You can retake it with new situations. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
+      <p>You can retake it with new situations. ${Site.graded ? 'Your <strong>best score</strong> counts for 4 of your 10 points.' : 'Your best score is kept in this browser.'}</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
 
   A.quizTask = () => {

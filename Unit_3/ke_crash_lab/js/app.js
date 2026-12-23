@@ -135,13 +135,14 @@
       Object.keys(s).forEach(k => delete s[k]);
       Object.assign(s, A.newState(), { tier: A.tier, rig: FL.newRig(), bestPoints: keep });
     }
-    if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'look';
+    if (prof.open) s.current = 'open';
+    if (s.current !== 'quiz' && !A.modes[s.current] && !s.parts[s.current]) s.current = 'look';
     const mode = window.World.init($('view3d'));
     window.World.setup({ veh: 'car', crates: 0 });
     if (mode !== 'gl') document.documentElement.classList.add('no-webgl');
     bindCam();
     $('btnUseCalc').addEventListener('click', grabAnswer);
-    $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
+    A.on('btnCert', () => A.downloadCertificate($('btnCert')));
     bindCalcDrag();
     bindTools();
     if (prof.teacher || prof.preview) {
