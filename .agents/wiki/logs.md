@@ -3,6 +3,11 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-23 — Kinetic Energy Crash Lab public version
+**Patterns Updated**: `class-and-public-builds.md`.
+**Files Added**: `assets/public-lab/`, `Unit_3/ke_crash_lab/js/{site.class,site.public,app-open}.js`, `Unit_3/ke_crash_lab/favicon.svg`.
+**Notes**: First Unit 3 studio with a physicshero.net version: an open lab plus three guided paths. The start screen in `assets/public-lab/` is meant for the other Unit 3 studios too. The class version keeps its sign-in, grading and certificate.
+
 ## 2026-12-22 — Class and public builds from one lab source
 **Patterns Added**: `class-and-public-builds.md`. **Patterns Updated**: `rocket-cart-lab.md`.
 **Notes**: `scripts/inline-studio.js` can now build a public page for physicshero.net from the same `src.html`. The Rocket Cart Lab is the first lab to use it.

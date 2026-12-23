@@ -146,7 +146,7 @@
   const duelCards = () => FL.DUEL.map(c => ({ id: c.id, icon: c.icon, name: c.name, m: c.m, v: c.v }));
   A.kinds.pick = {
     scene(pg, d) {
-      return Scene.duel({ a: duelCards()[0], b: duelCards()[1], pick: d.pick, pickSame: true, clickable: !d.ok, note: d.ok ? 'Prediction locked in' : 'Click your prediction. It is not graded.' });
+      return Scene.duel({ a: duelCards()[0], b: duelCards()[1], pick: d.pick, pickSame: true, clickable: !d.ok, note: d.ok ? 'Prediction locked in' : `Click your prediction.${window.Site.graded ? ' It is not graded.' : ''}` });
     },
     bindStage(pg, d) {
       if (d.ok) return;

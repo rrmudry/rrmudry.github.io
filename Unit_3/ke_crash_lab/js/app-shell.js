@@ -2,11 +2,13 @@
 // the student's own data table, and the task card. The data table is always on screen and is never filled in for the student.
 
 (function () {
-  const A = window.FLApp, { $, esc } = A, FL = window.FL, Lesson = window.Lesson, Scene = window.Scene;
+  const Site = window.Site, A = window.FLApp, { $, esc } = A, FL = window.FL, Lesson = window.Lesson, Scene = window.Scene;
 
   // ---------- Part strip + score ----------
   A.renderStrip = () => {
     const st = A.state;
+    $('partStrip').hidden = !!A.mode();
+    if (A.mode()) return;
     $('partStrip').innerHTML = Lesson.PARTS.map(p => {
       const open = A.isUnlocked(p.id), on = st.current === p.id;
       const pct = p.id === 'quiz' ? (st.quiz.best || 0) : Math.round(Lesson.partProgress(st, p.id, A.tier) * 100);
@@ -20,6 +22,7 @@
   A.updateScoreChip = () => {
     const el = $('scoreChip');
     if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
+    if (!Site.graded) return;
     if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
     const btnGame = $('btnGameReward');
     if (btnGame) btnGame.hidden = !(A.certStatus && (A.certStatus().ready || (A.state && A.state.quiz && A.state.quiz.attempts && A.state.quiz.attempts.length > 0)));
@@ -35,6 +38,7 @@
   };
   const testNow = () => (A.state.current === 'mass' ? 'mass' : A.state.current === 'look' ? 'look' : 'speed');
   A.tableHTML = () => {
+    if (A.mode()) return A.mode().table();
     const test = testNow(), rig = A.state.rig;
     if (test === 'look') {
       const D = A.state.duel || {}, cars = FL.DUEL;
@@ -62,7 +66,7 @@
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
     return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
       <h2 class="task-title">${list[idx].name} finished!</h2>
-      <p>Your credit for this part is saved.</p>
+      <p>${Site.graded ? 'Your credit for this part is saved.' : 'Your work is saved in this browser.'}</p>
       <div class="task-actions">${A.backBtn()}
         <button type="button" class="btn-secondary" id="btnReview">Go through it again</button>
         ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
@@ -73,6 +77,7 @@
   // ---------- Drawing ----------
   A.renderTask = () => {
     if (A.state.current === 'quiz') { A.quizTask(); A.syncCalc(); return; }
+    if (A.mode()) { $('taskCard').innerHTML = window.subHTML(A.mode().task()); bindTask(); A.mode().bindTask(); return; }
     const pg = A.page(), k = A.kind();
     $('taskCard').innerHTML = window.subHTML(pg ? A.header() + k.task(pg, A.d()) : doneHTML());
     bindTask();
@@ -85,6 +90,12 @@
     if (A.stopAnim) A.stopAnim();
     const pg = A.page(), k = A.kind();
     let cfg = null, svg = '';
+    if (A.mode()) {
+      const M = A.mode();
+      $('stageCtl').innerHTML = M.ctl(); $('stageSvg').innerHTML = M.scene();
+      A.show3d(M.world()); M.bindStage();
+      return;
+    }
     if (A.state.current === 'quiz') { svg = A.quizScene(); $('stageCtl').innerHTML = ''; } else {
       cfg = pg ? (k.world ? k.world(pg, A.d()) : null) : A.restWorld();
       svg = pg ? k.scene(pg, A.d()) : restScene();

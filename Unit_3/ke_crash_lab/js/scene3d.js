@@ -178,7 +178,7 @@
 
     // Painted labels on the asphalt
     function paint(text, x, z, size = 1.6, color = '#f8fafc', rot = 0) {
-      const { tex } = canvasTex(512, 128, (g, w, h) => { g.font = '800 92px Outfit, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, w / 2, h / 2 + 4); });
+      const { tex } = canvasTex(512, 128, (g, w, h) => { g.font = '800 92px Outfit, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, w / 2, h / 2 + 4, w - 16); });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(size * 4, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.85, depthWrite: false }));
       m.rotation.x = -Math.PI / 2; m.rotation.z = rot; m.position.set(x, 0.015, z); world.add(m);
       return m;

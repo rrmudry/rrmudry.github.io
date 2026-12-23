@@ -147,7 +147,7 @@
     v2: { key: 'v2', sym: 'v²', label: 'speed squared, v² (m²/s²)', max: 600, step: 100, minor: 25 }
   };
   // Tall enough for the biggest energy, in clean counting steps
-  const KE_TOPS = [20000, 40000, 50000, 80000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 600000, 800000, 1000000];
+  const KE_TOPS = [20000, 40000, 50000, 80000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 600000, 800000, 1000000, 1500000];
   function keAxis(top) {
     const max = KE_TOPS.find(t => t >= top * 1.02) || 1000000;
     // the smallest clean step that gives at most 8 numbered lines
@@ -217,7 +217,7 @@
   function grade(q, raw) {
     const v = parseNum(raw);
     const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
-    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
+    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
     if (near(v, q.target, q.rel === undefined ? 0.02 : q.rel, q.abs === undefined ? 0.05 : q.abs)) return { ok: true, msg: q.right ? stack(q.right) : '' };
     const hit = q.mistake ? q.mistake(v) : null;
     if (q.own || (hit && hit[2])) return { ok: false, retry: true, mistake: hit ? hit[0] : 'other', msg: hit ? hit[1] : 'Not quite. Check the numbers you used.' };
