@@ -55,7 +55,7 @@
   }
 
   const slopeOf = rig => rig.m * rig.g;               // J per m (= weight in N)
-  const peAt = (rig, h) => rig.m * rig.g * h;
+  const peAt = (rig, h) => rig.m * rig.g * (h - (rig.zero || 0));   // h on the tape; rig.zero is where h = 0 sits (the floor, except in the open lab)
   const meter = (rig, h) => round(peAt(rig, h), 1);   // the PE meter displays one decimal place
 
   // Which height each trial asks for. Periods 1–3 use 1, 2, 3, 4, 5 m so doubling and tripling sit in the table.
@@ -129,7 +129,7 @@
   const specFor = slope => ({ x: Object.assign({}, X_AXIS), y: peAxis(slope), box: BOX });
   const toPx = (spec, x, y) => ({
     x: spec.box.x0 + (x / spec.x.max) * (spec.box.x1 - spec.box.x0),
-    y: spec.box.y0 - (y / spec.y.max) * (spec.box.y0 - spec.box.y1)
+    y: spec.box.y0 - ((y - (spec.y.min || 0)) / (spec.y.max - (spec.y.min || 0))) * (spec.box.y0 - spec.box.y1)
   });
   const fromPx = (spec, px, py) => ({
     x: ((px - spec.box.x0) / (spec.box.x1 - spec.box.x0)) * spec.x.max,
@@ -176,7 +176,7 @@
   function grade(q, raw) {
     const v = parseNum(raw);
     const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
-    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
+    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
     if (near(v, q.target, q.rel === undefined ? 0.02 : q.rel, q.abs === undefined ? 0.05 : q.abs)) return { ok: true, msg: q.right ? stack(q.right) : '' };
     const hit = q.mistake ? q.mistake(v) : null;
     if (q.own || (hit && hit[2])) return { ok: false, retry: true, mistake: hit ? hit[0] : 'other', msg: hit ? hit[1] : 'Not quite. Check the numbers you used.' };

@@ -3,6 +3,10 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-23 — Gravitational Potential Energy Studio public version
+**Patterns Updated**: `pe-studio.md`.
+**Notes**: Added an open lab (movable h = 0 line, five worlds, negative energy) and three guided paths for physicshero.net. The class page keeps the same lesson, grading and sign-in, with a new favicon.
+
 ## 2026-12-23 — Mechanical Work Studio public version
 **Patterns Updated**: `work-studio.md`.
 **Notes**: Added an open lab and three guided paths for physicshero.net. The class page keeps the same lesson, grading and sign-in, with a new favicon and corrected Mastery Check directions.

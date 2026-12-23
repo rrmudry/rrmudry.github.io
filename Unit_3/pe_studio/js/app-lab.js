@@ -22,7 +22,7 @@
     set('mover', 'transform', Scene.moverTransform(S.h));
     set('cable', 'y2', (Scene.yAt(S.h) - K.TRK.crateH).toFixed(1));
     const hd = $('heightDim');
-    if (hd) hd.innerHTML = Scene.heightDimInner(S.h);
+    if (hd) hd.innerHTML = Scene.heightDimInner(S.h, (A.state.rig || {}).zero);
     set('tapeUse', 'transform', Scene.tapeTransform(S.h));
     set('needle', 'transform', `rotate(${Scene.dialAngle(S.mShow).toFixed(2)} ${K.DIALG.cx} ${K.DIALG.cy})`);
     set('loupeUse', 'transform', Scene.loupeTransform(S.mShow));
@@ -134,7 +134,7 @@
     scene: () => { S.mode = 'predict'; return Scene.refDemo({ act: 'predict', datum: 'none', crateH: 2, PE: null }); },
     task(pg, d) {
       const opts = `<div class="opts">${CHOICES.map(c => `<button type="button" class="opt ${d.pick === c.id ? 'opt-picked' : ''}" data-pick="${c.id}" ${d.ok ? 'disabled' : ''}>${c.t}</button>`).join('')}</div>`;
-      const s = A.title(pg.title) + '<p class="task-body">A 2 kg crate rests on a shelf 1 m above a workbench, and the workbench is 1 m above the floor. How much gravitational potential energy does the crate have? This prediction is not graded.</p>' + opts;
+      const s = A.title(pg.title) + '<p class="task-body">A 2 kg crate rests on a shelf 1 m above a workbench, and the workbench is 1 m above the floor. How much gravitational potential energy does the crate have?' + (window.Site.graded ? ' This prediction is not graded.' : '') + '</p>' + opts;
       if (d.ok) return s + A.note('fb-ok', 'Your prediction is locked in. Next you will test both zero lines on the energy meter.') + A.actions(A.nextBtn());
       return s + A.fbHTML() + A.actions('<button type="button" class="btn-primary" id="btnLock">Lock in my prediction</button>');
     },

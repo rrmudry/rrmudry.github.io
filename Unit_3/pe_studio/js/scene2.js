@@ -260,15 +260,17 @@
       s += `<line x1="${X}" y1="${b.y0}" x2="${X}" y2="${b.y1}" class="${major ? 'fl-grid-major' : 'fl-grid-minor'}"/>`;
       if (major && !o.hideNums) s += text(X, b.y0 + 24, String(v), 'fl-tick-num');
     }
-    for (let i = 1; i * spec.y.minor <= spec.y.max + 1e-9; i++) {
+    const yMin = spec.y.min || 0;   // below 0 only in the open lab, when the crate sits under the h = 0 line
+    for (let i = yMin ? Math.round(yMin / spec.y.minor) : 1; i * spec.y.minor <= spec.y.max + 1e-9; i++) {
       const v = i * spec.y.minor, major = Math.abs(v / spec.y.step - Math.round(v / spec.y.step)) < 1e-6, Y = px(0, v).y.toFixed(1);
       s += `<line x1="${b.x0}" y1="${Y}" x2="${b.x1}" y2="${Y}" class="${major ? 'fl-grid-major' : 'fl-grid-minor'}"/>`;
-      if (major && !o.hideNums) s += text(b.x0 - 10, Number(Y) + 6, String(Math.round(v)), 'fl-tick-num', 'end');
+      if (major && !o.hideNums) s += text(b.x0 - 10, Number(Y) + 6, String(Math.round(v)).replace('-', '−'), 'fl-tick-num', 'end');
     }
+    if (yMin) s += `<line x1="${b.x0}" y1="${px(0, 0).y.toFixed(1)}" x2="${b.x1}" y2="${px(0, 0).y.toFixed(1)}" class="fl-axis"/>`;
     if (!o.hideNums) s += text(b.x0 - 10, b.y0 + 24, '0', 'fl-tick-num', 'end');
     s += `<path d="M ${b.x0} ${b.y1} V ${b.y0} H ${b.x1}" class="fl-axis"/>` + text(b.x1 + 16, b.y0 + 7, 'x', 'fl-axis-tag') + text(b.x0, b.y1 - 12, 'y', 'fl-axis-tag');
     s += text((b.x0 + b.x1) / 2, H - 18, spec.x.label, 'fl-axis-label pe-h-text');
-    s += `<text transform="translate(26 ${(b.y0 + b.y1) / 2}) rotate(-90)" class="sv-text fl-axis-label pe-pe-text" text-anchor="middle">${esc(spec.y.label)}</text>`;
+    s += `<text transform="translate(26 ${(b.y0 + b.y1) / 2}) rotate(-90)" class="sv-text fl-axis-label pe-pe-text" text-anchor="middle">${K.rich(spec.y.label)}</text>`;
     if (o.guide) {
       const g = px(o.guide.x, o.guide.y);
       s += `<path d="M ${g.x} ${b.y0} V ${g.y} H ${b.x0}" class="fl-guide"/>`;
@@ -281,7 +283,7 @@
     if (o.line) {
       const [p, q] = Array.isArray(o.line) ? o.line : [{ x: 0, y: 0 }, { x: 1, y: o.line.slope }];
       const m = (q.y - p.y) / (q.x - p.x), y0 = p.y - m * p.x;
-      const xa = Math.max(0, m > 0 && y0 < 0 ? -y0 / m : 0), xb = Math.min(spec.x.max, m > 0 ? (spec.y.max - y0) / m : spec.x.max);
+      const xa = Math.max(0, m > 0 && y0 < yMin ? (yMin - y0) / m : 0), xb = Math.min(spec.x.max, m > 0 ? (spec.y.max - y0) / m : spec.x.max);
       const A = px(xa, y0 + m * xa), B = px(xb, y0 + m * xb);
       s += `<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" class="fl-fit"/>`;
       if (o.showTriangle && Array.isArray(o.line)) {

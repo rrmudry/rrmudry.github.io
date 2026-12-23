@@ -368,7 +368,7 @@
         id: 'workLink', sym: 'W', unit: 'J', calc: true, target: sc.PE, skill: 'calc',
         ask: 'A hoist lifts this crate from h = 0 at a steady speed. How much lifting work W must the hoist do to store that PE_g?',
         formula: 'W = ΔPE_g = m × g × h',
-        hints: ['Remember from Day 2: lifting work equals weight times height, which becomes stored PE_g!', `In the calculator: ${fmt(sc.m)} × 10 × ${fmt(sc.h)}`],
+        hints: ['Lifting work equals weight times height, and it becomes stored PE_g.', `In the calculator: ${fmt(sc.m)} × 10 × ${fmt(sc.h)}`],
         needs: { routes: [[sc.m, G, sc.h], [sc.Fg, sc.h]] },
         mistake: x => (near(x, sc.m * sc.h) ? ['forgot_g', 'Multiply by g = 10 m/s² too: the lifting force is m × g.'] : near(x, sc.Fg) ? ['weight_only', 'That is the lifting force (weight). Multiply by the height!'] : null),
         right: `W = m × g × h = ${fmt(sc.m)} kg × 10 m/s² × ${fmt(sc.h)} m = ${fmt(sc.PE)} J`
