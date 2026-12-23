@@ -53,22 +53,11 @@
     }
   }
 
+  // Points and stars, plus the grade out of 10
   function summarizeProgress(progress) {
-    const contracts = (progress && progress.contracts) || {};
-    let totalPoints = 0;
-    let totalStars = 0;
-    let passedCount = 0;
-    let bestThrill = Number(progress && progress.bestThrill) || 0;
-    Object.values(contracts).forEach(c => {
-      if (!c) return;
-      totalPoints += Number(c.points) || 0;
-      totalStars += Number(c.stars) || 0;
-      if (c.passed) passedCount += 1;
-      if ((Number(c.bestThrill) || 0) > bestThrill) bestThrill = Number(c.bestThrill) || 0;
-    });
-    const pct = Math.min(100, Math.round((totalPoints / 900) * 100));
-    const gradePts = Number(((totalPoints / 900) * 10).toFixed(2));
-    return { totalPoints, totalStars, passedCount, bestThrill, pct, gradePts };
+    const sum = window.CoasterProgress.summarize(progress);
+    const share = sum.totalPoints / 900;
+    return { ...sum, pct: Math.min(100, Math.round(share * 100)), gradePts: Number((share * 10).toFixed(2)) };
   }
 
   function buildStudentPayload(progress, prof) {

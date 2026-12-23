@@ -3,7 +3,7 @@
   const G = 10;
 
   const CHALLENGES = [
-    { id: 'loop_master',   name: 'Loop Master',    icon: '⭕', desc: 'Clear a vertical loop safely (≤ 5.5 G) & stop on a Brake Run.' },
+    { id: 'loop_master',   name: 'Loop Master',    icon: '⭕', desc: 'Clear a vertical loop safely (≤ 5.8 G) & stop on a Brake Run.' },
     { id: 'airtime_king',  name: 'Airtime King',   icon: '🪶', desc: 'Log ≥ 1.2 s of low-G airtime on a safe complete run.' },
     { id: 'energy_purist', name: 'Gravity Purist', icon: '⛰️', desc: 'Hit ≥ 22 m/s without using any LSM Boost.' },
     { id: 'thrill_85',     name: 'Coaster Legend', icon: '🏆', desc: 'Finish safely on a Brake Run with a Thrill Score of 85+.' }
@@ -17,7 +17,7 @@
       name: 'Fix the Staller',
       icon: '🔧',
       concept: 'Conservation of Energy & Friction Loss',
-      brief: 'This prototype stalls before the 14 m Big Camelback! Modify the track so the train clears the Big Camelback, stays ≤ 5.5 G, and stops cleanly on a Brake Run.',
+      brief: 'This prototype stalls before the 14 m Big Camelback! Modify the track so the train clears the Big Camelback, stays ≤ 5.8 G, and stops cleanly on a Brake Run.',
       friction: 0.01,
       budget: 110,
       banned: [],

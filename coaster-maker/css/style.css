@@ -608,13 +608,16 @@ html.theme-dark .mode-btn.on { color: #0b1120; }
 /* ---------- Responsive (Mobile / Small Screens) ---------- */
 @media (max-width: 960px) {
   body { height: auto; overflow-y: auto; }
-  .studio { display: flex; flex-direction: column-reverse; padding: 0.5rem; }
+  /* Height auto and no shrinking: otherwise column-reverse pushes the park up off the top of the page */
+  html, .studio { height: auto; }
+  .studio { display: flex; flex-direction: column-reverse; flex: none; overflow: visible; padding: 0.5rem; }
+  .stage-area { flex: none; }
   .stage-area { height: 56vh; min-height: 21rem; }
   .builder-dock { max-height: none; overflow: visible; }
-  .hud-left { min-width: 0; max-width: calc(56% - 0.6rem); padding: 0.4rem 0.5rem; }
+  .hud-left { min-width: 0; max-width: calc(100% - 10.4rem); padding: 0.4rem 0.5rem; }
   .hud-metrics { gap: 0.35rem; }
   .m-val { font-size: 0.92rem; }
-  .hud-energy { width: 9.8rem; max-width: calc(44% - 0.6rem); padding: 0.38rem 0.42rem; }
+  .hud-energy { width: 8.6rem; max-width: none; padding: 0.38rem 0.42rem; }
   .e-track { height: 3.1rem; }
   .orbit-hint { display: none; }
 }

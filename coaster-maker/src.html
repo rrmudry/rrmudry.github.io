@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Coaster Forge 3D • Engineering Challenges</title>
+  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js coaster-maker (for the public page, see .agents/wiki/patterns/class-and-public-builds.md) -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- public-only -->
+  <meta name="description" content="A free 3D roller coaster design game about energy. Build a track within budget and keep the riders safe.">
+  <link rel="canonical" href="https://physicshero.net/coaster-maker/">
+  <meta property="og:title" content="Coaster Forge 3D">
+  <meta property="og:description" content="A free 3D roller coaster design game about energy. Build a track within budget and keep the riders safe.">
+  <!-- /public-only -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('cf_theme') === 'dark') document.documentElement.classList.add('theme-dark');
+        if (localStorage.getItem('cf_proj') === 'on') document.documentElement.classList.add('projector');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- class-only -->
+  <!-- Firebase compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="../assets/device-id.js"></script>
+  <script>
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  </script>
+  <!-- /class-only -->
+</head>
+<body>
+  <!-- class-only -->
+  <!-- Sign-In Gate -->
+  <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden>
+    <div class="gate-card">
+      <div class="gate-icon" aria-hidden="true">🎢⚙️</div>
+      <h1 id="gateTitle" class="gate-title">Coaster Forge 3D</h1>
+      <p class="gate-sub">Unit 3 · Energy Engineering Design Challenges (g = 10 m/s²)</p>
+      <p class="gate-text">Sign in with your school <strong>@orangeusd.org</strong> Google account to save your 6 Engineering Contracts, earn up to <strong>900 pts (18 ★)</strong>, and join the Class Leaderboard.</p>
+      <button type="button" id="btnGateSignIn" class="btn-google">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20" />
+        Sign in with Google
+      </button>
+      <div class="gate-guest">
+        <button type="button" id="btnGateGuest" class="btn-guest">Continue as Guest</button>
+        <p class="gate-guest-note">Guest progress saves on this device only and is <strong>not graded</strong>.</p>
+      </div>
+      <p id="gateError" class="gate-error" role="alert" hidden></p>
+      <div class="gate-ngss" data-ngss="HS-PS3-2,HS-ETS1-2,HS-ETS1-3"></div>
+    </div>
+  </div>
+
+  <!-- /class-only -->
+  <header class="app-header">
+    <div class="hdr-left">
+  <!-- class-only -->
+      <a href="../games.html" class="tool-btn link-btn" title="Back to Games Library">🎮 Games</a>
+  <!-- /class-only -->
+  <!-- public-only -->
+      <a href="../" class="tool-btn link-btn">PhysicsHero</a>
+  <!-- /public-only -->
+      <span class="app-brand">🎢 Coaster Forge 3D</span>
+      <div class="mode-switch" role="tablist" aria-label="App Mode">
+        <button type="button" class="mode-btn on" id="btnModeContract" role="tab" aria-selected="true">🎯 Contracts</button>
+        <button type="button" class="mode-btn" id="btnModeSandbox" role="tab" aria-selected="false">🛠️ Free-Build</button>
+      </div>
+      <span class="score-pill" id="hdrScorePill" title="Total Engineering Points">⭐ 0 / 900 pts</span>
+    </div>
+    <div class="hdr-right">
+      <div class="preset-wrap" id="presetWrap" hidden>
+        <label for="selPreset" class="sr-only">Load Preset Track</label>
+        <select id="selPreset" class="tool-select" aria-label="Load Preset Track"></select>
+      </div>
+  <!-- class-only -->
+      <button type="button" class="tool-btn" id="btnLeaderboard">🏆 Leaderboard</button>
+  <!-- /class-only -->
+      <button type="button" class="tool-btn" id="btnShare">📋 Share</button>
+      <button type="button" class="tool-btn" id="btnMute" title="Toggle Sound Effects">🔊</button>
+      <button type="button" class="tool-btn" id="btn-projector-mode" title="Larger text for a projector">🖥️</button>
+      <button type="button" class="tool-btn" id="btn-theme-toggle" title="Switch Light / Dark Mode">🌙</button>
+  <!-- class-only -->
+      <div class="user-chip" id="userChip" hidden>
+        <span class="u-name" id="userName">Guest</span>
+        <span class="u-period" id="userPeriod"></span>
+        <span class="save-indicator" id="saveIndicator"></span>
+        <button type="button" class="mini-btn" id="btnChipSignIn" hidden>Sign In</button>
+        <button type="button" class="mini-btn" id="btnSignOut" hidden>Out</button>
+      </div>
+  <!-- /class-only -->
+    </div>
+  </header>
+
+  <main class="studio">
+    <aside class="builder-dock" aria-label="Track Builder Controls">
+      <!-- Engineering Contract Panel (Contract Mode) -->
+      <section class="dock-sec contract-sec" id="contractPanel">
+        <div class="sec-head">
+          <h2>🎯 Engineering Contracts</h2>
+          <span class="sec-meta" id="contractStarsMeta">0 / 18 ★</span>
+        </div>
+        <div class="contract-strip" id="contractStrip" role="tablist" aria-label="Select Engineering Contract"></div>
+        <div class="contract-card" id="contractCard">
+          <div class="cc-top">
+            <strong class="cc-title" id="ccTitle">1. Fix the Staller</strong>
+            <button type="button" class="mini-btn" id="btnResetStarter" title="Reload this contract's starter track">↺ Reset</button>
+          </div>
+          <p class="cc-concept" id="ccConcept">Conservation of Energy &amp; Friction Loss</p>
+          <p class="cc-brief" id="ccBrief"></p>
+          <div class="cc-meters">
+            <span class="cc-badge" id="ccBudget">💰 $0k / $110k</span>
+            <span class="cc-badge cc-lock" id="ccFriction">🔒 Friction: Standard</span>
+          </div>
+          <ul class="spec-list" id="ccSpecs"></ul>
+          <div class="cc-bonuses" id="ccBonuses"></div>
+        </div>
+      </section>
+
+      <!-- Track Piece Palette -->
+      <section class="dock-sec">
+        <div class="sec-head">
+          <h2>Add Track Pieces</h2>
+          <span class="sec-meta" id="trackMeta">0 pieces · 0 m · $0k</span>
+        </div>
+        <div class="piece-grid" id="pieceGrid"></div>
+        <p class="piece-toast" id="pieceToast" role="status" hidden></p>
+      </section>
+
+      <!-- Layout Sequence -->
+      <section class="dock-sec">
+        <div class="sec-head">
+          <h2>Your Layout <span class="sec-hint">(click chip to remove)</span></h2>
+          <div class="seq-btns">
+            <button type="button" class="mini-btn" id="btnUndo" title="Remove last piece">↩ Undo</button>
+            <button type="button" class="mini-btn mini-danger" id="btnClear" title="Clear all pieces">🗑️ Clear</button>
+          </div>
+        </div>
+        <div class="seq-strip" id="seqStrip"></div>
+      </section>
+
+      <!-- Train & Park Setup -->
+      <section class="dock-sec">
+        <div class="sec-head">
+          <h2>Train &amp; Park Setup</h2>
+          <span class="sec-meta" id="massChip">1,500 kg</span>
+        </div>
+        <div class="setup-grid">
+          <div class="ctrl-row">
+            <span class="ctrl-lbl">Cars</span>
+            <div class="seg-btns" id="carBtns">
+              <button type="button" class="seg" data-cars="1">1</button>
+              <button type="button" class="seg" data-cars="2">2</button>
+              <button type="button" class="seg on" data-cars="3">3</button>
+              <button type="button" class="seg" data-cars="4">4</button>
+            </div>
+            <button type="button" class="seg on" id="btnRiders" aria-pressed="true">🙋 Riders ON</button>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-lbl">Track Paint</span>
+            <div class="swatch-row" id="swatchRow">
+              <button type="button" class="swatch on" data-col="#0284c7" style="background:#0284c7" aria-label="Sky Blue"></button>
+              <button type="button" class="swatch" data-col="#7c3aed" style="background:#7c3aed" aria-label="Hyper Violet"></button>
+              <button type="button" class="swatch" data-col="#e11d48" style="background:#e11d48" aria-label="Crimson Red"></button>
+              <button type="button" class="swatch" data-col="#059669" style="background:#059669" aria-label="Emerald"></button>
+              <button type="button" class="swatch" data-col="#d97706" style="background:#d97706" aria-label="Solar Amber"></button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-lbl">Sky</span>
+            <div class="seg-btns" id="skyBtns">
+              <button type="button" class="seg on" data-sky="day">☀️ Day</button>
+              <button type="button" class="seg" data-sky="sunset">🌅 Sunset</button>
+              <button type="button" class="seg" data-sky="night">🌙 Night</button>
+            </div>
+          </div>
+          <div class="ctrl-row" id="frictionRow">
+            <label for="rngFric" class="ctrl-lbl">Friction</label>
+            <input type="range" id="rngFric" min="0" max="0.025" step="0.005" value="0.01" class="fric-range" />
+            <span class="fric-val" id="fricVal">Standard</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sandbox Achievements (Free-Build Mode only) -->
+      <section class="dock-sec" id="sandboxChalsSec" hidden>
+        <div class="sec-head">
+          <h2>Sandbox Badges</h2>
+          <span class="sec-meta" id="chalCount">0 / 4 ★</span>
+        </div>
+        <div class="chal-list" id="chalList"></div>
+      </section>
+
+      <div class="ngss-foot">
+        <span>Physics Engine: g = 10 m/s²</span>
+  <!-- class-only -->
+        <div data-ngss="HS-PS3-2,HS-ETS1-2,HS-ETS1-3"></div>
+  <!-- /class-only -->
+  <!-- public-only -->
+        <span>Free to use. No account. Your work stays in this browser.</span>
+        <span>For teachers: supports NGSS HS-PS3-2, HS-ETS1-2 and HS-ETS1-3.</span>
+  <!-- /public-only -->
+      </div>
+    </aside>
+
+    <section class="stage-area" aria-label="3D Roller Coaster Park">
+      <div class="stage-card" id="stageCard">
+        <div id="view3d" class="view3d"></div>
+
+        <!-- Live Telemetry HUD (Top Left) -->
+        <div class="hud-left" id="hudLeft">
+          <div class="hud-top-row">
+            <span class="hud-badge" id="hudBadge">Station Ready</span>
+            <span class="hud-zone" id="hudZone">g = 10 m/s²</span>
+          </div>
+          <div class="hud-metrics">
+            <div class="metric"><span class="m-lbl">Speed</span><strong class="m-val ke-c" id="hudSpeed">0.0 m/s</strong><span class="m-sub" id="hudMph">0 mph</span></div>
+            <div class="metric"><span class="m-lbl">Height</span><strong class="m-val pe-c" id="hudHeight">3.2 m</strong><span class="m-sub" id="hudMaxH">Peak 3.2 m</span></div>
+            <div class="metric"><span class="m-lbl">G-Force</span><strong class="m-val" id="hudG">1.0 G</strong><span class="m-sub" id="hudAir">Airtime 0.0 s</span></div>
+          </div>
+        </div>
+
+        <!-- Live Energy Bar Chart (Top Right) -->
+        <div class="hud-energy" id="hudEnergy">
+          <div class="hud-e-title">ENERGY LIVE (kJ)</div>
+          <div class="e-bars">
+            <div class="e-col"><div class="e-track"><div class="e-fill pe-bg" id="barPE" style="height:20%"></div></div><span class="e-lbl pe-c">PE<sub>g</sub></span><strong class="e-num" id="valPE">0</strong></div>
+            <div class="e-col"><div class="e-track"><div class="e-fill ke-bg" id="barKE" style="height:0%"></div></div><span class="e-lbl ke-c">KE</span><strong class="e-num" id="valKE">0</strong></div>
+            <div class="e-col"><div class="e-track"><div class="e-fill th-bg" id="barTh" style="height:0%"></div></div><span class="e-lbl th-c">Heat</span><strong class="e-num" id="valTh">0</strong></div>
+            <div class="e-col"><div class="e-track"><div class="e-fill et-bg" id="barEt" style="height:20%"></div></div><span class="e-lbl et-c">Total</span><strong class="e-num" id="valEt">0</strong></div>
+          </div>
+        </div>
+
+        <!-- Bottom Action & Camera Bar -->
+        <div class="stage-bar">
+          <div class="cam-bar" id="camBar">
+            <button type="button" class="cam-btn on" data-cam="orbit">🎥 Orbit 3D</button>
+            <button type="button" class="cam-btn" data-cam="pov">🎢 Rider POV</button>
+            <button type="button" class="cam-btn" data-cam="chase">🛸 Chase</button>
+            <button type="button" class="cam-btn" data-cam="side">📐 Side</button>
+          </div>
+          <span class="orbit-hint" id="orbitHint">Drag to orbit · Scroll to zoom</span>
+          <div class="launch-wrap">
+            <button type="button" class="btn-launch" id="btnLaunch">🚀 Test Ride!</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Post-Ride Scorecard Dialog -->
+  <dialog id="scoreDialog" class="modal-dlg" closedby="any" aria-labelledby="scoreTitle">
+    <div class="dlg-head">
+      <h2 id="scoreTitle">🏁 Ride Scorecard</h2>
+      <button type="button" class="dlg-close" data-close="scoreDialog" aria-label="Close">✕</button>
+    </div>
+    <div class="score-hero">
+      <div class="thrill-ring" id="dlgRing">
+        <span class="thrill-lbl" id="dlgRingLbl">THRILL SCORE</span>
+        <strong class="thrill-num" id="dlgScore">0</strong>
+      </div>
+      <div class="score-verdict-box">
+        <div class="verdict-pill" id="dlgVerdict">Smooth Cruiser</div>
+        <div class="dlg-stars" id="dlgStars" hidden></div>
+        <p class="verdict-reason" id="dlgReason"></p>
+      </div>
+    </div>
+    <div class="stat-grid" id="dlgStats"></div>
+    <div class="dlg-challenges" id="dlgChals"></div>
+    <div class="dlg-actions">
+      <button type="button" class="tool-btn" data-close="scoreDialog">🛠️ Tweak Track</button>
+      <button type="button" class="tool-btn" id="btnRidePov">🎢 Ride in POV</button>
+      <button type="button" class="btn-launch" id="btnNextContract" hidden>Next Contract →</button>
+    </div>
+  </dialog>
+
+  <!-- class-only -->
+  <!-- Class Leaderboard Dialog -->
+  <dialog id="leaderDialog" class="modal-dlg" closedby="any" aria-labelledby="leaderTitle">
+    <div class="dlg-head">
+      <h2 id="leaderTitle">🏆 Class Engineering Leaderboard</h2>
+      <button type="button" class="dlg-close" data-close="leaderDialog" aria-label="Close">✕</button>
+    </div>
+    <p class="share-desc">Top engineers ranked by total Contract Points (max 900 pts · 18 ★) and best Thrill Score.</p>
+    <div class="lb-table-wrap" id="lbBody">
+      <p class="lb-empty">Loading leaderboard…</p>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="tool-btn" data-close="leaderDialog">Close</button>
+    </div>
+  </dialog>
+
+  <!-- /class-only -->
+  <!-- Share / Import Dialog -->
+  <dialog id="shareDialog" class="modal-dlg" closedby="any" aria-labelledby="shareTitle">
+    <div class="dlg-head">
+      <h2 id="shareTitle">📋 Share or Load a Coaster</h2>
+      <button type="button" class="dlg-close" data-close="shareDialog" aria-label="Close">✕</button>
+    </div>
+    <p class="share-desc">Copy your Track Code below and send it to a friend or paste someone else’s code to load their coaster!</p>
+    <label class="share-lbl" for="txtTrackCode">Track Code</label>
+    <textarea id="txtTrackCode" class="share-box" rows="3" spellcheck="false"></textarea>
+    <p class="piece-toast" id="shareMsg" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" class="tool-btn" id="btnCopyCode">📄 Copy Track Code</button>
+      <button type="button" class="tool-btn" id="btnCopyUrl">🔗 Copy Direct Link</button>
+      <button type="button" class="btn-launch" id="btnLoadCode">📥 Load Pasted Code</button>
+    </div>
+  </dialog>
+
+  <script src="../assets/vendor/three.min.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/app.js"></script>
+  <!-- class-only -->
+  <script src="js/leaderboard.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="../assets/partials.js"></script>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <script src="js/save.public.js"></script>
+  <!-- /public-only -->
+</body>
+</html>

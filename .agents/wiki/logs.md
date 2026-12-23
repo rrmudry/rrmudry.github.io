@@ -3,6 +3,10 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-23 — Coaster Forge 3D public version and phone layout fix
+**Patterns Updated**: `coaster-maker.md`.
+**Notes**: `coaster-maker/index.html` is now built from `src.html`. The public version has no sign-in or leaderboard. Fixed the phone layout, corrected two G-force limits in the text (5.5 to 5.8, the limit the game checks), and updated two out-of-date tests.
+
 ## 2026-12-23 — Roller Coaster Energy Lab public version and friction fix
 **Patterns Updated**: `coaster-energy-studio.md`.
 **Notes**: Open lab plus three guided paths for physicshero.net, reusing `assets/public-lab/`. Fixed a stall at the very top of hill A when friction was on, in both versions.
