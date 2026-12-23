@@ -1,6 +1,6 @@
 // Roller Coaster Energy Lab — Part 5: Mastery Check (5 dynamic situations, no right/wrong until finish) & Certificate.
 (function () {
-  const A = window.CEApp, { $ } = A, CE = window.CE, Scene = window.Scene, Lesson = window.Lesson;
+  const Site = window.Site, A = window.CEApp, { $ } = A, CE = window.CE, Scene = window.Scene, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -21,6 +21,7 @@
     A.state.cert = { code, at: (A.state.cert && A.state.cert.at) || Date.now() };
   };
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -94,13 +95,13 @@
     if (!last) {
       return `${A.top('Mastery Check · 5 situations')}
         ${A.title('Ready for the Mastery Check?')}
-        <p>Five conservation of energy situations covering bar charts, intermediate hills, max height, friction thermal heat, and mass vs. speed. Your best score out of 4 points counts.</p>
+        <p>Five conservation of energy situations covering bar charts, intermediate hills, max height, friction thermal heat, and mass vs. speed. ${Site.graded ? 'Your best score out of 4 points counts.' : 'You will not see right or wrong until the end. You can retake it with new numbers.'}</p>
         ${A.actions('<button type="button" class="btn-primary" id="btnQuizStart">Start the Mastery Check ▶</button>')}`;
     }
     const misses = last.results.map((r, i) => (r.ok ? null : `<li><strong>${CE.QUIZ_SKILLS[r.skill]}:</strong> ${r.msg}</li>`)).filter(Boolean).join('');
-    const grade = last.pct > last.prev ? `New best! Your grade rose from ${last.prev}% to ${last.pct}%.`
+    const grade = last.pct > last.prev ? (Site.graded ? `New best! Your grade rose from ${last.prev}% to ${last.pct}%.` : `Your best score is now ${last.pct}%.`)
       : last.pct === last.prev ? `Matches your best of ${q.best}%.`
-      : `Your grade stays at your best score, <strong>${q.best}%</strong>.`;
+      : `Your ${Site.graded ? 'grade stays at your best score,' : 'best score is still'} <strong>${q.best}%</strong>.`;
     return `${A.top(`Attempt ${n} result`)}
       <div class="score-big"><strong>${last.score} / ${last.total}</strong><span>${last.pct}%</span></div>
       <p class="grade-line">${grade}</p>
@@ -117,7 +118,7 @@
          ${A.answerBox(q, false, A.ui.draft)}`;
     return `${A.top(`Mastery Check · Question ${i + 1} of ${n}`)}
       ${A.title(q.ask)}${body}<p class="quiz-msg" id="quizMsg" role="alert"></p>
-      ${A.actions(`<button type="button" class="btn-primary" id="btnQuizNext">${i + 1 === n ? 'Finish & Grade ▶' : 'Next ▶'}</button>`)}`;
+      ${A.actions(`<button type="button" class="btn-primary" id="btnQuizNext">${i + 1 === n ? (Site.graded ? 'Finish & Grade ▶' : 'Finish ▶') : 'Next ▶'}</button>`)}`;
   }
 
   A.quizTask = () => {

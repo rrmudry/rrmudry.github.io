@@ -1,6 +1,6 @@
 // Roller Coaster Energy Lab — Guided Parts 1..4 (Observe, 4-Station Ledger, Hills & Friction, Mass & Speed).
 (function () {
-  const A = window.CEApp, CE = window.CE, C3D = () => window.Coaster3D;
+  const Site = window.Site, A = window.CEApp, CE = window.CE, C3D = () => window.Coaster3D;
   const baseCfg = () => ({ m: A.state.rig.m, hA: A.state.rig.hA, hC: A.state.rig.hC, hD: A.state.rig.hD, friction: false, fricDrop: A.state.rig.fricDrop });
 
   // ================= PART 1: OBSERVE & PREDICT =================
@@ -81,7 +81,7 @@
       const r = A.state.rig;
       C3D().parkAt(CE.STATION_U.A, { m: r.m, hA: r.hA, hC: r.hC, hD: r.hA + 6, friction: false });
     },
-    ctl: () => '<span class="ctl-note">Ungraded Prediction · Look at Start Hill A vs. taller Finish Hill D</span>',
+    ctl: () => '<span class="ctl-note">Prediction · Look at Start Hill A vs. taller Finish Hill D</span>',
     task: (pg, d) => {
       const r = A.state.rig;
       const picked = d.pick;
@@ -90,7 +90,7 @@
         { id: 'stall', label: `The coaster climbs back up to ${r.hA} m, stops, and rolls backward.` },
         { id: 'mass',  label: `The coaster only clears the ${r.hA + 6} m hill if we load heavier riders into the cars.` }
       ];
-      return `${A.title('Predict before you test (ungraded)')}
+      return `${A.title(`Predict before you test${Site.graded ? ' (ungraded)' : ''}`)}
         <p class="task-sub">Look at the 3D track: Start Hill A is <strong>${r.hA} m</strong> tall, and Finish Hill D is taller (<strong>${r.hA + 6} m</strong>). With no engine, what will happen?</p>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${picked === o.id ? 'opt-picked' : ''}" data-opt="${o.id}">${o.label}</button>`).join('')}</div>
         ${picked ? A.okNote('Prediction saved! Next, let’s measure exact Joules across Stations A, B, C, and D.') : ''}
@@ -312,7 +312,7 @@
       return `${A.title(`Track Friction ON: Why did ${r.targetHillD} m fail?`)}
         <p class="task-sub">Now the rails have <strong>real friction</strong> (watch the orange sparks & Heat bar!). Raise Start Hill h_A until the coaster clears Target Hill D (${r.targetHillD} m).</p>
         ${d.lastCleared === false ? A.note('fb-bad', `Stalled at ${d.lastHA} m! Track friction turned some energy into thermal heat, so ${d.lastHA} m isn't tall enough anymore.`) : ''}
-        ${done ? A.okNote(`Cleared with friction ON! Because track friction turns mechanical energy into Heat, real rides always need extra starting height (just like real poppers/cars!).`) : ''}
+        ${done ? A.okNote(`Cleared with friction ON! Because track friction turns mechanical energy into Heat, real rides always need extra starting height.`) : ''}
         ${A.actions(done ? A.nextBtn() : '')}
         ${done ? '' : A.hintsHTML([`Try raising Start Hill h_A to ${r.targetHillD + r.fricDrop} m or higher and run the test.`])}`;
     }
@@ -354,7 +354,7 @@
         { id: 'sameV', label: 'Full (2× mass) coaster will have 2× the energy (KE), but reach the EXACT SAME bottom speed.' },
         { id: 'slow',  label: 'Full (2× mass) coaster will be slower at the bottom.' }
       ];
-      return `${A.title('Predict: Empty vs. Loaded Coaster (ungraded)')}
+      return `${A.title(`Predict: Empty vs. Loaded Coaster${Site.graded ? ' (ungraded)' : ''}`)}
         <p class="task-sub">Suppose we fill every seat so the coaster train is <strong>2× heavier</strong>, then drop both from the same <strong>${A.state.rig.hA} m</strong> frictionless hill. What happens at Valley B?</p>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${picked === o.id ? 'opt-picked' : ''}" data-opt="${o.id}">${o.label}</button>`).join('')}</div>
         ${picked ? A.okNote('Prediction locked! Click Next to test both trains in 3D.') : ''}

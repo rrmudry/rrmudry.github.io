@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Roller Coaster Energy Lab</title>
   <meta name="description" content="Ride a 3D roller coaster, track live gravitational, kinetic, and thermal energy bars across four stations, test hill heights with and without friction, and solve the Mastery Check.">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
   <script>
     try {
@@ -471,7 +471,7 @@ html.tiny body.calc-open .task-card { padding-bottom: 0.9rem; }
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
   <script src="../../assets/ngss-helper.js" defer></script>
 </head>
-<body oncontextmenu="return false;">
+<body>
 
   <!-- Sign-in gate -->
   <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -497,6 +497,7 @@ html.tiny body.calc-open .task-card { padding-bottom: 0.9rem; }
       <div class="gate-ngss" data-ngss="HS-PS3-1,HS-PS3-2"></div>
     </div>
   </div>
+
 
   <header class="app-header">
     <div class="header-row">
@@ -1207,12 +1208,19 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     return hD * 0.72;
   }
 
+  // How much of the friction loss has happened by u: 0 at A, 1 at D, steady along the track. On the first drop it grows with
+  // the drop itself. The top of hill A is nearly flat, so a steady loss there would stop the coaster before it started down.
+  function frictionFrac(u) {
+    const A = STATION_U.A, B = STATION_U.B, steady = x => Math.max(0, Math.min(1.1, (x - A) / (STATION_U.D - A)));
+    if (u <= A || u >= B) return steady(u);
+    return steady(B) * (0.5 - 0.5 * Math.cos(Math.PI * (u - A) / (B - A)));
+  }
+
   // Compute exact energy breakdown at station u (optional friction loss = m * g * fricDrop * progress from A to D)
   function energyAt(u, { m, hA, hC, hD, friction = false, fricDrop = 6 }) {
     const h = trackHeight(u, hA, hC, hD);
     const eTotal = peG(m, hA);
-    const frac = Math.max(0, Math.min(1.1, (u - STATION_U.A) / (STATION_U.D - STATION_U.A)));
-    const eThermRaw = friction ? peG(m, fricDrop * frac) : 0;
+    const eThermRaw = friction ? peG(m, fricDrop * frictionFrac(u)) : 0;
     const eThermal = Math.min(eTotal, eThermRaw);
     const pe = peG(m, h);
     const ke = Math.max(0, eTotal - pe - eThermal);
@@ -2361,14 +2369,24 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   window.Certificate = { code: verificationCode, download };
 })();
 
+// === Unit_3/coaster_energy_studio/js/site.class.js ===
+// Roller Coaster Energy Lab — what only the class site has. Sign-in, saving and grading are in auth.js.
+window.Site = {
+  id: 'class',
+  graded: true,      // scores, the certificate and "your grade" wording
+  anyPart: false,    // each part opens when the one before it is finished
+  readTime: true     // after a miss, the explanation stays up for a few seconds before the next try
+};
+
 // === Unit_3/coaster_energy_studio/js/app-core.js ===
 // Roller Coaster Energy Lab — shared state, credit, step navigation, wait timers, and task-card helpers.
 (function () {
-  if (typeof document !== 'undefined') document.addEventListener('contextmenu', e => e.preventDefault());
+  const Site = window.Site;   // site.class.js or site.public.js
+  if (Site.graded) document.addEventListener('contextmenu', e => e.preventDefault());
   const $ = id => document.getElementById(id);
   const CE = window.CE, Lesson = window.Lesson;
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-  const A = window.CEApp = { $, esc, kinds: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
+  const A = window.CEApp = { $, esc, kinds: {}, modes: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
   A.ui = { fb: null, draft: '', work: null, hints: 0, label: '' };
 
   A.newState = () => {
@@ -2432,7 +2450,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.recordTry = (key, ok) => { const t = A.state.tries[key] || (A.state.tries[key] = { n: 0, first: !!ok }); t.n++; };
 
   A.fast = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
-  A.wait = secs => Date.now() + secs * (A.fast ? 50 : 1000);
+  A.wait = secs => (Site.readTime ? Date.now() + secs * (A.fast ? 50 : 1000) : 0);
+  A.mode = () => A.modes[A.state.current] || null;   // a whole screen that is not a lesson part, such as the open lab
   A.left = until => { const ms = (until || 0) - Date.now(); return ms > 0 && ms < 120000 ? Math.ceil(ms / 1000) : 0; };
   A.btn = (id, label, cls = 'btn-primary', until = 0, attrs = '') => {
     const left = A.left(until);
@@ -2466,7 +2485,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   const unlockedAll = () => A.profile && (A.profile.teacher || A.profile.preview);
   A.isUnlocked = id => {
-    if (unlockedAll()) return true;
+    if (unlockedAll() || Site.anyPart) return true;
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
     return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
   };
@@ -2495,6 +2514,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.enter = () => {
     A.fresh();
     if (window.Coaster3D) window.Coaster3D.stop();
+    if (A.mode()) { A.mode().enter(); return; }
     const pg = A.page(), k = A.kind();
     if (pg && k && k.enter) k.enter(pg, A.d());
     if (A.quizEnter) A.quizEnter();
@@ -2600,10 +2620,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/coaster_energy_studio/js/app-shell.js ===
 // Roller Coaster Energy Lab — renders part strip, 3D stage + HUD overlay, 4-station Energy Ledger table, and task card.
 (function () {
-  const A = window.CEApp, { $, esc } = A, CE = window.CE, Lesson = window.Lesson, Scene = window.Scene;
+  const Site = window.Site, A = window.CEApp, { $, esc } = A, CE = window.CE, Lesson = window.Lesson, Scene = window.Scene;
 
   A.renderStrip = () => {
     const st = A.state;
+    $('partStrip').hidden = !!A.mode();
+    if (A.mode()) return;
     $('partStrip').innerHTML = Lesson.PARTS.map(p => {
       const open = A.isUnlocked(p.id), on = st.current === p.id;
       const pct = p.id === 'quiz' ? (st.quiz.best || 0) : Math.round(Lesson.partProgress(st, p.id, A.tier) * 100);
@@ -2616,6 +2638,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.updateScoreChip = () => {
+    if (!Site.graded) return;
     const el = $('scoreChip');
     if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
     if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
@@ -2638,6 +2661,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.renderTable = () => {
+    if (A.mode()) { $('dataTable').innerHTML = window.subHTML(A.mode().table()); return; }
     const el = $('dataTable'), show = ['look', 'ledger', 'hills', 'mass'].includes(A.state.current);
     el.hidden = !show;
     el.innerHTML = show ? window.subHTML(A.tableHTML()) : '';
@@ -2654,7 +2678,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
     return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
       <h2 class="task-title">${list[idx].name} complete!</h2>
-      <p>Your progress is saved.</p>
+      <p>${Site.graded ? 'Your progress is saved.' : 'Your work is saved in this browser.'}</p>
       <div class="task-actions">${A.backBtn()}
         <button type="button" class="btn-secondary" id="btnReview">Review this part</button>
         ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
@@ -2663,6 +2687,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   A.renderTask = () => {
     if (A.state.current === 'quiz') { A.quizTask(); A.syncCalc(); return; }
+    if (A.mode()) { $('taskCard').innerHTML = window.subHTML(A.mode().task()); bindTask(); A.mode().bindTask(); return; }
     const pg = A.page(), k = A.kind();
     $('taskCard').innerHTML = window.subHTML(pg ? A.header() + k.task(pg, A.d()) : doneHTML());
     bindTask();
@@ -2676,6 +2701,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const camBar = $('camBar');
     if (camBar) camBar.hidden = isQuiz || (window.Coaster3D && window.Coaster3D.mode !== 'gl');
 
+    if (A.mode()) { $('stageCtl').innerHTML = window.subHTML(A.mode().ctl()); A.mode().scene(); A.mode().bindStage(); return; }
     if (isQuiz) {
       $('stageSvg').innerHTML = A.quizScene();
       $('stageCtl').innerHTML = '';
@@ -2726,7 +2752,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/coaster_energy_studio/js/app-parts.js ===
 // Roller Coaster Energy Lab — Guided Parts 1..4 (Observe, 4-Station Ledger, Hills & Friction, Mass & Speed).
 (function () {
-  const A = window.CEApp, CE = window.CE, C3D = () => window.Coaster3D;
+  const Site = window.Site, A = window.CEApp, CE = window.CE, C3D = () => window.Coaster3D;
   const baseCfg = () => ({ m: A.state.rig.m, hA: A.state.rig.hA, hC: A.state.rig.hC, hD: A.state.rig.hD, friction: false, fricDrop: A.state.rig.fricDrop });
 
   // ================= PART 1: OBSERVE & PREDICT =================
@@ -2807,7 +2833,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const r = A.state.rig;
       C3D().parkAt(CE.STATION_U.A, { m: r.m, hA: r.hA, hC: r.hC, hD: r.hA + 6, friction: false });
     },
-    ctl: () => '<span class="ctl-note">Ungraded Prediction · Look at Start Hill A vs. taller Finish Hill D</span>',
+    ctl: () => '<span class="ctl-note">Prediction · Look at Start Hill A vs. taller Finish Hill D</span>',
     task: (pg, d) => {
       const r = A.state.rig;
       const picked = d.pick;
@@ -2816,7 +2842,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         { id: 'stall', label: `The coaster climbs back up to ${r.hA} m, stops, and rolls backward.` },
         { id: 'mass',  label: `The coaster only clears the ${r.hA + 6} m hill if we load heavier riders into the cars.` }
       ];
-      return `${A.title('Predict before you test (ungraded)')}
+      return `${A.title(`Predict before you test${Site.graded ? ' (ungraded)' : ''}`)}
         <p class="task-sub">Look at the 3D track: Start Hill A is <strong>${r.hA} m</strong> tall, and Finish Hill D is taller (<strong>${r.hA + 6} m</strong>). With no engine, what will happen?</p>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${picked === o.id ? 'opt-picked' : ''}" data-opt="${o.id}">${o.label}</button>`).join('')}</div>
         ${picked ? A.okNote('Prediction saved! Next, let’s measure exact Joules across Stations A, B, C, and D.') : ''}
@@ -3038,7 +3064,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       return `${A.title(`Track Friction ON: Why did ${r.targetHillD} m fail?`)}
         <p class="task-sub">Now the rails have <strong>real friction</strong> (watch the orange sparks & Heat bar!). Raise Start Hill h_A until the coaster clears Target Hill D (${r.targetHillD} m).</p>
         ${d.lastCleared === false ? A.note('fb-bad', `Stalled at ${d.lastHA} m! Track friction turned some energy into thermal heat, so ${d.lastHA} m isn't tall enough anymore.`) : ''}
-        ${done ? A.okNote(`Cleared with friction ON! Because track friction turns mechanical energy into Heat, real rides always need extra starting height (just like real poppers/cars!).`) : ''}
+        ${done ? A.okNote(`Cleared with friction ON! Because track friction turns mechanical energy into Heat, real rides always need extra starting height.`) : ''}
         ${A.actions(done ? A.nextBtn() : '')}
         ${done ? '' : A.hintsHTML([`Try raising Start Hill h_A to ${r.targetHillD + r.fricDrop} m or higher and run the test.`])}`;
     }
@@ -3080,7 +3106,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         { id: 'sameV', label: 'Full (2× mass) coaster will have 2× the energy (KE), but reach the EXACT SAME bottom speed.' },
         { id: 'slow',  label: 'Full (2× mass) coaster will be slower at the bottom.' }
       ];
-      return `${A.title('Predict: Empty vs. Loaded Coaster (ungraded)')}
+      return `${A.title(`Predict: Empty vs. Loaded Coaster${Site.graded ? ' (ungraded)' : ''}`)}
         <p class="task-sub">Suppose we fill every seat so the coaster train is <strong>2× heavier</strong>, then drop both from the same <strong>${A.state.rig.hA} m</strong> frictionless hill. What happens at Valley B?</p>
         <div class="opts">${opts.map(o => `<button type="button" class="opt ${picked === o.id ? 'opt-picked' : ''}" data-opt="${o.id}">${o.label}</button>`).join('')}</div>
         ${picked ? A.okNote('Prediction locked! Click Next to test both trains in 3D.') : ''}
@@ -3196,7 +3222,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/coaster_energy_studio/js/app-quiz.js ===
 // Roller Coaster Energy Lab — Part 5: Mastery Check (5 dynamic situations, no right/wrong until finish) & Certificate.
 (function () {
-  const A = window.CEApp, { $ } = A, CE = window.CE, Scene = window.Scene, Lesson = window.Lesson;
+  const Site = window.Site, A = window.CEApp, { $ } = A, CE = window.CE, Scene = window.Scene, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -3217,6 +3243,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     A.state.cert = { code, at: (A.state.cert && A.state.cert.at) || Date.now() };
   };
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -3290,13 +3317,13 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     if (!last) {
       return `${A.top('Mastery Check · 5 situations')}
         ${A.title('Ready for the Mastery Check?')}
-        <p>Five conservation of energy situations covering bar charts, intermediate hills, max height, friction thermal heat, and mass vs. speed. Your best score out of 4 points counts.</p>
+        <p>Five conservation of energy situations covering bar charts, intermediate hills, max height, friction thermal heat, and mass vs. speed. ${Site.graded ? 'Your best score out of 4 points counts.' : 'You will not see right or wrong until the end. You can retake it with new numbers.'}</p>
         ${A.actions('<button type="button" class="btn-primary" id="btnQuizStart">Start the Mastery Check ▶</button>')}`;
     }
     const misses = last.results.map((r, i) => (r.ok ? null : `<li><strong>${CE.QUIZ_SKILLS[r.skill]}:</strong> ${r.msg}</li>`)).filter(Boolean).join('');
-    const grade = last.pct > last.prev ? `New best! Your grade rose from ${last.prev}% to ${last.pct}%.`
+    const grade = last.pct > last.prev ? (Site.graded ? `New best! Your grade rose from ${last.prev}% to ${last.pct}%.` : `Your best score is now ${last.pct}%.`)
       : last.pct === last.prev ? `Matches your best of ${q.best}%.`
-      : `Your grade stays at your best score, <strong>${q.best}%</strong>.`;
+      : `Your ${Site.graded ? 'grade stays at your best score,' : 'best score is still'} <strong>${q.best}%</strong>.`;
     return `${A.top(`Attempt ${n} result`)}
       <div class="score-big"><strong>${last.score} / ${last.total}</strong><span>${last.pct}%</span></div>
       <p class="grade-line">${grade}</p>
@@ -3313,7 +3340,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
          ${A.answerBox(q, false, A.ui.draft)}`;
     return `${A.top(`Mastery Check · Question ${i + 1} of ${n}`)}
       ${A.title(q.ask)}${body}<p class="quiz-msg" id="quizMsg" role="alert"></p>
-      ${A.actions(`<button type="button" class="btn-primary" id="btnQuizNext">${i + 1 === n ? 'Finish & Grade ▶' : 'Next ▶'}</button>`)}`;
+      ${A.actions(`<button type="button" class="btn-primary" id="btnQuizNext">${i + 1 === n ? (Site.graded ? 'Finish & Grade ▶' : 'Finish ▶') : 'Next ▶'}</button>`)}`;
   }
 
   A.quizTask = () => {
@@ -3343,6 +3370,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   let desmos = null;
 
   function toggleCalc(open) {
+    if (!$('calcPanel')) return;
     $('calcPanel').hidden = !open;
     document.body.classList.toggle('calc-open', open);
     if (!open || !window.Desmos) return;
@@ -3361,7 +3389,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
     }
   }
-  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
+  function sayCalc(msg) { if (!$('calcMsg')) return; $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 
   function calcQuestion() {
@@ -3477,11 +3505,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       Object.keys(s).forEach(k => delete s[k]);
       Object.assign(s, A.newState(), { tier: A.tier, rig: CE.newRig(), bestPoints: keep });
     }
-    if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'look';
+    if (prof.open) s.current = 'open';
+    if (s.current !== 'quiz' && !A.modes[s.current] && !s.parts[s.current]) s.current = 'look';
     window.Coaster3D.init($('view3d'));
     bindCam();
     bindTools();
-    bindCalcDrag();
+    if ($('calcPanel')) bindCalcDrag();
     A.on('btnUseCalc', grabAnswer);
     A.on('btnCert', () => A.downloadCertificate($('btnCert')));
     A.on('btnSampleData', () => A.fillSampleData());
@@ -3510,7 +3539,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     newState: A.newState,
     validState: A.validState,
     scoreState: A.scoreState,
-    start
+    start,
+    debug: () => ({ app: A })
   };
 })();
 

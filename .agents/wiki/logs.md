@@ -3,6 +3,10 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-23 — Roller Coaster Energy Lab public version and friction fix
+**Patterns Updated**: `coaster-energy-studio.md`.
+**Notes**: Open lab plus three guided paths for physicshero.net, reusing `assets/public-lab/`. Fixed a stall at the very top of hill A when friction was on, in both versions.
+
 ## 2026-12-23 — Kinetic Energy Crash Lab public version
 **Patterns Updated**: `class-and-public-builds.md`.
 **Files Added**: `assets/public-lab/`, `Unit_3/ke_crash_lab/js/{site.class,site.public,app-open}.js`, `Unit_3/ke_crash_lab/favicon.svg`.

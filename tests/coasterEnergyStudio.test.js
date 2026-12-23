@@ -111,4 +111,17 @@ describe('Roller Coaster Energy Lab (Unit 3 Day 12)', () => {
     expect(withSqrt.hasSqrt).toBe(true);
     expect(CE.workProblem(withSqrt, { op: true, sqrt: true })).toBeNull();
   });
+
+  test('with friction on, the coaster always starts down hill A and stops on a later hill', () => {
+    for (let hA = 10; hA <= 40; hA++) {
+      for (const fricDrop of [4, 6]) {
+        const cfg = { m: 500, hA, hC: 0, hD: hA, friction: true, fricDrop };
+        const run = CE.clearsTrack(cfg);
+        expect(run.clears).toBe(false);
+        expect(run.stallU).toBeGreaterThan(CE.STATION_U.C);
+        expect(CE.clearsTrack({ ...cfg, hD: hA - fricDrop }).clears).toBe(true);
+        expect(CE.energyAt(CE.STATION_U.D, cfg).eThermal).toBe(500 * 10 * fricDrop);
+      }
+    }
+  });
 });
