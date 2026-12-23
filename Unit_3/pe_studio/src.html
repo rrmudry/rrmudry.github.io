@@ -6,8 +6,13 @@
   <meta name="color-scheme" content="light dark">
   <title>Gravitational Potential Energy Studio</title>
   <meta name="description" content="Explore reference heights, lift masses on a hoist, read the mass scale and tape measure, graph your own data, and predict stored gravitational energy.">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
-  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js Unit_3/pe_studio -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- public-only -->
+  <link rel="canonical" href="https://physicshero.net/pe-studio/">
+  <meta property="og:title" content="Gravitational Potential Energy Studio">
+  <meta property="og:description" content="A free lab about stored energy. Lift a crate on Earth, the Moon or Jupiter, move the h = 0 line, and graph the potential energy.">
+  <!-- /public-only -->
+  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js Unit_3/pe_studio (for the public page, see .agents/wiki/patterns/class-and-public-builds.md) -->
   <script>
     // Apply saved theme + projector mode before first paint to avoid a flash
     try {
@@ -40,6 +45,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 
+  <!-- public-only -->
+  <link rel="stylesheet" href="../../assets/public-lab/start.css">
+  <!-- /public-only -->
+  <!-- class-only -->
   <!-- Firebase (compat SDK, same as the rest of the site) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -60,9 +69,11 @@
   <!-- Desmos Scientific Calculator API (same key as the other studios) -->
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
   <script src="../../assets/ngss-helper.js" defer></script>
+  <!-- /class-only -->
 </head>
-<body oncontextmenu="return false;">
+<body>
 
+  <!-- class-only -->
   <!-- Sign-in gate: sign in with a school Google account, or continue as an ungraded guest -->
   <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
     <div class="gate-card">
@@ -88,6 +99,11 @@
     </div>
   </div>
 
+  <!-- /class-only -->
+  <!-- public-only -->
+  <div id="publicStart" class="public-start" hidden></div>
+  <!-- /public-only -->
+
   <header class="app-header">
     <div class="header-row">
       <div class="header-left">
@@ -95,6 +111,11 @@
         <h1 class="app-title">Gravitational Potential Energy Studio</h1>
       </div>
       <div class="header-right">
+  <!-- public-only -->
+        <span id="publicWhere" class="public-where"></span>
+        <button type="button" id="btnStartMenu" class="btn-tool">☰ Menu</button>
+  <!-- /public-only -->
+  <!-- class-only -->
         <label id="viewWrap" class="view-wrap" hidden>View as
           <select id="viewSelect" aria-label="Teacher: view the studio as">
             <option value="teacher">Teacher</option>
@@ -104,8 +125,10 @@
           </select>
         </label>
         <button type="button" id="btnSampleData" class="btn-tool" title="Fill in simulated trial data so you can inspect the graph and questions without running every trial" hidden>🧪 Simulated Data</button>
+  <!-- /class-only -->
         <button id="btn-projector-mode" class="btn-tool" title="Big text and extra contrast for the classroom projector">🖥️ Projector</button>
         <button id="btn-theme-toggle" class="btn-tool" title="Toggle light / dark theme">🌙 Dark</button>
+  <!-- class-only -->
         <a id="btnMonitor" href="../../admin/pe_studio_monitor.html" target="_blank" class="btn-tool" title="See class progress and common mistakes" hidden>📊 Class Progress</a>
         <button type="button" id="btnCert" class="cert-chip" title="Download your certificate as a PDF" hidden>🎓 Certificate</button>
         <a href="../../unit3-dashboard.html" class="btn-tool" title="Back to Unit 3 Dashboard">🏠 Unit 3</a>
@@ -117,6 +140,7 @@
           <button type="button" id="btnSignOut" class="btn-signout" title="Sign out">Sign out</button>
           <button type="button" id="btnChipSignIn" class="btn-signout" title="Sign in for credit" hidden>Sign in for credit</button>
         </div>
+  <!-- /class-only -->
       </div>
     </div>
     <nav id="partStrip" class="part-strip" aria-label="Parts"></nav>
@@ -136,6 +160,7 @@
     <section class="card task-card" id="taskCard" aria-live="polite"></section>
   </main>
 
+  <!-- class-only -->
   <!-- Floating calculator: drag it by its title bar -->
   <div id="calcPanel" class="calc-panel" hidden>
     <div id="calcHead" class="calc-head" title="Drag to move the calculator"><strong>🧮 Calculator</strong><span class="calc-drag" aria-hidden="true">⠿ drag to move</span></div>
@@ -146,17 +171,30 @@
     </div>
   </div>
 
+  <!-- /class-only -->
+  <!-- class-only -->
   <script src="js/ngss-data.js"></script>
+  <!-- /class-only -->
+  <!-- class-only -->
+  <script src="js/site.class.js"></script>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <script src="js/site.public.js"></script>
+  <!-- /public-only -->
   <script src="js/text.js"></script>
+  <!-- class-only -->
   <script src="../../Unit_2/vector_decomposition_studio/js/engine.js"></script>
+  <!-- /class-only -->
   <script src="js/physics.js"></script>
   <script src="js/questions.js"></script>
   <script src="js/concepts.js"></script>
   <script src="js/scene.js"></script>
   <script src="js/scene2.js"></script>
   <script src="js/lesson.js"></script>
+  <!-- class-only -->
   <script src="js/certificate.js"></script>
   <script src="js/integrity.js"></script>
+  <!-- /class-only -->
   <script src="js/app-core.js"></script>
   <script src="js/app-shell.js"></script>
   <script src="js/app-lab.js"></script>
@@ -164,7 +202,16 @@
   <script src="js/app-graph.js"></script>
   <script src="js/app-much.js"></script>
   <script src="js/app-quiz.js"></script>
+  <!-- public-only -->
+  <script src="js/app-open.js"></script>
+  <!-- /public-only -->
   <script src="js/app.js"></script>
+  <!-- class-only -->
   <script src="js/auth.js"></script>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <script src="../../assets/public-lab/start.js"></script>
+  <script>window.PublicLab.boot(window.PEStudio);</script>
+  <!-- /public-only -->
 </body>
 </html>

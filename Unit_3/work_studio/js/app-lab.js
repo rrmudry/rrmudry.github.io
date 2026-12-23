@@ -102,7 +102,7 @@
     scene: () => { S.mode = 'hold'; return Scene.hoist({ y: 0, W: 0 }); },
     task(pg, d) {
       const opts = `<div class="opts">${CHOICES.map(c => `<button type="button" class="opt ${d.pick === c.id ? 'opt-picked' : ''}" data-pick="${c.id}" ${d.ok ? 'disabled' : ''}>${c.t}</button>`).join('')}</div>`;
-      const s = A.title(pg.title) + '<p class="task-body">In physics, <strong>work</strong> is done when a force moves something. All three take effort. Which one does <strong>mechanical work</strong> on the crate? This one is not graded.</p>' + opts;
+      const s = A.title(pg.title) + '<p class="task-body">In physics, <strong>work</strong> is done when a force moves something. All three take effort. Which one does <strong>mechanical work</strong> on the crate?' + (window.Site.graded ? ' This one is not graded.' : '') + '</p>' + opts;
       if (d.ok) return s + A.note('fb-ok', 'Your prediction is locked in. Next you will test it with the hoist and the work meter.') + A.actions(A.nextBtn());
       return s + A.fbHTML() + A.actions('<button type="button" class="btn-primary" id="btnLock">Lock in my prediction</button>');
     },

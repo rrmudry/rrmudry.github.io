@@ -153,7 +153,7 @@
       + `<text x="${m.x + m.w - 16}" y="${m.y + 73}" class="sv-text pe-meter-val" text-anchor="end" id="meterVal">${esc(valText)}</text>`
       + text(m.x + m.w / 2, m.y + 114, 'joules (J)', 'sv-small fl-dim');
   }
-  const meterText = v => `${(Math.round(v * 10) / 10).toFixed(1)} J`;
+  const meterText = v => `${(Math.round(v * 10) / 10).toFixed(1).replace('-', '−')} J`;
 
   function readouts(list) {
     return list.map((b, i) => {
@@ -162,11 +162,12 @@
     }).join('');
   }
 
-  function heightDimInner(h) {
-    if (!h || h <= 0.05) return '';
-    const x = 276, yTop = yAt(h), yBot = TRK.floor, mid = (yTop + yBot) / 2;
+  // From the h = 0 line to the bottom of the crate, which can be below the line in the open lab
+  function heightDimInner(h, zero = 0) {
+    if (Math.abs((h || 0) - zero) <= 0.05) return '';
+    const x = 276, yTop = yAt(Math.max(h, zero)), yBot = yAt(Math.min(h, zero)), mid = (yTop + yBot) / 2;
     const ah = Math.min(9, (yBot - yTop) * 0.25);
-    return `<line x1="${TRK.crateX + TRK.crateW + 2}" y1="${yTop.toFixed(1)}" x2="${x - 10}" y2="${yTop.toFixed(1)}" class="pe-h-ext"/>`
+    return `<line x1="${TRK.crateX + TRK.crateW + 2}" y1="${yAt(h).toFixed(1)}" x2="${x - 10}" y2="${yAt(h).toFixed(1)}" class="pe-h-ext"/>`
       + `<g class="pe-h pe-dim">`
       + `<line x1="${x - 9}" y1="${yTop.toFixed(1)}" x2="${x + 9}" y2="${yTop.toFixed(1)}"/>`
       + `<line x1="${x - 9}" y1="${yBot}" x2="${x + 9}" y2="${yBot}"/>`
@@ -180,7 +181,7 @@
   // ---------- Main apparatus bay ----------
   // o = { rig, h, m, PE, stop, boxes, coach, hint, meterLabel, revealWorld }
   function lab(o) {
-    const h = o.h || 0;
+    const h = o.h || 0, zero = (o.rig || {}).zero || 0;
     let s = bayBackdrop(394, TRK.floor, 52);
     s += readouts(o.boxes || []);
     // Hoist tower frame
@@ -189,11 +190,11 @@
       + `<circle cx="${TRK.pulleyX}" cy="${TRK.pulleyY}" r="${TRK.pulleyR}" class="pe-pulley"/><circle cx="${TRK.pulleyX}" cy="${TRK.pulleyY}" r="4" class="pe-hand"/>`;
     // Floor & h = 0 violet datum
     s += `<rect x="0" y="${TRK.floor}" width="394" height="${H - TRK.floor}" class="pe-ground"/><line x1="0" y1="${TRK.floor}" x2="394" y2="${TRK.floor}" class="pe-floor-line"/>`;
-    s += `<line x1="48" y1="${TRK.floor}" x2="340" y2="${TRK.floor}" class="pe-datum"/>`;
-    s += plate(312, TRK.floor + 22, 'h = 0 m', 'sv-small pe-ref-text');
+    s += `<line x1="48" y1="${yAt(zero)}" x2="340" y2="${yAt(zero)}" class="pe-datum"/>`;
+    s += plate(312, yAt(zero) + 22, 'h = 0 m', 'sv-small pe-ref-text');
 
     // Clean labeled height dimension arrow (updates live during hoist animation)
-    s += `<g id="heightDim">${heightDimInner(h)}</g>`;
+    s += `<g id="heightDim">${heightDimInner(h, zero)}</g>`;
 
     s += `<g id="trackG">${tape()}`;
     if (typeof o.stop === 'number') {

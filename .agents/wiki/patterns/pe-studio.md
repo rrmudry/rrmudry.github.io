@@ -1,7 +1,7 @@
 # Gravitational Potential Energy Studio (Unit 3, Day 6)
 
 > **Tags**: `potential-energy`, `gravitational`, `energy`, `reference-height`, `investigation`, `data-table`, `graphing`, `differentiation`, `svg`, `desmos`, `firestore`, `monitor`, `inline-build`
-> **Last Updated**: 2026-11-29
+> **Last Updated**: 2026-12-23
 
 Code: `Unit_3/pe_studio/` (edit `src.html`, `js/`, `css/`; `index.html` is built), monitor at `admin/pe_studio_monitor.html` (built from `admin/pe_studio_monitor.src.html`), 3D tracker entry in `admin/sprint_progress_3d.html`, tests in `tests/peStudio.test.js`.
 Assignment ID: `unit3_day6_pe_studio`. Built on the Mechanical Work Studio shell, saving, table, graph, Desmos checking, certificate and monitor. See [work-studio](work-studio.md).
@@ -39,6 +39,11 @@ Periods 1–6 never see a class label. The first hint opens automatically for Pe
 `node scripts/inline-studio.js Unit_3/pe_studio` and `node scripts/inline-studio.js admin/pe_studio_monitor.src.html`. Rebuild after every edit to `js/`, `css/`, or `src.html`.
 
 Preview without saving: `index.html?preview&view=conceptual` (or `cp`, `honors`). `?fast` on localhost shortens wait timers. Monitor sample view: `admin/pe_studio_monitor.html?demo` (localhost only).
+
+## Class and public builds (2026-12-23)
+- Add `--public ../physicshero` to the build command for the public page (served at `/pe-studio/`). `js/site.class.js` and `js/site.public.js` hold the switches, as in `work_studio`.
+- **Open lab** (`js/app-open.js`, public only): mass 1 to 10 kg, lift to 0 to 8 m, a movable `h = 0` line, and Earth, Moon, Mars, Venus or Jupiter. `rig.zero` is where `h = 0` sits on the tape; it is never set in the guided lesson, so class readings are unchanged. Energy can be negative, so graphs accept `spec.y.min`.
+- The graph's x-axis is height **on the tape**, not `h`: moving the `h = 0` line then shifts the whole line of points while the slope stays the same.
 
 ## Status (as of 2026-11-29)
 - Built and verified with `npx jest tests/peStudio.test.js` (19/19 passing), headless Chrome E2E across `conceptual`, `cp`, and `honors` (10.0/10, 100% Mastery Check, 0 console errors, zero overflow at `1366×650` and `1366×768`), anti-guessing lock + 2-in-a-row verification, guest reload persistence, and monitor `?demo` rendering.

@@ -237,3 +237,25 @@ describe('credit and saved work', () => {
     expect(Certificate.code('a', 100)).not.toBe(Certificate.code('a', 75));
   });
 });
+
+describe('the public open lab', () => {
+  require('../Unit_3/pe_studio/js/site.public.js');
+  const worldG = id => PE.WORLDS.find(w => w.id === id).g;
+  const E = (m, y, zero = 0, g = 10) => PE.meter({ m, g, zero }, y);
+  test('the ideas have the answers they hint at', () => {
+    expect(global.Site.ideas).toHaveLength(7);
+    expect(E(4, 4)).toBe(2 * E(4, 2));
+    expect([E(2, 6), E(3, 4), E(4, 3)]).toEqual([120, 120, 120]);
+    expect([E(2, 1), E(2, 3), E(2, 1, 1), E(2, 3, 1)]).toEqual([20, 60, 0, 40]);
+    expect(E(6, 1, 4)).toBe(-180);
+    expect(E(1, 8, 0, worldG('jupiter'))).toBeGreaterThan(E(10, 8, 0, worldG('moon')));
+  });
+  test('moving h = 0 never changes the difference between two heights', () => {
+    [0, 0.5, 2, 8].forEach(z => expect(E(5, 7, z) - E(5, 3, z)).toBeCloseTo(200));
+  });
+  test('a graph with a minimum below zero puts zero in between, and class graphs are unchanged', () => {
+    const spec = { x: { max: 8 }, y: { max: 200, min: -200 }, box: PE.BOX };
+    expect(PE.toPx(spec, 0, 0).y).toBeCloseTo((PE.BOX.y0 + PE.BOX.y1) / 2);
+    expect(PE.toPx({ x: { max: 8 }, y: { max: 200 }, box: PE.BOX }, 0, 0).y).toBe(PE.BOX.y0);
+  });
+});

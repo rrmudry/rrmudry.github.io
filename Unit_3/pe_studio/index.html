@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <title>Gravitational Potential Energy Studio</title>
   <meta name="description" content="Explore reference heights, lift masses on a hoist, read the mass scale and tape measure, graph your own data, and predict stored gravitational energy.">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
   <script>
     // Apply saved theme + projector mode before first paint to avoid a flash
@@ -685,7 +685,7 @@ html.projector .pe-bay-truss { stroke: #94a3b8; opacity: 0.5; }
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
   <script src="../../assets/ngss-helper.js" defer></script>
 </head>
-<body oncontextmenu="return false;">
+<body>
 
   <!-- Sign-in gate: sign in with a school Google account, or continue as an ungraded guest -->
   <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -711,6 +711,7 @@ html.projector .pe-bay-truss { stroke: #94a3b8; opacity: 0.5; }
       <div class="gate-ngss" data-ngss="HS-PS3-1,HS-PS3-2"></div>
     </div>
   </div>
+
 
   <header class="app-header">
     <div class="header-row">
@@ -807,6 +808,15 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     keywords: ["gravitational potential energy", "reference frame", "position", "field"]
   }
 ];
+
+// === Unit_3/pe_studio/js/site.class.js ===
+// Gravitational Potential Energy Studio — what only the class site has. Sign-in, saving and grading are in auth.js.
+window.Site = {
+  id: 'class',
+  graded: true,      // scores, the certificate and "your grade" wording
+  anyPart: false,    // each part opens when the one before it is finished
+  readTime: true     // after a miss, the explanation stays up for a few seconds before the next try
+};
 
 // === Unit_3/pe_studio/js/text.js ===
 // Gravitational Potential Energy Studio — real subscripts and no-wrap math in the task card.
@@ -1399,7 +1409,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   }
 
   const slopeOf = rig => rig.m * rig.g;               // J per m (= weight in N)
-  const peAt = (rig, h) => rig.m * rig.g * h;
+  const peAt = (rig, h) => rig.m * rig.g * (h - (rig.zero || 0));   // h on the tape; rig.zero is where h = 0 sits (the floor, except in the open lab)
   const meter = (rig, h) => round(peAt(rig, h), 1);   // the PE meter displays one decimal place
 
   // Which height each trial asks for. Periods 1–3 use 1, 2, 3, 4, 5 m so doubling and tripling sit in the table.
@@ -1473,7 +1483,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   const specFor = slope => ({ x: Object.assign({}, X_AXIS), y: peAxis(slope), box: BOX });
   const toPx = (spec, x, y) => ({
     x: spec.box.x0 + (x / spec.x.max) * (spec.box.x1 - spec.box.x0),
-    y: spec.box.y0 - (y / spec.y.max) * (spec.box.y0 - spec.box.y1)
+    y: spec.box.y0 - ((y - (spec.y.min || 0)) / (spec.y.max - (spec.y.min || 0))) * (spec.box.y0 - spec.box.y1)
   });
   const fromPx = (spec, px, py) => ({
     x: ((px - spec.box.x0) / (spec.box.x1 - spec.box.x0)) * spec.x.max,
@@ -1520,7 +1530,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   function grade(q, raw) {
     const v = parseNum(raw);
     const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
-    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
+    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
     if (near(v, q.target, q.rel === undefined ? 0.02 : q.rel, q.abs === undefined ? 0.05 : q.abs)) return { ok: true, msg: q.right ? stack(q.right) : '' };
     const hit = q.mistake ? q.mistake(v) : null;
     if (q.own || (hit && hit[2])) return { ok: false, retry: true, mistake: hit ? hit[0] : 'other', msg: hit ? hit[1] : 'Not quite. Check the numbers you used.' };
@@ -1906,7 +1916,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         id: 'workLink', sym: 'W', unit: 'J', calc: true, target: sc.PE, skill: 'calc',
         ask: 'A hoist lifts this crate from h = 0 at a steady speed. How much lifting work W must the hoist do to store that PE_g?',
         formula: 'W = ΔPE_g = m × g × h',
-        hints: ['Remember from Day 2: lifting work equals weight times height, which becomes stored PE_g!', `In the calculator: ${fmt(sc.m)} × 10 × ${fmt(sc.h)}`],
+        hints: ['Lifting work equals weight times height, and it becomes stored PE_g.', `In the calculator: ${fmt(sc.m)} × 10 × ${fmt(sc.h)}`],
         needs: { routes: [[sc.m, G, sc.h], [sc.Fg, sc.h]] },
         mistake: x => (near(x, sc.m * sc.h) ? ['forgot_g', 'Multiply by g = 10 m/s² too: the lifting force is m × g.'] : near(x, sc.Fg) ? ['weight_only', 'That is the lifting force (weight). Multiply by the height!'] : null),
         right: `W = m × g × h = ${fmt(sc.m)} kg × 10 m/s² × ${fmt(sc.h)} m = ${fmt(sc.PE)} J`
@@ -2335,7 +2345,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       + `<text x="${m.x + m.w - 16}" y="${m.y + 73}" class="sv-text pe-meter-val" text-anchor="end" id="meterVal">${esc(valText)}</text>`
       + text(m.x + m.w / 2, m.y + 114, 'joules (J)', 'sv-small fl-dim');
   }
-  const meterText = v => `${(Math.round(v * 10) / 10).toFixed(1)} J`;
+  const meterText = v => `${(Math.round(v * 10) / 10).toFixed(1).replace('-', '−')} J`;
 
   function readouts(list) {
     return list.map((b, i) => {
@@ -2344,11 +2354,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     }).join('');
   }
 
-  function heightDimInner(h) {
-    if (!h || h <= 0.05) return '';
-    const x = 276, yTop = yAt(h), yBot = TRK.floor, mid = (yTop + yBot) / 2;
+  // From the h = 0 line to the bottom of the crate, which can be below the line in the open lab
+  function heightDimInner(h, zero = 0) {
+    if (Math.abs((h || 0) - zero) <= 0.05) return '';
+    const x = 276, yTop = yAt(Math.max(h, zero)), yBot = yAt(Math.min(h, zero)), mid = (yTop + yBot) / 2;
     const ah = Math.min(9, (yBot - yTop) * 0.25);
-    return `<line x1="${TRK.crateX + TRK.crateW + 2}" y1="${yTop.toFixed(1)}" x2="${x - 10}" y2="${yTop.toFixed(1)}" class="pe-h-ext"/>`
+    return `<line x1="${TRK.crateX + TRK.crateW + 2}" y1="${yAt(h).toFixed(1)}" x2="${x - 10}" y2="${yAt(h).toFixed(1)}" class="pe-h-ext"/>`
       + `<g class="pe-h pe-dim">`
       + `<line x1="${x - 9}" y1="${yTop.toFixed(1)}" x2="${x + 9}" y2="${yTop.toFixed(1)}"/>`
       + `<line x1="${x - 9}" y1="${yBot}" x2="${x + 9}" y2="${yBot}"/>`
@@ -2362,7 +2373,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   // ---------- Main apparatus bay ----------
   // o = { rig, h, m, PE, stop, boxes, coach, hint, meterLabel, revealWorld }
   function lab(o) {
-    const h = o.h || 0;
+    const h = o.h || 0, zero = (o.rig || {}).zero || 0;
     let s = bayBackdrop(394, TRK.floor, 52);
     s += readouts(o.boxes || []);
     // Hoist tower frame
@@ -2371,11 +2382,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       + `<circle cx="${TRK.pulleyX}" cy="${TRK.pulleyY}" r="${TRK.pulleyR}" class="pe-pulley"/><circle cx="${TRK.pulleyX}" cy="${TRK.pulleyY}" r="4" class="pe-hand"/>`;
     // Floor & h = 0 violet datum
     s += `<rect x="0" y="${TRK.floor}" width="394" height="${H - TRK.floor}" class="pe-ground"/><line x1="0" y1="${TRK.floor}" x2="394" y2="${TRK.floor}" class="pe-floor-line"/>`;
-    s += `<line x1="48" y1="${TRK.floor}" x2="340" y2="${TRK.floor}" class="pe-datum"/>`;
-    s += plate(312, TRK.floor + 22, 'h = 0 m', 'sv-small pe-ref-text');
+    s += `<line x1="48" y1="${yAt(zero)}" x2="340" y2="${yAt(zero)}" class="pe-datum"/>`;
+    s += plate(312, yAt(zero) + 22, 'h = 0 m', 'sv-small pe-ref-text');
 
     // Clean labeled height dimension arrow (updates live during hoist animation)
-    s += `<g id="heightDim">${heightDimInner(h)}</g>`;
+    s += `<g id="heightDim">${heightDimInner(h, zero)}</g>`;
 
     s += `<g id="trackG">${tape()}`;
     if (typeof o.stop === 'number') {
@@ -2674,15 +2685,17 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       s += `<line x1="${X}" y1="${b.y0}" x2="${X}" y2="${b.y1}" class="${major ? 'fl-grid-major' : 'fl-grid-minor'}"/>`;
       if (major && !o.hideNums) s += text(X, b.y0 + 24, String(v), 'fl-tick-num');
     }
-    for (let i = 1; i * spec.y.minor <= spec.y.max + 1e-9; i++) {
+    const yMin = spec.y.min || 0;   // below 0 only in the open lab, when the crate sits under the h = 0 line
+    for (let i = yMin ? Math.round(yMin / spec.y.minor) : 1; i * spec.y.minor <= spec.y.max + 1e-9; i++) {
       const v = i * spec.y.minor, major = Math.abs(v / spec.y.step - Math.round(v / spec.y.step)) < 1e-6, Y = px(0, v).y.toFixed(1);
       s += `<line x1="${b.x0}" y1="${Y}" x2="${b.x1}" y2="${Y}" class="${major ? 'fl-grid-major' : 'fl-grid-minor'}"/>`;
-      if (major && !o.hideNums) s += text(b.x0 - 10, Number(Y) + 6, String(Math.round(v)), 'fl-tick-num', 'end');
+      if (major && !o.hideNums) s += text(b.x0 - 10, Number(Y) + 6, String(Math.round(v)).replace('-', '−'), 'fl-tick-num', 'end');
     }
+    if (yMin) s += `<line x1="${b.x0}" y1="${px(0, 0).y.toFixed(1)}" x2="${b.x1}" y2="${px(0, 0).y.toFixed(1)}" class="fl-axis"/>`;
     if (!o.hideNums) s += text(b.x0 - 10, b.y0 + 24, '0', 'fl-tick-num', 'end');
     s += `<path d="M ${b.x0} ${b.y1} V ${b.y0} H ${b.x1}" class="fl-axis"/>` + text(b.x1 + 16, b.y0 + 7, 'x', 'fl-axis-tag') + text(b.x0, b.y1 - 12, 'y', 'fl-axis-tag');
     s += text((b.x0 + b.x1) / 2, H - 18, spec.x.label, 'fl-axis-label pe-h-text');
-    s += `<text transform="translate(26 ${(b.y0 + b.y1) / 2}) rotate(-90)" class="sv-text fl-axis-label pe-pe-text" text-anchor="middle">${esc(spec.y.label)}</text>`;
+    s += `<text transform="translate(26 ${(b.y0 + b.y1) / 2}) rotate(-90)" class="sv-text fl-axis-label pe-pe-text" text-anchor="middle">${K.rich(spec.y.label)}</text>`;
     if (o.guide) {
       const g = px(o.guide.x, o.guide.y);
       s += `<path d="M ${g.x} ${b.y0} V ${g.y} H ${b.x0}" class="fl-guide"/>`;
@@ -2695,7 +2708,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     if (o.line) {
       const [p, q] = Array.isArray(o.line) ? o.line : [{ x: 0, y: 0 }, { x: 1, y: o.line.slope }];
       const m = (q.y - p.y) / (q.x - p.x), y0 = p.y - m * p.x;
-      const xa = Math.max(0, m > 0 && y0 < 0 ? -y0 / m : 0), xb = Math.min(spec.x.max, m > 0 ? (spec.y.max - y0) / m : spec.x.max);
+      const xa = Math.max(0, m > 0 && y0 < yMin ? (yMin - y0) / m : 0), xb = Math.min(spec.x.max, m > 0 ? (spec.y.max - y0) / m : spec.x.max);
       const A = px(xa, y0 + m * xa), B = px(xb, y0 + m * xb);
       s += `<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" class="fl-fit"/>`;
       if (o.showTriangle && Array.isArray(o.line)) {
@@ -3164,11 +3177,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // Saved after every step, so a student resumes on any device with the same numbers. Credit never drops.
 
 (function () {
-  if (typeof document !== 'undefined') document.addEventListener('contextmenu', e => e.preventDefault());
+  const Site = window.Site;   // site.class.js or site.public.js
+  if (Site.graded) document.addEventListener('contextmenu', e => e.preventDefault());
   const $ = id => document.getElementById(id);
   const PE = window.PE, Lesson = window.Lesson;
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-  const A = window.PEApp = { $, esc, kinds: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
+  const A = window.PEApp = { $, esc, kinds: {}, modes: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
   A.ui = { fb: null, draft: '', work: null, hints: 0 };
 
   // ---------- Saved work ----------
@@ -3208,7 +3222,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   // ---------- Wait timers ----------
   A.fast = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
-  A.wait = secs => Date.now() + secs * (A.fast ? 50 : 1000);
+  A.wait = secs => (Site.readTime ? Date.now() + secs * (A.fast ? 50 : 1000) : 0);
   A.left = until => { const ms = (until || 0) - Date.now(); return ms > 0 && ms < 120000 ? Math.ceil(ms / 1000) : 0; };
   A.btn = (id, label, cls = 'btn-primary', until = 0, attrs = '') => {
     const left = A.left(until);
@@ -3237,20 +3251,26 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.page = () => (A.state.current === 'quiz' || !A.part() || A.part().i >= A.pages().length ? null : A.pages()[A.part().i]);
   A.d = id => { const k = id || A.page().id; return A.state.pg[k] || (A.state.pg[k] = {}); };
   A.kind = () => { const pg = A.page(); return pg ? A.kinds[pg.kind] : null; };
+  A.mode = () => A.modes[A.state.current] || null;   // a whole screen that is not a lesson part, such as the open lab
   A.partName = id => Lesson.PARTS.find(p => p.id === id).name;
 
   const unlockedAll = () => A.profile.teacher || A.profile.preview;
   A.isUnlocked = id => {
-    if (unlockedAll()) return true;
+    if (unlockedAll() || Site.anyPart) return true;
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
     return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
   };
 
   A.fillSampleData = (opts = {}) => {
-    if (!unlockedAll()) return;
+    if (!unlockedAll() && !Site.anyPart) return;
     const st = A.state, tier = A.tier, rig = st.rig || (st.rig = PE.newRig(tier));
     const nTrials = PE.TRIALS[tier];
-    if (!st.table || st.table.length < nTrials || opts.force) st.table = PE.sampleTable(tier, rig);
+    if (opts.force) st.table = [];
+    if (!st.table || st.table.length < nTrials) {
+      const mine = st.table || [];   // trials already recorded are kept
+      st.table = PE.sampleTable(tier, rig).map((row, i) => mine[i] || row);
+      if (Site.anyPart) st.filled = true;
+    }
     for (let n = 1; n <= nTrials; n++) { const td = A.d(`t${n}`); td.set = st.table[n - 1].set; td.step = 'done'; }
     if (opts.plotAll) {
       A.d('g_axes').ok = true;
@@ -3273,6 +3293,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
   A.enter = () => {
     A.fresh();
+    if (A.mode()) { A.mode().enter(); return; }
     const pg = A.page(), k = A.kind();
     if (pg && k && k.enter) k.enter(pg, A.d());
     if (A.quizEnter) A.quizEnter();
@@ -3296,7 +3317,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.openPart = id => {
     if (!id || !A.isUnlocked(id)) return;
     A.state.current = id;
-    if (id === 'graph' && unlockedAll() && (!A.state.table || A.state.table.length < PE.TRIALS[A.tier])) {
+    if (id === 'graph' && (unlockedAll() || Site.anyPart) && (!A.state.table || A.state.table.length < PE.TRIALS[A.tier])) {
       A.fillSampleData();
     }
     A.enter(); A.save(); A.render();
@@ -3386,10 +3407,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // Gravitational Potential Energy Studio — draws the page: the part strip, the picture, controls, student data table, and task card.
 
 (function () {
-  const A = window.PEApp, { $, esc } = A, PE = window.PE, Lesson = window.Lesson, Scene = window.Scene;
+  const Site = window.Site, A = window.PEApp, { $, esc } = A, PE = window.PE, Lesson = window.Lesson, Scene = window.Scene;
 
   A.renderStrip = () => {
     const st = A.state;
+    $('partStrip').hidden = !!A.mode();
+    if (A.mode()) return;
     $('partStrip').innerHTML = Lesson.PARTS.map(p => {
       const open = A.isUnlocked(p.id), on = st.current === p.id;
       const pct = p.id === 'quiz' ? (st.quiz.best || 0) : Math.round(Lesson.partProgress(st, p.id, A.tier) * 100);
@@ -3402,6 +3425,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.updateScoreChip = () => {
+    if (!Site.graded) return;
     const el = $('scoreChip');
     if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
     if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
@@ -3428,16 +3452,17 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.renderTable = () => {
+    if (A.mode()) { $('dataTable').hidden = false; $('dataTable').innerHTML = window.subHTML(A.mode().table()); return; }
     const el = $('dataTable'), show = ['measure', 'graph'].includes(A.state.current);
     el.hidden = !show;
-    el.innerHTML = show ? window.subHTML(A.tableHTML()) : '';
+    el.innerHTML = show ? window.subHTML(A.tableHTML()) + (A.state.filled ? '<p class="ctl-note">You skipped some trials, so the lab filled them in.</p>' : '') : '';
   };
 
   function doneHTML() {
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
     return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
       <h2 class="task-title">${list[idx].name} finished!</h2>
-      <p>Your credit for this part is saved.</p>
+      <p>${Site.graded ? 'Your credit for this part is saved.' : 'Your work is saved in this browser.'}</p>
       <div class="task-actions">${A.backBtn()}
         <button type="button" class="btn-secondary" id="btnReview">Go through it again</button>
         ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
@@ -3447,6 +3472,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   A.renderTask = () => {
     if (A.state.current === 'quiz') { A.quizTask(); A.syncCalc(); return; }
+    if (A.mode()) { $('taskCard').innerHTML = window.subHTML(A.mode().task()); bindTask(); A.mode().bindTask(); return; }
     const pg = A.page(), k = A.kind();
     $('taskCard').innerHTML = window.subHTML(pg ? A.header() + k.task(pg, A.d()) : doneHTML());
     bindTask();
@@ -3456,6 +3482,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   A.renderStage = () => {
     if (A.stopAnim) A.stopAnim();
+    if (A.mode()) { $('stage').innerHTML = A.mode().scene(); $('stageCtl').innerHTML = window.subHTML(A.mode().ctl()); A.mode().bindStage(); return; }
     const pg = A.page(), k = A.kind();
     if (A.state.current === 'quiz') { $('stage').innerHTML = A.quizScene(); $('stageCtl').innerHTML = A.quizCtl ? A.quizCtl() : ''; if (A.quizBindStage) A.quizBindStage(); return; }
     $('stage').innerHTML = pg ? k.scene(pg, A.d()) : restScene();
@@ -3549,7 +3576,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     set('mover', 'transform', Scene.moverTransform(S.h));
     set('cable', 'y2', (Scene.yAt(S.h) - K.TRK.crateH).toFixed(1));
     const hd = $('heightDim');
-    if (hd) hd.innerHTML = Scene.heightDimInner(S.h);
+    if (hd) hd.innerHTML = Scene.heightDimInner(S.h, (A.state.rig || {}).zero);
     set('tapeUse', 'transform', Scene.tapeTransform(S.h));
     set('needle', 'transform', `rotate(${Scene.dialAngle(S.mShow).toFixed(2)} ${K.DIALG.cx} ${K.DIALG.cy})`);
     set('loupeUse', 'transform', Scene.loupeTransform(S.mShow));
@@ -3661,7 +3688,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     scene: () => { S.mode = 'predict'; return Scene.refDemo({ act: 'predict', datum: 'none', crateH: 2, PE: null }); },
     task(pg, d) {
       const opts = `<div class="opts">${CHOICES.map(c => `<button type="button" class="opt ${d.pick === c.id ? 'opt-picked' : ''}" data-pick="${c.id}" ${d.ok ? 'disabled' : ''}>${c.t}</button>`).join('')}</div>`;
-      const s = A.title(pg.title) + '<p class="task-body">A 2 kg crate rests on a shelf 1 m above a workbench, and the workbench is 1 m above the floor. How much gravitational potential energy does the crate have? This prediction is not graded.</p>' + opts;
+      const s = A.title(pg.title) + '<p class="task-body">A 2 kg crate rests on a shelf 1 m above a workbench, and the workbench is 1 m above the floor. How much gravitational potential energy does the crate have?' + (window.Site.graded ? ' This prediction is not graded.' : '') + '</p>' + opts;
       if (d.ok) return s + A.note('fb-ok', 'Your prediction is locked in. Next you will test both zero lines on the energy meter.') + A.actions(A.nextBtn());
       return s + A.fbHTML() + A.actions('<button type="button" class="btn-primary" id="btnLock">Lock in my prediction</button>');
     },
@@ -4248,7 +4275,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       A.on('btnCheck', () => {
         if (!isPrediction(pg)) return A.checkQ(BUILD[pg.q](), d, pg.id, { okMsg: OK[pg.q], onOk: KEEP[pg.q] });
         const v = PE.parseNum(A.ui.draft);
-        if (v === null) { A.ui.fb = { retry: true, msg: 'Use the calculator, then press "Use calculator answer".' }; return A.renderTask(); }
+        if (v === null) { A.ui.fb = { retry: true, msg: window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' }; return A.renderTask(); }
         d.ok = true; d.val = PE.round(v, 1); if (A.ui.work) d.work = A.ui.work;
         A.state.predPE = d.val; A.ui.fb = null; A.ui.draft = ''; A.ui.work = null;
         if (A.clearCalc) A.clearCalc();
@@ -4395,7 +4422,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // Gravitational Potential Energy Studio — the Mastery Check (five new situations, no right or wrong until the end) and certificate.
 
 (function () {
-  const A = window.PEApp, { $ } = A, PE = window.PE, Scene = window.Scene, Lesson = window.Lesson;
+  const Site = window.Site, A = window.PEApp, { $ } = A, PE = window.PE, Scene = window.Scene, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -4417,6 +4444,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     A.state.cert = { code, at: (A.state.cert && A.state.cert.at) || Date.now() };
   };
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -4507,11 +4535,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   function resultsHTML() {
     const q = Q(), last = q.attempts[q.attempts.length - 1], s = A.scoreState(A.state);
     const g = q.last ? PE.gradeQuiz(q.last.items, q.last.answers) : null;
-    const right = g ? g.results.filter(r => r.ok).map(r => PE.QUIZ_SKILLS[r.skill]) : [];
+    const right = g ? [...new Set(g.results.filter(r => r.ok).map(r => PE.QUIZ_SKILLS[r.skill]))] : [];
     const misses = g ? g.results.filter(r => !r.ok).map(r => `<li><strong>${PE.QUIZ_SKILLS[r.skill]}.</strong> ${r.msg}</li>`).join('') : '';
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      <p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>
+      ${Site.graded ? `<p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>` : ''}
       ${certHTML()}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
       ${misses ? `<p><strong>Read these before you try again:</strong></p><ul class="misses">${misses}</ul>` : ''}</div>
@@ -4521,7 +4549,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     <div class="task-body" id="readable">
       <p><strong>5 new situations.</strong> You will predict energy changes, work reference-height problems, and read a graph you did not make.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before you finish.</p>
-      <p>You can retake it with new situations. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
+      <p>You can retake it with new situations. ${Site.graded ? 'Your <strong>best score</strong> counts for 4 of your 10 points.' : 'Your best score is kept in this browser.'}</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
 
   A.quizTask = () => {
@@ -4544,6 +4572,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   // ---------- Calculator ----------
   function toggleCalc(open) {
+    if (!$('calcPanel')) return;
     $('calcPanel').hidden = !open;
     document.body.classList.toggle('calc-open', open);
     if (!open || !window.Desmos) return;
@@ -4557,7 +4586,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       } catch (e) { $('calcHost').innerHTML = '<p class="calc-missing">The calculator did not load.</p>'; }
     } else if (desmos.resize) desmos.resize();
   }
-  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
+  function sayCalc(msg) { if (!$('calcMsg')) return; $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 
   function calcQuestion() {
@@ -4648,10 +4677,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       Object.keys(s).forEach(k => delete s[k]);
       Object.assign(s, A.newState(), { tier: A.tier, rig: PE.newRig(A.tier), bestPoints: keep });
     }
-    if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'ref';
-    $('btnUseCalc').addEventListener('click', grabAnswer);
-    $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
-    bindCalcDrag();
+    if (prof.open) s.current = 'open';
+    if (s.current !== 'quiz' && !A.modes[s.current] && !s.parts[s.current]) s.current = 'ref';
+    A.on('btnUseCalc', grabAnswer);
+    A.on('btnCert', () => A.downloadCertificate($('btnCert')));
+    if ($('calcPanel')) bindCalcDrag();
     bindTools();
     if (prof.teacher || prof.preview) {
       $('viewWrap').hidden = false;
