@@ -1,7 +1,7 @@
 # Roller Coaster Energy Lab (Unit 3 Day 12)
 
 > **Tags**: `conservation-of-energy`, `roller-coaster`, `three.js`, `3d`, `webgl-fallback`, `friction`, `thermal-energy`, `differentiation`, `desmos`, `firestore`, `monitor`, `inline-build`
-> **Last Updated**: 2026-12-07
+> **Last Updated**: 2026-12-23
 
 ## Purpose
 Bridges Unit 3 Day 11 (`KE Crash Lab`) into Day 14 (`Jumpeez Pop-Up Energy Challenge`) with an interactive 3D Three.js theme-park roller coaster simulation (`Unit_3/coaster_energy_studio/`).
@@ -21,3 +21,7 @@ Bridges Unit 3 Day 11 (`KE Crash Lab`) into Day 14 (`Jumpeez Pop-Up Energy Chall
 - **Realistic Mass Representation**: Keep Empty vs. Full coaster cars at identical physical scale (`scale = 1`), and represent added mass (`2× m`) by revealing 3D cheering riders in the open seats (`loaded = true`) instead of inflating car geometry.
 - **HTML/CSS Radicals, Stacked Fractions & Cancellation Derivations (`css/style.css`, `js/text.js`, `js/app-parts.js`)**: Render equations like `v = √(2·KE / m)` with `.rad` + `.frac` (`radHTML` / `fracHTML`) and multi-row variable cancellations with `.deriv` + `.cancel` red diagonal slashes instead of inline ASCII parentheses (`√((2 × KE) ÷ m)`) or single-line compressed arrows.
 - **Desmos `Engine.parseCalc` Shape (`js/physics.js`)**: `window.Engine.parseCalc` returns `{ value, nums, fns, latex }` — it does **not** set `hasOp` or `hasSqrt`. Derive `hasOp` from `fns.length > 0 || nums.length > 1` and `hasSqrt` from `fns.includes('sqrt')` (plus `^{0.5}`/`^{1/2}`), while chaining multi-line `nums`/`fns` across earlier lines whose results are reused, so the purple `📥 Use calculator answer` button works reliably.
+
+## Public version (2026-12-23)
+- Built to `physicshero/coaster-energy-studio/`. See `class-and-public-builds.md` for the shared start screen and `Site` fields. The open lab is `js/app-open.js`: three hills, seats, friction, a table of rides, and energy stacked along the track.
+- **Friction near the top of hill A (`js/physics.js`)**: heat used to grow steadily with `u`, but the top of the hill is nearly flat, so a coaster with friction on could "stall" before it started down (for example a 24 m hill with a 6 m loss). `frictionFrac(u)` now ties the first drop's heat to the drop itself. Values at stations A, B, C and D did not change. `tests/coasterEnergyStudio.test.js` covers it.

@@ -4,6 +4,7 @@
   let desmos = null;
 
   function toggleCalc(open) {
+    if (!$('calcPanel')) return;
     $('calcPanel').hidden = !open;
     document.body.classList.toggle('calc-open', open);
     if (!open || !window.Desmos) return;
@@ -22,7 +23,7 @@
       requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
     }
   }
-  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
+  function sayCalc(msg) { if (!$('calcMsg')) return; $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 
   function calcQuestion() {
@@ -138,11 +139,12 @@
       Object.keys(s).forEach(k => delete s[k]);
       Object.assign(s, A.newState(), { tier: A.tier, rig: CE.newRig(), bestPoints: keep });
     }
-    if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'look';
+    if (prof.open) s.current = 'open';
+    if (s.current !== 'quiz' && !A.modes[s.current] && !s.parts[s.current]) s.current = 'look';
     window.Coaster3D.init($('view3d'));
     bindCam();
     bindTools();
-    bindCalcDrag();
+    if ($('calcPanel')) bindCalcDrag();
     A.on('btnUseCalc', grabAnswer);
     A.on('btnCert', () => A.downloadCertificate($('btnCert')));
     A.on('btnSampleData', () => A.fillSampleData());
@@ -171,6 +173,7 @@
     newState: A.newState,
     validState: A.validState,
     scoreState: A.scoreState,
-    start
+    start,
+    debug: () => ({ app: A })
   };
 })();

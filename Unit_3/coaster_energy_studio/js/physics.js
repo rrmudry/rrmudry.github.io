@@ -60,12 +60,19 @@
     return hD * 0.72;
   }
 
+  // How much of the friction loss has happened by u: 0 at A, 1 at D, steady along the track. On the first drop it grows with
+  // the drop itself. The top of hill A is nearly flat, so a steady loss there would stop the coaster before it started down.
+  function frictionFrac(u) {
+    const A = STATION_U.A, B = STATION_U.B, steady = x => Math.max(0, Math.min(1.1, (x - A) / (STATION_U.D - A)));
+    if (u <= A || u >= B) return steady(u);
+    return steady(B) * (0.5 - 0.5 * Math.cos(Math.PI * (u - A) / (B - A)));
+  }
+
   // Compute exact energy breakdown at station u (optional friction loss = m * g * fricDrop * progress from A to D)
   function energyAt(u, { m, hA, hC, hD, friction = false, fricDrop = 6 }) {
     const h = trackHeight(u, hA, hC, hD);
     const eTotal = peG(m, hA);
-    const frac = Math.max(0, Math.min(1.1, (u - STATION_U.A) / (STATION_U.D - STATION_U.A)));
-    const eThermRaw = friction ? peG(m, fricDrop * frac) : 0;
+    const eThermRaw = friction ? peG(m, fricDrop * frictionFrac(u)) : 0;
     const eThermal = Math.min(eTotal, eThermRaw);
     const pe = peG(m, h);
     const ke = Math.max(0, eTotal - pe - eThermal);
