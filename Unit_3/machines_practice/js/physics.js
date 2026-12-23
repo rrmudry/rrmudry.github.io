@@ -53,7 +53,7 @@
     const v = parseNum(raw);
     const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
     if (v === null) {
-      return { ok: false, retry: true, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
+      return { ok: false, retry: true, mistake: 'blank', msg: q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
     }
     if (near(v, q.target, q.rel === undefined ? 0.02 : q.rel, q.abs === undefined ? 0.05 : q.abs)) {
       return { ok: true, msg: q.right ? stack(q.right) : '' };
@@ -742,7 +742,7 @@
     ramp: 'Ramp Trade-Off',
     ma: 'Mechanical Advantage',
     friction: 'Rough-Ramp Friction',
-    direction: 'Day 2: 0 J Perpendicular Force'
+    direction: '0 J from a perpendicular force'
   };
 
   function buildQuiz(tier) {
@@ -893,7 +893,7 @@
     }
     return {
       id: 'qc', sym: 'W', unit: 'J', calc: false, target: 0, rel: 0, abs: 0.01, skill: it.skill,
-      ask: "Day 2 Callback: A worker holds a pallet up and carries it sideways across a level floor. How much work do the worker's hands do on the pallet?",
+      ask: "A worker holds a pallet up and carries it sideways across a level floor. How much work do the worker's hands do on the pallet?",
       formula: 'W = F × d only for force along the motion',
       guessG: `F_hand = ${fmt(it.F)} N up, d = ${fmt(it.d)} m sideways (90°)`, guessU: 'W = ? J',
       mistake: x => (near(x, it.F * it.d) || near(x, it.m * it.d) ? ['carry_90', 'The hands push up while the pallet moves sideways. Force at 90° to motion does 0 J of work.'] : null),

@@ -6,8 +6,13 @@
   <title>Work &amp; Simple Machines Practice</title>
   <meta name="description" content="Scaffolded GUESS-method practice for pulley work, ramp force-distance trade-offs, mechanical advantage, and friction.">
   <meta name="color-scheme" content="light">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
-  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js Unit_3/machines_practice -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- public-only -->
+  <link rel="canonical" href="https://physicshero.net/machines-practice/">
+  <meta property="og:title" content="Work &amp; Simple Machines Practice">
+  <meta property="og:description" content="Free practice with work, pulleys, ramps, mechanical advantage and friction, one step at a time with instant feedback.">
+  <!-- /public-only -->
+  <!-- Source page. Edit js/ and css/, then run: node scripts/inline-studio.js Unit_3/machines_practice (for the public page, see .agents/wiki/patterns/class-and-public-builds.md) -->
   <script>
     // Apply saved theme + projector mode before first paint to avoid a flash
     try {
@@ -38,6 +43,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 
+  <!-- public-only -->
+  <link rel="stylesheet" href="../../assets/public-lab/start.css">
+  <!-- /public-only -->
+  <!-- class-only -->
   <!-- Firebase (compat SDK, same as the rest of the site) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -58,9 +67,11 @@
   <!-- Desmos Scientific Calculator API (same key as the other studios) -->
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
   <script src="../../assets/ngss-helper.js" defer></script>
+  <!-- /class-only -->
 </head>
 <body>
 
+  <!-- class-only -->
   <!-- Native modal sign-in gate -->
   <dialog id="loginGate" class="login-gate" closedby="none" aria-labelledby="gateTitle">
     <div class="gate-card">
@@ -94,6 +105,11 @@
     <button type="button" class="fs-x" id="btnFsClose" aria-label="Dismiss full-screen tip">✕</button>
   </div>
 
+  <!-- /class-only -->
+  <!-- public-only -->
+  <div id="publicStart" class="public-start" hidden></div>
+  <!-- /public-only -->
+
   <header class="app-header">
     <div class="header-row">
       <div class="header-left">
@@ -101,6 +117,11 @@
         <h1 class="app-title">Work &amp; Simple Machines Practice</h1>
       </div>
       <div class="header-right">
+  <!-- public-only -->
+        <span id="publicWhere" class="public-where"></span>
+        <button type="button" id="btnStartMenu" class="btn-tool">☰ Menu</button>
+  <!-- /public-only -->
+  <!-- class-only -->
         <label id="viewWrap" class="view-wrap" hidden>View as
           <select id="viewSelect" aria-label="Teacher: view the studio as">
             <option value="teacher">Teacher</option>
@@ -109,9 +130,11 @@
             <option value="honors">Honors (P0)</option>
           </select>
         </label>
+  <!-- /class-only -->
         <button type="button" id="btnFull" class="btn-tool" title="Toggle full-screen mode">⛶ Full screen</button>
         <button type="button" id="btn-projector-mode" class="btn-tool" title="Big text and extra contrast for the classroom projector">🖥️ Projector</button>
         <button type="button" id="btn-theme-toggle" class="btn-tool" title="Toggle light / dark theme">🌙 Dark</button>
+  <!-- class-only -->
         <a id="btnMonitor" href="../../admin/machines_practice_monitor.html" target="_blank" class="btn-tool" title="See class progress and common mistakes" hidden>📊 Class Progress</a>
         <button type="button" id="btnResetTeacher" class="btn-tool" title="Clear your own teacher progress (never affects students)" hidden>🗑 Reset my data</button>
         <button type="button" id="btnCert" class="cert-chip" title="Download your certificate as a PDF" hidden>🎓 Certificate</button>
@@ -124,6 +147,7 @@
           <button type="button" id="btnSignOut" class="btn-signout" title="Sign out">Sign out</button>
           <button type="button" id="btnChipSignIn" class="btn-signout" title="Sign in to get credit" hidden>Sign in for credit</button>
         </div>
+  <!-- /class-only -->
       </div>
     </div>
     <nav id="partStrip" class="part-strip" aria-label="Parts"></nav>
@@ -143,6 +167,7 @@
     <section class="card task-card" id="taskCard" aria-live="polite"></section>
   </main>
 
+  <!-- class-only -->
   <!-- Floating calculator: drag it by its title bar -->
   <div id="calcPanel" class="calc-panel" hidden>
     <div id="calcHead" class="calc-head" title="Drag to move the calculator"><strong>🧮 Calculator</strong><span class="calc-drag" aria-hidden="true">⠿ drag to move</span></div>
@@ -154,17 +179,32 @@
   </div>
 
   <script src="js/ngss-data.js"></script>
+  <script src="js/site.class.js"></script>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <script src="js/site.public.js"></script>
+  <!-- /public-only -->
   <script src="js/text.js"></script>
+  <!-- class-only -->
   <script src="../../Unit_2/vector_decomposition_studio/js/engine.js"></script>
+  <!-- /class-only -->
   <script src="js/physics.js"></script>
   <script src="js/scene.js"></script>
   <script src="js/lesson.js"></script>
+  <!-- class-only -->
   <script src="js/certificate.js"></script>
   <script src="js/integrity.js"></script>
+  <!-- /class-only -->
   <script src="js/app-core.js"></script>
   <script src="js/app-parts.js"></script>
   <script src="js/app-quiz.js"></script>
   <script src="js/app.js"></script>
+  <!-- class-only -->
   <script src="js/auth.js"></script>
+  <!-- /class-only -->
+  <!-- public-only -->
+  <script src="../../assets/public-lab/start.js"></script>
+  <script>window.PublicLab.boot(window.MachinesPractice);</script>
+  <!-- /public-only -->
 </body>
 </html>

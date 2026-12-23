@@ -172,3 +172,20 @@ describe('Lesson weights, Mastery Check grading, and Integrity', () => {
     expect(svg).not.toMatch(/ΔPE_g|h_i/);
   });
 });
+
+describe('the public version', () => {
+  const read = name => require('fs').readFileSync(require('path').join(__dirname, '../Unit_3/pe_practice', name), 'utf8');
+  test('has one path per tier, no grades and no open lab', () => {
+    const win = {};
+    new Function('window', read('js/site.public.js'))(win);
+    expect(win.Site.paths.map(p => p.tier)).toEqual(['conceptual', 'cp', 'honors']);
+    expect(win.Site.graded).toBe(false);
+    expect(win.Site.ideas).toBeUndefined();
+  });
+  test('leaves out class-day wording that public visitors would not know', () => {
+    ['physics', 'app-quiz', 'scene', 'app-parts', 'lesson'].forEach(n => {
+      const code = read(`js/${n}.js`).replace(/^\s*\/\/.*$/gm, '');
+      expect(code).not.toMatch(/\bDay \d/);
+    });
+  });
+});

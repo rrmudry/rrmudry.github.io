@@ -6,7 +6,7 @@
   <title>Potential Energy Practice (PEg &amp; PEs)</title>
   <meta name="description" content="Low-reading, interactive graph and equation practice for gravitational and elastic potential energy.">
   <meta name="color-scheme" content="light">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
   <script>
     // Apply saved theme + projector mode before first paint to avoid a flash
@@ -287,7 +287,7 @@ html.theme-dark .btn-primary { background: #38bdf8; color: #0f172a; }
 .btn-primary:disabled { background: var(--border-color); color: var(--text-dim); font-weight: 600; }
 .btn-secondary { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 0.55rem; padding: 0.46rem 0.85rem; font-weight: 700; }
 .btn-step { background: var(--bg-subcard); color: var(--text-main); border: 2px solid var(--accent); border-radius: 0.5rem; padding: 0.28rem 0.75rem; font-weight: 800; font-size: 0.92rem; }
-.btn-step:disabled { opacity: 0.5; border-color: var(--border-color); }
+.btn-step:disabled { color: var(--text-dim); border-color: var(--border-color); }
 .btn-step.btn-pulse-ready { background: var(--accent); color: #ffffff; border-color: var(--accent); padding: 0.4rem 1.05rem; font-size: 1rem; animation: btnPulseReady 1.25s ease-in-out infinite; }
 html.theme-dark .btn-step.btn-pulse-ready { color: #0f172a; }
 .cta-nudge { font-weight: 800; font-size: 0.95rem; color: var(--accent); animation: nudgeBounce 1.1s ease-in-out infinite; white-space: nowrap; }
@@ -621,6 +621,7 @@ html.short .opt { padding: 0.36rem 0.75rem; }
     <button type="button" class="fs-x" id="btnFsClose" aria-label="Dismiss full-screen tip">✕</button>
   </div>
 
+
   <header class="app-header">
     <div class="header-row">
       <div class="header-left">
@@ -718,6 +719,15 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     keywords: ["potential energy", "elastic energy", "height", "stretch", "graph"]
   }
 ];
+
+// === Unit_3/pe_practice/js/site.class.js ===
+// Potential Energy Practice — what only the class site has. Sign-in, saving and grading are in auth.js.
+window.Site = {
+  id: 'class',
+  graded: true,      // scores, the certificate and "your grade" wording
+  anyPart: false,    // each part opens when the one before it is finished
+  readTime: true     // after a miss, the explanation stays up for a few seconds before the next try
+};
 
 // === Unit_3/pe_practice/js/text.js ===
 // Potential Energy Practice — real subscripts and non-breaking math formatting (zero LaTeX).
@@ -1927,7 +1937,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   function grade(q, raw) {
     const v = parseNum(raw);
     if (v === null) {
-      return { ok: false, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type a number first.' };
+      return { ok: false, mistake: 'blank', msg: q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type a number first.' };
     }
     if (near(v, q.ans)) {
       return { ok: true, msg: stack([q.right]) };
@@ -1946,7 +1956,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     grav_graph: 'Read or analyze a PE_g graph',
     elas_eq: 'Calculate elastic PE_s (with cm → m)',
     elas_graph: 'Elastic energy graph / triangle area',
-    callback: 'Day 7 Hooke\'s Law (F = k × x)'
+    callback: 'Hooke\'s Law (F = k × x)'
   };
 
   function buildQuiz(tier = 'cp') {
@@ -2054,13 +2064,13 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     if (sc.mode === 'pick_stiff') {
       return {
         mode: 'pick_dot', skill: 'callback', calc: false, ansChoice: 'B',
-        ask: 'Day 7 callback: Tap the stiffer rubber-band line.',
+        ask: 'Tap the stiffer rubber-band line.',
         right: `Line B rises steeper (${fmt(sc.f2)} N at ${fmt(sc.x)} m vs ${fmt(sc.f1)} N).`
       };
     }
     return {
       mode: 'num', skill: 'callback', calc: true, sym: 'F', unit: 'N', ans: sc.f, convCm: true,
-      ask: 'Day 7 callback: Convert cm to m, then find pull force F.',
+      ask: 'Convert cm to m, then find pull force F.',
       formula: 'F = k × x',
       needs: { nums: [sc.k, sc.x] },
       right: `x = ${fmt(sc.x)} m; F = ${fmt(sc.k)} N/m × ${fmt(sc.x)} m = ${fmt(sc.f)} N`
@@ -3078,7 +3088,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/pe_practice/js/app-core.js ===
 // Potential Energy Practice — core state, scoring, navigation, timers, hints, and read-aloud.
 (function () {
-  if (typeof document !== 'undefined') document.addEventListener('contextmenu', e => e.preventDefault());
+  const Site = window.Site;   // site.class.js or site.public.js
+  if (Site.graded) document.addEventListener('contextmenu', e => e.preventDefault());
   const $ = id => document.getElementById(id);
   const PEP = window.PEP, Lesson = window.Lesson, Scene = window.Scene;
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
@@ -3122,7 +3133,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.recordTry = (key, ok) => { const t = A.state.tries[key] || (A.state.tries[key] = { n: 0, first: !!ok }); t.n++; };
 
   A.fast = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
-  A.wait = secs => Date.now() + secs * (A.fast ? 40 : 1000);
+  A.wait = secs => (Site.readTime ? Date.now() + secs * (A.fast ? 40 : 1000) : 0);
   A.left = until => { const ms = (until || 0) - Date.now(); return ms > 0 && ms < 120000 ? Math.ceil(ms / 1000) : 0; };
   A.btn = (id, label, cls = 'btn-primary', until = 0, attrs = '') => {
     const left = A.left(until);
@@ -3155,7 +3166,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   const unlockedAll = () => A.profile && (A.profile.teacher || A.profile.preview);
   A.isUnlocked = id => {
-    if (unlockedAll()) return true;
+    if (unlockedAll() || Site.anyPart) return true;
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
     return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
   };
@@ -3204,6 +3215,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.updateScoreChip = () => {
+    if (!Site.graded) return;
     const el = $('scoreChip');
     if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
     if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
@@ -3317,7 +3329,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
     return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
       <h2 class="task-title">${list[idx].name} finished!</h2>
-      <p>Your credit is saved.</p>
+      <p>${Site.graded ? 'Your credit is saved.' : 'Your work is saved in this browser.'}</p>
       <div class="task-actions">${A.backBtn()}
         <button type="button" class="btn-secondary" id="btnReview">Practice again</button>
         ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
@@ -3800,7 +3812,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         }
         const v = PEP.parseNum(A.ui.draft);
         if (v === null) {
-          A.ui.fb = { retry: true, msg: cfg.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your value first.' };
+          A.ui.fb = { retry: true, msg: cfg.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your value first.' };
           return A.renderTask();
         }
         const ok = PEP.near(v, cfg.targetAns);
@@ -4128,7 +4140,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/pe_practice/js/app-quiz.js ===
 // Potential Energy Practice — Mastery Check (5 fresh situations, interactive graphs + equations) and PDF Certificate.
 (function () {
-  const A = window.PEPApp, { $ } = A, PEP = window.PEP, Scene = window.Scene, SG = window.SceneGraphs, Lesson = window.Lesson;
+  const Site = window.Site, A = window.PEPApp, { $ } = A, PEP = window.PEP, Scene = window.Scene, SG = window.SceneGraphs, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -4150,6 +4162,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -4215,7 +4228,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     }
     if (q.mode === 'pick_dot') {
       return SG.scatterSVG({
-        title: 'Rubber Band Force vs. Stretch (Day 7 Callback)', xTitle: 'Stretch x (m)', yTitle: 'Force F (N)',
+        title: 'Rubber Band Force vs. Stretch', xTitle: 'Stretch x (m)', yTitle: 'Force F (N)',
         xMax: sc.xMax, xStep: sc.xStep, yMax: sc.fMax, yStep: sc.fStep,
         pickedLabel: a.choice,
         dots: [
@@ -4321,7 +4334,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     if ((q.mode === 'line_read' || q.mode === 'fx_area') && a.clickedX === undefined) { $('quizMsg').textContent = 'Click the point on the graph first.'; return; }
     if ((q.mode === 'line_slope' || q.mode === 'linear_slope') && (a.p1 === undefined || a.p2 === undefined || a.p1 === a.p2)) { $('quizMsg').textContent = 'Click 2 different points on the line first.'; return; }
     if (q.mode !== 'pick_dot' && q.mode !== 'bar_drag' && PEP.parseNum(a.value) === null) {
-      $('quizMsg').textContent = q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer first.';
+      $('quizMsg').textContent = q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer first.';
       return;
     }
     if (cur().i + 1 < cur().items.length) { cur().i++; return load(); }
@@ -4370,11 +4383,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   function resultsHTML() {
     const q = Q(), last = q.attempts[q.attempts.length - 1], s = A.scoreState(A.state);
     const g = q.last ? PEP.gradeQuiz(q.last.items, q.last.answers, A.tier) : null;
-    const right = g ? g.results.filter(r => r.ok).map(r => PEP.QUIZ_SKILLS[r.skill]) : [];
+    const right = g ? [...new Set(g.results.filter(r => r.ok).map(r => PEP.QUIZ_SKILLS[r.skill]))] : [];
     const misses = g ? g.results.filter(r => !r.ok).map(r => `<li><strong>${PEP.QUIZ_SKILLS[r.skill]}.</strong> ${r.msg}</li>`).join('') : '';
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      <p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>
+      ${Site.graded ? `<p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>` : ''}
       ${certHTML()}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
       ${misses ? `<p><strong>Review these before trying again:</strong></p><ul class="misses">${misses}</ul>` : ''}</div>
@@ -4383,8 +4396,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   const introHTML = () => `${A.top('Mastery Check')}<h2 class="task-title">Mastery Check</h2>
     <div class="task-body" id="readable">
-      <p><strong>5 fresh situations:</strong> PE_g equation, PE_g graph, elastic cm → m, elastic graph/area, and a Day 7 Hooke's Law callback.</p>
-      <p>You can go back and change answers before pressing <strong>Finish</strong>. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
+      <p><strong>5 fresh situations:</strong> PE_g equation, PE_g graph, elastic cm → m, elastic graph/area, and Hooke's Law.</p>
+      <p>You can go back and change answers before pressing <strong>Finish</strong>. ${Site.graded ? 'Your <strong>best score</strong> counts for 4 of your 10 points.' : 'Your best score is kept in this browser.'}</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
 
   A.quizTask = () => {
@@ -4409,6 +4422,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   let userCalcPref = null;
 
   function toggleCalc(open) {
+    if (!$('calcPanel')) return;
     $('calcPanel').hidden = !open;
     document.body.classList.toggle('calc-open', open);
     if (!open || !window.Desmos) return;
@@ -4423,7 +4437,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
   }
   window.addEventListener('resize', () => { if (desmos && desmos.resize) desmos.resize(); });
-  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
+  function sayCalc(msg) { if (!$('calcMsg')) return; $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 
   function calcQuestion() {
@@ -4537,8 +4551,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         A.syncCalc();
       });
     }
-    $('btnFsBanner').addEventListener('click', goFull);
-    $('btnFsClose').addEventListener('click', () => { fsDismissed = true; fsPaint(); });
+    A.on('btnFsBanner', goFull);
+    A.on('btnFsClose', () => { fsDismissed = true; fsPaint(); });
     document.addEventListener('fullscreenchange', fsPaint);
     window.addEventListener('resize', fsPaint);
     fsPaint();
@@ -4549,9 +4563,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     A.state = s; A.cloud = c; A.profile = prof; A.tier = prof.tier;
     if (s.tier !== A.tier) s.tier = A.tier;
     if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'explore';
-    $('btnUseCalc').addEventListener('click', grabAnswer);
-    $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
-    bindCalcDrag();
+    A.on('btnUseCalc', grabAnswer);
+    A.on('btnCert', () => A.downloadCertificate($('btnCert')));
+    if ($('calcPanel')) bindCalcDrag();
     bindTools();
     if (prof.teacher || prof.preview) {
       $('viewWrap').hidden = false;

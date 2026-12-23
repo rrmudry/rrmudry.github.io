@@ -6,7 +6,7 @@
   <title>Work &amp; Simple Machines Practice</title>
   <meta name="description" content="Scaffolded GUESS-method practice for pulley work, ramp force-distance trade-offs, mechanical advantage, and friction.">
   <meta name="color-scheme" content="light">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
   <script>
     // Apply saved theme + projector mode before first paint to avoid a flash
@@ -575,9 +575,9 @@ html.theme-dark .btn-step {
   color: #0f172a;
 }
 
-.btn-step:disabled {
+html .btn-step:disabled {
   background: var(--border-color);
-  color: var(--text-muted);
+  color: var(--text-dim);
 }
 
 /* ---------- Live GUESS strip under the picture ---------- */
@@ -2222,6 +2222,7 @@ html.short .opt {
     <button type="button" class="fs-x" id="btnFsClose" aria-label="Dismiss full-screen tip">✕</button>
   </div>
 
+
   <header class="app-header">
     <div class="header-row">
       <div class="header-left">
@@ -2318,6 +2319,15 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     keywords: ["pulley", "ramp", "mechanical advantage", "friction", "trade-off"]
   }
 ];
+
+// === Unit_3/machines_practice/js/site.class.js ===
+// Work & Simple Machines Practice — what only the class site has. Sign-in, saving and grading are in auth.js.
+window.Site = {
+  id: 'class',
+  graded: true,      // scores, the certificate and "your grade" wording
+  anyPart: false,    // each part opens when the one before it is finished
+  readTime: true     // after a miss, the explanation stays up for a few seconds before the next try
+};
 
 // === Unit_3/machines_practice/js/text.js ===
 // Work & Simple Machines Practice — real subscripts and no-wrap math in the task card.
@@ -2909,7 +2919,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const v = parseNum(raw);
     const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
     if (v === null) {
-      return { ok: false, retry: true, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
+      return { ok: false, retry: true, mistake: 'blank', msg: q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
     }
     if (near(v, q.target, q.rel === undefined ? 0.02 : q.rel, q.abs === undefined ? 0.05 : q.abs)) {
       return { ok: true, msg: q.right ? stack(q.right) : '' };
@@ -3598,7 +3608,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     ramp: 'Ramp Trade-Off',
     ma: 'Mechanical Advantage',
     friction: 'Rough-Ramp Friction',
-    direction: 'Day 2: 0 J Perpendicular Force'
+    direction: '0 J from a perpendicular force'
   };
 
   function buildQuiz(tier) {
@@ -3749,7 +3759,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     }
     return {
       id: 'qc', sym: 'W', unit: 'J', calc: false, target: 0, rel: 0, abs: 0.01, skill: it.skill,
-      ask: "Day 2 Callback: A worker holds a pallet up and carries it sideways across a level floor. How much work do the worker's hands do on the pallet?",
+      ask: "A worker holds a pallet up and carries it sideways across a level floor. How much work do the worker's hands do on the pallet?",
       formula: 'W = F × d only for force along the motion',
       guessG: `F_hand = ${fmt(it.F)} N up, d = ${fmt(it.d)} m sideways (90°)`, guessU: 'W = ? J',
       mistake: x => (near(x, it.F * it.d) || near(x, it.m * it.d) ? ['carry_90', 'The hands push up while the pallet moves sideways. Force at 90° to motion does 0 J of work.'] : null),
@@ -3873,7 +3883,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     s += `<line x1="208" y1="92" x2="262" y2="230" class="wk-strap"/>`;
     s += crate(134, yA, 76, 62) + plate(172, yA + 37, '300 N', '');
     s += arrow(228, 142, 266, 240, 'wk-F', 5) + plate(286, 178, 'F = 300 N', 'wk-F-text', 'start');
-    s += plate(190, 426, '1-Rope Pulley: pull 2 m of rope', 'sv-small wk-d-text');
+    s += plate(190, 426, '1-Rope Pulley: pull 2 m', 'sv-small wk-d-text');
     s += plate(190, 464, tested ? 'Work = 300 N × 2 m = 600 J' : 'Work = ?', 'wk-W-text');
 
     // Right: 3 ropes
@@ -3881,10 +3891,10 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     s += `<rect x="430" y="64" width="260" height="12" class="wk-beam"/>`;
     s += `<circle cx="535" cy="92" r="16" class="wk-pulley"/><circle cx="535" cy="${yB - 20}" r="14" class="wk-pulley"/>`;
     s += `<line x1="519" y1="92" x2="519" y2="${yB - 20}" class="wk-strap"/><line x1="535" y1="92" x2="535" y2="${yB - 20}" class="wk-strap"/><line x1="551" y1="92" x2="551" y2="${yB - 20}" class="wk-strap"/>`;
-    s += `<line x1="551" y1="92" x2="625" y2="255" class="wk-strap"/>`;
+    s += `<line x1="551" y1="92" x2="614" y2="230" class="wk-strap"/>`;
     s += crate(497, yB, 76, 62) + plate(535, yB + 37, '300 N', '');
     s += arrow(576, 142, 626, 250, 'wk-F', 5) + plate(636, 178, tested ? 'F = 100 N' : 'F = ?', 'wk-F-text', 'start');
-    s += plate(560, 426, '3-Rope Pulley: pull 6 m of rope (3× farther)', 'sv-small wk-d-text');
+    s += plate(560, 426, '3-Rope Pulley: pull 6 m (3× farther)', 'sv-small wk-d-text');
     s += plate(560, 464, tested ? 'Work = 100 N × 6 m = 600 J' : 'Work = ?', 'wk-W-text');
     return frame(s);
   }
@@ -4118,10 +4128,10 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     return frame(s);
   }
 
-  // Day 2 callback: carrying flat (0 J)
+  // Mastery Check review: carrying flat (0 J)
   function carry0(sc, solved = {}) {
     let s = bayBackdrop(PF);
-    s += plate(W / 2, 34, 'Day 2 Callback: Carrying a Pallet Across the Warehouse', 'fl-title');
+    s += plate(W / 2, 34, 'Carrying a Pallet Across the Warehouse', 'fl-title');
     s += `<g opacity="0.28"><rect x="132" y="${PF - 122}" width="64" height="44" rx="3" class="wk-box"/>`
       + `<circle cx="164" cy="${PF - 148}" r="14" class="wk-p-skin"/><line x1="164" y1="${PF - 134}" x2="164" y2="${PF - 64}" class="wk-p-shirt"/>`
       + `<line x1="164" y1="${PF - 64}" x2="152" y2="${PF - 4}" class="wk-p-leg"/><line x1="164" y1="${PF - 64}" x2="176" y2="${PF - 4}" class="wk-p-leg"/></g>`;
@@ -4536,7 +4546,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // Saved after every step so a student resumes on any device with the exact same numbers. Credit never drops.
 
 (function () {
-  if (typeof document !== 'undefined') document.addEventListener('contextmenu', e => e.preventDefault());
+  const Site = window.Site;   // site.class.js or site.public.js
+  if (Site.graded) document.addEventListener('contextmenu', e => e.preventDefault());
   const $ = id => document.getElementById(id);
   const SMP = window.SMP, Lesson = window.Lesson, Scene = window.Scene;
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
@@ -4581,7 +4592,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   // Cooldown wait timers (accelerated on localhost?fast for testing)
   A.fast = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
-  A.wait = secs => Date.now() + secs * (A.fast ? 40 : 1000);
+  A.wait = secs => (Site.readTime ? Date.now() + secs * (A.fast ? 40 : 1000) : 0);
   A.left = until => { const ms = (until || 0) - Date.now(); return ms > 0 && ms < 120000 ? Math.ceil(ms / 1000) : 0; };
   A.btn = (id, label, cls = 'btn-primary', until = 0, attrs = '') => {
     const left = A.left(until);
@@ -4614,7 +4625,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   const unlockedAll = () => A.profile && (A.profile.teacher || A.profile.preview);
   A.isUnlocked = id => {
-    if (unlockedAll()) return true;
+    if (unlockedAll() || Site.anyPart) return true;
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
     return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
   };
@@ -4663,6 +4674,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.updateScoreChip = () => {
+    if (!Site.graded) return;
     const el = $('scoreChip');
     if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
     if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
@@ -4778,7 +4790,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
     return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
       <h2 class="task-title">${list[idx].name} finished!</h2>
-      <p>Your credit for this part is saved.</p>
+      <p>${Site.graded ? 'Your credit for this part is saved.' : 'Your work is saved in this browser.'}</p>
       <div class="task-actions">${A.backBtn()}
         <button type="button" class="btn-secondary" id="btnReview">Go through it again</button>
         ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
@@ -5272,7 +5284,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // Work & Simple Machines Practice — Mastery Check (5 new situations, including Day 2 0 J callback) and PDF Certificate.
 
 (function () {
-  const A = window.SMPApp, { $ } = A, SMP = window.SMP, Scene = window.Scene, Lesson = window.Lesson;
+  const Site = window.Site, A = window.SMPApp, { $ } = A, SMP = window.SMP, Scene = window.Scene, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -5294,6 +5306,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -5352,7 +5365,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   function next() {
     const a = ans();
     if (SMP.parseNum(a.value) === null) {
-      $('quizMsg').textContent = SMP.quizQuestion(item()).calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer first.';
+      $('quizMsg').textContent = SMP.quizQuestion(item()).calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer first.';
       return;
     }
     if (cur().i + 1 < cur().items.length) { cur().i++; return load(); }
@@ -5382,11 +5395,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   function resultsHTML() {
     const q = Q(), last = q.attempts[q.attempts.length - 1], s = A.scoreState(A.state);
     const g = q.last ? SMP.gradeQuiz(q.last.items, q.last.answers) : null;
-    const right = g ? g.results.filter(r => r.ok).map(r => SMP.QUIZ_SKILLS[r.skill]) : [];
+    const right = g ? [...new Set(g.results.filter(r => r.ok).map(r => SMP.QUIZ_SKILLS[r.skill]))] : [];
     const misses = g ? g.results.filter(r => !r.ok).map(r => `<li><strong>${SMP.QUIZ_SKILLS[r.skill]}.</strong> ${r.msg}</li>`).join('') : '';
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      <p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>
+      ${Site.graded ? `<p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>` : ''}
       ${certHTML()}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
       ${misses ? `<p><strong>Read these before you try again:</strong></p><ul class="misses">${misses}</ul>` : ''}</div>
@@ -5395,9 +5408,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   const introHTML = () => `${A.top('Mastery Check')}<h2 class="task-title">Mastery Check</h2>
     <div class="task-body" id="readable">
-      <p><strong>5 new situations:</strong> tow truck winch, boat trailer ramp, theater fly rig, moving-van friction ramp, and a Day 2 work-direction callback.</p>
+      <p><strong>5 new situations:</strong> tow truck winch, boat trailer ramp, theater fly rig, moving-van friction ramp, and carrying a pallet across a level floor.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before finishing.</p>
-      <p>Your <strong>best score</strong> counts for 4 of your 10 points.</p>
+      <p>${Site.graded ? 'Your <strong>best score</strong> counts for 4 of your 10 points.' : 'Your best score is kept in this browser.'}</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
 
   A.quizTask = () => {
@@ -5417,6 +5430,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   let desmos = null;
 
   function toggleCalc(open) {
+    if (!$('calcPanel')) return;
     $('calcPanel').hidden = !open;
     document.body.classList.toggle('calc-open', open);
     if (!open || !window.Desmos) return;
@@ -5431,7 +5445,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
   }
   window.addEventListener('resize', () => { if (desmos && desmos.resize) desmos.resize(); });
-  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
+  function sayCalc(msg) { if (!$('calcMsg')) return; $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 
   function calcQuestion() {
@@ -5525,8 +5539,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       else goFull();
     });
-    $('btnFsBanner').addEventListener('click', goFull);
-    $('btnFsClose').addEventListener('click', () => { fsDismissed = true; fsPaint(); });
+    A.on('btnFsBanner', goFull);
+    A.on('btnFsClose', () => { fsDismissed = true; fsPaint(); });
     document.addEventListener('fullscreenchange', fsPaint);
     window.addEventListener('resize', fsPaint);
     fsPaint();
@@ -5539,9 +5553,9 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       s.tier = A.tier;
     }
     if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'setup';
-    $('btnUseCalc').addEventListener('click', grabAnswer);
-    $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
-    bindCalcDrag();
+    A.on('btnUseCalc', grabAnswer);
+    A.on('btnCert', () => A.downloadCertificate($('btnCert')));
+    if ($('calcPanel')) bindCalcDrag();
     bindTools();
     if (prof.teacher || prof.preview) {
       $('viewWrap').hidden = false;

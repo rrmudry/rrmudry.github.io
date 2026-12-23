@@ -1,7 +1,7 @@
 # Potential Energy Practice Studio (PEg & PEs — Unit 3, Day 8)
 
 > **Tags**: `potential-energy`, `gravitational`, `elastic`, `hookes-law`, `interactive-graphs`, `differentiation`, `desmos`, `firestore`, `monitor`, `inline-build`
-> **Last Updated**: 2026-12-01
+> **Last Updated**: 2026-12-23
 
 Code: `Unit_3/pe_practice/` (edit `src.html`, `js/`, `css/`; `index.html` is built via `node scripts/inline-studio.js Unit_3/pe_practice`). Monitor at `admin/pe_practice_monitor.html` (`admin/pe_practice_monitor.src.html`), 3D dash entry in `admin/sprint_progress_3d.html`, tests in `tests/pePractice.test.js`.
 Assignment ID: `unit3_day8_pe_practice`.
@@ -30,3 +30,10 @@ Assignment ID: `unit3_day8_pe_practice`.
 
 ## Known Pitfalls
 - **Retry state reset in `deal(pg, d)`**: Every retry handler (`btnRetryLine`, `btnNew`) calls `deal(pg, d)`. `deal()` MUST clear `d.bad = null` and `d.calcStage = false` (not just `d.badMsg`), otherwise a single missed attempt on `line_interact`, `scatter_pick`, or `scatter_plot` leaves `d.bad` truthy forever and permanently locks graph clicks and the answer input.
+
+## Class and public builds (2026-12-23)
+- Follows `class-and-public-builds.md`. `js/site.class.js` and `js/site.public.js` set `window.Site`. The public page is `pe-practice/` in `rrmudry/physicshero`.
+- Guided only: `Site.ideas` is left out, so the start screen shows three paths (one per class tier) and no open lab.
+- The full-screen banner, calculator and certificate are class-only markup, so `app.js` checks that they exist. Without Desmos, answers are typed.
+- The Mastery Check review question is no longer labelled "Day 7 callback". Disabled "Test" buttons are readable now.
+- Build both: `node scripts/inline-studio.js Unit_3/pe_practice` and `node scripts/inline-studio.js Unit_3/pe_practice --public ../physicshero`.

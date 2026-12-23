@@ -216,3 +216,20 @@ describe('Lesson progression, Mastery Check, Integrity, and Certificate', () => 
     });
   });
 });
+
+describe('the public version', () => {
+  const read = name => require('fs').readFileSync(require('path').join(__dirname, '../Unit_3/machines_practice', name), 'utf8');
+  test('has one path per tier, no grades and no open lab', () => {
+    const win = {};
+    new Function('window', read('js/site.public.js'))(win);
+    expect(win.Site.paths.map(p => p.tier)).toEqual(['conceptual', 'cp', 'honors']);
+    expect(win.Site.graded).toBe(false);
+    expect(win.Site.ideas).toBeUndefined();
+  });
+  test('leaves out class-day wording that public visitors would not know', () => {
+    ['physics', 'app-quiz', 'scene', 'app-parts', 'lesson'].forEach(n => {
+      const code = read(`js/${n}.js`).replace(/^\s*\/\/.*$/gm, '');
+      expect(code).not.toMatch(/\bDay \d/);
+    });
+  });
+});
