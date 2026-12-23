@@ -52,7 +52,7 @@
         stretchLabel: predLbl,
         totalLabel: A.state.predXcm ? `L ≈ ${HL.fmt(HL.round(L0 + A.state.predXcm, 1))} cm` : 'total L = ? cm',
         boxes,
-        note: `First predict the stretch at ${HL.fmt(F3)} N, then test it with your real rubber band${cnt === 3 ? 's' : ''}.`
+        note: `First predict the stretch at ${HL.fmt(F3)} N, then test it with your ${window.Site.virtual ? '' : 'real '}rubber band${cnt === 3 ? 's' : ''}.`
       });
     },
     task(pg, d) {
@@ -61,7 +61,7 @@
         const extraCm = A.tier !== 'conceptual' ? ` (${HL.fmt(A.state.predXcm)} cm)` : '';
         return A.title(q.ask)
           + A.answerBox(q, true, HL.fmt(d.val))
-          + A.note('fb-ok', `<strong>Prediction locked in: ${HL.fmt(d.val)} ${q.unit}${extraCm}.</strong> Next, pull to ${HL.fmt(testF())} N and measure the real stretch!`)
+          + A.note('fb-ok', `<strong>Prediction locked in: ${HL.fmt(d.val)} ${q.unit}${extraCm}.</strong> Next, pull to ${HL.fmt(testF())} N and measure the ${window.Site.virtual ? '' : 'real '}stretch!`)
           + A.actions(`<button type="button" class="btn-secondary" id="btnRePred">Change prediction</button>${A.nextBtn()}`);
       }
       return A.qHTML(q, d);
@@ -75,7 +75,7 @@
           A.state.predXcm = d.val; A.state.predXm = HL.round(d.val / 100, 3);
         } else {
           const v = HL.parseNum(A.ui.draft);
-          if (v === null) { A.ui.fb = { retry: true, msg: 'Use the calculator, then press "Use calculator answer".' }; return A.renderTask(); }
+          if (v === null) { A.ui.fb = { retry: true, msg: window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' }; return A.renderTask(); }
           d.ok = true; d.val = HL.round(v, 3); if (A.ui.work) d.work = A.ui.work;
           A.state.predXm = d.val; A.state.predXcm = HL.round(d.val * 100, 1);
         }
@@ -109,7 +109,7 @@
           { label: 'Target Force', value: `${HL.fmt(F3)} N`, cls: 'hl-F-text' },
           { label: 'Your prediction', value: A.tier === 'conceptual' ? `${HL.fmt(A.state.predXcm)} cm` : `${HL.fmt(A.state.predXm)} m`, cls: 'hl-x-text' }
         ],
-        note: `Pull ${cnt === 3 ? '3 identical #18 bands side-by-side' : '1 Size #18 band'} gently to ${HL.fmt(F3)} N, and read L on your ruler.`
+        note: `Pull ${cnt === 3 ? `3 identical ${window.Site.virtual ? '' : '#18 '}bands side-by-side` : `1 ${window.Site.virtual ? '' : 'Size #18 '}band`} gently to ${HL.fmt(F3)} N, and read L on your ruler.`
       });
     },
     task(pg, d) {
@@ -158,6 +158,8 @@
         if (L === null || x === null) { A.ui.fb = { retry: true, msg: 'Enter both total length L (cm) and measured stretch x_real.' }; return A.renderTask(); }
         if (L > 60) { A.recordMistake('L_mm'); A.ui.fb = { retry: true, msg: 'Read centimeters (cm) on your ruler, not millimeters.' }; return A.renderTask(); }
         if (L <= L0 + 0.2) { A.ui.fb = { retry: true, msg: `Total length L must be bigger than resting L_0 (${HL.fmt(L0)} cm).` }; return A.renderTask(); }
+        const off = A.bench && A.bench.check(testF(), L);
+        if (off) { A.recordMistake(off.mistake); A.ui.fb = { retry: true, msg: off.msg }; return A.renderTask(); }
         const expCm = L - L0, expM = expCm / 100;
         if (A.tier === 'conceptual') {
           if (Math.abs(x - expCm) > 0.3) {

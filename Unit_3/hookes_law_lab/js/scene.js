@@ -278,7 +278,7 @@
     return frame(s);
   }
 
-  window.SceneKit = { W, H, fmt, text, plate, arrow, dim, frame, readouts };
+  window.SceneKit = { W, H, fmt, text, plate, arrow, dim, frame, readouts, drawBands };
   window.Scene = Object.assign(window.Scene || {}, {
     safetyScene, scalePickerScene, l0Scene, predictCompareScene, pullScene, quizProblem
   });

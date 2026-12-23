@@ -147,3 +147,59 @@ describe('lesson scoring, integrity, and build checks', () => {
     expect(fs.existsSync('admin/hookes_law_lab_monitor.html')).toBe(true);
   });
 });
+
+describe('the public version', () => {
+  const read = name => fs.readFileSync(require('path').join(__dirname, '../Unit_3/hookes_law_lab', name), 'utf8');
+  // Runs app-bench.js and app-open.js with only what they need from the page
+  const load = () => {
+    const kinds = {};
+    ['l0', 'trial1', 'trial2', 'seriesL0', 'seriesTrial', 'test'].forEach(k => { kinds[k] = {}; });
+    const page = { kind: 'trial1', n: 1 };
+    const app = { kinds, modes: {}, tier: 'cp', state: { table1: [], table2: [], series: [], setup: {} }, d: () => ({}), page: () => page, $: () => null };
+    const win = { HLApp: app, HL: Object.assign({}, HL), Scene: { bench: o => o } };
+    ['site.public', 'app-bench', 'app-open'].forEach(f => new Function('window', read(`js/${f}.js`))(win));
+    return { win, app, page };
+  };
+
+  test('has one path per tier, no grades and a virtual bench', () => {
+    const { win } = load();
+    expect(win.Site.paths.map(p => p.tier)).toEqual(TIERS);
+    expect(win.Site.graded).toBe(false);
+    expect(win.Site.virtual).toBe(true);
+  });
+
+  test('every virtual trial also passes the class checks', () => {
+    const { win } = load();
+    TIERS.forEach(tier => {
+      const d = win.HL.sampleData(tier), raw = r => ({ L: String(r.L), x_cm: String(r.x_cm), x_m: String(r.x_m) });
+      expect(HL.checkL0(String(d.L0)).ok).toBe(true);
+      d.table1.forEach((r, i) => expect(HL.checkTrial1(raw(r), { L0: d.L0, F: r.F, prev: d.table1[i - 1] || null }).ok).toBe(true));
+      const k1 = HL.olsSlope(d.table1);
+      expect(HL.olsSlope(d.table2) / k1).toBeCloseTo(2, 5);
+      if (tier === 'honors') expect(HL.olsSlope(d.series) / k1).toBeCloseTo(0.5, 5);
+    });
+  });
+
+  test('a reading counts only when the scale is at the target and the ruler is read right', () => {
+    const { win, app, page } = load();
+    const ctx = { L0: 7.6, F: 0.5, prev: null }, raw = { L: '9.6', x_cm: '2', x_m: '0.02' };
+    app.kinds.trial1.enter(page, {});
+    expect(win.HL.checkTrial1({ L: '', x_cm: '', x_m: '' }, ctx).mistake).toBe('blank');
+    expect(win.HL.checkTrial1(raw, ctx).mistake).toBe('bench_pull');
+    app.state.table1 = [{ L: 9.6 }];            // a finished trial shows the band at its target
+    app.kinds.trial1.enter(page, {});
+    expect(win.HL.checkTrial1(Object.assign({}, raw, { L: '10.6' }), ctx).mistake).toBe('bench_read');
+    expect(win.HL.checkTrial1(raw, ctx).ok).toBe(true);
+  });
+
+  test('the open lab ideas have the answers they hint at', () => {
+    const { rigOf, lengthAt } = load().app.bench, stretch = (rig, F) => HL.round(lengthAt(rig, F) - rig.L0, 1);
+    const thin = { L0: 8, k: 12 }, medium = { L0: 8, k: 20 };
+    expect(stretch(medium, 2)).toBe(2 * stretch(medium, 1));
+    expect(stretch(rigOf(medium, 2), 4)).toBe(stretch(medium, 2));
+    expect(stretch(rigOf(medium, 2, 'series'), 1)).toBe(2 * stretch(medium, 1));
+    expect(rigOf(thin, 2).k).toBeGreaterThan(medium.k);
+    expect(stretch(thin, 1.2)).toBe(10);
+    expect(stretch(medium, 2)).toBe(10);
+  });
+});

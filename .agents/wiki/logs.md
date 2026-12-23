@@ -3,6 +3,10 @@
 Append-only log tracking pattern changes across recent sessions.
 > Historical evolution entries prior to September 23, 2026 are archived in [logs-archive-2026.md](logs-archive-2026.md).
 
+## 2026-12-23 — Rubber Band Stretch Lab public version
+**Patterns Updated**: `hookes-law-lab.md`.
+**Notes**: Added a virtual band, ruler and spring scale, an open lab and three guided paths for physicshero.net. In class, students still measure real bands, with the same steps, grading and sign-in. The class page has a new favicon and no longer mentions "tomorrow" or "Day 2".
+
 ## 2026-12-23 — Potential Energy Practice and Work & Simple Machines Practice public versions
 **Patterns Updated**: `pe-practice-studio.md`, `machines-practice-studio.md`.
 **Notes**: Three guided paths each for physicshero.net, with no open lab. The class pages keep the same questions, grading and sign-in, with new favicons and readable disabled buttons. Public labs now show whole part names on phones.

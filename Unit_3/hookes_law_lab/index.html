@@ -30,7 +30,7 @@
   </script>
   <title>Rubber Band Stretch Lab</title>
   <meta name="description" content="Measure stretch and force with Size #18 rubber bands and a spring scale, graph Force vs. Stretch, find stiffness k, and predict 3 bands side-by-side.">
-  <link rel="icon" type="image/svg+xml" href="../../assets/unit3-favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Built from src.html by scripts/inline-studio.js. Edit the source files, not this page. -->
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -234,6 +234,8 @@ html.theme-dark .hl-bench { fill: #1e293b; }
 .hl-safe-ok { fill: color-mix(in srgb, var(--good) 12%, var(--bg-card)); stroke: var(--good); stroke-width: 2; }
 .hl-safe-no { fill: color-mix(in srgb, var(--bad) 10%, var(--bg-card)); stroke: var(--bad); stroke-width: 2; }
 .hl-pointer { stroke: var(--bad); stroke-width: 2.4; }
+.hl-lens { fill: var(--bg-card); stroke: var(--text-main); stroke-width: 2.5; }
+.hl-lens-tick { stroke: var(--text-main); stroke-width: 2; }
 .hl-pointer-head { fill: var(--bad); }
 
 .fl-plot { fill: var(--bg-card); }
@@ -298,6 +300,9 @@ body.calc-open .task-card { padding-bottom: calc(var(--calc-height) + 1rem); }
 html.theme-dark .btn-primary { background: #38bdf8; color: #0f172a; }
 .btn-primary:disabled { background: var(--border-color); color: var(--text-dim); font-weight: 600; }
 .btn-secondary { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 0.55rem; padding: 0.46rem 0.85rem; font-weight: 700; }
+.btn-test { background: var(--bg-subcard); color: var(--text-main); border: 2px solid var(--border-color); border-radius: 0.55rem; padding: 0.3rem 0.6rem; font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+.btn-test:hover:not(:disabled) { border-color: var(--accent); }
+.btn-test.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .btn-ghost { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 0.55rem; padding: 0.42rem 0.7rem; font-weight: 600; white-space: nowrap; }
 .feedback { border-radius: 0.55rem; padding: 0.5rem 0.7rem; font-size: 0.98rem; border: 1.5px solid; }
 .fb-ok { border-color: var(--good); color: var(--text-main); background: color-mix(in srgb, var(--good) 10%, transparent); }
@@ -605,7 +610,7 @@ html.short .opt { padding: 0.36rem 0.75rem; }
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
   <script src="../../assets/ngss-helper.js" defer></script>
 </head>
-<body oncontextmenu="return false;">
+<body>
 
   <!-- Sign-in gate -->
   <div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -631,6 +636,7 @@ html.short .opt { padding: 0.36rem 0.75rem; }
       <div class="gate-ngss" data-ngss="HS-PS3-1,HS-PS3-2"></div>
     </div>
   </div>
+
 
   <header class="app-header">
     <div class="header-row">
@@ -725,6 +731,16 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     keywords: ["elastic potential energy", "stiffness", "stretch", "rubber band"]
   }
 ];
+
+// === Unit_3/hookes_law_lab/js/site.class.js ===
+// Rubber Band Stretch Lab — what only the class site has. Sign-in, saving and grading are in auth.js.
+window.Site = {
+  id: 'class',
+  graded: true,      // scores, the certificate and "your grade" wording
+  anyPart: false,    // each part opens when the one before it is finished
+  readTime: true,    // after a miss, the explanation stays up for a few seconds before the next try
+  virtual: false     // students measure real rubber bands at their table
+};
 
 // === Unit_3/hookes_law_lab/js/text.js ===
 // Rubber Band Stretch Lab — real subscripts and no-wrap math in the task card.
@@ -1530,7 +1546,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   function grade(q, raw) {
     const v = parseNum(raw);
     const worked = q.right ? `<br><span class="worked">The right way: ${stack(q.right)}</span>` : '';
-    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
+    if (v === null) return { ok: false, retry: true, mistake: 'blank', msg: q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' };
     if (near(v, q.target, q.rel === undefined ? 0.025 : q.rel, q.abs === undefined ? 0.05 : q.abs)) {
       return { ok: true, msg: q.right ? stack(q.right) : '' };
     }
@@ -1643,7 +1659,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const target = 0.5 * xMax * fLine;
       return {
         id: 'area', sym: 'Area', unit: 'J', calc: true, own: true, target, rel: 0.08, abs: 0.04, skill: 'graph',
-        ask: 'Preview of tomorrow: find the shaded triangle area under your 1-band line. (Notice 1 N·m = 1 J of stored elastic energy!)',
+        ask: 'Find the shaded triangle area under your 1-band line. (Notice 1 N·m = 1 J of stored elastic energy!)',
         formula: 'Area = ½ × x_max × F_max',
         hints: ['A triangle area is ½ × base × height.', `In the calculator: 0.5 × ${fmt(xMax)} × ${fmt(fLine)}`],
         needs: { routes: [[0.5, xMax, fLine], [0.5, xMax, last.F], [xMax, fLine, 2]], from: '0.5, base x_max, and height F_max' },
@@ -1729,7 +1745,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     stiffness: 'Comparing stiffness on an F vs. x graph',
     graph: 'Reading or finding k from an F vs. x graph',
     hooke: 'Using Hooke’s Law (F = k × x)',
-    review: 'Connecting Hooke’s Law to Unit 3 work & energy'
+    review: 'Connecting Hooke’s Law to work & energy'
   };
 
   function makeStretchItem() {
@@ -1870,7 +1886,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     if (it.kind === 'rev_work') {
       return {
         id: 'q_rev_work', sym: 'W', unit: 'J', calc: true, target: it.W, rel: 0.02, abs: 0.1, skill: 'review',
-        ask: 'From Day 2: find the mechanical work done pulling this cart.',
+        ask: 'Find the mechanical work done pulling this cart.',
         formula: 'W = F × d',
         needs: { routes: [[it.F, it.d]], from: 'the force and distance' },
         mistake: v => (near(v, it.F / it.d, 0.03) ? ['predict_divide', 'Work is F × d, not F ÷ d.'] : null),
@@ -2233,7 +2249,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     return frame(s);
   }
 
-  window.SceneKit = { W, H, fmt, text, plate, arrow, dim, frame, readouts };
+  window.SceneKit = { W, H, fmt, text, plate, arrow, dim, frame, readouts, drawBands };
   window.Scene = Object.assign(window.Scene || {}, {
     safetyScene, scalePickerScene, l0Scene, predictCompareScene, pullScene, quizProblem
   });
@@ -2423,8 +2439,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     ]
   };
 
+  // The virtual bench is always set up, so it has no safety checklist and no scale to choose
+  const setupPages = () => (window.Site && window.Site.virtual ? SETUP.filter(p => p.kind === 'l0' || p.kind === 'choose') : SETUP);
+
   function pages(partId, tier) {
-    if (partId === 'setup') return SETUP;
+    if (partId === 'setup') return setupPages();
     if (partId === 'measure') return measurePages(tier);
     if (partId === 'graph') return [{ id: 'g_axes', kind: 'axes', title: 'Which goes on which axis?' }].concat(PLOTS, GRAPH[tier] || GRAPH.cp);
     if (partId === 'predict') return PREDICT[tier] || PREDICT.cp;
@@ -2664,11 +2683,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/hookes_law_lab/js/app-core.js ===
 // Rubber Band Stretch Lab — shared state, credit, step navigation, wait timers, and task-card helpers.
 (function () {
-  if (typeof document !== 'undefined') document.addEventListener('contextmenu', e => e.preventDefault());
+  const Site = window.Site;   // site.class.js or site.public.js
+  if (Site.graded) document.addEventListener('contextmenu', e => e.preventDefault());
   const $ = id => document.getElementById(id);
   const HL = window.HL, Lesson = window.Lesson;
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-  const A = window.HLApp = { $, esc, kinds: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
+  const A = window.HLApp = { $, esc, kinds: {}, modes: {}, state: null, cloud: null, profile: null, tier: null, CERT_PERCENT: 75 };
   A.ui = { fb: null, draft: '', work: null, hints: 0 };
 
   A.newState = () => {
@@ -2678,7 +2698,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       v: 1,
       tier: null,
       current: 'setup',
-      setup: { safety: [false, false, false], scaleMax: null, L0: null, L0s: null },
+      setup: { safety: [false, false, false], scaleMax: Site.virtual ? 5 : null, L0: null, L0s: null },
       prediction: null,
       parts,
       pg: {},
@@ -2741,7 +2761,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   // ---------- Wait timers ----------
   A.fast = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]fast\b/.test(location.search);
-  A.wait = secs => Date.now() + secs * (A.fast ? 50 : 1000);
+  A.wait = secs => (Site.readTime ? Date.now() + secs * (A.fast ? 50 : 1000) : 0);
   A.left = until => { const ms = (until || 0) - Date.now(); return ms > 0 && ms < 120000 ? Math.ceil(ms / 1000) : 0; };
   A.btn = (id, label, cls = 'btn-primary', until = 0, attrs = '') => {
     const left = A.left(until);
@@ -2771,18 +2791,19 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.page = () => (A.state.current === 'quiz' || !A.part() || A.part().i >= A.pages().length ? null : A.pages()[A.part().i]);
   A.d = id => { const k = id || A.page().id; return A.state.pg[k] || (A.state.pg[k] = {}); };
   A.kind = () => { const pg = A.page(); return pg ? A.kinds[pg.kind] : null; };
+  A.mode = () => A.modes[A.state.current] || null;   // a whole screen that is not a lesson part, such as the open lab
   A.partName = id => Lesson.PARTS.find(p => p.id === id).name;
 
   const unlockedAll = () => A.profile && (A.profile.teacher || A.profile.preview);
   A.isUnlocked = id => {
-    if (unlockedAll()) return true;
+    if (unlockedAll() || Site.anyPart) return true;
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === id);
     return idx === 0 || !!(A.state.parts[list[idx - 1].id] && A.state.parts[list[idx - 1].id].done);
   };
 
   // Teacher/preview helper: populate realistic Size #18 rubber band data
   A.fillSampleData = (opts = {}) => {
-    if (!unlockedAll()) return;
+    if (!unlockedAll() && !Site.anyPart) return;
     const st = A.state, tier = A.tier;
     const sample = HL.sampleData(tier, st.setup.scaleMax || 10);
     if (!st.setup.L0 || opts.force) {
@@ -2814,6 +2835,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
   A.enter = () => {
     A.fresh();
+    if (A.mode()) { A.mode().enter(); return; }
     const pg = A.page(), k = A.kind();
     if (pg && k && k.enter) k.enter(pg, A.d());
     if (A.quizEnter) A.quizEnter();
@@ -2837,10 +2859,10 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   A.openPart = id => {
     if (!id || !A.isUnlocked(id)) return;
     A.state.current = id;
-    if (id === 'graph' && unlockedAll() && (!A.state.table1 || A.state.table1.length < 5)) {
+    if (id === 'graph' && (unlockedAll() || Site.anyPart) && (!A.state.table1 || A.state.table1.length < 5)) {
       A.fillSampleData({ markMeasureDone: true });
     }
-    if (id === 'predict' && unlockedAll() && (!A.state.table1 || A.state.table1.length < 5)) {
+    if (id === 'predict' && (unlockedAll() || Site.anyPart) && (!A.state.table1 || A.state.table1.length < 5)) {
       A.fillSampleData({ markMeasureDone: true, plotAll: true });
     }
     A.enter(); A.save(); A.render();
@@ -2928,10 +2950,12 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/hookes_law_lab/js/app-shell.js ===
 // Rubber Band Stretch Lab — draws the part strip, stage, semantic data table, and task card.
 (function () {
-  const A = window.HLApp, { $, esc } = A, HL = window.HL, Lesson = window.Lesson, Scene = window.Scene;
+  const Site = window.Site, A = window.HLApp, { $, esc } = A, HL = window.HL, Lesson = window.Lesson, Scene = window.Scene;
 
   A.renderStrip = () => {
     const st = A.state;
+    $('partStrip').hidden = !!A.mode();
+    if (A.mode()) return;
     $('partStrip').innerHTML = Lesson.PARTS.map(p => {
       const open = A.isUnlocked(p.id), on = st.current === p.id;
       const pct = p.id === 'quiz' ? (st.quiz.best || 0) : Math.round(Lesson.partProgress(st, p.id, A.tier) * 100);
@@ -2944,6 +2968,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.updateScoreChip = () => {
+    if (!Site.graded) return;
     const el = $('scoreChip');
     if (el && A.state) el.textContent = `${(A.state.bestPoints || 0).toFixed(1)} / 10`;
     if (A.certStatus) $('btnCert').hidden = !(A.certStatus().ready && (!A.profile.guest || A.profile.preview));
@@ -2985,6 +3010,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.renderTable = () => {
+    if (A.mode()) { $('dataTable').hidden = false; $('dataTable').innerHTML = window.subHTML(A.mode().table()); return; }
     const el = $('dataTable'), show = ['measure', 'graph'].includes(A.state.current);
     el.hidden = !show;
     el.innerHTML = show ? window.subHTML(A.tableHTML()) : '';
@@ -2994,7 +3020,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     const list = Lesson.PARTS, idx = list.findIndex(p => p.id === A.state.current), next = list[idx + 1];
     return `<div class="done-card"><div class="done-mark" aria-hidden="true">✅</div>
       <h2 class="task-title">${list[idx].name} finished!</h2>
-      <p>Your work for this part is saved.</p>
+      <p>${Site.graded ? 'Your work for this part is saved.' : 'Your work is saved in this browser.'}</p>
       <div class="task-actions">${A.backBtn()}
         <button type="button" class="btn-secondary" id="btnReview">Go through it again</button>
         ${next ? `<button type="button" class="btn-primary" data-part="${next.id}">${next.name} ▶</button>` : ''}
@@ -3004,6 +3030,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 
   A.renderTask = () => {
     if (A.state.current === 'quiz') { A.quizTask(); A.syncCalc(); return; }
+    if (A.mode()) { $('taskCard').innerHTML = window.subHTML(A.mode().task()); bindTask(); A.mode().bindTask(); return; }
     const pg = A.page(), k = A.kind();
     $('taskCard').innerHTML = window.subHTML(pg ? A.header() + k.task(pg, A.d()) : doneHTML());
     bindTask();
@@ -3012,6 +3039,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   };
 
   A.renderStage = () => {
+    if (A.mode()) { $('stage').innerHTML = A.mode().scene(); $('stageCtl').innerHTML = window.subHTML(A.mode().ctl()); A.mode().bindStage(); return; }
     const pg = A.page(), k = A.kind();
     if (A.state.current === 'quiz') { $('stage').innerHTML = A.quizScene(); $('stageCtl').innerHTML = A.quizCtl ? A.quizCtl() : ''; if (A.quizBindStage) A.quizBindStage(); return; }
     $('stage').innerHTML = pg ? k.scene(pg, A.d()) : restScene();
@@ -3149,11 +3177,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const L0 = A.state.setup.L0;
       const val = L0 ? HL.fmt(L0) : A.ui.draft;
       return A.title('Measure your rubber band’s resting length L_0.')
-        + '<p class="task-body">Line the left end up with <strong>0 cm</strong>. Pull just enough to remove slack (the spring scale still reads <strong>0 N</strong>), and read its length in <strong>cm</strong>.</p>'
+        + '<p class="task-body">' + (window.Site.virtual ? 'The left end is at <strong>0 cm</strong> and the scale reads <strong>0 N</strong>. Read the right end of the band in <strong>cm</strong>. The close-up shows millimeter marks.' : 'Line the left end up with <strong>0 cm</strong>. Pull just enough to remove slack (the spring scale still reads <strong>0 N</strong>), and read its length in <strong>cm</strong>.') + '</p>'
         + `<label class="ans-row"><span class="ans-sym hl-x-text">L_0 =</span><input id="answer" type="text" inputmode="decimal" autocomplete="off" value="${esc(val)}" ${d.ok ? '' : ''}><span class="ans-unit">cm</span></label>`
         + (d.ok ? A.okNote(`Resting length recorded: <strong>L_0 = ${HL.fmt(L0)} cm</strong>. Every trial will subtract L_0 so we only count how far the band <em>stretched</em>.`) : A.fbHTML())
         + A.actions(d.ok ? `<button type="button" class="btn-secondary" id="btnEditL0">Change L_0</button>${A.nextBtn()}` : A.btn('btnCheck', 'Save L_0', 'btn-primary', d.until))
-        + (d.ok ? '' : A.hintsHTML(['Read the centimeter (cm) numbers on your ruler, not millimeters.', 'A resting Size #18 rubber band is usually around 7 to 9 cm long.']));
+        + (d.ok ? '' : A.hintsHTML(['Read the centimeter (cm) numbers on your ruler, not millimeters.', (window.Site.virtual ? 'This' : 'A resting Size #18') + ' rubber band is usually around 7 to 9 cm long.']));
     },
     bindTask(pg, d) {
       const submit = () => {
@@ -3191,7 +3219,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       return A.title('Predict: what happens with 2 bands side-by-side?')
         + '<p class="task-body">Suppose 1 rubber band takes <strong>2 N</strong> to stretch 10 cm. If you hook <strong>2 identical bands side-by-side</strong> and stretch them the same 10 cm, how much force will the scale show?</p>'
         + `<div class="opts">${opts}</div>`
-        + (picked ? A.okNote('Prediction saved! You will test this with your real rubber bands in the next part.') : '')
+        + (picked ? A.okNote(`Prediction saved! You will test this ${window.Site.virtual ? '' : 'with your real rubber bands '}in the next part.`) : '')
         + A.actions(picked ? A.nextBtn('Start Measuring ▶') : '<button type="button" class="btn-primary" disabled>Pick a prediction above</button>');
     },
     bindTask() {
@@ -3479,7 +3507,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/hookes_law_lab/js/app-graph.js ===
 // Rubber Band Stretch Lab — Part 3: Graph & Stiffness (axes, point plotting, 1-band vs 2-band comparison, slopes, and triangle area).
 (function () {
-  const A = window.HLApp, { $ } = A, HL = window.HL, Scene = window.Scene;
+  const REAL = window.Site.virtual ? '' : 'real ', A = window.HLApp, { $ } = A, HL = window.HL, Scene = window.Scene;
   const T1 = () => A.state.table1 || [], T2 = () => A.state.table2 || [], TS = () => A.state.series || [];
   const G = () => A.state.graph;
   const spec = () => HL.graphSpec(A.state);
@@ -3648,7 +3676,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       });
     },
     task(pg, d) {
-      const predTxt = A.state.prediction === 'double' ? 'You predicted 2× force — look how close your real purple points came!' : A.state.prediction ? 'Compare your prediction with your real purple points on the graph.' : '';
+      const predTxt = A.state.prediction === 'double' ? `You predicted 2× force — look how close your ${REAL}purple points came!` : A.state.prediction ? `Compare your prediction with your ${REAL}purple points on the graph.` : '';
       const opts = COMPARE_OPTS.map(([id, lbl]) => `<button type="button" class="opt ${d.pick === id ? 'opt-picked' : ''}" data-opt="${id}" ${d.ok || A.left(d.until) ? 'disabled' : ''}>${lbl}</button>`).join('');
       const msg = d.ok ? A.okNote(`Yes! Two bands side-by-side double the stiffness, so the purple line rises about twice as steeply. ${predTxt}`)
         : d.bad ? A.note('fb-bad', `<strong>✗ Not yet.</strong> ${d.bad}`) : '';
@@ -3797,7 +3825,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       const k1 = G().k1 || HL.olsSlope(T1());
       return `End-to-end stiffness k_s = ${HL.fmt(HL.round(v, 1))} N/m — roughly half of k_1 (${HL.fmt(k1)} N/m) because each band only stretches half the distance!`;
     },
-    area: v => `Area = ${HL.fmt(HL.round(v, 3))} J! Tomorrow we will see that this triangle area equals Elastic Potential Energy: PE_s = ½ · k · x².`
+    area: v => `Area = ${HL.fmt(HL.round(v, 3))} J! This triangle area equals Elastic Potential Energy: PE_s = ½ · k · x².`
   };
   const ON_OK = {
     slope2: v => { G().k2 = HL.round(v, 2); },
@@ -3916,7 +3944,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         stretchLabel: predLbl,
         totalLabel: A.state.predXcm ? `L ≈ ${HL.fmt(HL.round(L0 + A.state.predXcm, 1))} cm` : 'total L = ? cm',
         boxes,
-        note: `First predict the stretch at ${HL.fmt(F3)} N, then test it with your real rubber band${cnt === 3 ? 's' : ''}.`
+        note: `First predict the stretch at ${HL.fmt(F3)} N, then test it with your ${window.Site.virtual ? '' : 'real '}rubber band${cnt === 3 ? 's' : ''}.`
       });
     },
     task(pg, d) {
@@ -3925,7 +3953,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         const extraCm = A.tier !== 'conceptual' ? ` (${HL.fmt(A.state.predXcm)} cm)` : '';
         return A.title(q.ask)
           + A.answerBox(q, true, HL.fmt(d.val))
-          + A.note('fb-ok', `<strong>Prediction locked in: ${HL.fmt(d.val)} ${q.unit}${extraCm}.</strong> Next, pull to ${HL.fmt(testF())} N and measure the real stretch!`)
+          + A.note('fb-ok', `<strong>Prediction locked in: ${HL.fmt(d.val)} ${q.unit}${extraCm}.</strong> Next, pull to ${HL.fmt(testF())} N and measure the ${window.Site.virtual ? '' : 'real '}stretch!`)
           + A.actions(`<button type="button" class="btn-secondary" id="btnRePred">Change prediction</button>${A.nextBtn()}`);
       }
       return A.qHTML(q, d);
@@ -3939,7 +3967,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
           A.state.predXcm = d.val; A.state.predXm = HL.round(d.val / 100, 3);
         } else {
           const v = HL.parseNum(A.ui.draft);
-          if (v === null) { A.ui.fb = { retry: true, msg: 'Use the calculator, then press "Use calculator answer".' }; return A.renderTask(); }
+          if (v === null) { A.ui.fb = { retry: true, msg: window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer in the box.' }; return A.renderTask(); }
           d.ok = true; d.val = HL.round(v, 3); if (A.ui.work) d.work = A.ui.work;
           A.state.predXm = d.val; A.state.predXcm = HL.round(d.val * 100, 1);
         }
@@ -3973,7 +4001,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
           { label: 'Target Force', value: `${HL.fmt(F3)} N`, cls: 'hl-F-text' },
           { label: 'Your prediction', value: A.tier === 'conceptual' ? `${HL.fmt(A.state.predXcm)} cm` : `${HL.fmt(A.state.predXm)} m`, cls: 'hl-x-text' }
         ],
-        note: `Pull ${cnt === 3 ? '3 identical #18 bands side-by-side' : '1 Size #18 band'} gently to ${HL.fmt(F3)} N, and read L on your ruler.`
+        note: `Pull ${cnt === 3 ? `3 identical ${window.Site.virtual ? '' : '#18 '}bands side-by-side` : `1 ${window.Site.virtual ? '' : 'Size #18 '}band`} gently to ${HL.fmt(F3)} N, and read L on your ruler.`
       });
     },
     task(pg, d) {
@@ -4022,6 +4050,8 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
         if (L === null || x === null) { A.ui.fb = { retry: true, msg: 'Enter both total length L (cm) and measured stretch x_real.' }; return A.renderTask(); }
         if (L > 60) { A.recordMistake('L_mm'); A.ui.fb = { retry: true, msg: 'Read centimeters (cm) on your ruler, not millimeters.' }; return A.renderTask(); }
         if (L <= L0 + 0.2) { A.ui.fb = { retry: true, msg: `Total length L must be bigger than resting L_0 (${HL.fmt(L0)} cm).` }; return A.renderTask(); }
+        const off = A.bench && A.bench.check(testF(), L);
+        if (off) { A.recordMistake(off.mistake); A.ui.fb = { retry: true, msg: off.msg }; return A.renderTask(); }
         const expCm = L - L0, expM = expCm / 100;
         if (A.tier === 'conceptual') {
           if (Math.abs(x - expCm) > 0.3) {
@@ -4068,7 +4098,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
 // === Unit_3/hookes_law_lab/js/app-quiz.js ===
 // Rubber Band Stretch Lab — Part 5: Mastery Check (5 fresh situations, no right/wrong until finish) & Certificate.
 (function () {
-  const A = window.HLApp, { $ } = A, HL = window.HL, Scene = window.Scene, Lesson = window.Lesson;
+  const Site = window.Site, A = window.HLApp, { $ } = A, HL = window.HL, Scene = window.Scene, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -4089,6 +4119,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     A.state.cert = { code, at: (A.state.cert && A.state.cert.at) || Date.now() };
   };
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -4180,11 +4211,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   function resultsHTML() {
     const q = Q(), last = q.attempts[q.attempts.length - 1], s = A.scoreState(A.state);
     const g = q.last ? HL.gradeQuiz(q.last.items, q.last.answers) : null;
-    const right = g ? g.results.filter(r => r.ok).map(r => HL.QUIZ_SKILLS[r.skill]) : [];
+    const right = g ? [...new Set(g.results.filter(r => r.ok).map(r => HL.QUIZ_SKILLS[r.skill]))] : [];
     const misses = g ? g.results.filter(r => !r.ok).map(r => `<li><strong>${HL.QUIZ_SKILLS[r.skill]}.</strong> ${r.msg}</li>`).join('') : '';
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      <p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>
+      ${Site.graded ? `<p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>` : ''}
       ${certHTML()}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
       ${misses ? `<p><strong>Read these before you try again:</strong></p><ul class="misses">${misses}</ul>` : ''}</div>
@@ -4195,7 +4226,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     <div class="task-body" id="readable">
       <p><strong>5 new situations.</strong> You will find stretch in meters, compare band stiffness, read a graph you did not make, and apply Hooke’s Law.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before you finish.</p>
-      <p>You can retake it with new situations. Your <strong>best score</strong> counts for 4 of your 10 points.</p>
+      <p>You can retake it with new situations. ${Site.graded ? 'Your <strong>best score</strong> counts for 4 of your 10 points.' : 'Your best score is kept in this browser.'}</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
 
   A.quizTask = () => {
@@ -4218,6 +4249,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
   let desmos = null;
 
   function toggleCalc(open) {
+    if (!$('calcPanel')) return;
     $('calcPanel').hidden = !open;
     document.body.classList.toggle('calc-open', open);
     if (!open || !window.Desmos) return;
@@ -4232,7 +4264,7 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
     requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
   }
   window.addEventListener('resize', () => { if (desmos && desmos.resize) desmos.resize(); });
-  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
+  function sayCalc(msg) { if (!$('calcMsg')) return; $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 
   function calcQuestion() {
@@ -4326,10 +4358,11 @@ window.NGSS_STANDARDS_DATA = window.NGSS_STANDARDS_DATA || [
       Object.keys(s).forEach(k => delete s[k]);
       Object.assign(s, A.newState(), { tier: A.tier, bestPoints: keep });
     }
-    if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'setup';
-    $('btnUseCalc').addEventListener('click', grabAnswer);
-    $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
-    bindCalcDrag();
+    if (prof.open) s.current = 'open';
+    if (s.current !== 'quiz' && !A.modes[s.current] && !s.parts[s.current]) s.current = 'setup';
+    A.on('btnUseCalc', grabAnswer);
+    A.on('btnCert', () => A.downloadCertificate($('btnCert')));
+    if ($('calcPanel')) bindCalcDrag();
     bindTools();
     if (prof.teacher || prof.preview) {
       $('viewWrap').hidden = false;

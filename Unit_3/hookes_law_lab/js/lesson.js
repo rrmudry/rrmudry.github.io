@@ -68,8 +68,11 @@
     ]
   };
 
+  // The virtual bench is always set up, so it has no safety checklist and no scale to choose
+  const setupPages = () => (window.Site && window.Site.virtual ? SETUP.filter(p => p.kind === 'l0' || p.kind === 'choose') : SETUP);
+
   function pages(partId, tier) {
-    if (partId === 'setup') return SETUP;
+    if (partId === 'setup') return setupPages();
     if (partId === 'measure') return measurePages(tier);
     if (partId === 'graph') return [{ id: 'g_axes', kind: 'axes', title: 'Which goes on which axis?' }].concat(PLOTS, GRAPH[tier] || GRAPH.cp);
     if (partId === 'predict') return PREDICT[tier] || PREDICT.cp;
