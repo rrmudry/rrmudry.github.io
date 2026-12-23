@@ -420,7 +420,7 @@
         }
         const v = PEP.parseNum(A.ui.draft);
         if (v === null) {
-          A.ui.fb = { retry: true, msg: cfg.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your value first.' };
+          A.ui.fb = { retry: true, msg: cfg.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your value first.' };
           return A.renderTask();
         }
         const ok = PEP.near(v, cfg.targetAns);

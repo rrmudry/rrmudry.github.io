@@ -5,6 +5,7 @@
   let userCalcPref = null;
 
   function toggleCalc(open) {
+    if (!$('calcPanel')) return;
     $('calcPanel').hidden = !open;
     document.body.classList.toggle('calc-open', open);
     if (!open || !window.Desmos) return;
@@ -19,7 +20,7 @@
     requestAnimationFrame(() => { if (desmos && desmos.resize) desmos.resize(); });
   }
   window.addEventListener('resize', () => { if (desmos && desmos.resize) desmos.resize(); });
-  function sayCalc(msg) { $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
+  function sayCalc(msg) { if (!$('calcMsg')) return; $('calcMsg').hidden = !msg; $('calcMsg').innerHTML = msg ? window.subHTML(msg) : ''; }
   A.clearCalc = () => { if (desmos && desmos.setBlank) desmos.setBlank(); sayCalc(''); };
 
   function calcQuestion() {
@@ -133,8 +134,8 @@
         A.syncCalc();
       });
     }
-    $('btnFsBanner').addEventListener('click', goFull);
-    $('btnFsClose').addEventListener('click', () => { fsDismissed = true; fsPaint(); });
+    A.on('btnFsBanner', goFull);
+    A.on('btnFsClose', () => { fsDismissed = true; fsPaint(); });
     document.addEventListener('fullscreenchange', fsPaint);
     window.addEventListener('resize', fsPaint);
     fsPaint();
@@ -145,9 +146,9 @@
     A.state = s; A.cloud = c; A.profile = prof; A.tier = prof.tier;
     if (s.tier !== A.tier) s.tier = A.tier;
     if (s.current !== 'quiz' && !s.parts[s.current]) s.current = 'explore';
-    $('btnUseCalc').addEventListener('click', grabAnswer);
-    $('btnCert').addEventListener('click', () => A.downloadCertificate($('btnCert')));
-    bindCalcDrag();
+    A.on('btnUseCalc', grabAnswer);
+    A.on('btnCert', () => A.downloadCertificate($('btnCert')));
+    if ($('calcPanel')) bindCalcDrag();
     bindTools();
     if (prof.teacher || prof.preview) {
       $('viewWrap').hidden = false;

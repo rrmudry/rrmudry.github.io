@@ -672,7 +672,7 @@
   function grade(q, raw) {
     const v = parseNum(raw);
     if (v === null) {
-      return { ok: false, mistake: 'blank', msg: q.calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type a number first.' };
+      return { ok: false, mistake: 'blank', msg: q.calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type a number first.' };
     }
     if (near(v, q.ans)) {
       return { ok: true, msg: stack([q.right]) };
@@ -691,7 +691,7 @@
     grav_graph: 'Read or analyze a PE_g graph',
     elas_eq: 'Calculate elastic PE_s (with cm → m)',
     elas_graph: 'Elastic energy graph / triangle area',
-    callback: 'Day 7 Hooke\'s Law (F = k × x)'
+    callback: 'Hooke\'s Law (F = k × x)'
   };
 
   function buildQuiz(tier = 'cp') {
@@ -799,13 +799,13 @@
     if (sc.mode === 'pick_stiff') {
       return {
         mode: 'pick_dot', skill: 'callback', calc: false, ansChoice: 'B',
-        ask: 'Day 7 callback: Tap the stiffer rubber-band line.',
+        ask: 'Tap the stiffer rubber-band line.',
         right: `Line B rises steeper (${fmt(sc.f2)} N at ${fmt(sc.x)} m vs ${fmt(sc.f1)} N).`
       };
     }
     return {
       mode: 'num', skill: 'callback', calc: true, sym: 'F', unit: 'N', ans: sc.f, convCm: true,
-      ask: 'Day 7 callback: Convert cm to m, then find pull force F.',
+      ask: 'Convert cm to m, then find pull force F.',
       formula: 'F = k × x',
       needs: { nums: [sc.k, sc.x] },
       right: `x = ${fmt(sc.x)} m; F = ${fmt(sc.k)} N/m × ${fmt(sc.x)} m = ${fmt(sc.f)} N`

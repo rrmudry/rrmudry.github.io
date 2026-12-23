@@ -1,0 +1,34 @@
+/* Cars & Horsepower — the open lab (public site only). The guided steps' heading, text and buttons are hidden while it runs. */
+.is-open .book-progress, .is-open .book-nav, .is-open .story-top, .is-open .story-text { display: none; }
+.is-open .book-wrap, .is-open .header-row { max-width: 84rem; }
+.is-open .story-body, .is-open .action-zone { display: contents; }
+.is-open .book-page { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+.is-open .canvas-stage { grid-column: 1; }
+#openCtl { grid-column: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 0.3rem 0.9rem; align-items: center; padding: 0.7rem 0.9rem; }
+#openCtl .btn-big { flex: none; }
+#openCtl .btn-big:disabled { opacity: 0.5; }
+#openTable { grid-column: 1; padding: 0 0.9rem 0.9rem; overflow-x: auto; }
+#openTable table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+#openTable th, #openTable td { border: 1px solid var(--border-color); padding: 0.2rem 0.3rem; text-align: center; font-weight: 700; }
+#openTable th { background: var(--bg-subcard); }
+#openTable tr > :first-child { width: 7rem; text-align: left; white-space: nowrap; }
+#openTask { grid-column: 2; grid-row: 1 / span 3; display: grid; gap: 0.6rem; align-content: start; padding: 0.9rem; border-left: 1.5px solid var(--border-subtle); }
+#openTask .btn-tool.on { border-color: var(--accent); background: var(--accent-soft); }
+.open-note { margin: 0; color: var(--text-dim); font-weight: 700; font-size: 0.92rem; }
+.open-math { margin-top: 0.7rem; display: grid; grid-template-columns: auto auto 1fr; gap: 0.1rem 0.5rem; padding: 0.55rem 0.75rem; border-radius: 0.6rem; background: var(--accent-soft); font-weight: 700; }
+.open-graph text { fill: var(--text-muted); font: 700 14px var(--font-sans); }
+.open-graph .og-label { fill: var(--text-main); font-size: 15px; }
+.og-grid { stroke: var(--border-subtle); }
+.og-axis { stroke: var(--text-main); stroke-width: 2; fill: none; }
+.og-fit { stroke: var(--accent); stroke-width: 3; fill: none; }
+.og-pt { fill: var(--warm); stroke: var(--bg-card); stroke-width: 2; }
+.og-now { fill: var(--accent); }
+.og-other { opacity: 0.35; }
+@media (max-width: 900px) {
+  .is-open .book-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  #openTask { grid-column: 1; grid-row: auto; border-left: 0; border-top: 1.5px solid var(--border-subtle); }
+}
+@media (max-width: 600px) {
+  #openCtl { grid-template-columns: 1fr; }
+  #openTable table { min-width: 36rem; }
+}

@@ -1,7 +1,7 @@
 # Work & Simple Machines Practice Studio (Unit 3, Day 4)
 
 > **Tags**: `work`, `simple-machines`, `pulley`, `ramp`, `mechanical-advantage`, `friction`, `guess-method`, `scaffolding`, `differentiation`, `desmos`, `firestore`, `monitor`, `inline-build`
-> **Last Updated**: 2026-11-19
+> **Last Updated**: 2026-12-23
 
 Code: `Unit_3/machines_practice/` (edit `src.html`, `js/`, `css/`; `index.html` is built via `node scripts/inline-studio.js Unit_3/machines_practice`). Monitor at `admin/machines_practice_monitor.html` (built from `admin/machines_practice_monitor.src.html`), tests in `tests/machinesPractice.test.js`.
 Assignment ID: `unit3_day4_machines_practice`. Built on the `work_studio` framework (Desmos checking, step-by-step credit, certificate, teacher monitor) adapted for interactive **GUESS-method** problem solving.
@@ -33,3 +33,10 @@ Assignment ID: `unit3_day4_machines_practice`. Built on the `work_studio` framew
 ## Status (as of 2026-11-18)
 - Built, unit-tested (`tests/machinesPractice.test.js`, 11/11 Jest suites / 248 tests passing), audited (`audit-firestore-rules-coverage.js` and `audit-web-filter-cdn.js` clean), and verified end-to-end with Puppeteer across all 3 class tiers (`10.0 / 10`), guest reload resume, Desmos calculation checking, `1366 × 768` & `1366 × 650` non-overlapping layouts, and monitor demo.
 - Not yet deployed to Google Classroom (`deploy-assignment.js` + `npm run verify`) or linked in `assets/lessons-data.js` (awaiting teacher review and due date confirmation).
+
+## Class and public builds (2026-12-23)
+- Follows `class-and-public-builds.md`. `js/site.class.js` and `js/site.public.js` set `window.Site`. The public page is `machines-practice/` in `rrmudry/physicshero`.
+- Guided only: `Site.ideas` is left out, so the start screen shows three paths (one per class tier) and no open lab.
+- The full-screen banner, calculator and certificate are class-only markup, so `app.js` checks that they exist. Without Desmos, answers are typed.
+- The Mastery Check review question is no longer labelled "Day 2 Callback". In the first picture the two rope labels no longer touch. Disabled "Test" buttons are readable now.
+- Build both: `node scripts/inline-studio.js Unit_3/machines_practice` and `node scripts/inline-studio.js Unit_3/machines_practice --public ../physicshero`.

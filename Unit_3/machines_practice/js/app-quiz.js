@@ -1,7 +1,7 @@
 // Work & Simple Machines Practice — Mastery Check (5 new situations, including Day 2 0 J callback) and PDF Certificate.
 
 (function () {
-  const A = window.SMPApp, { $ } = A, SMP = window.SMP, Scene = window.Scene, Lesson = window.Lesson;
+  const Site = window.Site, A = window.SMPApp, { $ } = A, SMP = window.SMP, Scene = window.Scene, Lesson = window.Lesson;
   const Q = () => A.state.quiz;
   const cur = () => Q().cur;
   const item = () => cur().items[cur().i];
@@ -23,6 +23,7 @@
   };
 
   const certHTML = () => {
+    if (!Site.graded) return '';
     const c = A.certStatus();
     if (A.profile.guest && !A.profile.preview) return '<div class="cert-box cert-wait">🎓 <strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
     if (c.ready) return '<div class="cert-box cert-ready"><strong>🎓 You earned your certificate!</strong><button type="button" class="btn-primary" data-cert>📄 Download certificate (PDF)</button></div>';
@@ -81,7 +82,7 @@
   function next() {
     const a = ans();
     if (SMP.parseNum(a.value) === null) {
-      $('quizMsg').textContent = SMP.quizQuestion(item()).calc ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer first.';
+      $('quizMsg').textContent = SMP.quizQuestion(item()).calc && window.Desmos ? 'Use the calculator, then press "Use calculator answer".' : 'Type your answer first.';
       return;
     }
     if (cur().i + 1 < cur().items.length) { cur().i++; return load(); }
@@ -111,11 +112,11 @@
   function resultsHTML() {
     const q = Q(), last = q.attempts[q.attempts.length - 1], s = A.scoreState(A.state);
     const g = q.last ? SMP.gradeQuiz(q.last.items, q.last.answers) : null;
-    const right = g ? g.results.filter(r => r.ok).map(r => SMP.QUIZ_SKILLS[r.skill]) : [];
+    const right = g ? [...new Set(g.results.filter(r => r.ok).map(r => SMP.QUIZ_SKILLS[r.skill]))] : [];
     const misses = g ? g.results.filter(r => !r.ok).map(r => `<li><strong>${SMP.QUIZ_SKILLS[r.skill]}.</strong> ${r.msg}</li>`).join('') : '';
     return `${A.top('Mastery Check · Results')}<h2 class="task-title">Mastery Check results</h2>
       <div class="score-big"><strong>${last.pct}%</strong><span>this try · best ${q.best}%</span></div>
-      <p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>
+      ${Site.graded ? `<p class="grade-line">Your grade so far: <strong class="nowrap">${s.points.toFixed(1)} / 10</strong></p>` : ''}
       ${certHTML()}
       <div class="task-body" id="readable">${right.length ? `<p><strong>✓ You showed:</strong> ${right.join(' · ')}</p>` : ''}
       ${misses ? `<p><strong>Read these before you try again:</strong></p><ul class="misses">${misses}</ul>` : ''}</div>
@@ -124,9 +125,9 @@
 
   const introHTML = () => `${A.top('Mastery Check')}<h2 class="task-title">Mastery Check</h2>
     <div class="task-body" id="readable">
-      <p><strong>5 new situations:</strong> tow truck winch, boat trailer ramp, theater fly rig, moving-van friction ramp, and a Day 2 work-direction callback.</p>
+      <p><strong>5 new situations:</strong> tow truck winch, boat trailer ramp, theater fly rig, moving-van friction ramp, and carrying a pallet across a level floor.</p>
       <p>You will not see right or wrong until the end. You can go back and change an answer before finishing.</p>
-      <p>Your <strong>best score</strong> counts for 4 of your 10 points.</p>
+      <p>${Site.graded ? 'Your <strong>best score</strong> counts for 4 of your 10 points.' : 'Your best score is kept in this browser.'}</p>
     </div>${certHTML()}${A.actions('<button type="button" class="btn-primary" id="btnStartQuiz">Start ▶</button>')}`;
 
   A.quizTask = () => {

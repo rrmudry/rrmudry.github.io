@@ -49,3 +49,18 @@ describe('Cars & Horsepower Mechanical Power Lab', () => {
     });
   });
 });
+
+describe('the public open lab', () => {
+  global.window = global;
+  require('../Unit_3/car_horsepower_lab/js/site.public.js');
+  const P = (m, h, t) => B.calcHorsepower(m, h, t).watts;
+  test('the ideas have the answers they hint at', () => {
+    expect(global.Site.ideas).toHaveLength(7);
+    expect(P(750, 10, 5)).toBe(2 * P(750, 10, 10));
+    expect(P(1500, 10, 10)).toBe(2 * P(750, 10, 10));
+    expect([P(750, 10, 5), P(1500, 10, 10)]).toEqual([15000, 15000]);
+    expect(P(500, 20, 2)).toBeGreaterThan(P(3000, 5, 20));
+    expect(P(3000, 20, 2) / B.WATTS_PER_HP).toBeCloseTo(402, 0);
+    expect(B.calcHorsepower(750, 10, 1).workJ / B.WATTS_PER_HP).toBeCloseTo(100.5, 1);
+  });
+});

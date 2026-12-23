@@ -1,7 +1,7 @@
 # Cars & Horsepower — Picture-Book Lab (Unit 3 Day 16)
 
 > **Tags**: `power`, `horsepower`, `work`, `cars`, `storybook`, `canvas`, `tts`, `firestore`, `monitor`, `inline-build`
-> **Last Updated**: 2026-12-13
+> **Last Updated**: 2026-12-23
 
 Code: `Unit_3/car_horsepower_lab/` (edit `src.html`, `js/`, `css/`; `index.html` is built via `node scripts/inline-studio.js Unit_3/car_horsepower_lab`), teacher progress monitor at `admin/car_horsepower_lab_monitor.html`, unit tests in `tests/carHorsepowerLab.test.js`.
 Assignment ID: `unit3_car_horsepower_lab`.
@@ -19,6 +19,12 @@ One full-width cartoon Canvas illustration + 1–2 short sentences + a giant **�
 6. **Real-World Horsepower (1.0 pt):** Interactive picture bar chart comparing `1 Horse (1 hp)`, `Go-Kart (10 hp)`, `Family Car (150 hp)`, and `Race Car (400 hp)`.
 7. **Picture Quiz (2.5 pts):** 3 friendly one-at-a-time picture questions.
 8. **Trophy Page:** Printable Horsepower Certificate ("Mr. Mudry's Physics") summarizing the two rules.
+
+## Class and public builds (2026-12-23)
+- Add `--public ../physicshero` to the build command for the public page (served at `/car-horsepower-lab/`). `js/site.class.js` and `js/site.public.js` hold the switches; the class name on the certificate is `Site.course`, so it never reaches the public page.
+- **Open lab** (`js/app-open.js` and `css/open.css`, public only): mass 500 to 3,000 kg, hill 5 to 20 m, climb time 2 to 20 s. The newest 8 climbs go in a table, with power in hp graphed against time, mass or height. "Show the pattern" draws the curve for the last climb's settings.
+- The public guided lab keeps all 8 steps and the two-in-a-row rule after a miss. Every step is open, and a button replaces the 3-second wait.
+- The canvas is drawn in a 760 x 270 grid and scaled to the screen's real pixels.
 
 ## Verification
 - `npx jest tests/carHorsepowerLab.test.js` (3/3 passed)

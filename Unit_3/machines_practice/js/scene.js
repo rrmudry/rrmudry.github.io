@@ -88,7 +88,7 @@
     s += `<line x1="208" y1="92" x2="262" y2="230" class="wk-strap"/>`;
     s += crate(134, yA, 76, 62) + plate(172, yA + 37, '300 N', '');
     s += arrow(228, 142, 266, 240, 'wk-F', 5) + plate(286, 178, 'F = 300 N', 'wk-F-text', 'start');
-    s += plate(190, 426, '1-Rope Pulley: pull 2 m of rope', 'sv-small wk-d-text');
+    s += plate(190, 426, '1-Rope Pulley: pull 2 m', 'sv-small wk-d-text');
     s += plate(190, 464, tested ? 'Work = 300 N × 2 m = 600 J' : 'Work = ?', 'wk-W-text');
 
     // Right: 3 ropes
@@ -96,10 +96,10 @@
     s += `<rect x="430" y="64" width="260" height="12" class="wk-beam"/>`;
     s += `<circle cx="535" cy="92" r="16" class="wk-pulley"/><circle cx="535" cy="${yB - 20}" r="14" class="wk-pulley"/>`;
     s += `<line x1="519" y1="92" x2="519" y2="${yB - 20}" class="wk-strap"/><line x1="535" y1="92" x2="535" y2="${yB - 20}" class="wk-strap"/><line x1="551" y1="92" x2="551" y2="${yB - 20}" class="wk-strap"/>`;
-    s += `<line x1="551" y1="92" x2="625" y2="255" class="wk-strap"/>`;
+    s += `<line x1="551" y1="92" x2="614" y2="230" class="wk-strap"/>`;
     s += crate(497, yB, 76, 62) + plate(535, yB + 37, '300 N', '');
     s += arrow(576, 142, 626, 250, 'wk-F', 5) + plate(636, 178, tested ? 'F = 100 N' : 'F = ?', 'wk-F-text', 'start');
-    s += plate(560, 426, '3-Rope Pulley: pull 6 m of rope (3× farther)', 'sv-small wk-d-text');
+    s += plate(560, 426, '3-Rope Pulley: pull 6 m (3× farther)', 'sv-small wk-d-text');
     s += plate(560, 464, tested ? 'Work = 100 N × 6 m = 600 J' : 'Work = ?', 'wk-W-text');
     return frame(s);
   }
@@ -333,10 +333,10 @@
     return frame(s);
   }
 
-  // Day 2 callback: carrying flat (0 J)
+  // Mastery Check review: carrying flat (0 J)
   function carry0(sc, solved = {}) {
     let s = bayBackdrop(PF);
-    s += plate(W / 2, 34, 'Day 2 Callback: Carrying a Pallet Across the Warehouse', 'fl-title');
+    s += plate(W / 2, 34, 'Carrying a Pallet Across the Warehouse', 'fl-title');
     s += `<g opacity="0.28"><rect x="132" y="${PF - 122}" width="64" height="44" rx="3" class="wk-box"/>`
       + `<circle cx="164" cy="${PF - 148}" r="14" class="wk-p-skin"/><line x1="164" y1="${PF - 134}" x2="164" y2="${PF - 64}" class="wk-p-shirt"/>`
       + `<line x1="164" y1="${PF - 64}" x2="152" y2="${PF - 4}" class="wk-p-leg"/><line x1="164" y1="${PF - 64}" x2="176" y2="${PF - 4}" class="wk-p-leg"/></g>`;
