@@ -1,0 +1,13 @@
+partdown 3
+assembly "Fit test pieces" {
+  // Three quick prints to try the board, battery and nuts before the full case
+  use board_frame = part("fit_board.part")
+  use battery_cup = part("fit_battery.part")
+  use nut_block = part("fit_nut.part")
+  frame board_spot = place(origin: [0, 0, 5.6 mm], z: [0, 0, -1], x: [1, 0, 0])
+  joint board_place = fixed(board_spot, board_frame.seat, same_way: true)
+  frame cup_spot = place(origin: [0, 55 mm, 46.2 mm], z: [0, 1, 0], x: [1, 0, 0])
+  joint cup_place = fixed(cup_spot, battery_cup.seat, same_way: true)
+  frame nut_spot = place(origin: [30 mm, 55 mm, -4.5 mm], z: [0, 0, -1], x: [1, 0, 0])
+  joint nut_place = fixed(nut_spot, nut_block.seat, same_way: true)
+}

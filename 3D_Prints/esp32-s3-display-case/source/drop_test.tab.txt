@@ -1,0 +1,122 @@
+{
+ "title": "Drop test",
+ "about": "Estimate of a fall from desk height, by hand formulas",
+ "show": "model",
+ "format": "4.161",
+ "headline": "Estimate: a {round(peak / 10) * 10:0} g jolt",
+ "note": "Worked out by hand formulas, not simulated or tested. It leaves out landing on the RST or BOOT button, which could break its switch. Don't use a dropped battery until you've checked it.",
+ "look": "back",
+ "faint": [
+  "housing",
+  "back",
+  "trim",
+  "board"
+ ],
+ "let": {
+  "speed": "sqrt(2 * gravity * h)",
+  "peak": "2 * h / stop",
+  "hit": "peak * gravity * 225 g",
+  "push": "peak * gravity * battery.mass",
+  "roof": "0.45 * push / (50 mm * 34 mm) * cover.bay_width^2 / cover.roof^2 / 40 MPa",
+  "wallload": "6 * push / 50 mm * cover.bay_height / 8 / cover.wall^2 / 25 MPa",
+  "pull": "push / 4 / (2 * 6 mm * 1.8 mm * 25 MPa)",
+  "endwall": "6 * push / 34 mm * cover.bay_height / 8 / cover.end^2 / 40 MPa",
+  "wing": "6 * push / 4 * 4 mm / (12 mm * (3 mm)^2) / 40 MPa",
+  "bay": "max(roof, wallload, pull, endwall, wing)",
+  "back_pull": "peak * gravity * back_mass",
+  "bridge_pull": "0.75 * peak * gravity * (bridge.mass + speaker.mass)",
+  "pad": "6 * bridge_pull * 1.75 mm / (7 mm * (2.4 mm)^2) / 50 MPa",
+  "back_mass": "back.mass + cover.mass",
+  "balance": "(back.mass * -6.6 mm + cover.mass * -22.8 mm) / back_mass",
+  "top_share": "(balance + 34.6 mm) / (31 mm + 34.6 mm)",
+  "top_screw": "back_pull * top_share / 2",
+  "base_screw": "back_pull * (1 - top_share) / 2",
+  "threads": "top_screw / (9.5 mm * 48 N/mm)",
+  "floor_hole": "base_screw / (3 mm * 3.1 mm) / 60 MPa",
+  "lug": "(base_screw / (10.4 mm * 9.1 mm) + 6 * base_screw * 6.4 mm / (10.4 mm * (9.1 mm)^2)) / 25 MPa",
+  "neck": "(base_screw / 60 mm^2 + base_screw * 2.4 mm / 110 mm^3) / 25 MPa",
+  "tear": "base_screw / 28 mm^2 / 25 MPa"
+ },
+ "rows": [
+  {
+   "name": "Fall",
+   "slider": "h",
+   "range": [
+    "0.2 m",
+    "1.2 m"
+   ],
+   "start": "0.75 m",
+   "step": "0.05 m",
+   "shownAs": "length"
+  },
+  {
+   "name": "Floor gives",
+   "slider": "stop",
+   "range": [
+    "1 mm",
+    "10 mm"
+   ],
+   "start": "1.5 mm",
+   "step": "0.5 mm",
+   "shownAs": "length",
+   "note": "How far the case and floor give as it stops. My guess is 1.5 mm on tile or wood, and about 8 mm on carpet."
+  },
+  {
+   "name": "Battery bay",
+   "parts": [
+    "cover",
+    "battery"
+   ],
+   "color": "orange",
+   "value": "{bay * 100:0}% of strength",
+   "bar": "min(1, bay)",
+   "warn": "bay - 0.7",
+   "note": "The pack thrown at its sleeve's walls, closed end, wings or nuts. It's meant to stay in there, but the pack itself can still be hurt.",
+   "label": true
+  },
+  {
+   "name": "Top screws",
+   "parts": [
+    "top_screw_right",
+    "top_screw_left"
+   ],
+   "color": "yellow",
+   "value": "{threads * 100:0}% of strength",
+   "bar": "min(1, threads)",
+   "warn": "threads - 0.7",
+   "note": "Landing face down pulls the back off. This is their thread in the front housing."
+  },
+  {
+   "name": "Base screws",
+   "parts": [
+    "base_screw_right",
+    "base_screw_left"
+   ],
+   "color": "green",
+   "value": "{max(floor_hole, lug, neck, tear) * 100:0}% of strength",
+   "bar": "min(1, max(floor_hole, lug, neck, tear))",
+   "warn": "max(floor_hole, lug, neck, tear) - 0.7",
+   "note": "The same pull at the bottom, which takes more of it since the sleeve sits low. This is the plastic around the screws and their nuts."
+  },
+  {
+   "name": "Speaker bridge",
+   "parts": [
+    "bridge",
+    "speaker"
+   ],
+   "color": "blue",
+   "value": "{pad * 100:0}% of strength",
+   "bar": "min(1, pad)",
+   "warn": "pad - 0.7",
+   "note": "The bridge's thin pads under the two upper screws."
+  },
+  {
+   "name": "Hits at",
+   "value": "{speed as speed}"
+  },
+  {
+   "name": "Battery pushes",
+   "value": "{push as force}"
+  }
+ ]
+}

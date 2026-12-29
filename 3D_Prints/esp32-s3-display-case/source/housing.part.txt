@@ -1,0 +1,186 @@
+partdown 3
+part "Front housing" {
+  material "PLA"
+  color "#ece0c4"
+  made by print(walls: 3, infill: 20)
+  or made by print(walls: 3, infill: 20), material "PETG"
+  or made by print(process: "SLS"), material "PA12"
+
+  // Axes: X runs right, Y up the screen, Z out of the screen. The board's front face is Z = 0.
+  param lean = 22 deg in 18..25 deg "Lean of the screen"
+  param width = 110 mm in 110..130 mm "Width"
+  param face = 8.4 mm in 8.4..10 mm "Front face above the board"
+  param seam = 9 mm in 9..12 mm "Seam behind the board"
+  param rise = 44 mm in 43..48 mm "Screen centre above the desk"
+  param top_edge = 36 mm in 33..38 mm "Top edge above centre"
+
+  // Turns desk coordinates (depth, height from screen centre) into this part's own Y and Z
+  let desk = formula(d, h, is: [d * sin(lean) + h * cos(lean), h * sin(lean) - d * cos(lean)])
+
+  // Depth of the two base screws from the screen centre
+  let bolt = 1.5 mm
+
+  // The outside block, whose lower corners the desk plane cuts away
+  sketch outline_plan on xy(face) {
+    outline = rect(width, top_edge + 60 mm, center: [0, (top_edge - 60 mm) / 2], corner: 9 mm)
+  }
+  block = extrude(outline_plan, face + seam, down: true)
+
+  // Flat bottom, so that it stands on the desk at the right lean
+  sketch desk_plan on yz {
+    under = polygon([desk(-80 mm, -rise), desk(80 mm, -rise), desk(80 mm, -rise - 60 mm), desk(-80 mm, -rise - 60 mm)])
+  }
+  desk_cut = cut(desk_plan)
+
+  // Faceted front edge, which prints face down with no supports
+  front_bevel = chamfer(edges(block.top, block.sides), 3 mm)
+  // Half of the shadow line at the seam
+  seam_bevel = chamfer(edges(block.bottom, block.sides), 0.8 mm)
+
+  // Room for the board, and below it for the plugs on its lower edge
+  sketch room_plan on yz {
+    room = polygon([[28.1 mm, 4 mm], [28.1 mm, -30 mm], [(-rise + 3 mm + 30 mm * sin(lean)) / cos(lean), -30 mm], [(-rise + 3 mm - 4 mm * sin(lean)) / cos(lean), 4 mm]])
+  }
+  room = cut(room_plan, depth: 103 mm, both: true)
+
+  // Rounds the room's upper corners, so the wall stays thick behind the outside corners
+  sketch corner_plan on xy(4 mm) {
+    corners = rect(103 mm, 20 mm, center: [0, 18.1 mm]) - rect(103 mm, 60 mm, center: [0, -1.9 mm], corner: 4 mm)
+  }
+  room_corners = extrude(corner_plan, 4 mm + seam, down: true)
+
+  // Recess that captures the trim ring's side flanges behind the face
+  sketch flange_plan on xy(5.6 mm) {
+    recess = rect(83.3 mm, 56.2 mm, center: [-2.45 mm, 0])
+  }
+  flange_recess = cut(flange_plan, depth: 1.7 mm)
+
+  // Opening for the trim ring
+  sketch window_plan on xy(face) {
+    window = rect(79.8 mm, 55.2 mm, center: [-2.5 mm, 0], corner: 3.15 mm)
+  }
+  window = cut(window_plan, depth: face)
+
+  // Posts that the board screws to. They meet it only at its corner pads, clear of the glass
+  sketch post_plan on xy {
+    posts = repeat(circle(d: 6.2 mm), at: grid(center: [0, 0], count: [2, 2], step: [94.5 mm, 47.9 mm]))
+  }
+  posts = extrude(post_plan, 4.5 mm)
+  // Pilot holes that an M3 screw cuts its own thread in
+  sketch pilot_plan on xy {
+    pilots = repeat(circle(d: 2.6 mm), at: grid(center: [0, 0], count: [2, 2], step: [94.5 mm, 47.9 mm]))
+  }
+  pilots = cut(pilot_plan, depth: 7 mm, from: -7 mm)
+
+  // Lugs that reach into the back. They hold trapped nuts for the base screws and the battery sleeve's screws
+  // why: they stay below the board's edge, so the board and trim drop straight in and a key reaches the board's lower screws
+  let lug_end = bolt + 6 mm
+  let under = 5.6 mm - rise
+  sketch lug_plan on yz(38.2 mm) {
+    lug = polygon([[-28.3 mm, 4.2 mm], [-28.3 mm, (-28.3 mm * sin(lean) - lug_end) / cos(lean)], desk(lug_end, under), [(under + seam * sin(lean)) / cos(lean), -seam], [(1.5 mm - rise + seam * sin(lean)) / cos(lean), 0.2 mm - seam], [(1.5 mm - rise - 4.2 mm * sin(lean)) / cos(lean), 4.2 mm]])
+  }
+  lug = extrude(lug_plan, 13 mm)
+  other_lug = mirror(lug, across: yz)
+  // Widens the lugs for the sleeve's nuts, in two small steps that print with no supports
+  // why: only behind the board's wire sockets, so that their plugs keep their room
+  sketch step_plan on yz(36.7 mm) {
+    step = polygon([[-28.3 mm, -5.6 mm], [-28.3 mm, (-28.3 mm * sin(lean) - lug_end) / cos(lean)], desk(lug_end, under), [(under + 5.6 mm * sin(lean)) / cos(lean), -5.6 mm]])
+  }
+  lug_step = extrude(step_plan, 1.5 mm)
+  other_lug_step = mirror(lug_step, across: yz)
+  sketch edge_plan on yz(35.2 mm) {
+    edge = polygon([[-28.3 mm, -7.2 mm], [-28.3 mm, (-28.3 mm * sin(lean) - lug_end) / cos(lean)], desk(lug_end, under), [(under + 7.2 mm * sin(lean)) / cos(lean), -7.2 mm]])
+  }
+  lug_edge = extrude(edge_plan, 1.5 mm)
+  other_lug_edge = mirror(lug_edge, across: yz)
+
+  // Free holes for the two base screws, which come up through the back's floor
+  frame lug_right = place(origin: [46.5 mm, bolt * sin(lean) + under * cos(lean), under * sin(lean) - bolt * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  frame lug_left = place(origin: [-46.5 mm, bolt * sin(lean) + under * cos(lean), under * sin(lean) - bolt * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  sketch lug_shank_right on lug_right { shank = circle(d: 3.4 mm) }
+  lug_hole_right = cut(lug_shank_right, depth: 5.1 mm)
+  sketch lug_shank_left on lug_left { shank = circle(d: 3.4 mm) }
+  lug_hole_left = cut(lug_shank_left, depth: 5.1 mm)
+  // Pockets for their nuts, open at the lugs' outer sides
+  // why: a screw that cuts its own thread pushes hard on a lug, and could bend it or split its layers. The closed back keeps these nuts in
+  let nut_wide = 5.7 mm
+  let nut_high = 2.7 mm
+  let base_nut = under + 1.6 mm
+  frame base_pocket_right = place(origin: [46.5 mm, bolt * sin(lean) + base_nut * cos(lean), base_nut * sin(lean) - bolt * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  frame base_pocket_left = place(origin: [-46.5 mm, bolt * sin(lean) + base_nut * cos(lean), base_nut * sin(lean) - bolt * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  sketch base_pocket_plan_right on base_pocket_right { pocket = rect(8.2 mm, nut_wide, center: [0.7 mm, 0]) }
+  base_nut_pocket_right = cut(base_pocket_plan_right, depth: nut_high)
+  sketch base_pocket_plan_left on base_pocket_left { pocket = rect(8.2 mm, nut_wide, center: [-0.7 mm, 0]) }
+  base_nut_pocket_left = cut(base_pocket_plan_left, depth: nut_high)
+  frame base_nut_right = place(origin: [46.5 mm, bolt * sin(lean) + base_nut * cos(lean), base_nut * sin(lean) - bolt * cos(lean)], z: [0, cos(lean), sin(lean)], x: [1, 0, 0])
+  frame base_nut_left = place(origin: [-46.5 mm, bolt * sin(lean) + base_nut * cos(lean), base_nut * sin(lean) - bolt * cos(lean)], z: [0, cos(lean), sin(lean)], x: [1, 0, 0])
+
+  // Free holes in the lugs' tops, for the two screws that hold the battery sleeve
+  frame sleeve_right = place(origin: [38.8 mm, -28.3 mm, -15.2 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame sleeve_left = place(origin: [-38.8 mm, -28.3 mm, -15.2 mm], z: [0, 1, 0], x: [1, 0, 0])
+  sketch sleeve_shank_right on sleeve_right { shank = circle(d: 3.4 mm) }
+  sleeve_hole_right = cut(sleeve_shank_right, depth: 5.4 mm)
+  sketch sleeve_shank_left on sleeve_left { shank = circle(d: 3.4 mm) }
+  sleeve_hole_left = cut(sleeve_shank_left, depth: 5.4 mm)
+  // Pockets for their nuts, open at the lugs' inner sides
+  frame sleeve_pocket_right = place(origin: [38.8 mm, -30.1 mm, -15.2 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame sleeve_pocket_left = place(origin: [-38.8 mm, -30.1 mm, -15.2 mm], z: [0, 1, 0], x: [1, 0, 0])
+  sketch sleeve_pocket_plan_right on sleeve_pocket_right { pocket = rect(7 mm, nut_wide, center: [-0.2 mm, 0]) }
+  sleeve_nut_pocket_right = cut(sleeve_pocket_plan_right, depth: nut_high)
+  sketch sleeve_pocket_plan_left on sleeve_pocket_left { pocket = rect(7 mm, nut_wide, center: [0.2 mm, 0]) }
+  sleeve_nut_pocket_left = cut(sleeve_pocket_plan_left, depth: nut_high)
+  frame sleeve_nut_right = place(origin: [38.8 mm, -30.1 mm, -15.2 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame sleeve_nut_left = place(origin: [-38.8 mm, -30.1 mm, -15.2 mm], z: [0, -1, 0], x: [1, 0, 0])
+
+  // Solid stop in front of the battery, across the open end of its sleeve
+  // why: in a fall on its face the pack is thrown at it. It also keeps anything poked through the slits off the pack
+  sketch stop_plan on yz {
+    stop = polygon([desk(-12.4 mm, 2 mm - rise), desk(-12.4 mm, 13.5 mm - rise), [(13.5 mm - rise - 5 mm * sin(lean)) / cos(lean), 5 mm], [(2 mm - rise - 5 mm * sin(lean)) / cos(lean), 5 mm]])
+  }
+  battery_stop = extrude(stop_plan, 39 mm, both: true)
+
+  // Pilot holes in the thick top wall, which the two long top screws cut their own thread in
+  // why: hooks here would probably crack in a fall, and let the case open
+  sketch top_pilot_plan on xy(-seam) {
+    pilots = circle(d: 2.6 mm, center: [42.5 mm, 31 mm]) + circle(d: 2.6 mm, center: [-42.5 mm, 31 mm])
+  }
+  top_pilots = cut(top_pilot_plan, depth: 11 mm, from: -11 mm)
+
+  // Thumb dish, so that a fingertip can reach the memory card
+  sketch dish_plan on xy(3.5 mm) { dish = circle(r: 30.1 mm, center: [-19.5 mm, top_edge + 24.1 mm]) }
+  card_dish = cut(dish_plan, depth: 30 mm)
+  // Slot for the microSD card
+  sketch card_plan on xz(-26 mm) { slot = rect(17 mm, 5.6 mm, center: [-19.5 mm, -2.5 mm], corner: 1 mm) }
+  card_slot = cut(card_plan, depth: 20 mm)
+
+  // USB-C port, wide enough for the plug's moulded grip to pass through the wall
+  sketch usb_plan on yz(49 mm) { port = rect(13.4 mm, 7.6 mm, center: [0, -3.25 mm], corner: 2.6 mm) }
+  usb_port = cut(usb_plan, depth: 30 mm, from: -30 mm)
+
+  // Lets sound reach the board's microphone
+  sketch mic_plan on xy(face) { mic = circle(d: 2.2 mm, center: [-46.6 mm, 17.4 mm]) }
+  mic_hole = cut(mic_plan, depth: face)
+
+  // Slanted slits in the chin, which let the speaker's sound out toward you
+  sketch grille_plan on xy(face) {
+    slits = repeat(slot(from: [-1.2 mm, -3.6 mm], to: [1.2 mm, 3.6 mm], width: 2 mm), at: row(from: [2 mm, -38.5 mm], to: [37 mm, -38.5 mm], count: 9))
+  }
+  grille = cut(grille_plan, depth: face)
+
+  // Name on the chin
+  sketch name_plan on xy(face) { name = text("S3 TERMINAL", height: 4 mm, font: bold, at: [-46 mm, -40.5 mm], align: left) }
+  name = cut(name_plan, depth: 0.6 mm)
+
+  // Recesses for the stick-on rubber feet, which stop it sliding when you tap
+  frame foot_right = place(origin: [44 mm, -16 mm * sin(lean) - rise * cos(lean), 16 mm * cos(lean) - rise * sin(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  frame foot_left = place(origin: [-44 mm, -16 mm * sin(lean) - rise * cos(lean), 16 mm * cos(lean) - rise * sin(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  sketch foot_plan_right on foot_right { foot = circle(d: 8.6 mm) }
+  foot_recess_right = cut(foot_plan_right, depth: 0.8 mm)
+  sketch foot_plan_left on foot_left { foot = circle(d: 8.6 mm) }
+  foot_recess_left = cut(foot_plan_left, depth: 0.8 mm)
+
+  // Inside floor below the screen's centre, which the battery sleeve is placed from: X right, Y toward the rear, Z up
+  frame floor = place(origin: [0, (4 mm - rise) * cos(lean), (4 mm - rise) * sin(lean)], z: [0, cos(lean), sin(lean)], x: [1, 0, 0])
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(block.top, at: [50 mm, 0])
+}

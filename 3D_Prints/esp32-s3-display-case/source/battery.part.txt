@@ -1,0 +1,12 @@
+partdown 3
+part "Battery" {
+  // rough: a plain block of the pack's largest size. The real one has soft edges, and two wires on a short end
+  material "Lithium polymer" (density: 2000 kg/m3)
+  mass 38 g
+  color "#b9bec6"
+  bought
+  designation "AKZYTUE 103450, protected 3.7 V 2000 mAh LiPo pack, Micro JST 1.25 mm 2-pin plug"
+  sketch pack_plan on xy { pack = rect(53.5 mm, 35 mm, corner: 2 mm) }
+  pack = extrude(pack_plan, 11 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

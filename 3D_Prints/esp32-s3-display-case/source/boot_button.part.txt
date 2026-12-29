@@ -1,0 +1,30 @@
+partdown 3
+part "BOOT button" {
+  material "PLA"
+  color "#e8692c"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "PETG"
+
+  // Lies flat on its side as printed. The wide head stays inside the case, and the far end sticks out of the back
+  param reach = 64.4 mm in 62..66 mm "Length"
+  // why: 1.2 thinner than its 5.8 bore, so that it slides even if both print tight
+  param thick = 4.6 mm in 4.2..4.8 mm "Thickness"
+  let c = 1.35 mm
+  // Rod with flattened corners, printed lying down so that it won't snap along a layer
+  sketch rod_plan on xz { rod = polygon([[c - thick / 2, 0], [thick / 2 - c, 0], [thick / 2, c], [thick / 2, thick - c], [thick / 2 - c, thick], [c - thick / 2, thick], [-thick / 2, thick - c], [-thick / 2, c]]) }
+  rod = extrude(rod_plan, reach)
+  // Wide head that can't pass through the tube, so the button can't be pulled out of the back
+  // why: its length sets a 2 mm space at the switch, which lightly squeezes a 3 mm foam pad
+  sketch head_plan on xy { head = rect(8 mm, 6.4 mm, center: [0, -3.2 mm]) }
+  head = extrude(head_plan, thick)
+  head_edges = chamfer(edges(head.bottom, head.sides, convex), 0.4 mm)
+  // Softens the end that you press
+  tip_edges = chamfer(edges(rod.end), 0.6 mm)
+  // Shallow seat for a second foam pad, which presses on the tube's wall near its outer end
+  // why: with only the head's foam, the outer end could buzz in its tube when the speaker plays
+  sketch pad_plan on xy(thick) { pad = rect(8 mm, 10 mm, center: [0, 14.8 mm - reach]) }
+  pad_seat = cut(pad_plan, depth: 1 mm)
+  // Middle of the head's front, which faces the switch
+  frame seat = place(origin: [0, 0, thick / 2], z: [0, 1, 0], x: [0, 0, 1])
+  frame print_bed = place(origin: [0, -reach / 2, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,101 @@
+partdown 3
+part "Battery sleeve" {
+  material "PLA"
+  color "#e8692c"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "PETG"
+
+  // Axes: X right, Y toward the rear, Z up from the inside floor of the case
+  param lean = 22 deg in 18..25 deg "Lean of the screen"
+  param rise = 44 mm in 43..48 mm "Screen centre above the desk"
+  param bay_width = 36.5 mm in 35..36.5 mm "Battery bay width"
+  // why: 3.5 taller than the 10 thick pack, since packs vary, swell with age and must never be squeezed
+  param bay_height = 13.5 mm in 13..13.5 mm "Battery bay height"
+  param wall = 2.4 mm in 2..2.4 mm "Wall"
+  param roof = 2.4 mm in 2..2.4 mm "Roof"
+  // why: thin, to keep a thick pack low enough to clear the board's wire sockets. The back's floor is right below it
+  param base = 1.2 mm in 1.2..1.4 mm "Floor"
+  // why: a fall on the back throws the pack at this end
+  param end = 2.4 mm in 2..2.4 mm "Closed end"
+  // Rear end, just clear of the sloped back
+  let rear = 46.2 mm
+  let half = bay_width / 2 + wall
+  // Clear of the back's floor, so that the two halves close without rubbing
+  let low = 0.2 mm
+  let high = low + base + bay_height + roof
+  // Turns the housing's own Y and Z into this part's Y and Z
+  let at_screen = formula(y, z, is: [y * sin(lean) - z * cos(lean), y * cos(lean) + z * sin(lean) + rise - 4 mm])
+
+  // Box around the battery, long enough for a pack that lies front to back
+  // why: these packs have their wires on a short end, so that end faces the BAT socket
+  sketch box_plan on xz(-rear) {
+    box = rect(2 * half, high - low, center: [0, (high + low) / 2])
+  }
+  box = extrude(box_plan, rear + 8 mm)
+  // Wings that carry the sleeve on the front housing, so the battery stays with the board when the back is off
+  // why: they widen at 45 degrees, so that they print with no supports
+  sketch wing_plan on xy(low) {
+    wing = polygon([[-18 mm, 30.5 mm], [18 mm, 30.5 mm], [45 mm, 3.5 mm], [45 mm, -1.3 mm], [-45 mm, -1.3 mm], [-45 mm, 3.5 mm]])
+  }
+  wings = extrude(wing_plan, 20 mm)
+  // Slopes the wings' tops to match the housing's lugs
+  sketch slope_plan on yz(half) { over = polygon([at_screen(-25.3 mm, 10 mm), at_screen(-25.3 mm, -70 mm), at_screen(30 mm, -70 mm), at_screen(30 mm, 10 mm)]) }
+  slope_right = cut(slope_plan, depth: 40 mm, from: -40 mm)
+  sketch slope_plan_left on yz(-half) { over = polygon([at_screen(-25.3 mm, 10 mm), at_screen(-25.3 mm, -70 mm), at_screen(30 mm, -70 mm), at_screen(30 mm, 10 mm)]) }
+  slope_left = cut(slope_plan_left, depth: 40 mm)
+  // Takes the wings' remains off the sleeve's roof
+  sketch roof_plan on xy(high) { over = rect(120 mm, 120 mm) }
+  roof_cut = cut(roof_plan, depth: 30 mm, from: -30 mm)
+  // Seats that rest on the lugs, and clear what stands behind them
+  sketch seat_plan on yz(34.8 mm) {
+    lug_space = polygon([at_screen(-28.3 mm, 10 mm), at_screen(-28.3 mm, -21 mm), [at_screen(-28.3 mm, -21 mm)[0], -5 mm], [-20 mm, -5 mm]])
+    pad_space = rect(32 mm, 7 mm, center: [-4.5 mm, -1.4 mm])
+  }
+  seat_right_space = cut(seat_plan, depth: 20 mm, from: -20 mm)
+  sketch seat_plan_left on yz(-34.8 mm) {
+    lug_space = polygon([at_screen(-28.3 mm, 10 mm), at_screen(-28.3 mm, -21 mm), [at_screen(-28.3 mm, -21 mm)[0], -5 mm], [-20 mm, -5 mm]])
+    pad_space = rect(32 mm, 7 mm, center: [-4.5 mm, -1.4 mm])
+  }
+  seat_left_space = cut(seat_plan_left, depth: 20 mm)
+
+  // Blocks at the rear, for two screws that come up through the floor
+  sketch block_plan on xz(-rear) {
+    blocks = rect(59.2 mm, 10 mm, center: [0, low + 5 mm])
+  }
+  blocks = extrude(block_plan, 10 mm)
+
+  // Bay, closed at the rear so that nothing poked through the vents reaches the battery
+  sketch bay_plan on xz(-(rear - end)) { bay = rect(bay_width, bay_height, center: [0, low + base + bay_height / 2], corner: 0.8 mm) }
+  bay = cut(bay_plan, depth: 80 mm, from: -80 mm)
+  // Bevels the closed end's top edge, to clear the sloped back
+  sketch bevel_plan on yz { over = polygon([[rear - 2 mm, high], [rear + 1 mm, high - 3 mm], [rear + 1 mm, high + 1 mm], [rear - 2 mm, high + 1 mm]]) }
+  rear_bevel = cut(bevel_plan)
+  // Slants the open end to follow the board, and leaves the wires room to turn up to the BAT socket
+  sketch mouth_plan on yz { mouth = polygon([at_screen(-60 mm, -8 mm), at_screen(10 mm, -8 mm), at_screen(10 mm, 30 mm), at_screen(-60 mm, 30 mm)]) }
+  mouth = cut(mouth_plan)
+
+  // Holes for the two screws that go down to the nuts in the housing's lugs
+  let seat_at = at_screen(-25.3 mm, -15.2 mm)
+  frame lug_seat_right = place(origin: [38.8 mm, seat_at[0], seat_at[1]], z: [0, sin(lean), cos(lean)], x: [1, 0, 0])
+  frame lug_seat_left = place(origin: [-38.8 mm, seat_at[0], seat_at[1]], z: [0, sin(lean), cos(lean)], x: [1, 0, 0])
+  sketch lug_hole_plan_right on lug_seat_right { hole = circle(d: 3.4 mm) }
+  lug_hole_right = cut(lug_hole_plan_right, depth: 5 mm)
+  sketch lug_hole_plan_left on lug_seat_left { hole = circle(d: 3.4 mm) }
+  lug_hole_left = cut(lug_hole_plan_left, depth: 5 mm)
+
+  // Free holes for the two rear screws, which come up through the back's floor
+  sketch rear_shank_plan on xy(low) { shanks = circle(d: 3.4 mm, center: [25 mm, 41.7 mm]) + circle(d: 3.4 mm, center: [-25 mm, 41.7 mm]) }
+  rear_shanks = cut(rear_shank_plan, depth: 6.4 mm, from: -6.4 mm)
+  // Pockets for their nuts, open at the sides
+  // why: a screw that cuts its own thread here would push the sleeve up and bend it
+  sketch nut_plan on xy(low + 4.7 mm) { pockets = rect(8.1 mm, 5.7 mm, center: [25.7 mm, 41.7 mm]) + rect(8.1 mm, 5.7 mm, center: [-25.7 mm, 41.7 mm]) }
+  nut_pockets = cut(nut_plan, depth: 2.7 mm)
+  frame rear_nut_right = place(origin: [25 mm, 41.7 mm, low + 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame rear_nut_left = place(origin: [-25 mm, 41.7 mm, low + 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The pack's middle. Its long side runs front to back
+  frame battery_seat = place(origin: [0, rear - end - 27.05 mm, low + base], z: [0, 0, 1], x: [0, 1, 0])
+  // Closed end down, which needs no supports
+  frame print_bed = place(origin: [0, rear, high / 2], z: [0, 1, 0], x: [1, 0, 0])
+}

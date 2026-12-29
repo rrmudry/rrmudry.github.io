@@ -1,0 +1,17 @@
+partdown 3
+part "Nut test block" {
+  // Cut straight from the real front's right lug, so its sizes follow it
+  material "PLA"
+  color "#ece0c4"
+  made by print(walls: 3, infill: 20)
+
+  front = import("housing.part")
+  // Keeps the lug alone
+  sketch lug_plan on xy { lug = rect(17.2 mm, 40 mm, center: [42.6 mm, -48.2 mm]) }
+  lug = cut(lug_plan, outside: true)
+  // Starts below the lug's widening steps, which then print as they do on the case
+  short = cut(above: xy(-4.5 mm))
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [44.7 mm, -36 mm, -4.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,27 @@
+partdown 3
+part "Board test frame" {
+  // Cut straight from the real front, so its sizes follow it
+  material "PLA"
+  color "#ece0c4"
+  made by print(walls: 3, infill: 20)
+
+  front = import("housing.part")
+  // Thin face: only the layer right in front of the board
+  thin_face = cut(above: xy(5.6 mm))
+  // Keeps the area around the screen and the four posts
+  sketch area_plan on xy { area = rect(110 mm, 65 mm, center: [0, -0.5 mm]) }
+  area = cut(area_plan, outside: true)
+  // Lowers the walls between the corners, but leaves the USB-C port whole
+  sketch low_plan on xy(3.6 mm) { low = rect(89 mm, 80 mm, center: [0, 0]) + rect(30 mm, 34 mm, center: [-50 mm, 0]) + rect(30 mm, 8 mm, center: [50 mm, 13.4 mm]) + rect(30 mm, 8 mm, center: [50 mm, -13.4 mm]) }
+  low_walls = cut(low_plan, depth: 40 mm)
+  // Corner walls stop just behind the board
+  sketch corner_plan on xy(-2 mm) { corners = rect(130 mm, 30 mm, center: [0, 24.4 mm]) + rect(130 mm, 30 mm, center: [0, -24.4 mm]) }
+  corner_walls = cut(corner_plan, depth: 40 mm)
+
+  // Takes off the lugs and other shapes below the board
+  sketch chin_plan on xy(4 mm) { chin = rect(130 mm, 30 mm, center: [0, -43.3 mm]) }
+  chin = cut(chin_plan, depth: 40 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 5.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

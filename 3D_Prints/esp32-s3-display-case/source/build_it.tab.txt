@@ -1,0 +1,444 @@
+{
+ "title": "Build it",
+ "about": "Print seven parts, fit the speaker, battery and buttons, close it up",
+ "show": "build",
+ "format": "4.161",
+ "buy": [
+  {
+   "name": "{material} filament, cream",
+   "parts": [
+    "housing.part",
+    "back.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}. Any color works.",
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, orange",
+   "parts": [
+    "trim.part",
+    "cover.part",
+    "bridge.part",
+    "reset_button.part",
+    "boot_button.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}. Any contrasting color works.",
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "Stick-on rubber feet, 8 mm across",
+   "count": 4,
+   "note": "Needed. Without them a firm poke slides the case."
+  },
+  {
+   "name": "Soft open-cell foam strip, 3 mm thick, sticky on one side",
+   "note": "Goes under the speaker, around the battery in its sleeve and on the two buttons, so that none of them rattles."
+  },
+  {
+   "name": "Small cable ties, 2.5 mm wide, 100 mm long",
+   "count": 2,
+   "note": "To strap the speaker down."
+  },
+  {
+   "name": "Thin double-sided tape",
+   "note": "Two small pieces, to stop the orange screen ring buzzing."
+  }
+ ],
+ "tools": [
+  "2 mm hex key, with a shaft at least 25 mm long",
+  "Small snips, for the cable ties",
+  "USB-C cable, from the display's box"
+ ],
+ "inputs": [
+  "20 deg <= main.lean <= 24 deg",
+  "screw.length = 8 mm",
+  "long_screw.length = 12 mm"
+ ],
+ "steps": [
+  {
+   "title": "Lay the front housing face down",
+   "note": "Put it on a soft cloth.\nClear any stray plastic from the window, the holes and the card slot.",
+   "moves": [
+    {
+     "on": "housing",
+     "up": [
+      0,
+      0.9272,
+      -0.3746
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Push four nuts into the lugs",
+   "note": "The lugs are the two blocks that stand up near the slits. Each has a slot in its outer side and one in its inner side.\nPush one M3 nut into each slot, flat, until it stops. For the inner slots, start with the nut between the two lugs and push it outward. Look through the round hole to check that the nut lines up with it.\nIf one is tight, press it in with the flat side of a tool. If one is loose, hold it with a bit of tape over the slot.\nThe screws go into these nuts, so they never have to cut into the lugs.",
+   "moves": [
+    {
+     "add": "sleeve_nut_right",
+     "on": "housing",
+     "from": "-x",
+     "past": [
+      "housing"
+     ]
+    },
+    {
+     "add": "sleeve_nut_left",
+     "on": "housing",
+     "from": "+x",
+     "past": [
+      "housing",
+      "sleeve_nut_right"
+     ]
+    },
+    {
+     "add": "base_nut_right",
+     "on": "housing",
+     "from": "+x"
+    },
+    {
+     "add": "base_nut_left",
+     "on": "housing",
+     "from": "-x"
+    }
+   ]
+  },
+  {
+   "title": "Drop in the screen trim",
+   "note": "Stick a small piece of thin double-sided tape on the front of each flat flange. It stops the ring buzzing.\nThe raised ring goes down through the window, and the flanges stay inside.\nIf it binds, sand the ring's edge lightly.",
+   "moves": [
+    {
+     "add": "trim",
+     "on": "housing",
+     "from": [
+      0,
+      0.9272,
+      -0.3746
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Set the display in, glass down",
+   "note": "Take out any memory card and peel the film off the glass.\nPoint the USB-C socket at the opening in the housing's side.\nLay it flat on the four posts.",
+   "moves": [
+    {
+     "add": "board",
+     "on": "housing",
+     "from": [
+      0,
+      0.9272,
+      -0.3746
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Screw down the board's lower edge",
+   "note": "Use two M3 × 8 screws, in the holes nearest the slits. Leave the other two holes empty.\nThey cut their own thread, so go slowly.\nStop as soon as the head touches the board. More can crack it.",
+   "moves": [
+    {
+     "add": "board_screws",
+     "on": "board",
+     "from": [
+      0,
+      0.9272,
+      -0.3746
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Strap the speaker to its bridge",
+   "note": "Stick foam on the flat tray, then lay the speaker on it with its sound side facing you.\nKeep the wires at the edge with the wide gap.\nPull two cable ties snug in the notches, clear of the moving cone, with their heads on the edge away from the gap. Snip the tails.\nNothing should move when you shake it.",
+   "moves": [
+    {
+     "add": "speaker",
+     "on": "bridge",
+     "from": [
+      0,
+      0.9272,
+      -0.3746
+     ],
+     "up": [
+      0,
+      0.9272,
+      -0.3746
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fit the bridge and plug in the speaker",
+   "note": "Lay the bridge across the board, over the two empty holes. The ties must not press on any chip.\nPush the speaker's plug into SPEAKER through the gap.\nCheck that the wires aren't stretched. If they are, turn the speaker round.",
+   "moves": [
+    {
+     "add": "bridge",
+     "on": "board",
+     "from": [
+      0,
+      0.9272,
+      -0.3746
+     ]
+    }
+   ],
+   "wires": [
+    {
+     "color": [
+      "red",
+      "black"
+     ],
+     "d": "1 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "speaker",
+      "-10 mm",
+      "0 mm",
+      "20 mm"
+     ],
+     "to": [
+      "board",
+      "23.64 mm",
+      "24.66 mm",
+      "-6.3 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Screw down the bridge",
+   "note": "Use two M3 × 8 screws. Each holds both the bridge and the board.\nTurn them a little at a time, and stop when the bridge is snug.",
+   "moves": [
+    {
+     "add": [
+      "bridge_screw_right",
+      "bridge_screw_left"
+     ],
+     "on": "bridge",
+     "from": [
+      0,
+      0.9272,
+      -0.3746
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Check the battery before you use it",
+   "note": "The case is sized for the AKZYTUE 103450, a protected 3.7 V, 2000 mAh pack of about 50 × 34 × 10 mm.\nMeasure yours first. It must be no bigger than 53.5 × 35 × 11 mm with its tape. If it's bigger, don't force it in.\nFor any other pack, use a protected one that holds at least 600 mAh and is rated to charge at 300 mA or more. This board always charges at about 300 mA, which can overheat a smaller pack.\nIts wires should be at least 50 mm long and leave from a short end, and its plug should have a 1.25 mm pitch. Never splice or stretch them.\nCompare its red and black wires with + and − beside the BAT socket. Many plugs are wired the other way round, which can wreck the board or overheat the pack. A multimeter is the surest way to check.\nIf they don't match, don't plug it in. Get a pack that does.\nNever use one that is dented, punctured or puffy.",
+   "show": [
+    "battery"
+   ]
+  },
+  {
+   "title": "Push two nuts into the sleeve",
+   "note": "Do this while the sleeve is empty. Push one M3 nut into the slot on each side of its closed end, until it stops.\nCheck through the hole underneath that each nut lines up. If one is loose, hold it with a bit of tape over the slot.",
+   "moves": [
+    {
+     "add": "rear_nut_right",
+     "on": "cover",
+     "from": "+x",
+     "up": "+z"
+    },
+    {
+     "add": "rear_nut_left",
+     "on": "cover",
+     "from": "-x"
+    }
+   ]
+  },
+  {
+   "title": "Slide the battery into its sleeve",
+   "note": "Clear any plastic crumbs out of the orange sleeve first.\nHold the pack flat with its wires toward you. They leave nearer one side. Turn the pack over if needed, so that they come out on the BAT side of the board once it's in place.\nPut a strip of the soft foam along the top of the pack, near its rear end, and a small piece on that end.\nSlide it in with the wires last, so that they stick out of the open end.\nIt should go in with light finger pressure. If you have to push, trim the foam or use a smaller pack.",
+   "moves": [
+    {
+     "add": "battery",
+     "on": "cover",
+     "from": "-y",
+     "up": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Set the sleeve behind the board",
+   "note": "Bring it in from behind until its two wings rest on the lugs, with their holes in line.\nPut a small piece of the soft foam on each side of the wires, between the pack and the thick stop in front of it.\nLead the wires up behind the board, just below the BAT socket. Nothing should press the pack against the board's sockets.",
+   "moves": [
+    {
+     "add": "cover",
+     "on": "housing",
+     "from": [
+      0,
+      0.9272,
+      -0.3746
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Screw the sleeve to the lugs",
+   "note": "Use two M3 × 8 screws, never the longer ones, one through each wing.\nThey drop through free holes into the nuts, so they should turn easily with your fingers at first. If one won't start, line its nut up with the hole. Don't force it.\nStop as soon as they're snug. The sleeve should not rock.",
+   "moves": [
+    {
+     "add": [
+      "cover_screw_right",
+      "cover_screw_left"
+     ],
+     "on": "cover",
+     "from": [
+      0,
+      0.3746,
+      0.9272
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Test it on USB, then plug in the battery",
+   "note": "First plug in only the USB-C cable. The screen should light up. Play a low tone and listen for buzzing. Then unplug it.\nPlug the battery into BAT last, with + to +. The wires should curve up to it with a little to spare. If they pull tight, don't use that pack.\nThe battery stays on the front half, so nothing tugs its wires when the back comes off. Unplug it again whenever you open the case.",
+   "wires": [
+    {
+     "color": [
+      "red",
+      "black"
+     ],
+     "d": "1 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "battery",
+      "-26.7 mm",
+      "-8 mm",
+      "5 mm"
+     ],
+     "to": [
+      "board",
+      "9.15 mm",
+      "-19.9 mm",
+      "-3.2 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Slide the two buttons into the back",
+   "note": "Put two pieces of the soft foam on each button. They stop it rattling and push it back out:\n- About 8 × 4 mm on the flat end of the wide head.\n- About 10 × 3 mm in the shallow dip near the thin end.\nWith the back standing on its foot, slide each button in from the open front, thin end first. The short one goes in the top hole, and the long one in the bottom hole.\nEach head should drop into its notch, with about 5 mm sticking out behind. If one won't spring back when pressed, trim the foam in the dip.\nKeep the back standing from now on, since tipping it forward can let them slide out.",
+   "moves": [
+    {
+     "add": [
+      "reset_button",
+      "boot_button"
+     ],
+     "on": "back",
+     "from": [
+      0,
+      -0.9272,
+      0.3746
+     ],
+     "up": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Close the back",
+   "note": "Do this with both halves standing up, as they will on the desk, so that the buttons stay in.\nTuck the wires in above the sleeve, clear of its edges and of the two button tubes.\nPush the back straight on until the seam closes, then hold it shut.\nIf it won't close, look for a trapped wire or a button that has slid forward. Don't force it.",
+   "moves": [
+    {
+     "add": "back",
+     "on": "housing",
+     "from": [
+      0,
+      0.9272,
+      -0.3746
+     ],
+     "up": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Put in the two base screws",
+   "note": "Use two M3 × 8 screws, in the front pair of holes underneath. They go into the nuts in the lugs, so they should start easily.\nTurn them until they just hold. Leave the last turn for later.",
+   "moves": [
+    {
+     "add": [
+      "base_screw_right",
+      "base_screw_left"
+     ],
+     "on": "back",
+     "from": "-z",
+     "up": "-z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Put in the two long top screws",
+   "note": "Use the two M3 × 12 screws, in the deep holes at the top of the back. They're the only long ones, and anywhere else they could go through.\nHold the seam shut and go slowly.\nThen snug all four screws. Stop when the back is firm.",
+   "moves": [
+    {
+     "add": [
+      "top_screw_right",
+      "top_screw_left"
+     ],
+     "on": "back",
+     "from": [
+      0,
+      0.9272,
+      -0.3746
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Screw up into the sleeve",
+   "note": "Use the last two M3 × 8 screws, in the rear pair of holes underneath. They go into the nuts in the sleeve, so don't push hard.\nThey hold the battery's sleeve to the back too, so that it can't buzz. Stop when they're snug.",
+   "moves": [
+    {
+     "add": [
+      "cover_rear_screw_right",
+      "cover_rear_screw_left"
+     ],
+     "on": "back",
+     "from": "-z",
+     "up": "-z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Stick on all four feet",
+   "note": "Press a rubber foot into each round recess underneath.\nStand it up, push the memory card in through the slot on top, and plug in the USB-C to charge.\nCharge it where you can see it, off soft things, and stop if it gets hot or smells.\nKeep it out of hot cars and off sunny sills, since PLA softens at about 55 °C.\nBefore you store it for weeks, charge it, then open it and unplug the battery.",
+   "moves": [
+    {
+     "on": "housing",
+     "up": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Press RST and BOOT",
+   "note": "Hold the front with one hand, and press the end that sticks out below each label. You should feel a small click, and it should come back out by itself.\nPress gently, since a hard push goes straight to the switch.\nTo load code when it won't start by itself, hold BOOT while you tap RST.",
+   "show": [
+    "reset_button",
+    "boot_button"
+   ]
+  }
+ ]
+}

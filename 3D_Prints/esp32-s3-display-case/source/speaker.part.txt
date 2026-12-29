@@ -1,0 +1,14 @@
+partdown 3
+part "Speaker" {
+  // rough: outside size of a common boxed speaker with short wires, facing the rear vents
+  material "ABS"
+  mass 6 g
+  color "#5b6068"
+  bought
+  designation "Boxed mini speaker 30 x 20 mm, 8 ohm, 1.25 mm 2-pin plug"
+  sketch case_plan on xy { case = rect(30 mm, 6 mm, corner: 1 mm) }
+  case = extrude(case_plan, 20 mm)
+  sketch cone_plan on xz(3 mm) { cone = rect(22 mm, 13 mm, center: [0, 10 mm], corner: 5 mm) }
+  cone = cut(cone_plan, depth: 0.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,14 @@
+partdown 3
+part "Battery test cup" {
+  // Cut straight from the real sleeve's closed end, so its sizes follow it
+  material "PLA"
+  color "#e8692c"
+  made by print(walls: 4, infill: 40)
+
+  sleeve = import("cover.part")
+  // Keeps the last 14 of the sleeve, with the bay's end and both rear nut pockets
+  short = cut(above: xz(-32.2 mm))
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 46.2 mm, 8.7 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

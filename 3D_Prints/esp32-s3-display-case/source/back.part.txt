@@ -1,0 +1,183 @@
+partdown 3
+part "Finned back" {
+  material "PLA"
+  color "#ece0c4"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+  or made by print(process: "SLS"), material "PA12"
+
+  // Axes as in the front housing: X right, Y up the screen, Z out of the screen
+  param lean = 22 deg in 18..25 deg "Lean of the screen"
+  param width = 110 mm in 110..130 mm "Width"
+  param seam = 9 mm in 9..12 mm "Seam behind the board"
+  param rise = 44 mm in 43..48 mm "Screen centre above the desk"
+  param top_edge = 36 mm in 33..38 mm "Top edge above centre"
+  param ledge = 12 mm in 11..14 mm "Depth of the top"
+  // why: a shorter foot tips when the top of the screen is poked, and leaves no room for the battery
+  param reach = 58 mm in 58..64 mm "Foot behind the screen's centre"
+  param wall = 4 mm in 3..5 mm "Rear wall"
+
+  // Depth of the two base screws from the screen centre
+  let bolt = 1.5 mm
+  let desk = formula(d, h, is: [d * sin(lean) + h * cos(lean), h * sin(lean) - d * cos(lean)])
+  let heel = desk(reach, -rise)
+  let brow = [top_edge, -seam - ledge]
+  let long = sqrt((brow[0] - heel[0]) * (brow[0] - heel[0]) + (brow[1] - heel[1]) * (brow[1] - heel[1]))
+  // Unit direction up the rear slope
+  let uy = (brow[0] - heel[0]) / long
+  let uz = (brow[1] - heel[1]) / long
+  // Rear wall's inside face, as a point on it and its height at two places
+  let in_y = brow[0] - wall * uz
+  let in_z = brow[1] + wall * uy
+  let inside = formula(y, is: in_z + (y - in_y) * uz / uy)
+  // Where that face meets the inside of the floor, which is 4 thick
+  let floor_y = (4 mm - rise - (in_z - in_y * uz / uy) * sin(lean)) / (cos(lean) + sin(lean) * uz / uy)
+
+  // The same outside outline as the housing
+  sketch outline_plan on xy(-seam) {
+    outline = rect(width, top_edge + 60 mm, center: [0, (top_edge - 60 mm) / 2], corner: 9 mm)
+  }
+  block = extrude(outline_plan, 80 mm, down: true)
+  // The other half of the shadow line at the seam
+  seam_bevel = chamfer(edges(block.top, block.sides), 0.8 mm)
+
+  // Hollow for the battery, speaker bridge and wires
+  sketch room_plan on yz {
+    room = polygon([[28.1 mm, 5 mm], [28.1 mm, inside(28.1 mm)], [floor_y, inside(floor_y)], [(4 mm - rise - 5 mm * sin(lean)) / cos(lean), 5 mm]])
+  }
+  room = cut(room_plan, depth: 103 mm, both: true)
+  // Rounds the upper corners of the hollow
+  sketch corner_plan on xy(-seam) {
+    corners = rect(103 mm, 20 mm, center: [0, 18.1 mm]) - rect(103 mm, 60 mm, center: [0, -1.9 mm], corner: 4 mm)
+  }
+  room_corners = extrude(corner_plan, 30 mm, down: true)
+
+  // Blocks around the heads of the two top screws
+  sketch top_block_plan on xy(-seam) {
+    blocks = rect(11 mm, 4.4 mm, center: [42.5 mm, 28.2 mm]) + rect(11 mm, 4.4 mm, center: [-42.5 mm, 28.2 mm])
+  }
+  top_blocks = extrude(top_block_plan, 40 mm, down: true)
+
+  // Pads that thicken the floor around the two base screws
+  // why: in a fall the pull on the back would tear thin plastic out from around them
+  sketch pad_plan on yz(38.9 mm) {
+    pad = polygon([desk(-5.6 mm, 3.5 mm - rise), desk(-5.6 mm, 5.3 mm - rise), desk(6.9 mm, 5.3 mm - rise), desk(10.2 mm, 3.5 mm - rise)])
+  }
+  pad = extrude(pad_plan, 13 mm)
+  other_pad = mirror(pad, across: yz)
+
+  // Tubes that hold the two long buttons in line with the RESET and BOOT switches
+  sketch tube_plan on xy(-seam - 0.5 mm) {
+    tubes = circle(d: 9.8 mm, center: [47.5 mm, 13.7 mm]) + circle(d: 9.8 mm, center: [47.5 mm, -13.7 mm])
+  }
+  tubes = extrude(tube_plan, 64 mm, down: true)
+
+  // Flat foot and sloped rear
+  sketch desk_plan on yz {
+    under = polygon([desk(-80 mm, -rise), desk(80 mm, -rise), desk(80 mm, -rise - 60 mm), desk(-80 mm, -rise - 60 mm)])
+  }
+  desk_cut = cut(desk_plan)
+  sketch rear_plan on yz {
+    behind = polygon([[brow[0] + 60 mm * uy, brow[1] + 60 mm * uz], [brow[0] - 130 mm * uy, brow[1] - 130 mm * uz], [brow[0] - 130 mm * uy + 90 mm * uz, brow[1] - 130 mm * uz - 90 mm * uy], [brow[0] + 60 mm * uy + 90 mm * uz, brow[1] + 60 mm * uz - 90 mm * uy]])
+  }
+  rear_cut = cut(rear_plan)
+  // Softens the rear edge, which is also the first layer of the print
+  rear_bevel = chamfer(edges(rear_cut, block.sides), 2.5 mm)
+
+  // Bores of the two tubes
+  sketch bore_plan on xy(-seam) {
+    bores = circle(d: 5.8 mm, center: [47.5 mm, 13.7 mm]) + circle(d: 5.8 mm, center: [47.5 mm, -13.7 mm])
+  }
+  bores = cut(bore_plan, depth: 72 mm)
+  // Notches in the tubes' inner ends, whose floors stop the buttons' wide heads
+  // why: they also keep the heads from turning and catching on the side wall
+  sketch notch_plan on xy(-seam - 0.5 mm) {
+    notches = rect(5.4 mm, 12 mm, center: [47.5 mm, 13.7 mm]) + rect(5.4 mm, 12 mm, center: [47.5 mm, -13.7 mm])
+  }
+  notches = cut(notch_plan, depth: 3 mm)
+  // Fronts of the two buttons at rest. They slide forward from here
+  frame reset_slide = place(origin: [47.5 mm, 13.7 mm, 2.9 mm - seam], z: [0, 0, 1], x: [1, 0, 0])
+  frame boot_slide = place(origin: [47.5 mm, -13.7 mm, 2.9 mm - seam], z: [0, 0, 1], x: [1, 0, 0])
+
+  // The rear face, seen from behind: X to its right, Y up the slope
+  frame rear = place(origin: [0, brow[0], brow[1]], z: [0, uz, -uy], x: [-1, 0, 0])
+  // Grooves that make the fins, and notch the top edge
+  sketch groove_plan on rear {
+    grooves = repeat(slot(from: [0, 8 mm], to: [0, 8 mm - long], width: 3 mm), at: row(from: [-35.75 mm, 0], to: [35.75 mm, 0], count: 12))
+  }
+  grooves = cut(groove_plan, depth: 1.8 mm)
+  // Slots through them let heat and the board's coloured light out
+  // why: they stop above the battery, which has its own sleeve
+  sketch vent_plan on rear {
+    vents = repeat(slot(from: [0, -12 mm], to: [0, 22 mm - long], width: 3 mm), at: row(from: [-35.75 mm, 0], to: [35.75 mm, 0], count: 12))
+  }
+  vents = cut(vent_plan, depth: wall + 1 mm)
+  // Labels above the two button holes
+  sketch label_plan on rear {
+    reset_label = text("RST", height: 3.6 mm, font: bold, at: [-45.2 mm, -23.2 mm], align: center)
+    boot_label = text("BOOT", height: 3.6 mm, font: bold, at: [-45.2 mm, -59.7 mm], align: center)
+  }
+  labels = cut(label_plan, depth: 0.6 mm)
+
+  // Deep holes for the two long screws that hold the top shut, driven from behind
+  sketch top_shank_plan on xy(-seam) {
+    shanks = circle(d: 3.4 mm, center: [42.5 mm, 31 mm]) + circle(d: 3.4 mm, center: [-42.5 mm, 31 mm])
+  }
+  top_shanks = cut(top_shank_plan, depth: 4 mm)
+  sketch top_head_plan on xy(-seam - 2.5 mm) {
+    heads = circle(d: 6.6 mm, center: [42.5 mm, 31 mm]) + circle(d: 6.6 mm, center: [-42.5 mm, 31 mm])
+  }
+  top_heads = cut(top_head_plan, depth: 40 mm)
+  frame top_seat_right = place(origin: [42.5 mm, 31 mm, -seam - 2.5 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame top_seat_left = place(origin: [-42.5 mm, 31 mm, -seam - 2.5 mm], z: [0, 0, -1], x: [1, 0, 0])
+  // Holes for the two screws that go up into the housing's lugs, with sunk heads
+  frame screw_right = place(origin: [46.5 mm, bolt * sin(lean) - rise * cos(lean), -rise * sin(lean) - bolt * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  frame screw_left = place(origin: [-46.5 mm, bolt * sin(lean) - rise * cos(lean), -rise * sin(lean) - bolt * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  sketch head_right on screw_right { head = circle(d: 6.6 mm) }
+  head_recess_right = cut(head_right, depth: 2.2 mm)
+  sketch head_left on screw_left { head = circle(d: 6.6 mm) }
+  head_recess_left = cut(head_left, depth: 2.2 mm)
+  sketch shank_right on screw_right { shank = circle(d: 3.4 mm) }
+  shank_hole_right = cut(shank_right, depth: 7 mm)
+  sketch shank_left on screw_left { shank = circle(d: 3.4 mm) }
+  shank_hole_left = cut(shank_left, depth: 7 mm)
+
+  // Holes for the two screws that go up into the rear of the battery sleeve
+  // why: a sleeve held only at its front buzzes when the speaker plays
+  frame cover_rear_screw_right = place(origin: [25 mm, 41.7 mm * sin(lean) + (0 mm - rise) * cos(lean), (0 mm - rise) * sin(lean) - 41.7 mm * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  sketch cover_rear_head_right on cover_rear_screw_right { head = circle(d: 6.6 mm) }
+  cover_rear_recess_right = cut(cover_rear_head_right, depth: 2.2 mm)
+  sketch cover_rear_shank_right on cover_rear_screw_right { shank = circle(d: 3.4 mm) }
+  cover_rear_hole_right = cut(cover_rear_shank_right, depth: 5 mm)
+  frame cover_rear_seat_right = place(origin: [25 mm, 41.7 mm * sin(lean) + (2.2 mm - rise) * cos(lean), (2.2 mm - rise) * sin(lean) - 41.7 mm * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  frame cover_rear_screw_left = place(origin: [-25 mm, 41.7 mm * sin(lean) + (0 mm - rise) * cos(lean), (0 mm - rise) * sin(lean) - 41.7 mm * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  sketch cover_rear_head_left on cover_rear_screw_left { head = circle(d: 6.6 mm) }
+  cover_rear_recess_left = cut(cover_rear_head_left, depth: 2.2 mm)
+  sketch cover_rear_shank_left on cover_rear_screw_left { shank = circle(d: 3.4 mm) }
+  cover_rear_hole_left = cut(cover_rear_shank_left, depth: 5 mm)
+  frame cover_rear_seat_left = place(origin: [-25 mm, 41.7 mm * sin(lean) + (2.2 mm - rise) * cos(lean), (2.2 mm - rise) * sin(lean) - 41.7 mm * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  // Inside floor below the screen's centre: X right, Y toward the rear, Z up
+  frame floor = place(origin: [0, (4 mm - rise) * cos(lean), (4 mm - rise) * sin(lean)], z: [0, cos(lean), sin(lean)], x: [1, 0, 0])
+
+  // Low ridge against the rear foot of the battery sleeve
+  // why: in a fall on its back the pack is thrown at that end
+  sketch ridge_plan on floor { ridge = rect(48 mm, 1.6 mm, center: [0, 47.3 mm]) }
+  ridges = extrude(ridge_plan, 2 mm)
+
+  // Recesses for the stick-on rubber feet, which stop it sliding when you tap
+  frame foot_right = place(origin: [44 mm, (reach - 8 mm) * sin(lean) - rise * cos(lean), -rise * sin(lean) - (reach - 8 mm) * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  frame foot_left = place(origin: [-44 mm, (reach - 8 mm) * sin(lean) - rise * cos(lean), -rise * sin(lean) - (reach - 8 mm) * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  sketch foot_plan_right on foot_right { foot = circle(d: 8.6 mm) }
+  foot_recess_right = cut(foot_plan_right, depth: 0.8 mm)
+  sketch foot_plan_left on foot_left { foot = circle(d: 8.6 mm) }
+  foot_recess_left = cut(foot_plan_left, depth: 0.8 mm)
+
+  // Continues the housing's thumb dish
+  sketch dish_plan on xy(-seam) { dish = circle(r: 30.1 mm, center: [-19.5 mm, top_edge + 24.1 mm]) }
+  card_dish = cut(dish_plan, depth: 4.5 mm)
+
+  frame seat_right = place(origin: [46.5 mm, bolt * sin(lean) + (2.2 mm - rise) * cos(lean), (2.2 mm - rise) * sin(lean) - bolt * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  frame seat_left = place(origin: [-46.5 mm, bolt * sin(lean) + (2.2 mm - rise) * cos(lean), (2.2 mm - rise) * sin(lean) - bolt * cos(lean)], z: [0, -cos(lean), -sin(lean)], x: [1, 0, 0])
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, brow[0] - long / 2 * uy, brow[1] - long / 2 * uz], z: [0, uz, -uy], x: [-1, 0, 0])
+}

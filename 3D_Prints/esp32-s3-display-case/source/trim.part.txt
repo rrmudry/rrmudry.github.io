@@ -1,0 +1,27 @@
+partdown 3
+part "Screen trim" {
+  material "PLA"
+  color "#e8692c"
+  made by print(walls: 3, infill: 100)
+  or made by print(walls: 3, infill: 100), material "PETG"
+
+  param proud = 9.4 mm in 8.6..10 mm "Front above the board"
+
+  // Ring that stands through the housing's window
+  sketch ring_plan on xy(3.95 mm) { ring = rect(79.3 mm, 54.7 mm, center: [-2.5 mm, 0], corner: 2.9 mm) }
+  ring = extrude(ring_plan, proud - 3.95 mm)
+
+  // Side flanges, held between the housing and the glass, so it needs no glue
+  sketch flange_plan on xy(3.95 mm) { flange = rect(82.6 mm, 48 mm, center: [-2.4 mm, 0], corner: 1 mm) }
+  flange = extrude(flange_plan, 1.5 mm)
+
+  // The view, 0.4 larger all round than the lit area of the display
+  sketch view_plan on xy { view = rect(75.2 mm, 50.8 mm, center: [-2.6 mm, 0], corner: 1.2 mm) }
+  view = cut(view_plan)
+
+  // Slopes the inside edge away, so that a finger reaches the screen's edges
+  slope = chamfer(edges(ring.top, view.walls), [1 mm, 4 mm], along: ring.top)
+
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(ring.bottom, at: [39 mm, 0])
+}

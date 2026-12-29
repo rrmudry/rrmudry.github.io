@@ -1,0 +1,46 @@
+partdown 3
+part "Speaker bridge" {
+  material "PLA"
+  color "#e8692c"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "PETG"
+
+  // Axes as in the front housing: X right, Y up the screen, Z out of the screen
+  param tray = 36 mm in 32..36 mm "Longest speaker"
+  // Middle of the speaker, beside its socket on the board
+  let mid = 20 mm
+
+  // One outline from screw to screw, which stands clear of the chips and hangs the tray behind the board
+  // why: the speaker's wires are only about 38 long, so it sits right beside its socket
+  sketch bar_plan on xz(-25 mm) {
+    pads = rect(7.1 mm, 2.4 mm, center: [47.35 mm, -2.8 mm]) + rect(7.1 mm, 2.4 mm, center: [-47.35 mm, -2.8 mm])
+    legs = rect(2.5 mm, 10.4 mm, center: [42.65 mm, -6.8 mm]) + rect(1.6 mm, 10.4 mm, center: [-43.1 mm, -6.8 mm])
+    arms = rect(43.9 mm - mid - tray / 2, 6 mm, center: [(43.9 mm + mid + tray / 2) / 2, -9 mm]) + rect(43.9 mm + mid - tray / 2, 6 mm, center: [(mid - tray / 2 - 43.9 mm) / 2, -9 mm])
+    floor = rect(tray + 2 mm, 3 mm, center: [mid, -7.5 mm])
+  }
+  bar = extrude(bar_plan, 7 mm)
+  // Tray floor that the speaker is strapped to
+  sketch tray_plan on xy(-6 mm) { tray_floor = rect(tray + 2 mm, 27 mm, center: [mid, 11.5 mm]) }
+  tray_floor = extrude(tray_plan, 3 mm, down: true)
+  // Gap for the plug, which goes into the socket from behind
+  sketch plug_plan on xy(0) { gap = rect(12 mm, 6 mm, center: [23.6 mm, 24.5 mm]) }
+  plug_gap = cut(plug_plan)
+  // Notches that keep the two cable ties from walking along
+  sketch tie_plan on xy(0) {
+    lower = rect(3.4 mm, 3 mm, center: [mid - 13 mm, -2 mm]) + rect(3.4 mm, 3 mm, center: [mid + 13 mm, -2 mm])
+    upper = rect(3.4 mm, 5.8 mm, center: [mid - 13 mm, 22.6 mm]) + rect(3.4 mm, 5.8 mm, center: [mid + 13 mm, 22.6 mm])
+  }
+  tie_notches = cut(tie_plan)
+  // Open slots for the board's two upper screws
+  sketch slot_plan on xy(0) {
+    slots = slot(from: [47.25 mm, 23.95 mm], to: [47.25 mm, 30 mm], width: 3.4 mm) + slot(from: [-47.25 mm, 23.95 mm], to: [-47.25 mm, 30 mm], width: 3.4 mm)
+  }
+  screw_slots = cut(slot_plan)
+
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat_right = place(origin: [47.25 mm, 23.95 mm, -4 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame seat_left = place(origin: [-47.25 mm, 23.95 mm, -4 mm], z: [0, 0, -1], x: [1, 0, 0])
+  // The speaker sits on foam squeezed to 1.5, facing the rear
+  frame speaker_seat = place(origin: [mid, -1.5 mm, -13.5 mm], z: [0, 1, 0], x: [-1, 0, 0])
+  frame print_bed = place(origin: [0, 25 mm, -8 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

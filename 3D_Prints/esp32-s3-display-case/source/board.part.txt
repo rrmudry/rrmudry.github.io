@@ -1,0 +1,53 @@
+partdown 3
+part "ESP32-S3 display board" {
+  // rough: main bodies only, at the positions in the maker's STEP file. Small chips are left out
+  material "FR4" (density: 1850 kg/m3)
+  mass 60 g
+  color "#1f5f4a"
+  bought
+  designation "ES3C35P, 3.5 inch IPS ESP32-S3 display with touch"
+
+  // Circuit board, whose front is Z = 0
+  sketch board_plan on xy { board = rect(101.5 mm, 54.5 mm, corner: 3.5 mm) }
+  board = extrude(board_plan, 1.6 mm, down: true)
+  // The four mounting holes
+  // why: two pairs, since the upper screws also hold the speaker bridge
+  mounts = hole(board.bottom, at: [[47.25 mm, 23.95 mm], [-47.25 mm, 23.95 mm]], d: 3.2 mm)
+  upper_mounts = hole(board.bottom, at: [[47.25 mm, -23.95 mm], [-47.25 mm, -23.95 mm]], d: 3.2 mm)
+  // Glue, display and touch glass
+  sketch glass_plan on xy { glass = rect(83 mm, 54.5 mm) }
+  glass = extrude(glass_plan, 3.7 mm)
+  color glass.sides "#d9dde0"
+  color glass.top "#16181b"
+  // The lit area, drawn a hair above the glass to show it
+  sketch lit_plan on xy(3.6 mm) { lit = rect(73.44 mm, 48.96 mm, center: [-2.63 mm, 0]) }
+  lit = extrude(lit_plan, 0.12 mm)
+  color lit.top "#2f6f8f"
+
+  // USB-C socket
+  sketch usb_plan on xz { usb = rect(7.6 mm, 3.4 mm, center: [47.32 mm, -3.15 mm]) }
+  usb = extrude(usb_plan, 8.94 mm, both: true)
+  // Four wire sockets on the lower edge: two for signals, battery, serial
+  sketch sockets_plan on xy(-1.5 mm) { sockets = rect(10.15 mm, 4.2 mm, center: [-33 mm, -24.64 mm]) + rect(10.15 mm, 4.2 mm, center: [-13.29 mm, -24.64 mm]) + rect(7.65 mm, 4.2 mm, center: [9.15 mm, -22.09 mm]) + rect(10.15 mm, 4.2 mm, center: [33.02 mm, -24.64 mm]) }
+  sockets = extrude(sockets_plan, 3.5 mm, down: true)
+  // Speaker socket, the tallest part
+  sketch speaker_plan on xy(-1.5 mm) { socket = rect(7.65 mm, 3.6 mm, center: [23.64 mm, 24.66 mm]) }
+  speaker_socket = extrude(speaker_plan, 4.8 mm, down: true)
+  // microSD socket, open toward the top
+  sketch card_plan on xy(-1.5 mm) { holder = rect(16 mm, 15.25 mm, center: [-19.53 mm, 17.1 mm]) }
+  card_holder = extrude(card_plan, 1.95 mm, down: true)
+  // RESET and BOOT buttons
+  sketch button_plan on xy(-1.5 mm) { buttons = rect(3.2 mm, 4.2 mm, center: [47.49 mm, 13.73 mm]) + rect(3.2 mm, 4.2 mm, center: [47.49 mm, -13.7 mm]) }
+  buttons = extrude(button_plan, 1.8 mm, down: true)
+  sketch cap_plan on xy(-3.2 mm) { caps = rect(2.1 mm, 3 mm, center: [47.49 mm, 13.73 mm]) + rect(2.1 mm, 3 mm, center: [47.49 mm, -13.7 mm]) }
+  caps = extrude(cap_plan, 0.9 mm, down: true)
+  // Coloured status light, which faces the back
+  sketch light_plan on xy(-1.5 mm) { light = rect(5 mm, 5.4 mm, center: [-3.31 mm, -22.01 mm]) }
+  light = extrude(light_plan, 1.7 mm, down: true)
+  // Processor and flat-cable socket
+  sketch chip_plan on xy(-1.5 mm) { chips = rect(7 mm, 7 mm, center: [-29.37 mm, -4.04 mm]) + rect(6 mm, 25.6 mm, center: [-4.4 mm, 0]) }
+  chips = extrude(chip_plan, 2 mm, down: true)
+
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pads = axis(mounts, at: board.bottom)
+}
