@@ -31,3 +31,10 @@
 - Fully deterministic: the page is frozen at load and `Math.random` is seeded only while simulating, so previews match the final video. A gameplay change reshuffles the battle, so re-preview first.
 - Game sounds are logged during the render, then fired through the real `SoundManager` using `OfflineAudioContext.suspend()`. Scheduling them ahead of time breaks their echo/feedback nodes.
 - Reviews come from fictional characters, not real leaderboard players. Keep the MP4 under GitHub's 100 MB limit.
+
+## Cel-Shaded Edition (`Santas_Workshop_Cel/`)
+- Separate copy of v1.4 in the hard two-tone style; it ships its own `dist/`. Game changes must be made in both folders. Both share the live leaderboard and `sw_*` saved settings.
+- `src/scene/CelShading.js` overwrites `THREE.ShaderChunk.lights_fragment_begin` (plus the maps, end and fog chunks), so every Lambert and Standard material turns two-tone with no per-model work. This trick restyles any existing Three.js module build.
+- The hemisphere light carries the lit and shadow colors to the shader; directional light 0 is the only key light (three lists shadow casters first).
+- Keep the snow a mid pastel (`groundColor`): near-white ground hides drifts, snowballs and glows.
+- `RoundShapes.js` adds sides to visible round parts in High mode only.

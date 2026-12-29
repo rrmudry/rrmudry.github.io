@@ -8,7 +8,10 @@ Use this file to record brainstorms, improvements, and new interactive models fo
 - [ ] Regular CAST Science Test Prep: Integrate practice questions and test-taking strategies throughout the year rather than as a separate unit.
 
 ## New Interactive Models
-- [ ] 
+- [ ] **Redevelop — Conservation of Momentum Simulator** (`conservation-of-momentum/`): New design + integration for 1D/2D explosion labs.
+- [ ] **Redevelop — 1D Momentum Lab Report Webapp** (`physics-momentum-lab-report/`): New design + Firestore integration & gradebook sync.
+- [ ] **Redevelop — 2D Momentum Lab Report Webapp** (`physics-2d-momentum-lab/`, source `physics-2d-momentum-lab-source/`): New design + Firestore integration & gradebook sync.
+- Details: [unit4-momentum-redevelopment.md](notes/unit4-momentum-redevelopment.md)
 
 ## Lab & Activity Ideas
 - [ ] "Why Units Matter" Activity: Use the unit-less examples as lesson starters:

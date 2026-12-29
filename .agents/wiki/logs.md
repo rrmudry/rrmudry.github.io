@@ -2159,3 +2159,14 @@ Append-only log tracking pattern changes across recent sessions.
 - **2026-12-15** — Added `stuffy-raffle/melrose-widget.html` Classroomscreen live ticket counter widget for Melrose (`stuffy-18`) streaming anonymous `stuffy_raffle_tallies` with zero PII, compact embed mode, high-contrast Light/Dark themes, and projector scaling. Updated `patterns/stuffy-raffle.md`.
 
 - **2026-12-16**: Built **Santa's Workshop v1.3 (Midnight Drop #3)**: Hot Cocoa Cannon (tower #6, melts frozen foes), The Nutcrawler elf war-jeep call-in (`E`), 8% Candy Bank interest, new Thursday map *Peppermint Crossroads* (self-crossing road), call-ins panel, frame-rate-independent burn damage, and a 1080p60 trailer with synced game audio (`trailer/generate-trailer-v1.3.mjs`). Added `patterns/santas-workshop.md`.
+
+## 2026-12-22 — Unit 4 Momentum Apps Tagged for Redevelopment
+- Tagged three legacy Unit 4 static apps for redevelopment with the current design system (high-contrast Light Mode, Projector Mode, 3-tier differentiation) and Firestore integration (Auth, email-prefix rules, `student_results` sync, live student-token verification):
+  - `conservation-of-momentum/` (Conservation of Momentum Simulator)
+  - `physics-momentum-lab-report/` (1D Momentum Lab Report Webapp)
+  - `physics-2d-momentum-lab/` & `physics-2d-momentum-lab-source/` (2D Momentum Lab Report Webapp)
+- Tracking note created at `2026-2027_Planning/notes/unit4-momentum-redevelopment.md` and linked in `2026-2027_Planning/index.md`.
+
+## 2026-12-25 — Santa's Workshop: Cel-Shaded Edition (`Santas_Workshop_Cel/`)
+**Patterns Updated**: `santas-workshop.md`.
+- Copied Santa's Workshop v1.4 into its own folder and redrew it in the hard two-tone style by replacing Three.js's lighting shader chunks (`src/scene/CelShading.js`). Rules, maps, prices and leaderboard are unchanged. Added a card on `games.html`.
