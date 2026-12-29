@@ -16,8 +16,8 @@ A high-precision physics timing system utilizing a **Seeed Studio XIAO ESP32-C3*
 The **TEPT4400** is an NPN phototransistor.
 
 #### Recommended Wiring (Emitter-Follower / Active-HIGH when laser is hitting sensor):
-1. **Collector (Long lead / flat side)**: Connect to **3.3V**.
-2. **Emitter (Short lead)**: Connect to XIAO Pin (**D0** or **D1**).
+1. **Collector (Short lead)**: Connect to **3.3V**.
+2. **Emitter (Long lead)**: Connect to XIAO Pin (**D0** or **D1**).
 3. **Pull-Down Resistor (10k&Omega; to 47k&Omega;)**: Connect between the Emitter pin and **GND**.
    - *Laser ON*: Transistor conducts &rarr; Pin reads **HIGH**.
    - *Cart/Flag blocks beam*: Transistor turns off &rarr; Resistor pulls pin to **LOW** (Triggers `BLOCK` event).

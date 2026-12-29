@@ -31,7 +31,7 @@ These sizes are guesses: the laser diameter, the track width (41.5 mm), the XIAO
 
 ## Warnings
 
-- **Sensor leads:** on the TEPT4400, the short lead is the collector and goes to 3.3 V. The long lead is the emitter and goes to the signal pin and resistor. This follows Vishay's datasheet. The wiring section of the DIY_Photogate README has them the other way round.
+- **Sensor leads:** on the TEPT4400, the short lead is the collector and goes to 3.3 V. The long lead is the emitter and goes to the signal pin and resistor. This follows Vishay's datasheet.
 - **Firmware:** load it before wiring the sensors, since a dark sensor on D0 can block uploads.
 - **Lasers:** never look along a beam. Aim with the back panel on and the gate right way up. A loose clamp may let a laser tilt 9 to 11°, and past about 8° the beam can miss the far wall.
 
