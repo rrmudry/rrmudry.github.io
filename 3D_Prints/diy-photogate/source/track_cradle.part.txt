@@ -1,0 +1,25 @@
+partdown 3
+part "Track cradle" {
+  material "PLA"
+  color "#f2b632"
+  made by print(walls: 2, infill: 20)
+  or made by print(walls: 2, infill: 20), material "PETG"
+
+  use frame = part("frame.part")
+  // rough: standard orange track is about 41 wide with sides about 6.5 tall. Neither was measured
+  param track = 41.5 mm in 38..46 mm "Track width"
+  param length = 139 mm in 100..200 mm "Length"
+  let outer = frame.lane - 0.8 mm
+
+  // Thin floor that lies loose between the walls, and centres the track in the lane
+  sketch plan on xy { sheet = rect(length, outer, corner: 3 mm) - rect(length - 36 mm, outer - 60 mm, corner: 4 mm) }
+  sheet = extrude(plan, 1.2 mm)
+  // Two low ridges either side of the track
+  // why: they stay well under the beams, which are 12 above the table
+  sketch ridge_plan on xy { ridges = rect(length - 6 mm, 2.4 mm, center: [0, track / 2 + 1.6 mm]) + rect(length - 6 mm, 2.4 mm, center: [0, -track / 2 - 1.6 mm]) }
+  ridges = extrude(ridge_plan, 5 mm)
+  // Flares the ends so that the track drops in
+  ridge_tops = chamfer(edges(ridges.end), 0.6 mm)
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(sheet.bottom, at: [0, 0])
+}

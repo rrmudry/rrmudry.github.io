@@ -1,0 +1,21 @@
+partdown 3
+part "USB cable" {
+  material "PVC" (density: 1350 kg/m3)
+  color "#3f5f86"
+  bought
+  designation "USB-C data cable, round, about {thick:mm} mm thick, straight plug no longer than 34 mm with its sleeve"
+
+  use frame = part("frame.part")
+  let thick = frame.cable_d
+  // The plug's face is at the origin, and the cable leaves toward -Y
+  // rough: typical sizes, since plugs vary. Only the first stretch of the cable is drawn
+  param plug_length = 26 mm in 18..32 mm "Plug body length"
+  sketch plug_plan on xz { body = rect(12.4 mm, 7 mm, corner: 2.4 mm) }
+  plug = extrude(plug_plan, plug_length)
+  sketch sleeve_plan on xz { sleeve = circle(d: thick + 2 mm) }
+  sleeve = extrude(sleeve_plan, plug_length + 8 mm)
+  sketch wire_plan on xz { wire = circle(d: thick) }
+  wire = extrude(wire_plan, 82 mm)
+  color plug.sides "#2b3440"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

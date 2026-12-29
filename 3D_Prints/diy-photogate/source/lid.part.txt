@@ -1,0 +1,37 @@
+partdown 3
+part "Tray lid" {
+  material "PLA"
+  color "#e9e6dd"
+  made by print(walls: 3, infill: 20)
+  or made by print(walls: 3, infill: 20), material "PETG"
+
+  use frame = part("frame.part")
+  let half_y = frame.lane / 2 + 17.2 mm
+  let half_x = frame.spacing / 2 - 19.8 mm
+  let low = frame.deck_top - 17 mm
+  let post_x = frame.spacing / 2 - 25.5 mm
+
+  // Closes the tray from below, flush with the walls round it
+  sketch plan on xy(low) { sheet = rect(2 * half_x, 2 * half_y, corner: 1 mm) }
+  sheet = extrude(plan, 3.5 mm)
+  // Eases it into the tray, and stops the first layer from binding
+  soft_edge = chamfer(edges(sheet.bottom, sheet.sides), 0.6 mm)
+  // Holes for four M3 screws, with sunk heads
+  // why: nothing should stick down into the way of the cars
+  screw_holes = hole(sheet.bottom, at: mirrored([[post_x, 26 mm]], across: both), d: 3.4 mm, counterbore_d: 6.6 mm, counterbore_depth: 1.8 mm)
+  // Post that stops the board's USB end from dropping
+  // rough: 0.3 below a USB socket 3.2 tall, on a board 1.2 thick. Both are guesses
+  sketch post_plan on xy(low + 3 mm) { post = rect(7 mm, 4 mm, center: [0, frame.board_y + 3 mm]) }
+  board_post = extrude(post_plan, 3.4 mm)
+  // Two low bars that keep a 36 x 27 resistor board in place, between the frame's posts
+  sketch rail_plan on xy(low + 3 mm) { rails = rect(24 mm, 1.6 mm, center: [0, 21.4 mm]) + rect(24 mm, 1.6 mm, center: [0, 50.6 mm]) }
+  board_rails = extrude(rail_plan, 2.5 mm)
+  // Shallow recess that leaves room for the cable clamp's bar on a thick cable
+  sketch bar_room_plan on xy(low + 3.5 mm) { room = rect(26 mm, 12 mm, center: [0, -half_y + 5 mm]) }
+  bar_room = cut(bar_room_plan, depth: 1.2 mm)
+
+  frame seat_a = spin(place(origin: [post_x, 26 mm, low + 1.8 mm], z: [0, 0, -1], x: [1, 0, 0]), count: 2, about: z)
+  frame seat_b = spin(place(origin: [-post_x, 26 mm, low + 1.8 mm], z: [0, 0, -1], x: [1, 0, 0]), count: 2, about: z)
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(sheet.bottom, at: [0, 0])
+}

@@ -1,0 +1,15 @@
+partdown 3
+part "Laser module" {
+  material "360 brass"
+  color "#c9a24a"
+  bought
+  designation "650 nm red dot laser module, bare, 6 mm diameter, 3 to 5 V, 1 mW (class 2) preferred"
+  // rough: a common size, from sellers' listings
+  param diameter = 6 mm in 5.8..6.6 mm "Diameter"
+  param length = 10.5 mm in 8..14 mm "Length"
+  sketch plan on xy { barrel = circle(d: diameter) }
+  barrel = extrude(plan, length)
+  sketch lens_plan on barrel.bottom { lens = circle(d: 3 mm) }
+  lens_recess = cut(lens_plan, depth: 0.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

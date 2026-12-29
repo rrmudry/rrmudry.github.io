@@ -1,0 +1,841 @@
+{
+ "title": "Build it",
+ "about": "Print the parts, wire the gates, then aim the beams",
+ "show": "build",
+ "format": "4.161",
+ "inputs": [
+  "96 mm <= frame.spacing <= 104 mm",
+  "38 mm <= track_cradle.track <= 46 mm",
+  "3.5 mm <= frame.cable_d <= 4.5 mm"
+ ],
+ "before": [
+  {
+   "title": "Load the photogate program first",
+   "note": "Do this before any wires go on. A wired gate pulls pin D0 low while its beam is off, which can stop the board loading a program.\nUse the USB cable that you'll build in. Some cables only charge, and won't connect.\nInstall the photogate firmware with the Arduino IDE, with USB CDC On Boot set to Enabled.\nOpen the photogate web app in Chrome or Edge and press Connect.",
+   "do": "laptop"
+  },
+  {
+   "title": "Check the lasers, track and cable",
+   "note": "Use only lasers sold as class 2, 1 mW or less, with a label or datasheet. Don't use 5 mW, class 3R or unmarked ones.\nLasers sold as 6 mm vary. This print is for {ball.laser_d as length:1} lasers and {track_cradle.track as length:1} wide track.\nIf yours differ, change Laser module diameter or Track width in the model before you print.\nPrint one laser swivel first and try a laser in it.\nThe built-in USB cable should be round, 3.5 to 4.5 mm thick. Its plug and stiff sleeve together can be up to 34 mm long.",
+   "do": {
+    "tool": "calipers",
+    "on": "all",
+    "scrap": [
+     "6 mm",
+     "10.5 mm"
+    ]
+   }
+  }
+ ],
+ "buy": [
+  {
+   "name": "{material} filament, off-white",
+   "parts": [
+    "frame.part",
+    "lid.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}",
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, orange",
+   "parts": [
+    "front_panel.part",
+    "back_panel.part",
+    "clamp.part",
+    "sensor_cap.part",
+    "cable_bar.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}. Use an opaque color.",
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, yellow",
+   "parts": [
+    "ball.part",
+    "track_cradle.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}",
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "10 kΩ resistor, 1/4 W",
+   "count": 2,
+   "note": "One pull-down for each sensor"
+  },
+  {
+   "name": "Perfboard, 36 × 27 mm",
+   "count": 1,
+   "note": "Cut from any 2.54 mm pitch board, no wider than 37 mm, to fit between the tray's posts"
+  },
+  {
+   "name": "Thin stranded wire, 28 AWG, 4 colors",
+   "note": "About 2 m in all"
+  },
+  {
+   "name": "Heat-shrink tube, 2 mm",
+   "note": "Four short pieces, plus some for longer laser wires"
+  },
+  {
+   "name": "Small cable tie, 2.5 mm wide",
+   "count": 1,
+   "note": "Stops the cable sliding out through its clamp"
+  },
+  {
+   "name": "Solder"
+  },
+  {
+   "name": "Masking tape"
+  }
+ ],
+ "tools": [
+  "2 mm hex key",
+  "Soldering iron",
+  "Wire strippers",
+  "Small wire cutters",
+  "Calipers",
+  "Multimeter",
+  "Computer with Chrome or Edge"
+ ],
+ "steps": [
+  {
+   "title": "Stand the frame on its deck",
+   "note": "The arrow and the letters A and B face the table, so the tray is open toward you.",
+   "moves": [
+    {
+     "on": "frame",
+     "up": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Push the nuts into the lane walls",
+   "note": "Fourteen M3 nuts go in the hex pockets inside the lane, seven to a wall.\nPut a strip of tape over them until their screws are in, or they will drop out. Keep it off the four beam holes.",
+   "moves": [
+    {
+     "add": [
+      "clamp_nut_a1"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "clamp_nut_a2"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "clamp_nut_b1"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "clamp_nut_b2"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "panel_nuts_low_a[0]"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "panel_nuts_low_b[0]"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "panel_nuts_high_a[0]"
+     ],
+     "on": "frame",
+     "from": "-x",
+     "slide": [
+      0,
+      "20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "panel_nuts_high_b[0]"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "cap_nut_a"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "-20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "cap_nut_b"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "-20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "panel_nuts_low_a[1]"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "-20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "panel_nuts_low_b[1]"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "-20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "panel_nuts_high_a[1]"
+     ],
+     "on": "frame",
+     "from": "+x",
+     "slide": [
+      0,
+      "-20 mm",
+      0
+     ]
+    },
+    {
+     "add": [
+      "panel_nuts_high_b[1]"
+     ],
+     "on": "frame",
+     "from": "-x",
+     "slide": [
+      0,
+      "-20 mm",
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Slide six nuts into the tray",
+   "note": "Four go into the posts, from the middle of the tray. Two go into the cable clamp's block at the front, from inside.\nPush each one in until its hole lines up with the screw hole.",
+   "moves": [
+    {
+     "add": [
+      "lid_nuts_a[0]",
+      "lid_nuts_b[1]"
+     ],
+     "on": "frame",
+     "from": "-z",
+     "slide": [
+      "-14 mm",
+      0,
+      0
+     ]
+    },
+    {
+     "add": [
+      "lid_nuts_a[1]",
+      "lid_nuts_b[0]"
+     ],
+     "on": "frame",
+     "from": "-z",
+     "slide": [
+      "14 mm",
+      0,
+      0
+     ]
+    },
+    {
+     "add": [
+      "bar_nut_right",
+      "bar_nut_left"
+     ],
+     "on": "frame",
+     "from": "-z",
+     "slide": [
+      0,
+      "20 mm",
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Solder the two resistors to the perfboard",
+   "note": "Use lead-free solder, eye protection and a fan or open window.\nMake four separate rows: 3.3 V, GND, A and B.\nOne resistor joins row A to GND. The other joins row B to GND.\nTrim the legs. Check with a multimeter that 3.3 V and GND don't touch.",
+   "do": {
+    "tool": "soldering_iron",
+    "does": "nothing",
+    "scrap": [
+     "36 mm",
+     "27 mm",
+     "1.6 mm",
+     "plywood"
+    ],
+    "at": [
+     [
+      "-10 mm",
+      "6 mm",
+      "1.6 mm"
+     ],
+     [
+      "10 mm",
+      "6 mm",
+      "1.6 mm"
+     ],
+     [
+      "-10 mm",
+      "-6 mm",
+      "1.6 mm"
+     ],
+     [
+      "10 mm",
+      "-6 mm",
+      "1.6 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Solder wires to both light sensors",
+   "note": "Cut the leads to about 8 mm, but first mark the SHORT one, which is the collector. Its wire goes to 3.3 V.\nThe long one is the emitter, and its wire goes to row A or B.\nUse 20 cm wires, a different color for each lead. Cover the joints with heat-shrink.",
+   "show": [
+    "sensor_a",
+    "sensor_b"
+   ]
+  },
+  {
+   "title": "Fit each sensor and its cap",
+   "note": "Push the sensor's dome into its pocket in the back wall.\nSlide the cap's slot over the leads from the side, then hold it with one M3 × 10 screw. Stop when it is snug.\nBend the wires flat against the cap so that the back panel will close.",
+   "moves": [
+    {
+     "add": [
+      "sensor_a",
+      "sensor_b"
+     ],
+     "on": "frame",
+     "from": "+y"
+    },
+    {
+     "add": [
+      "cap_a",
+      "cap_b"
+     ],
+     "on": "frame",
+     "from": "+y"
+    },
+    {
+     "add": [
+      "cap_screw_a",
+      "cap_screw_b"
+     ],
+     "on": "frame",
+     "from": "+y",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Push the lasers into the swivels",
+   "note": "The lens end goes in first, from the tail, until it stops on the lip.\nBring the wires out through the notch.",
+   "moves": [
+    {
+     "add": [
+      "laser_a"
+     ],
+     "on": "swivel_a",
+     "from": "-y",
+     "by": "press"
+    },
+    {
+     "add": [
+      "laser_b"
+     ],
+     "on": "swivel_b",
+     "from": "-y",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Clamp the swivels loosely in the front wall",
+   "note": "Set each ball in its cone seat, then the clamp over it with its cone side in.\nUse two M3 × 12 screws for each. Leave them just loose enough for the ball to turn.",
+   "moves": [
+    {
+     "add": [
+      "swivel_a",
+      "swivel_b"
+     ],
+     "on": "frame",
+     "from": "-y"
+    },
+    {
+     "add": [
+      "clamp_a",
+      "clamp_b"
+     ],
+     "on": "frame",
+     "from": "-y"
+    },
+    {
+     "add": [
+      "clamp_screw_a1",
+      "clamp_screw_a2",
+      "clamp_screw_b1",
+      "clamp_screw_b2"
+     ],
+     "on": "frame",
+     "from": "-y",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Solder four wires to the XIAO",
+   "note": "Use 12 cm wires, on the pads marked 3V3, GND, D0 and D1.\nKeep the joints low, and trim anything that sticks out of the back.\nSolder the other ends to the perfboard: 3V3 to the 3.3 V row, GND to GND, D0 to row A and D1 to row B.",
+   "show": [
+    "board"
+   ]
+  },
+  {
+   "title": "Plug the USB cable into the XIAO",
+   "note": "Push it fully home. It stays there for good, so nobody has to touch the board's socket again.\nLeave the other end out of the computer.",
+   "moves": [
+    {
+     "add": [
+      "cable"
+     ],
+     "on": "board",
+     "from": "-y",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Seat the XIAO under the deck",
+   "note": "The chips face you. Pass the cable's free end in from the back and out through the front window.\nTip the board's inner edge under the small hook, then lay it on its two ribs, behind the two front posts.",
+   "moves": [
+    {
+     "add": [
+      "board"
+     ],
+     "on": "frame",
+     "from": "+y",
+     "slide": [
+      0,
+      0,
+      "-12 mm"
+     ],
+     "by": "snap"
+    }
+   ]
+  },
+  {
+   "title": "Clamp the cable",
+   "note": "Pull a cable tie tight round the cable, just inside the clamp block, and trim it. Leave the cable a little slack between the tie and the plug.\nLay the cable in the block's groove, then screw the bar over it with two M3 × 8 screws, a little at a time in turn. Use M3 × 10 if the cable is over 4 mm thick.\nReach the screws through the front window, with the hex key's short arm.\nTug the cable from outside. The plug must not move.",
+   "moves": [
+    {
+     "add": [
+      "cable_bar"
+     ],
+     "on": "frame",
+     "from": "-y",
+     "slide": [
+      0,
+      0,
+      "-10 mm"
+     ]
+    },
+    {
+     "add": [
+      "bar_screw_right",
+      "bar_screw_left"
+     ],
+     "on": "cable_bar",
+     "from": "-y",
+     "slide": [
+      0,
+      0,
+      "-12 mm"
+     ],
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Run the gate wires into the tray",
+   "note": "Feed each leg's wires through the round hole beside it.\nLengthen any laser wires that don't reach, and cover those joints.\nSolder every laser red and every sensor short lead to the 3.3 V row.\nSolder every laser black or blue to GND.\nSolder sensor A's long lead to row A, and sensor B's to row B.\nKeep the wires beside the cable clamp, not across it.",
+   "wires": [
+    {
+     "color": [
+      "#c8281e",
+      "#222222"
+     ],
+     "d": "0.9 mm",
+     "ends": [
+      "attached",
+      "solder"
+     ],
+     "from": [
+      "laser_a",
+      0,
+      0,
+      "{laser.length}"
+     ],
+     "via": [
+      [
+       "-36 mm",
+       "-50.5 mm",
+       "53.5 mm"
+      ],
+      [
+       "-27 mm",
+       "-50.5 mm",
+       "53.5 mm"
+      ]
+     ],
+     "to": [
+      "-6 mm",
+      "30 mm",
+      "50 mm"
+     ]
+    },
+    {
+     "color": [
+      "#c8281e",
+      "#222222"
+     ],
+     "d": "0.9 mm",
+     "ends": [
+      "attached",
+      "solder"
+     ],
+     "from": [
+      "laser_b",
+      0,
+      0,
+      "{laser.length}"
+     ],
+     "via": [
+      [
+       "36 mm",
+       "-50.5 mm",
+       "53.5 mm"
+      ],
+      [
+       "27 mm",
+       "-50.5 mm",
+       "53.5 mm"
+      ]
+     ],
+     "to": [
+      "6 mm",
+      "30 mm",
+      "50 mm"
+     ]
+    },
+    {
+     "color": [
+      "#c8281e",
+      "#2f74c0"
+     ],
+     "d": "0.9 mm",
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      [
+       "sensor_a",
+       "1.27 mm",
+       0,
+       "9 mm"
+      ],
+      [
+       "sensor_a",
+       "-1.27 mm",
+       0,
+       "9 mm"
+      ]
+     ],
+     "via": [
+      [
+       "-59 mm",
+       "55.6 mm",
+       "14 mm"
+      ],
+      [
+       "-36 mm",
+       "50.5 mm",
+       "53.5 mm"
+      ],
+      [
+       "-27 mm",
+       "50.5 mm",
+       "53.5 mm"
+      ]
+     ],
+     "to": [
+      "-6 mm",
+      "42 mm",
+      "50 mm"
+     ]
+    },
+    {
+     "color": [
+      "#c8281e",
+      "#3c9a4a"
+     ],
+     "d": "0.9 mm",
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      [
+       "sensor_b",
+       "1.27 mm",
+       0,
+       "9 mm"
+      ],
+      [
+       "sensor_b",
+       "-1.27 mm",
+       0,
+       "9 mm"
+      ]
+     ],
+     "via": [
+      [
+       "59 mm",
+       "55.6 mm",
+       "14 mm"
+      ],
+      [
+       "36 mm",
+       "50.5 mm",
+       "53.5 mm"
+      ],
+      [
+       "27 mm",
+       "50.5 mm",
+       "53.5 mm"
+      ]
+     ],
+     "to": [
+      "6 mm",
+      "42 mm",
+      "50 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Check the wiring before power",
+   "note": "With USB unplugged, use the multimeter's beep test.\n3.3 V must not beep to GND.\nEach laser red and sensor short lead should beep to 3.3 V.\nDon't plug the cable into a computer until the back panel is on and both lasers are in their swivels.",
+   "show": [
+    "board"
+   ]
+  },
+  {
+   "title": "Close the tray",
+   "note": "Tape the perfboard to the lid between the two low bars, with its joints up.\nFold the wires in so none is pinched. Slide the lid in through the back window, then push it into the tray. Its post goes under the board's USB socket.\nDrive four M3 × 8 screws.",
+   "moves": [
+    {
+     "add": [
+      "lid"
+     ],
+     "on": "frame",
+     "from": "+y",
+     "slide": [
+      0,
+      0,
+      "-10 mm"
+     ]
+    },
+    {
+     "add": [
+      "lid_screws_a",
+      "lid_screws_b"
+     ],
+     "on": "lid",
+     "from": "-z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Screw on the back panel",
+   "note": "It is the one marked SENSOR. It closes the holes behind the sensors, so fit it before any laser is powered.\nTuck in the wires, then drive four M3 × 16 screws.",
+   "moves": [
+    {
+     "add": [
+      "back_panel"
+     ],
+     "on": "frame",
+     "from": "+y"
+    },
+    {
+     "add": [
+      "back_screw_low_a",
+      "back_screw_low_b",
+      "back_screw_high_a",
+      "back_screw_high_b"
+     ],
+     "on": "back_panel",
+     "from": "+y",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Turn the photogate right way up",
+   "note": "Stand it on a matte table, with the arrow on top. The deck and table are then meant to catch a beam that points too high or low.\nCheck that no tape covers a beam hole.",
+   "moves": [
+    {
+     "on": "frame",
+     "up": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Aim both beams",
+   "note": "Keep it right way up. Never look along a beam, and keep everyone's eyes away from the lane's open ends.\nPlug the cable into the computer and press Connect in the web app.\nFrom the front, move a swivel's tail until its gate reads CLEAR. Tighten that clamp's two screws a little at a time, in turn.\nBlock each beam with a matte card, not a shiny one. It should read BLOCKED, then CLEAR again.\nIf bright room light keeps it on CLEAR, shade the gates.",
+   "do": {
+    "tool": "hex_key",
+    "on": "clamp_screw_a1 + clamp_screw_a2 + clamp_screw_b1 + clamp_screw_b2"
+   }
+  },
+  {
+   "title": "Screw on the front panel",
+   "note": "Unplug the cable from the computer first, and pass its free end out through the panel's window.\nSlide the cable up into the slot as you set the panel marked LASER in place. Tuck in the wires, then drive four M3 × 16 screws.\nPeel the tape off the nuts.",
+   "moves": [
+    {
+     "add": [
+      "front_panel"
+     ],
+     "on": "frame",
+     "from": "-y"
+    },
+    {
+     "add": [
+      "front_screw_low_a",
+      "front_screw_low_b",
+      "front_screw_high_a",
+      "front_screw_high_b"
+     ],
+     "on": "front_panel",
+     "from": "-y",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Slide in the track cradle",
+   "note": "Slide the cradle in from one end.\nLay the track between its ridges. The cradle is loose, so take it out for wider things.",
+   "moves": [
+    {
+     "add": [
+      "track_cradle"
+     ],
+     "on": "frame",
+     "from": "+x"
+    }
+   ]
+  },
+  {
+   "title": "Test it and set the distance",
+   "note": "Measure between the two long lines on the deck. They should be {frame.spacing / 10 mm:1} cm apart.\nType what you measured into Gate Spacing in the web app.\nPush a car through. Gate A should trip first when it follows the arrow.\nFor a pendulum, unplug it, take the cradle out and turn it over. Use a matte bob, and don't lean over the lane.\nUnplug it at the computer when you aren't timing.\nIf the cable wears out, undo the front panel, lid and clamp bar to swap it.",
+   "do": {
+    "tool": "ruler",
+    "does": "nothing",
+    "at": [
+     [
+      "{-frame.spacing / 2}",
+      0,
+      "{frame.deck_top}"
+     ],
+     [
+      "{frame.spacing / 2}",
+      0,
+      "{frame.deck_top}"
+     ]
+    ],
+    "body": "frame"
+   }
+  }
+ ]
+}

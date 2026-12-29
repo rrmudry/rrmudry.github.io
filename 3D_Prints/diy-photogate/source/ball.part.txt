@@ -1,0 +1,32 @@
+partdown 3
+part "Laser swivel" {
+  material "PLA"
+  color "#f2b632"
+  made by print(walls: 4, infill: 100, layer: 0.12 mm)
+  or made by print(walls: 4, infill: 100, layer: 0.12 mm), material "PETG"
+
+  // The pivot is at the origin, and the beam leaves toward -Z
+  // rough: bare modules vary, so measure yours first
+  param laser_d = 6 mm in 5.8..6.6 mm "Laser module diameter"
+
+  // A ball with a short tail to steer it by, flat at the front so that it stands on the bed
+  sketch half_section on xz {
+    half = path([0, -5.3 mm], line([5.993 mm, -5.3 mm]), arc([5 mm, 6.245 mm], through: [8 mm, 0]), line([5 mm, 9.5 mm]), line([0, 9.5 mm]))
+  }
+  ball = revolve(half_section, axis: y)
+  // Bore for the laser, with a lip that stops it falling into the lane
+  sketch bore_plan on xy(9.5 mm) { bore = circle(d: laser_d + 0.2 mm) }
+  bore = cut(bore_plan, depth: 13.8 mm)
+  sketch exit_plan on xy(9.5 mm) { beam_exit = circle(d: laser_d - 1.4 mm) }
+  beam_exit = cut(exit_plan, depth: 20 mm)
+  // Slit that lets the clamp close the ball onto the laser
+  sketch slit_plan on xy(9.5 mm) { slit = rect(10 mm, 1.4 mm, center: [5 mm, 0]) }
+  slit = cut(slit_plan, depth: 20 mm)
+  // Notch where the laser's wires leave the tail
+  sketch notch_plan on xy(9.5 mm) { notch = rect(10 mm, 3.4 mm, center: [5 mm, 0]) }
+  wire_notch = cut(notch_plan, depth: 2.6 mm)
+
+  frame pivot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, -1, 0])
+  frame laser_seat = place(origin: [0, 0, -4.3 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, -5.3 mm], z: [0, 0, -1], x: [1, 0, 0])
+}

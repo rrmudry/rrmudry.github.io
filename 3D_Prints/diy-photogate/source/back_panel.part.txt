@@ -1,0 +1,48 @@
+partdown 3
+part "Back panel" {
+  material "PLA"
+  color "#e4622b"
+  made by print(walls: 3, infill: 20)
+  or made by print(walls: 3, infill: 20), material "PETG"
+  or made by laser, material "Acrylic" (density: 1190 kg/m3), warning "Keep it opaque, since clear plastic lets laser light and room light through"
+
+  use frame = part("frame.part")
+  let gx = frame.spacing / 2
+  let yw = frame.lane / 2
+  let top = frame.deck_top
+  let leg_in = gx - 19.5 mm
+  let leg_out = gx + 19.5 mm
+
+  // The wall's outline, with a window under the electronics tray
+  sketch plan on xz(-yw - 20 mm) {
+    outer = polygon([[-leg_out, 0], [leg_out, 0], [leg_out, top - 6 mm], [leg_out - 6 mm, top], [6 mm - leg_out, top], [-leg_out, top - 6 mm]])
+    window = polygon([[-leg_in, top - 17 mm], [-leg_in, 34.5 mm], [24.5 mm - leg_in, 10 mm], [leg_in - 24.5 mm, 10 mm], [leg_in, 34.5 mm], [leg_in, top - 17 mm]])
+    sheet = outer - window
+  }
+  // why: opaque and closed over the legs, so that it also covers the lasers' wires and stops stray light
+  sheet = extrude(plan, 2.5 mm)
+  // The outside, as seen by someone facing it
+  frame outside = place(origin: [0, yw + 20 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  soft_edge = chamfer(edges(sheet.start), 0.8 mm)
+
+  // Clearance holes for four M3 screws
+  sketch screw_plan on outside { holes = repeat(circle(d: 3.4 mm), at: [[-20 mm, 6 mm], [20 mm, 6 mm], [gx + 13 mm, top - 7.5 mm], [-gx - 13 mm, top - 7.5 mm]]) }
+  screw_holes = cut(screw_plan, depth: 3 mm)
+
+  sketch label_plan on outside {
+    kind = text("SENSOR", height: 5 mm, font: bold, at: [gx, 36 mm], align: center)
+    other_kind = text("SENSOR", height: 5 mm, font: bold, at: [-gx, 36 mm], align: center)
+    // This face is seen from behind, where gate A is on the right
+    gate_a = text("A", height: 11 mm, font: bold, at: [gx, 18 mm], align: center)
+    gate_b = text("B", height: 11 mm, font: bold, at: [-gx, 18 mm], align: center)
+  }
+  labels = cut(label_plan, depth: 0.6 mm)
+
+  // Where the screw heads sit
+  frame seat_low_a = place(origin: [20 mm, yw + 20 mm, 6 mm], z: [0, 1, 0], x: [-1, 0, 0])
+  frame seat_low_b = place(origin: [-20 mm, yw + 20 mm, 6 mm], z: [0, 1, 0], x: [-1, 0, 0])
+  frame seat_high_a = place(origin: [gx + 13 mm, yw + 20 mm, top - 7.5 mm], z: [0, 1, 0], x: [-1, 0, 0])
+  frame seat_high_b = place(origin: [-gx - 13 mm, yw + 20 mm, top - 7.5 mm], z: [0, 1, 0], x: [-1, 0, 0])
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, yw + 20 mm, 30 mm], z: [0, 1, 0], x: [-1, 0, 0])
+}

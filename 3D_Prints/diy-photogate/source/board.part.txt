@@ -1,0 +1,18 @@
+partdown 3
+part "XIAO ESP32-C3" {
+  material "FR4" (density: 1850 kg/m3)
+  color "#2f3b46"
+  bought
+  designation "Seeed Studio XIAO ESP32-C3"
+  // The USB end's edge is at the origin, and the parts face +Z
+  // rough: 21 x 17.8 is the maker's figure. The heights and the overhang of the USB socket are guesses
+  sketch plan on xy { pcb = rect(17.8 mm, 21 mm, center: [0, -10.5 mm], corner: 1.5 mm) }
+  pcb = extrude(plan, 1.2 mm)
+  sketch usb_plan on xz(-1.4 mm) { shell = rect(9 mm, 3.2 mm, center: [0, 2.7 mm], corner: 1.4 mm) }
+  usb = extrude(usb_plan, 7.4 mm)
+  sketch can_plan on xy(1.2 mm) { can = rect(11 mm, 9 mm, center: [0, -13.5 mm], corner: 0.5 mm) }
+  can = extrude(can_plan, 1.8 mm)
+  color usb.sides "#b9bec4"
+  color can.top "#b9bec4"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

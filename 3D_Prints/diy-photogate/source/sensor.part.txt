@@ -1,0 +1,17 @@
+partdown 3
+part "Light sensor" {
+  material "Epoxy" (density: 1200 kg/m3)
+  color "#dfeaf0"
+  bought
+  designation "Vishay TEPT4400 phototransistor"
+  // Sizes from the maker's datasheet 81341. The tip of the dome is at the origin, and the leads leave toward +Z
+  sketch half_section on xz {
+    half = path([0, 0], arc([1.45 mm, 1.45 mm], center: [0, 1.45 mm], way: ccw), line([1.5 mm, 3.4 mm]), line([1.6 mm, 3.4 mm]), line([1.6 mm, 4.4 mm]), line([0, 4.4 mm]))
+  }
+  body = revolve(half_section, axis: y)
+  // rough: the leads are drawn cut short. They are 30 long as bought. The short one is the collector
+  sketch lead_plan on xy(4.2 mm) { leads = rect(0.5 mm, 0.4 mm, center: [1.27 mm, 0]) + rect(0.5 mm, 0.4 mm, center: [-1.27 mm, 0]) }
+  leads = extrude(lead_plan, 5.4 mm)
+  frame tip = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame rim = place(origin: [0, 0, 4.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

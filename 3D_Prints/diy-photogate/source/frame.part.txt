@@ -1,0 +1,219 @@
+partdown 3
+part "Frame" {
+  material "PLA"
+  color "#e9e6dd"
+  made by print(walls: 3, infill: 20)
+  or made by print(walls: 3, infill: 20), material "PETG"
+  or made by print(process: "SLS"), material "PA12"
+
+  // X is the way that cars travel, and the front panel faces -Y
+  // why: the web app's default gate spacing is 10.0 cm. One rigid print holds it, so change both together
+  param spacing = 100 mm in 96..104 mm "Between the two beams"
+  // rough: suits Hot Wheels track and marbles, from the user's list of what will pass through
+  param beam = 12 mm in 12..14 mm "Beam height above the table"
+  param lane = 80 mm in 70..90 mm "Clear width"
+  param deck_top = 62 mm in 62..75 mm "Overall height"
+  // rough: most round USB cables are 3.5 to 4.5 thick
+  param cable_d = 4 mm in 3..5 mm "USB cable thickness"
+
+  let gx = spacing / 2
+  let yw = lane / 2
+  let roof = deck_top - 3 mm
+  let tray = deck_top - 17 mm
+  let leg_in = gx - 19.5 mm
+  let leg_out = gx + 19.5 mm
+  // Front edge of the XIAO, set far back so that its cable's plug stays inside
+  // why: students handle only the cable's far end, never the board's own socket
+  let board_y = -5 mm
+  // Height of the cable where the clamp's two V grooves grip it, and of the bar's upper face
+  let cable_z = roof - 3.3 mm - cable_d / 1.732
+  let bar_top = roof - 1.9 mm - cable_d * 1.1547
+
+  // Side view: two legs, a foot rail and the deck, with a window that needs no support when printed deck-down
+  sketch side_view on xz {
+    outer = polygon([[-leg_out, 0], [leg_out, 0], [leg_out, deck_top - 6 mm], [leg_out - 6 mm, deck_top], [6 mm - leg_out, deck_top], [-leg_out, deck_top - 6 mm]])
+    window = polygon([[-leg_in, roof], [-leg_in, 34.5 mm], [24.5 mm - leg_in, 10 mm], [leg_in - 24.5 mm, 10 mm], [leg_in, 34.5 mm], [leg_in, roof]])
+    walls = outer - window
+  }
+  body = extrude(side_view, lane + 35 mm, both: true)
+
+  // The way through for the track, cars and marbles
+  sketch lane_plan on yz { way = rect(lane, roof + 1 mm, center: [0, (roof - 1 mm) / 2]) }
+  lane_cut = cut(lane_plan)
+
+  // Sides of the electronics tray, across the lane
+  sketch tray_plan on xy(tray) {
+    tray_walls = rect(2.5 mm, lane + 4 mm, center: [leg_in + 1.25 mm, 0]) + rect(2.5 mm, lane + 4 mm, center: [-leg_in - 1.25 mm, 0])
+  }
+  tray_walls = extrude(tray_plan, 15 mm)
+
+  // Pockets in the legs for the lasers, sensors and wires, open to the outside
+  // why: the sloped lower corners leave only 22 of each floor to print as a bridge, with no supports
+  sketch pocket_plan on xz(yw + 17.5 mm) {
+    pocket = polygon([[gx - 11 mm, 2 mm], [gx + 11 mm, 2 mm], [gx + 17 mm, 8 mm], [gx + 17 mm, roof], [gx - 17 mm, roof], [gx - 17 mm, 8 mm]])
+    pockets = pocket + mirror(pocket, across: y)
+  }
+  front_pockets = cut(pocket_plan, depth: 13 mm)
+  sketch back_pocket_plan on xz(-yw - 4.5 mm) {
+    pocket = polygon([[gx - 11 mm, 2 mm], [gx + 11 mm, 2 mm], [gx + 17 mm, 8 mm], [gx + 17 mm, roof], [gx - 17 mm, roof], [gx - 17 mm, 8 mm]])
+    pockets = pocket + mirror(pocket, across: y)
+  }
+  back_pockets = cut(back_pocket_plan, depth: 13 mm)
+
+  // Four corner posts for the upper panel screws, hanging from the deck
+  sketch post_plan on xy(roof - 9 mm) {
+    corner = rect(10.5 mm, 14 mm, center: [gx + 12.25 mm, yw + 10.5 mm])
+    corners = corner + mirror(corner, across: y) + mirror(corner, across: x) + mirror(mirror(corner, across: x), across: y)
+  }
+  panel_posts = extrude(post_plan, 10 mm)
+
+  // Trims the posts back to the sloped top corners
+  sketch corner_plan on xz {
+    slope = polygon([[leg_out - 6 mm, deck_top], [leg_out + 1 mm, deck_top - 7 mm], [leg_out + 1 mm, deck_top + 1 mm], [leg_out - 6 mm, deck_top + 1 mm]])
+    slopes = slope + mirror(slope, across: y)
+  }
+  corner_trim = cut(corner_plan)
+
+  // Four posts that the tray's lid screws to
+  sketch lid_post_plan on xy(tray + 3.5 mm) {
+    post = rect(12 mm, 9 mm, center: [leg_in - 5.5 mm, 26 mm])
+    posts = post + mirror(post, across: y) + mirror(post, across: x) + mirror(mirror(post, across: x), across: y)
+  }
+  lid_posts = extrude(lid_post_plan, 11.5 mm)
+
+  // Local views of the two inside walls of the lane
+  frame lane_front = place(origin: [0, -yw, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  frame lane_back = place(origin: [0, yw, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame pocket_front = place(origin: [0, -yw - 4.5 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame pocket_back = place(origin: [0, yw + 4.5 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
+
+  // Bosses either side of each laser, for its clamp screws
+  sketch boss_plan on pocket_front {
+    bosses = repeat(circle(r: 6.4 mm), at: [[gx - 12.5 mm, beam], [gx + 12.5 mm, beam], [12.5 mm - gx, beam], [-gx - 12.5 mm, beam]])
+  }
+  clamp_bosses = extrude(boss_plan, 3.5 mm, draft: 25 deg)
+
+  // Blocks that hold the two light sensors, sloped so that they print without support
+  sketch sensor_block_plan on yz(gx - 6 mm) {
+    block = polygon([[yw + 3 mm, 1 mm], [yw + 10.7 mm, 1 mm], [yw + 10.7 mm, beam + 15.5 mm], [yw + 3 mm, beam + 23.2 mm]])
+  }
+  sensor_block = extrude(sensor_block_plan, 12 mm)
+  other_sensor_block = mirror(sensor_block, across: yz)
+
+  // Clear room behind each laser ball
+  sketch seat_room on xz(yw + 12.5 mm) { rooms = circle(r: 8.7 mm, center: [gx, beam]) + circle(r: 8.7 mm, center: [-gx, beam]) }
+  ball_room = cut(seat_room, depth: 8 mm)
+
+  // Cone seats that let each laser ball swivel. A 16 ball touches them 2.5 out from the lane, on a 60 degree cone
+  // why: the pivots sit exactly at the gate spacing, so aiming a beam does not change it by much
+  sketch cone_wide on xz(yw + 4.6 mm) { rim = circle(r: 8.14 mm, center: [gx, beam]) }
+  sketch cone_narrow on xz(yw - 0.1 mm) { rim = circle(r: 5.43 mm, center: [gx, beam]) }
+  ball_seat = cut(loft: [cone_wide, cone_narrow])
+  other_ball_seat = mirror(ball_seat, across: yz)
+
+  // Dark tunnel, aperture and pocket for each sensor
+  // why: the tunnel shades the sensor from room light and takes in the end of the beam
+  sketch tunnel_plan on lane_back { tunnels = circle(d: 4 mm, center: [gx, beam]) + circle(d: 4 mm, center: [-gx, beam]) }
+  tunnels = cut(tunnel_plan, depth: 6.5 mm)
+  sketch aperture_plan on lane_back { apertures = circle(d: 2.6 mm, center: [gx, beam]) + circle(d: 2.6 mm, center: [-gx, beam]) }
+  apertures = cut(aperture_plan, depth: 9 mm)
+  sketch lens_plan on xz(-yw - 7.5 mm) { lenses = circle(d: 3.7 mm, center: [gx, beam]) + circle(d: 3.7 mm, center: [-gx, beam]) }
+  lens_pockets = cut(lens_plan, depth: 4 mm)
+
+  // Clearance holes for the M3 screws, with hex pockets in the lane that trap the nuts
+  let clamps = [[gx - 12.5 mm, beam], [gx + 12.5 mm, beam], [12.5 mm - gx, beam], [-gx - 12.5 mm, beam]]
+  let panels = [[20 mm, 6 mm], [-20 mm, 6 mm], [gx + 13 mm, roof - 4.5 mm], [-gx - 13 mm, roof - 4.5 mm]]
+  let caps = [[gx, beam + 11 mm], [-gx, beam + 11 mm]]
+  sketch front_shank_plan on lane_front { shanks = repeat(circle(d: 3.4 mm), at: clamps) + repeat(circle(d: 3.4 mm), at: panels) }
+  front_shanks = cut(front_shank_plan, depth: 20 mm)
+  sketch back_shank_plan on lane_back { shanks = repeat(circle(d: 3.4 mm), at: caps) + repeat(circle(d: 3.4 mm), at: panels) }
+  back_shanks = cut(back_shank_plan, depth: 20 mm)
+  sketch clamp_nut_plan on lane_front { nuts = repeat(turn(ngon(6, across: 5.8 mm), 30 deg), at: clamps) }
+  clamp_nuts = cut(clamp_nut_plan, depth: 4 mm)
+  sketch cap_nut_plan on lane_back { nuts = repeat(ngon(6, across: 5.8 mm), at: caps) }
+  cap_nuts = cut(cap_nut_plan, depth: 5.7 mm)
+  sketch front_panel_nut_plan on lane_front { nuts = repeat(ngon(6, across: 5.8 mm), at: panels) }
+  front_panel_nuts = cut(front_panel_nut_plan, depth: 6.5 mm)
+  sketch back_panel_nut_plan on lane_back { nuts = repeat(ngon(6, across: 5.8 mm), at: panels) }
+  back_panel_nuts = cut(back_panel_nut_plan, depth: 6.5 mm)
+
+  // Holes that take the wires from each leg into the tray
+  sketch wire_plan on yz(leg_in + 3.5 mm) { wires = circle(d: 8 mm, center: [yw + 10.5 mm, roof - 5.5 mm]) + circle(d: 8 mm, center: [-yw - 10.5 mm, roof - 5.5 mm]) }
+  wire_holes = cut(wire_plan, depth: 4.5 mm)
+  other_wire_holes = mirror(wire_holes, across: yz)
+
+  // Slots that nuts slide into, for the lid screws
+  sketch lid_hole_plan on xy(tray + 3 mm) { holes = repeat(circle(d: 3.4 mm), at: grid(center: [0, 0], count: [2, 2], step: [2 * leg_in - 12 mm, 52 mm])) }
+  lid_holes = cut(lid_hole_plan, depth: 9.5 mm, from: -9.5 mm)
+  sketch slot_plan on xy(tray + 8.7 mm) {
+    nut_slot = rect(10 mm, 5.8 mm, center: [leg_in - 7.75 mm, 26 mm])
+    slots = nut_slot + mirror(nut_slot, across: y) + mirror(nut_slot, across: x) + mirror(mirror(nut_slot, across: x), across: y)
+  }
+  nut_slots = cut(slot_plan, depth: 2.7 mm)
+
+  // Cradle for the XIAO board: two ribs, corner guides, and a hooked stop that takes the push of the USB plug
+  // rough: 21 x 17.8 is the maker's figure, but the 1.2 board thickness and the plug's 1.4 overhang are guesses
+  sketch rib_plan on xy(roof - 2.9 mm) { ribs = rect(2 mm, 18 mm, center: [4 mm, board_y + 10.2 mm]) + rect(2 mm, 18 mm, center: [-4 mm, board_y + 10.2 mm]) }
+  board_ribs = extrude(rib_plan, 4 mm)
+  sketch guide_plan on xy(roof - 5 mm) {
+    guide = rect(2 mm, 2 mm, center: [10.1 mm, board_y + 19.4 mm]) + rect(2 mm, 2 mm, center: [10.1 mm, board_y + 1.4 mm])
+    guides = guide + mirror(guide, across: y)
+  }
+  board_guides = extrude(guide_plan, 6 mm)
+  sketch stop_plan on yz(-4 mm) {
+    stop = polygon([[board_y + 21.2 mm, roof + 1 mm], [board_y + 21.2 mm, roof - 4.4 mm], [board_y + 20.1 mm, roof - 4.4 mm], [board_y + 20.1 mm, roof - 5.2 mm], [board_y + 21.2 mm, roof - 6.3 mm], [board_y + 24.7 mm, roof - 6.3 mm], [board_y + 24.7 mm, roof + 1 mm]])
+  }
+  board_stop = extrude(stop_plan, 8 mm)
+  // Two posts in front of the board, either side of the plug
+  // why: they keep the board from following the plug if someone pulls the cable
+  sketch front_stop_plan on xy(roof - 5 mm) { stops = rect(3.6 mm, 3 mm, center: [9.3 mm, board_y - 2 mm]) + rect(3.6 mm, 3 mm, center: [-9.3 mm, board_y - 2 mm]) }
+  front_stops = extrude(front_stop_plan, 6 mm)
+
+  // Upper jaw of the cable clamp, with a V groove that grips any round cable from 3 to 5
+  // why: a pull on the cable goes into this block and the deck, and is meant to stay off the board's socket
+  sketch jaw_plan on xz(yw + 8 mm) {
+    jaw = polygon([[-12 mm, roof + 1 mm], [-12 mm, roof - 4.7 mm], [-2.425 mm, roof - 4.7 mm], [0, roof - 3.3 mm], [2.425 mm, roof - 4.7 mm], [12 mm, roof - 4.7 mm], [12 mm, roof + 1 mm]])
+  }
+  cable_jaw = extrude(jaw_plan, 9 mm)
+  sketch jaw_hole_plan on xy(roof - 4.7 mm) { holes = circle(d: 3.4 mm, center: [7.5 mm, -yw - 12.5 mm]) + circle(d: 3.4 mm, center: [-7.5 mm, -yw - 12.5 mm]) }
+  jaw_holes = cut(jaw_hole_plan, depth: 6.3 mm, from: -6.3 mm)
+  // Slots that the clamp's two nuts slide into, from the inside
+  sketch jaw_slot_plan on xy(roof) { slots = rect(5.8 mm, 9 mm, center: [7.5 mm, -yw - 11.3 mm]) + rect(5.8 mm, 9 mm, center: [-7.5 mm, -yw - 11.3 mm]) }
+  jaw_slots = cut(jaw_slot_plan, depth: 2.7 mm)
+
+  // Marks for lining up the gates and measuring from them
+  sketch mark_plan on xy(deck_top) {
+    line = rect(1 mm, 84 mm, center: [gx, 0])
+    lines = line + mirror(line, across: y)
+    name_a = text("A", height: 12 mm, font: bold, at: [9 mm - gx, -6 mm], align: center)
+    name_b = text("B", height: 12 mm, font: bold, at: [gx - 9 mm, -6 mm], align: center)
+    arrow = polygon([[-18 mm, -1.2 mm], [8 mm, -1.2 mm], [8 mm, -6 mm], [18 mm, 0], [8 mm, 6 mm], [8 mm, 1.2 mm], [-18 mm, 1.2 mm]])
+  }
+  marks = cut(mark_plan, depth: 0.6 mm)
+
+  // Where the other parts sit
+  frame pivot_a = place(origin: [-gx, -yw - 6.5 mm, beam], z: [0, -1, 0], x: [1, 0, 0])
+  frame pivot_b = place(origin: [gx, -yw - 6.5 mm, beam], z: [0, -1, 0], x: [1, 0, 0])
+  frame lens_a = place(origin: [-gx, yw + 6.69 mm, beam], z: [0, 1, 0], x: [1, 0, 0])
+  frame lens_b = place(origin: [gx, yw + 6.69 mm, beam], z: [0, 1, 0], x: [1, 0, 0])
+  frame board_seat = place(origin: [0, board_y, roof - 2.9 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame cable_seat = place(origin: [0, board_y - 2 mm, cable_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame bar_seat = place(origin: [0, -yw - 12.5 mm, bar_top], z: [0, 0, 1], x: [1, 0, 0])
+  frame jaw_nut_right = place(origin: [7.5 mm, -yw - 12.5 mm, roof - 2.7 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame jaw_nut_left = place(origin: [-7.5 mm, -yw - 12.5 mm, roof - 2.7 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame clamp_nut_a1 = place(origin: [-gx - 12.5 mm, -yw - 4 mm, beam], z: [0, 1, 0], x: [0, 0, 1])
+  frame clamp_nut_a2 = place(origin: [12.5 mm - gx, -yw - 4 mm, beam], z: [0, 1, 0], x: [0, 0, 1])
+  frame clamp_nut_b1 = place(origin: [gx - 12.5 mm, -yw - 4 mm, beam], z: [0, 1, 0], x: [0, 0, 1])
+  frame clamp_nut_b2 = place(origin: [gx + 12.5 mm, -yw - 4 mm, beam], z: [0, 1, 0], x: [0, 0, 1])
+  frame cap_nut_a = place(origin: [-gx, yw + 5.7 mm, beam + 11 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame cap_nut_b = place(origin: [gx, yw + 5.7 mm, beam + 11 mm], z: [0, -1, 0], x: [1, 0, 0])
+  // Each is a pair: one in the front wall, and one diagonally opposite in the back wall
+  frame panel_nut_low_a = spin(place(origin: [-20 mm, -yw - 6.5 mm, 6 mm], z: [0, 1, 0], x: [1, 0, 0]), count: 2, about: z)
+  frame panel_nut_low_b = spin(place(origin: [20 mm, -yw - 6.5 mm, 6 mm], z: [0, 1, 0], x: [1, 0, 0]), count: 2, about: z)
+  frame panel_nut_high_a = spin(place(origin: [-gx - 13 mm, -yw - 6.5 mm, roof - 4.5 mm], z: [0, 1, 0], x: [1, 0, 0]), count: 2, about: z)
+  frame panel_nut_high_b = spin(place(origin: [gx + 13 mm, -yw - 6.5 mm, roof - 4.5 mm], z: [0, 1, 0], x: [1, 0, 0]), count: 2, about: z)
+  frame lid_nut_a = spin(place(origin: [leg_in - 6 mm, 26 mm, tray + 6 mm], z: [0, 0, 1], x: [1, 0, 0]), count: 2, about: z)
+  frame lid_nut_b = spin(place(origin: [6 mm - leg_in, 26 mm, tray + 6 mm], z: [0, 0, 1], x: [1, 0, 0]), count: 2, about: z)
+  frame print_bed = place(origin: [0, 0, deck_top], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 3
+part "M3 nut" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#c9a227"
+  bought
+  designation "ISO 4032 M3 hex nut"
+  // Largest size that the standard allows, so that the pockets fit any of them
+  sketch hex_plan on xy { hex = ngon(6, across: 5.5 mm) - circle(d: 2.5 mm) }
+  hex = extrude(hex_plan, 2.4 mm)
+  // The face that is pulled against the plastic
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

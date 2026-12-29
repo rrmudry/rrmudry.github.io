@@ -1,0 +1,24 @@
+partdown 3
+part "Cable clamp bar" {
+  material "PLA"
+  color "#e4622b"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "PETG"
+
+  // Lower jaw of the cable clamp. Its top faces the cable at Z = 0
+  param thick = 3.8 mm in 3.8..4 mm "Thickness"
+  sketch side on xz(-4.5 mm) {
+    outline = polygon([[-12 mm, -thick], [12 mm, -thick], [12 mm, 0], [2.425 mm, 0], [0, -1.4 mm], [-2.425 mm, 0], [-12 mm, 0]])
+  }
+  // why: the V groove centres the cable, and holds it at two places as well as against the upper jaw
+  bar = extrude(side, 9 mm)
+  // Holes for two M3 screws, with sunk heads that clear the tray's lid
+  sketch shank_plan on xy { shanks = circle(d: 3.4 mm, center: [7.5 mm, 0]) + circle(d: 3.4 mm, center: [-7.5 mm, 0]) }
+  shank_holes = cut(shank_plan, depth: thick + 1 mm)
+  sketch head_plan on xy(1.8 mm - thick) { heads = circle(d: 6.6 mm, center: [7.5 mm, 0]) + circle(d: 6.6 mm, center: [-7.5 mm, 0]) }
+  head_recesses = cut(head_plan, depth: 3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_right = place(origin: [7.5 mm, 0, 1.8 mm - thick], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw_left = place(origin: [-7.5 mm, 0, 1.8 mm - thick], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, -thick], z: [0, 0, -1], x: [1, 0, 0])
+}

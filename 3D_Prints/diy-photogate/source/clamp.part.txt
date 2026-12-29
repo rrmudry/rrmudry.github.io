@@ -1,0 +1,25 @@
+partdown 3
+part "Swivel clamp" {
+  material "PLA"
+  color "#e4622b"
+  made by print(walls: 4, infill: 60)
+  or made by print(walls: 4, infill: 60), material "PETG"
+
+  // The laser swivel's pivot is at the origin. Z points away from the lane
+  sketch plan on xy(2.5 mm) { plate = circle(r: 9.2 mm) + slot(from: [-12.5 mm, 0], to: [12.5 mm, 0], width: 8 mm) }
+  plate = extrude(plan, 4 mm)
+  // Cone that presses on the ball
+  sketch cone_low on xy(2.4 mm) { rim = circle(r: 7.86 mm) }
+  sketch cone_high on xy(6.05 mm) { rim = circle(r: 5.75 mm) }
+  cone = cut(loft: [cone_low, cone_high])
+  // Round opening for the tail
+  // why: it stops the tail at about 6 degrees, so that a badly aimed beam is still meant to land on the far wall
+  sketch stop_plan on xy(6.5 mm) { stop = circle(r: 5.75 mm) }
+  tail_stop = cut(stop_plan, depth: 2 mm)
+  sketch hole_plan on xy(6.5 mm) { holes = circle(d: 3.4 mm, center: [12.5 mm, 0]) + circle(d: 3.4 mm, center: [-12.5 mm, 0]) }
+  screw_holes = cut(hole_plan, depth: 5 mm)
+  frame pivot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat_right = place(origin: [12.5 mm, 0, 6.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat_left = place(origin: [-12.5 mm, 0, 6.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 6.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}
