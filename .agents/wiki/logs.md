@@ -2214,3 +2214,10 @@ Append-only log tracking pattern changes across recent sessions.
 - **2026-12-22**: Built `castle-crash-lab/`, a crash force companion to the Rocket Cart Lab, for the class and public sites from one source. In testing and not assigned. Added `patterns/castle-crash-lab.md` and `tests/castleCrashLab.test.js`.
 
 - **2026-12-22**: `swords-vs-dragons/stage.js`: replaced the giant dragon's legs with the jointed legs from `rocket-cart-lab/js/scene.js` (`taper()`, `leg()`). The two files keep separate copies, so change both.
+
+## 2026-12-22 — Unit 4 Momentum Apps Tagged for Redevelopment
+- Tagged three legacy Unit 4 static apps for redevelopment with the current design system (high-contrast Light Mode, Projector Mode, 3-tier differentiation) and Firestore integration (Auth, email-prefix rules, `student_results` sync, live student-token verification):
+  - `conservation-of-momentum/` (Conservation of Momentum Simulator)
+  - `physics-momentum-lab-report/` (1D Momentum Lab Report Webapp)
+  - `physics-2d-momentum-lab/` & `physics-2d-momentum-lab-source/` (2D Momentum Lab Report Webapp)
+- Tracking note created at `2026-2027_Planning/notes/unit4-momentum-redevelopment.md` and linked in `2026-2027_Planning/index.md`.
