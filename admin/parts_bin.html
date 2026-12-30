@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Parts Bin | Teacher Admin</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1430);--ink:light-dark(#10183a,#eef1ff);--dim:light-dark(#525b7e,#aab4dc);--line:light-dark(#d5daea,#2c3866);--cab:light-dark(#1d49c9,#1a3a9e);--drawer:light-dark(#2f60ea,#2850c4);--label:#fff;--field:light-dark(#fff,#141e42);--red:light-dark(#c4210f,#ff8d7d);--act:light-dark(#1d49c9,#8facff);--onact:light-dark(#fff,#0c1430)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:28px}h3{font-size:21px}p{margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.cab{background:var(--cab);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.drawers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.drawers button{background:var(--drawer);border:0;border-radius:6px;padding:8px 8px 20px;color:#fff;text-align:left;position:relative;font:inherit;min-height:104px;box-shadow:inset 0 -5px 0 #0003,inset 0 2px 0 #ffffff30;cursor:pointer;display:flex}
+.drawers button::after{content:"";position:absolute;bottom:9px;left:50%;width:44px;height:6px;margin-left:-22px;border-radius:3px;background:#0a1f6699}
+.drawers span{flex:1;background:var(--label);color:#10183a;border-radius:3px;padding:6px 9px;display:grid;grid-template-columns:1fr auto;gap:0 6px;align-content:center;font:600 16px/1.15 "Barlow Semi Condensed",sans-serif}
+.drawers b{font-size:24px}.drawers svg{width:40px;height:24px;grid-row:1;stroke:#1d49c9;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drawers em{grid-column:1/-1;font-style:normal}
+.drawers [aria-pressed=true]{outline:4px solid #fff;outline-offset:-1px;transform:translateY(3px)}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 16px;cursor:pointer}
+button.go{background:var(--act);color:var(--onact);border-color:transparent}
+button:disabled{opacity:.55;cursor:default}
+.btn{display:inline-flex;align-items:center}
+:focus-visible,.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--act);flex:none}
+label{font-weight:500;display:block}label>input:not([type=checkbox]),label>select,label>textarea{margin-top:4px;font-weight:400}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.dim{color:var(--dim)}.err{color:var(--red);font-weight:500}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;margin:14px 0}
+.part{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.part .name{all:unset;cursor:pointer;font-weight:600;font-size:18px;overflow-wrap:anywhere}.part .name:focus-visible{outline:3px solid var(--red)}
+.part p{font-size:15px;overflow-wrap:anywhere}
+.qty{display:flex;align-items:center;gap:4px}.qty button{width:44px;padding:0;font-size:20px}.qty b{min-width:52px;text-align:center;font-size:18px}
+.flag{color:var(--red);font-weight:600}
+.rev{display:grid;grid-template-columns:minmax(0,2fr) 90px minmax(0,1.4fr) minmax(0,1.2fr) auto;gap:8px;padding:12px 0;border-top:1px solid var(--line);align-items:end}
+.rev p{grid-column:1/-1;font-size:15px}
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:92dvh;overflow:auto;padding:20px}
+dialog::backdrop{background:#050a20b0}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.f .w{grid-column:1/-1}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:460px;background:#10183a;color:#fff;border:1px solid #5b6cae;border-radius:8px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}
+[hidden]{display:none!important}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.drawers{grid-template-columns:repeat(3,minmax(0,1fr))}.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}.rev{grid-template-columns:minmax(0,1fr) 90px}}
+@media(max-width:480px){.drawers{grid-template-columns:repeat(2,minmax(0,1fr))}.drawers button{min-height:88px}}
+.cab a,.cab .who{color:#fff}.who{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.who a,.who button{min-height:44px;display:inline-flex;align-items:center}.who button{all:unset;cursor:pointer;min-height:44px;text-decoration:underline}.who button:focus-visible,.who a:focus-visible{outline:3px solid #fff}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head><body>
+<header class="band cab"><div class="in">
+<div class="who"><a href="index.html">Back to admin</a><button id="out" hidden>Sign out</button></div>
+<div class="top"><h1>Electronics parts bin</h1><p id="sum" role="status">Checking your sign-in…</p></div>
+<div class="drawers" id="drawers"></div></div></header>
+
+<section class="band" id="gate"><div class="in"><h2>Teacher sign-in</h2><p class="dim" style="margin:6px 0 12px">The inventory is private. Sign in with your teacher account to open it.</p>
+<button id="in" class="go" hidden>Sign in with Google</button><p id="gmsg" class="err" role="alert" style="margin-top:8px"></p></div></section>
+<main hidden id="main">
+<section class="band"><div class="in">
+<div class="top" style="margin:0"><h2 id="lt">All parts</h2><div class="row" style="margin:0"><button id="addone" class="go">Add one part</button><button id="jump">Add a whole drawer</button><button id="jplan">Plan a project</button></div></div>
+<div class="tools"><input id="search" type="search" aria-label="Search parts" placeholder="Search name, value, location">
+<select id="show" aria-label="Show"><option value="">Everything</option><option value="check">Needs a check</option><option value="low">Low or out</option><option value="free">Not in a build</option></select>
+<button id="csv">Copy as CSV</button></div>
+<div class="row" style="margin:0 0 14px"><button id="backup">Download backup</button><label class="btn">Import backup file<input class="vh" id="restore" type="file" accept=".json,application/json"></label></div>
+<div id="list"></div></div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="in two">
+<div><h2>Add a whole drawer</h2>
+<p class="dim" style="margin:6px 0 12px">Copy the request, paste it into Claude or Gemini with photos of the drawer, then paste the answer back here. You check every part before it's saved.</p>
+<label>Rough list or notes <span class="dim">(optional)</span><textarea id="quick" rows="3" placeholder="About 20 red LEDs, 3 ultrasonic sensors, bag of 10k resistors, all in the top drawer"></textarea></label>
+<div class="row"><button id="ask" class="go">Copy the request</button></div>
+<label style="margin-top:16px">Paste the answer<textarea id="answer" rows="3"></textarea></label>
+<div class="row"><button id="sort">Check the parts</button></div><p id="qmsg" role="status" style="margin-top:8px"></p></div>
+<div><h2>Plan a project</h2>
+<p class="dim" style="margin:6px 0 12px">Copies your request and your whole inventory, ready to paste into Claude or Gemini. You get three ideas with the missing parts listed.</p>
+<label>What do you want to make?<textarea id="want" rows="4" placeholder="A lab that measures acceleration, one setup per group of four"></textarea></label>
+<div class="row"><select id="aim" aria-label="Project is for" style="width:auto"><option value="classroom">For my classroom</option><option value="fun">For fun</option></select><button id="plan" class="go">Copy the planning request</button></div>
+<p id="pmsg" role="status" style="margin-top:8px"></p></div></div>
+<div class="in" id="review" hidden style="margin-top:32px"><h2>Check before saving</h2><div id="revs" style="margin-top:12px"></div>
+<div class="row"><button id="saveall" class="go">Save these parts</button><button id="dropall">Discard</button></div></div>
+</section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt"><form id="form"><h2 id="dt">Add a part</h2><div class="f">
+<label class="w">Name<input id="d-name" required maxlength="120"></label>
+<label class="w">Drawer<select id="d-cat"></select></label>
+<label>How many <span class="dim">(blank if not counted)</span><input id="d-qty" type="number" min="0" inputmode="numeric"></label>
+<label>Low at <span class="dim">(optional)</span><input id="d-low" type="number" min="0" inputmode="numeric"></label>
+<label class="w">Where it is<input id="d-loc" maxlength="120" placeholder="Classroom cabinet, drawer 3"></label>
+<label class="w">Value or specs<input id="d-spec" maxlength="300" placeholder="10 kΩ, 1/4 W"></label>
+<label class="w">Built into<input id="d-use" maxlength="120" placeholder="Leave blank if it's free to use"></label>
+<label class="w">Notes<textarea id="d-notes" rows="2" maxlength="600"></textarea></label>
+<label class="w chk"><input id="d-check" type="checkbox">Still needs a check</label></div>
+<p id="dmsg" class="err" role="alert"></p>
+<div class="row"><button class="go">Save part</button><button type="button" id="cancel">Cancel</button><button type="button" id="del" style="margin-left:auto;color:var(--red)">Delete</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<script>{
+// firestore-audit: teacher-only
+// Inventory data lives only in Firestore (admin-only by the global rule in firestore.rules). Never commit it to this public repo.
+const COL='parts_inventory',TEACHER_EMAILS=['rmudry@orangeusd.org','ryan.mudry@gmail.com','ryanmudry@gmail.com'];
+firebase.initializeApp({projectId:'site-6e500',appId:'1:591530758858:web:1996cdca7316ffc3781a33',storageBucket:'site-6e500.firebasestorage.app',apiKey:'AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4',authDomain:'site-6e500.firebaseapp.com',messagingSenderId:'591530758858'});
+const auth=firebase.auth();
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CATS=[
+['boards','Boards','M9 5h22v14H9zM13 5V1M20 5V1M27 5V1M13 23v-4M20 23v-4M27 23v-4'],
+['sensors','Sensors','M8 12h6M18 6a9 9 0 0 1 0 12M24 3a14 14 0 0 1 0 18M30 1a18 18 0 0 1 0 22'],
+['lights','Lights & displays','M2 12h12M14 5v14l12-7zM26 5v14M26 12h12M27 3l5-3M31 6l5-3'],
+['passives','Resistors & capacitors','M1 12h7l3-7 5 14 5-14 5 14 3-7h9'],
+['chips','Transistors & chips','M2 12h12M14 4v16M14 9l14-8M14 15l14 8M22 20l6 3-3-6'],
+['motors','Motors & drivers','M1 12h8M31 12h8M9 12a11 11 0 1 1 22 0a11 11 0 1 1-22 0M15 17V8l5 6 5-6v9'],
+['power','Power & batteries','M1 12h14M15 3v18M21 8v8M27 3v18M27 12h12'],
+['switches','Switches & relays','M1 16h11M12 16L28 6M28 16h11'],
+['wire','Wire & connectors','M1 12h12M13 6h7v12h-7M27 6h-5M27 18h-5M27 6v12M27 12h12'],
+['hardware','Screws & hardware','M12 3h16v5H12zM17 8v14l3 2 3-2V8M17 12l6 2M17 17l6 2'],
+['tools','Tools & machines','M4 12h16M20 8h12l5 4-5 4H20zM4 9v6'],
+['other','Everything else','M8 6h24v14H8zM8 11h24M17 11v3h6v-3']];
+const cname=c=>(CATS.find(x=>x[0]===c)||CATS[11])[1],okcat=c=>CATS.some(x=>x[0]===c)?c:'other';
+let db=null,docs=[],ready=false,cat='',edit=null,orig=null,rev=[],timers={},over={},chain={},stop=null;
+const num=v=>v===''||v==null||!isFinite(+v)?null:Math.max(0,Math.round(+v));
+const key=s=>String(s||'').toLowerCase().replace(/[^a-z0-9µωμ.]+/g,' ').trim();
+const parts=()=>docs.map(d=>d.id in over?{...d,qty:over[d.id]}:d);
+const isLow=p=>p.qty===0||(p.low!=null&&p.qty!=null&&p.qty<=p.low);
+const why=e=>({'permission-denied':"This account can't change the parts bin. Sign in with your teacher account.",'not-found':'That part was deleted on another device.','resource-exhausted':'The database is at its limit for today. Try again tomorrow.'})[e?.code]||"That didn't save. Check your connection and try again.";
+// Offline, Firestore writes wait instead of failing. After 8 s, say so and move on; they send when the connection returns.
+const settle=p=>{let t;return Promise.race([p,new Promise(r=>t=setTimeout(()=>{toast('No connection. Keep this page open and the change will save when you are back online.');r('slow')},8000))]).finally(()=>clearTimeout(t))};
+const write=(id,fn)=>chain[id]=(chain[id]||Promise.resolve()).catch(()=>{}).then(()=>settle(fn()));
+
+function drawers(){const all=parts();$('drawers').innerHTML=CATS.map(([id,n,d])=>`<button data-cat="${id}" aria-pressed="${cat===id}"><span><b>${ready?all.filter(p=>okcat(p.cat)===id).length:'–'}</b><svg viewBox="0 0 40 24" aria-hidden="true"><path d="${d}"/></svg><em>${esc(n)}</em></span></button>`).join('')}
+function view(){const q=key($('search').value).split(' ').filter(Boolean),s=$('show').value;
+return parts().filter(p=>(!cat||okcat(p.cat)===cat)&&(!s||(s==='check'?p.check:s==='low'?isLow(p):!p.use))&&q.every(w=>key([p.name,p.spec,p.loc,p.use,p.notes,cname(p.cat)].join(' ')).includes(w))).sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}))}
+function render(){const f=document.activeElement?.dataset?.k;drawers();
+const all=parts(),v=view(),c=all.filter(p=>p.check).length,l=all.filter(isLow).length;
+if(ready)$('sum').textContent=`${all.length} kinds of part${c?`, ${c} to check`:''}${l?`, ${l} low or out`:''}`;
+$('lt').textContent=cat?cname(cat):'All parts';
+$('list').innerHTML=!ready?'':!all.length?'<p class="dim">The drawers are empty. Import a backup file, or add a part.</p>':!v.length?'<p class="dim">No parts match. Clear the search or press the open drawer again to close it.</p>':v.map(p=>{const i=esc(p.id);return `<div class="part"><div><button class="name" data-k="n${i}" data-edit="${i}">${esc(p.name)}</button><p class="dim">${[p.spec,p.loc?'In '+p.loc:'No location yet',p.use&&'Built into '+p.use].filter(Boolean).map(esc).join('. ')}</p>${p.check?`<p><span class="flag">Needs a check.</span> ${esc(p.notes)}</p>`:p.notes?`<p>${esc(p.notes)}</p>`:''}</div><div class="qty">${p.qty==null?`<button style="width:auto;padding:0 12px;font-size:16px" data-k="c${i}" data-edit="${i}" data-count="1">Count it</button>`:`<button data-k="m${i}" data-step="-1" data-id="${i}" aria-label="One fewer ${esc(p.name)}">−</button><b class="${isLow(p)?'flag':''}">${esc(p.qty)}</b><button data-k="p${i}" data-step="1" data-id="${i}" aria-label="One more ${esc(p.name)}">+</button>`}</div></div>`}).join('');
+if(f)document.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus()}
+$('drawers').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){const c=b.dataset.cat;cat=cat===c?'':c;render();document.querySelector(`[data-cat="${c}"]`).focus()}};
+$('search').oninput=$('show').onchange=render;
+$('list').onclick=e=>{const s=e.target.closest('[data-step]'),n=e.target.closest('[data-edit]');
+if(n){open(docs.find(d=>d.id===n.dataset.edit));if(n.dataset.count)$('d-qty').focus()}
+if(s){const id=s.dataset.id,p=parts().find(d=>d.id===id);over[id]=Math.max(0,(p.qty||0)+ +s.dataset.step);render();clearTimeout(timers[id]);
+timers[id]=setTimeout(()=>{const q=over[id];write(id,()=>db.doc(COL+'/'+id).update({qty:q,updated:Date.now()})).then(()=>{docs=docs.map(d=>d.id===id?{...d,qty:q}:d);if(over[id]===q)delete over[id];render()},x=>{delete over[id];render();toast(why(x))})},600)}};
+
+const F=['name','cat','qty','low','loc','spec','use','notes'];
+const draft=()=>({...Object.fromEntries(F.map(k=>[k,$('d-'+k).value])),check:$('d-check').checked});
+function open(p,d){edit=p?.id||null;orig=p?clean(p):null;$('dt').textContent=p?'Edit part':'Add a part';$('del').hidden=!p;$('dmsg').textContent='';const o=d||p||{cat:cat||'boards'};
+F.forEach(k=>$('d-'+k).value=o[k]??'');$('d-cat').value=okcat(o.cat);$('d-check').checked=!!o.check;if(!$('dlg').open)$('dlg').showModal()}
+$('d-cat').innerHTML=CATS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('');
+$('addone').onclick=()=>open();$('jump').onclick=()=>$('quick').focus();$('jplan').onclick=()=>$('want').focus();$('cancel').onclick=()=>$('dlg').close();
+const clean=o=>({name:String(o.name||'').trim().slice(0,120),cat:okcat(o.cat),qty:num(o.qty),low:num(o.low),loc:String(o.loc||'').trim(),spec:String(o.spec||'').trim(),use:String(o.use||'').trim(),notes:String(o.notes||'').trim(),check:!!o.check,updated:Date.now()});
+$('form').onsubmit=async e=>{e.preventDefault();const o=clean(draft());if(!o.name)return $('dmsg').textContent='Give the part a name.';if(!db||!ready)return $('dmsg').textContent="The parts bin isn't connected yet. Try again in a moment.";
+const b=e.submitter||$('form').querySelector('.go');b.disabled=true;const id=edit||db.collection(COL).doc().id;clearTimeout(timers[id]);delete over[id];
+// Send only what changed, so an edit made on another device meanwhile isn't undone.
+const ch=edit?Object.fromEntries(Object.entries(o).filter(([k,v])=>v!==orig[k])):o;
+try{const w=await write(id,()=>edit?db.doc(COL+'/'+id).update(ch):db.doc(COL+'/'+id).set(o));$('dlg').close();if(w!=='slow')toast(`Saved ${o.name}`)}catch(x){$('dmsg').textContent=why(x)}b.disabled=false};
+$('del').onclick=async()=>{const id=edit,{id:_,...old}=docs.find(d=>d.id===id)||{};clearTimeout(timers[id]);delete over[id];
+try{await write(id,()=>db.doc(COL+'/'+id).delete());$('dlg').close();toast(`Deleted ${old.name}`,()=>write(id,()=>db.doc(COL+'/'+id).set(old)).catch(x=>toast(why(x))))}catch(x){$('dmsg').textContent=why(x)}};
+let tt;function toast(m,undo){const t=$('toast');t.firstChild.textContent=m;t.lastChild.hidden=!undo;t.lastChild.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?9000:3500)}
+
+const csvc=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+$('csv').onclick=async()=>{const h=['name','drawer','quantity','low at','location','specs','built into','notes','needs check'],t=[h,...view().map(p=>[p.name,cname(p.cat),p.qty,p.low,p.loc,p.spec,p.use,p.notes,p.check?'yes':''])].map(r=>r.map(csvc).join(',')).join('\n');
+try{await navigator.clipboard.writeText(t);toast('Copied the parts shown. Paste into a spreadsheet.')}catch{toast('Your browser blocked copying.')}};
+
+const copy=async(t,m,ok)=>{m.className='';try{await navigator.clipboard.writeText(t);m.textContent=ok}catch{m.className='err';m.textContent='Your browser blocked copying. Click the page once and try again.'}};
+$('ask').onclick=()=>copy(`You are cataloguing hobby electronics parts for an inventory. Identify each distinct kind of part in my photos and notes. Read printed part numbers, values and color bands where legible. Never invent a part number or a count: if unsure of the identity, give a plain descriptive name and set "check" to true; if you cannot count reliably, use null for qty.
+Return only a JSON array of {"name":short specific name,"cat":one of ${CATS.map(c=>c[0]+' ('+c[1]+')').join(', ')},"qty":integer or null,"spec":key values such as voltage, resistance or interface, or "","loc":location if the notes give one, or "","notes":what is uncertain, or "","check":boolean}.
+If a part is clearly the same as one already in the inventory, reuse that exact name. Existing names: ${JSON.stringify(docs.map(d=>d.name))}
+Notes: ${JSON.stringify($('quick').value.trim())}`,$('qmsg'),'Copied. Paste it into Claude or Gemini and attach your photos.');
+$('sort').onclick=()=>{const m=$('qmsg'),t=$('answer').value;m.className='err';let a;try{a=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1))}catch{return m.textContent='No parts list found in that. Paste the whole answer, including the square brackets.'}
+a=(Array.isArray(a)?a:[]).filter(p=>p&&p.name).slice(0,150);if(!a.length)return m.textContent='No parts found in that answer.';
+rev.push(...a.map(p=>({...clean(p),keep:true})));m.className='';m.textContent=`Found ${a.length}. Check them below.`;$('answer').value='';reviews();$('review').scrollIntoView({block:'start'})};
+$('backup').onclick=()=>{if(!ready)return toast('Your parts are still loading.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({parts:docs},null,1)],{type:'application/json'}));a.download=`parts-bin-${new Date().toLocaleDateString('en-CA')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!ready)return toast('Your parts are still loading.');
+let a;try{a=JSON.parse(await f.text()).parts;if(!Array.isArray(a))throw 0}catch{return toast("That isn't a parts bin backup file.")}
+const have=new Set(docs.map(d=>d.id)),add=a.filter(p=>p?.name&&/^[\w-]{1,60}$/.test(p.id)&&!have.has(p.id)),skip=a.length-add.length;
+if(!add.length)return toast('Everything in that file is already here.');
+try{for(let i=0;i<add.length;i+=400){const b=db.batch();add.slice(i,i+400).forEach(p=>b.set(db.doc(COL+'/'+p.id),clean(p)));if(await settle(b.commit())==='slow')return}
+toast(`Imported ${add.length} parts${skip?`. Left ${skip} alone that were already here or unreadable`:''}`)}catch(x){toast(why(x))}};
+const same=n=>docs.find(d=>!d.use&&key(d.name)===key(n));
+const note=r=>{const s=same(r.name);return (s?`You already have this${s.qty!=null?` (${s.qty})`:''}. Saving adds to it. `:'')+(r.check?'Unsure: '+(r.notes||'check this one.')+' ':'')+(r.spec||'')};
+function reviews(){$('review').hidden=!rev.length;$('revs').innerHTML=rev.map((r,i)=>`<div class="rev" data-i="${i}"><label>Name<input id="r-n${i}" data-f="name" value="${esc(r.name)}"></label><label>How many<input id="r-q${i}" data-f="qty" type="number" min="0" value="${esc(r.qty)}"></label><label>Drawer<select id="r-c${i}" data-f="cat">${CATS.map(c=>`<option value="${c[0]}"${c[0]===r.cat?' selected':''}>${esc(c[1])}</option>`).join('')}</select></label><label>Where<input id="r-l${i}" data-f="loc" value="${esc(r.loc)}"></label><label class="chk"><input id="r-k${i}" data-f="keep" type="checkbox"${r.keep?' checked':''}>Save</label><p class="dim">${esc(note(r))}</p></div>`).join('')}
+$('revs').oninput=e=>{const w=e.target.closest('.rev'),r=rev[w.dataset.i],f=e.target.dataset.f;r[f]=f==='keep'?e.target.checked:f==='qty'?num(e.target.value):e.target.value;w.querySelector('p').textContent=note(r)};
+$('dropall').onclick=()=>{const old=rev;rev=[];reviews();toast('Discarded the list',()=>{rev=old;reviews()})};
+$('saveall').onclick=async()=>{if(!db||!ready)return toast("The parts bin isn't connected yet. Try again in a moment.");const b=$('saveall');b.disabled=true;let n=0;const made={};
+try{while(rev.length){const r=rev[0];if(r.keep&&r.name.trim()){const o=clean(r),k=key(o.name),s=made[k]||same(o.name);
+if(s){const cur=over[s.id]??s.qty,q=o.qty==null?cur:(cur||0)+o.qty,u={qty:q??null,check:!!(s.check&&o.check),updated:Date.now()};clearTimeout(timers[s.id]);delete over[s.id];if(!s.loc&&o.loc)u.loc=o.loc;if(!s.spec&&o.spec)u.spec=o.spec;await write(s.id,()=>db.doc(COL+'/'+s.id).update(u));made[k]={...s,...u}}
+else{const id=db.collection(COL).doc().id;await write(id,()=>db.doc(COL+'/'+id).set(o));made[k]={...o,id}}n++}rev.shift()}$('qmsg').textContent='';toast(`Saved ${n} part${n===1?'':'s'}`)}catch(x){toast(why(x))}reviews();b.disabled=false};
+
+$('plan').onclick=()=>{if(!docs.length)return $('pmsg').textContent='Add some parts first.';const inv=parts().map(p=>[p.name,p.spec,p.qty==null?'not counted':'qty '+p.qty,p.use&&'BUILT INTO '+p.use,p.check&&'UNCONFIRMED',p.notes].filter(Boolean).join(' | ')).join('\n');
+copy(`Suggest three different electronics projects ${$('aim').value==='classroom'?'for a high school physics classroom (real measurement, robust, safe for teenagers; say how many setups the parts allow)':'to build for fun at home'}, built mainly from this inventory. Request: ${$('want').value.trim()||'surprise me'}
+Rules: count a part as available only if it is confirmed and not built into something. List UNCONFIRMED or uncounted parts as things to check first. Do not take apart existing builds unless you say so. List what must be bought, with quantities. Respect voltage and current limits and any safety notes. Prefer M3 button-head hardware for printed parts if stocked. For each project give: what I have, what to check, what to buy, first steps, and safety.
+Inventory:
+${inv}`,$('pmsg'),'Copied. Paste it into Claude or Gemini.')};
+
+function close(){stop?.();stop=null;db=null;docs=[];rev=[];ready=false;over={};Object.values(timers).forEach(clearTimeout);timers={};if($('dlg').open)$('dlg').close();$('toast').hidden=true;['quick','answer','want','search'].forEach(i=>$(i).value='');reviews();render();$('main').hidden=true;$('out').hidden=true;$('gate').hidden=false}
+$('in').onclick=()=>{$('gmsg').textContent='';auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{if(!/popup-closed|cancelled-popup/.test(e.code))$('gmsg').textContent=e.code==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':'Sign-in failed. Try again.'})};
+$('out').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{close();const ok=u&&TEACHER_EMAILS.includes(String(u.email||'').toLowerCase());$('in').hidden=false;$('sum').textContent='';
+if(!ok){if(u){$('gmsg').textContent='This page is for the teacher only. Switch accounts to open it.';$('out').hidden=false}return}
+$('gmsg').textContent='';$('gate').hidden=true;$('main').hidden=false;$('out').hidden=false;$('sum').textContent='Opening the drawers…';
+db=firebase.firestore();const t=setTimeout(()=>{if(!ready)$('sum').textContent="Can't reach your parts yet. Still trying…"},10000);
+const un=db.collection(COL).onSnapshot(s=>{if(s.metadata.fromCache&&!s.docs.length)return;clearTimeout(t);docs=s.docs.map(d=>({...d.data(),id:d.id}));ready=true;render()},e=>{clearTimeout(t);ready=false;$('sum').textContent=e.code==='permission-denied'?"The database refused this account. Sign in with your teacher account.":'Lost the connection to your parts. Reload the page.'});
+stop=()=>{clearTimeout(t);un()}});
+}</script></body></html>
