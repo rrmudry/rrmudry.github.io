@@ -316,8 +316,196 @@
     return Object.assign({}, last, { nums: [].concat(...used.map(u => u.nums)), fns: [].concat(...used.map(u => u.fns)) });
   }
 
+  // ---------- Mastery Check (new real-world contexts + 1 spiral question) ----------
+  function buildQuiz(tier) {
+    const items = [];
+    if (tier === 'conceptual') {
+      const m1 = pick([4, 5, 6]), v1 = pick([3, 4, 5]), p1 = m1 * v1;
+      items.push({
+        id: 'q_sled_p', skill: 'momentum', type: 'calc', title: 'Supply sled momentum',
+        context: `A supply sled of mass <b>${m1} kg</b> slides across smooth ice at <b>${v1} m/s</b>.`,
+        ask: 'Calculate the sled’s momentum.', formula: 'p = m × v', sym: 'p', unit: kgms, target: p1, calc: true,
+        needs: { routes: [[m1, v1]], from: 'the mass and the speed' },
+        right: `p = ${m1} kg × ${v1} m/s = ${p1} ${kgms}`,
+        explain: 'Momentum is mass times speed.'
+      });
+      const f2 = pick([10, 15, 20]), t2 = pick([2, 3, 4]), j2 = f2 * t2;
+      items.push({
+        id: 'q_boat_J', skill: 'impulse', type: 'calc', title: 'Tugboat push',
+        context: `A tugboat pushes a barge with a steady net force of <b>${f2} N</b> for <b>${t2} s</b>.`,
+        ask: 'How much impulse does the tugboat give the barge?', formula: 'impulse = F_net × t', sym: 'impulse', unit: 'N·s', target: j2, calc: true,
+        needs: { routes: [[f2, t2]], from: 'the net force and the time' },
+        right: `impulse = ${f2} N × ${t2} s = ${j2} N·s`,
+        explain: 'Impulse is net force times the time it pushes.'
+      });
+      items.push({
+        id: 'q_equal_p', skill: 'same_impulse', type: 'choice', title: 'Two bumper boats',
+        context: 'A light bumper boat and a heavy bumper boat get the <b>same push</b> for the <b>same amount of time</b> from rest.',
+        ask: 'Which statement is true after the push stops?',
+        options: [
+          ['same_p', 'Both boats end up with the same momentum.'],
+          ['heavy_p', 'The heavy boat ends up with more momentum.'],
+          ['same_v', 'Both boats end up with the same speed.'],
+          ['light_p', 'The light boat ends up with more momentum.']
+        ],
+        answer: 'same_p',
+        explain: 'Same net force for the same time gives the same impulse, so both boats gain the same momentum. The light boat simply moves faster.'
+      });
+      const m4 = pick([2, 4, 5]), v4 = pick([3, 4, 5]), t4 = pick([2, 4]);
+      items.push({
+        id: 'q_spiral_d', skill: 'spiral_motion', type: 'calc', title: 'Coasting curling stone',
+        context: `After the push stops, a <b>${m4} kg</b> curling stone coasts steadily at <b>${v4} m/s</b> for <b>${t4} s</b>.`,
+        ask: 'How far does the curling stone slide? (From our motion unit)', formula: 'd = v × t', sym: 'd', unit: 'm', target: v4 * t4, calc: true,
+        needs: { routes: [[v4, t4]], from: 'the speed and the time' },
+        right: `d = ${v4} m/s × ${t4} s = ${v4 * t4} m`,
+        explain: 'With zero net force, speed stays constant, so distance equals speed times time.'
+      });
+      const f5 = pick([10, 20]), t5 = pick([3, 4]);
+      items.push({
+        id: 'q_double_t', skill: 'ratio', type: 'calc', title: 'Longer ice push',
+        context: `A skater pushes a crate with <b>${f5} N</b> for <b>${t5} s</b> and gives it ${f5 * t5} kg·m/s of momentum. Next time, the skater pushes with the same force for <b>twice as long</b> (${t5 * 2} s).`,
+        ask: 'What is the crate’s new momentum?', formula: 'twice the time = twice the impulse', sym: 'p', unit: kgms, target: f5 * t5 * 2, calc: true,
+        needs: { routes: [[f5 * t5, 2], [f5, t5 * 2]], from: 'the first momentum or the force and new time' },
+        right: `p = 2 × ${f5 * t5} ${kgms} = ${f5 * t5 * 2} ${kgms}`,
+        explain: 'Doubling the push time with the same force doubles the impulse and the momentum.'
+      });
+      return items;
+    }
+
+    if (tier === 'cp') {
+      const m1 = pick([4, 5, 8]), f1 = pick([10, 20, 40]), t1 = pick([2, 3, 4]), vf1 = round((f1 * t1) / m1);
+      items.push({
+        id: 'q_rover_v', skill: 'find_v', type: 'calc', title: 'Lunar rover boost',
+        context: `A <b>${m1} kg</b> lunar rover starts from rest. Its thruster fires with <b>${f1} N</b> of net force for <b>${t1} s</b>.`,
+        ask: 'What is the rover’s speed when the thruster shuts off?', formula: 'v = (F_net × t) ÷ m', sym: 'v', unit: 'm/s', target: vf1, calc: true,
+        needs: { routes: [[f1, t1, m1], [f1 * t1, m1]], from: 'the net force, the time, and the mass' },
+        right: `v = (${f1} N × ${t1} s) ÷ ${m1} kg = ${fmt(vf1)} m/s`,
+        explain: 'Find the impulse F_net × t, then divide by the mass to get the speed.'
+      });
+      const m2 = pick([5, 10]), v2 = pick([6, 8, 12]), t2 = pick([2, 3, 4]), f2 = round((m2 * v2) / t2);
+      items.push({
+        id: 'q_barge_F', skill: 'find_F', type: 'calc', title: 'Harbor launch force',
+        context: `A <b>${m2} kg</b> cargo pod speeds up from rest to <b>${v2} m/s</b> in <b>${t2} s</b>.`,
+        ask: 'What net force pushed the cargo pod?', formula: 'F_net = (m × v) ÷ t', sym: 'F_net', unit: 'N', target: f2, calc: true,
+        needs: { routes: [[m2, v2, t2], [m2 * v2, t2]], from: 'the mass, the speed, and the time' },
+        right: `F_net = (${m2} kg × ${v2} m/s) ÷ ${t2} s = ${fmt(f2)} N`,
+        explain: 'On a momentum-versus-time graph, the slope Δp ÷ Δt equals the net force.'
+      });
+      items.push({
+        id: 'q_slope_meaning', skill: 'graph_slope', type: 'choice', title: 'Slope of a momentum graph',
+        context: 'A student graphs a cart’s momentum (vertical axis) against burn time (horizontal axis) and gets a straight line.',
+        ask: 'What does the slope of that line represent?',
+        options: [
+          ['Fnet', 'The net force pushing the cart.'],
+          ['mass', 'The mass of the cart.'],
+          ['dist', 'The total distance traveled.'],
+          ['speed', 'The final speed of the cart.']
+        ],
+        answer: 'Fnet',
+        explain: 'Slope = Δp ÷ Δt, and impulse = F_net × Δt, so the slope is the net force.'
+      });
+      const m4 = pick([4, 5, 10]), f4 = pick([10, 20, 25]), a4 = round(f4 / m4);
+      items.push({
+        id: 'q_spiral_a', skill: 'spiral_fnet', type: 'calc', title: 'Newton’s 2nd Law link',
+        context: `A <b>${m4} kg</b> sled feels a steady net force of <b>${f4} N</b> on smooth ice.`,
+        ask: 'What is the sled’s acceleration? (From our forces unit)', formula: 'a = F_net ÷ m', sym: 'a', unit: 'm/s²', target: a4, calc: true,
+        needs: { routes: [[f4, m4]], from: 'the net force and the mass' },
+        right: `a = ${f4} N ÷ ${m4} kg = ${fmt(a4)} m/s²`,
+        explain: 'Impulse = m × Δv = (m × a) × Δt connects directly back to F_net = m × a.'
+      });
+      const e5 = pick([2, 3, 4]), t5 = pick([2, 3, 5]);
+      items.push({
+        id: 'q_t_need', skill: 'find_t', type: 'calc', title: 'Reaching target momentum',
+        context: `A probe needs <b>${force(e5) * t5} kg·m/s</b> of momentum. Its thruster produces <b>${force(e5)} N</b> of net force.`,
+        ask: 'How many seconds must the thruster burn?', formula: 't = p ÷ F_net', sym: 't', unit: 's', target: t5, calc: true,
+        needs: { routes: [[force(e5) * t5, force(e5)]], from: 'the target momentum and the net force' },
+        right: `t = ${force(e5) * t5} ${kgms} ÷ ${force(e5)} N = ${t5} s`,
+        explain: 'Divide the needed impulse by the net force to find the burn time.'
+      });
+      return items;
+    }
+
+    // honors
+    const m1 = pick([4, 5, 8]), v01 = -pick([3, 4, 5]), f1 = pick([10, 20]), t1 = pick([2, 3, 4]);
+    const vf1 = round(v01 + (f1 * t1) / m1);
+    items.push({
+      id: 'q_hon_vf', skill: 'signed_vf', type: 'calc', title: 'Reverse-thrust maneuver',
+      context: `A <b>${m1} kg</b> space tug moves left at <b>${fmt(v01)} m/s</b>. A thruster pushes right with <b>+${f1} N</b> for <b>${t1} s</b>.`,
+      ask: 'Find the tug’s final velocity, with its sign.', formula: 'v_f = v_0 + (F_net × t) ÷ m', sym: 'v_f', unit: 'm/s', target: vf1, calc: true,
+      needs: { routes: [[f1, t1, m1, v01], [f1 * t1, m1, v01]], from: 'the starting velocity, net force, time, and mass' },
+      right: `v_f = ${fmt(v01)} m/s + (${f1} N × ${t1} s) ÷ ${m1} kg = ${fmt(vf1)} m/s`,
+      explain: 'Add the impulse-driven velocity change to the negative starting velocity.'
+    });
+    const m2 = pick([4, 5]), v02 = -pick([4, 6, 8]), f2 = pick([10, 20]), t2 = round((m2 * Math.abs(v02)) / f2);
+    items.push({
+      id: 'q_hon_stop', skill: 'stop_time', type: 'calc', title: 'Docking stop burn',
+      context: `A <b>${m2} kg</b> supply craft drifts left at <b>${fmt(v02)} m/s</b>. A braking thruster pushes right with <b>+${f2} N</b>.`,
+      ask: 'How long must it burn to bring the craft to a stop?', formula: 't = (0 − m × v_0) ÷ F_net', sym: 't', unit: 's', target: t2, calc: true,
+      needs: { routes: [[m2, v02, f2], [m2 * Math.abs(v02), f2]], from: 'the mass, starting velocity, and net force' },
+      right: `t = (0 − (${m2 * v02})) ${kgms} ÷ ${f2} N = ${fmt(t2)} s`,
+      explain: 'To stop, the impulse must cancel the starting momentum completely.'
+    });
+    const peak = pick([10, 20]), up = pick([1, 2]), hold = pick([1, 2]), down = pick([1, 2]);
+    const areaJ = peak * (up / 2 + hold + down / 2);
+    items.push({
+      id: 'q_hon_area', skill: 'ft_area', type: 'calc', title: 'Changing-force thruster pulse',
+      context: `A booster ramps linearly from 0 N to <b>${peak} N</b> over <b>${up} s</b>, holds at <b>${peak} N</b> for <b>${hold} s</b>, then drops linearly back to 0 N over <b>${down} s</b>.`,
+      ask: 'Find the total impulse from this Force–Time pulse.', formula: 'impulse = area under the F–t graph', sym: 'impulse', unit: 'N·s', target: areaJ, calc: true,
+      needs: { routes: [[peak]], from: 'the peak force and time intervals' },
+      right: `impulse = ${fmt(up * peak / 2)} + ${hold * peak} + ${fmt(down * peak / 2)} = ${fmt(areaJ)} N·s`,
+      explain: 'Add the two triangular ramps (½ × base × height) and the rectangular middle.'
+    });
+    items.push({
+      id: 'q_hon_intercept', skill: 'intercept', type: 'choice', title: 'Reading the y-intercept',
+      context: 'A straight line on a momentum-versus-time graph crosses the vertical axis at p = −15 kg·m/s with a positive slope of +5 N.',
+      ask: 'What does that vertical-axis intercept tell you about the object?',
+      options: [
+        ['p0', 'It started with momentum −15 kg·m/s, moving left before the push began.'],
+        ['fneg', 'The net force pulled it to the left at −15 N.'],
+        ['stop', 'It stopped moving at t = −15 s.'],
+        ['loss', 'It lost 15 kg of mass during the burn.']
+      ],
+      answer: 'p0',
+      explain: 'At t = 0, the momentum axis value is the initial momentum p_0 = m × v_0.'
+    });
+    const m5 = pick([2, 4, 5]), v5 = pick([3, 4, 5]), t5 = pick([2, 3, 4]);
+    items.push({
+      id: 'q_hon_spiral', skill: 'spiral_ke', type: 'calc', title: 'Energy check after the burn',
+      context: `A <b>${m5} kg</b> test sled starts from rest and reaches <b>${v5} m/s</b> after its burn (ignore friction).`,
+      ask: 'How much kinetic energy does it carry now? (From Unit 3)', formula: 'KE = ½ × m × v²', sym: 'KE', unit: 'J', target: 0.5 * m5 * v5 * v5, calc: true,
+      needs: { routes: [[m5, v5]], from: 'the mass and the speed' },
+      right: `KE = 0.5 × ${m5} kg × (${v5} m/s)² = ${fmt(0.5 * m5 * v5 * v5)} J`,
+      explain: 'Momentum grows linearly with v, while kinetic energy grows with v².'
+    });
+    return items;
+  }
+
+  function gradeQuiz(items, answers) {
+    const results = [], mistakes = [], skills = {};
+    let score = 0;
+    items.forEach((it, idx) => {
+      const a = answers[idx] || {};
+      let ok = false, got = '';
+      if (it.type === 'choice') {
+        ok = a.choice === it.answer;
+        const opt = it.options.find(o => o[0] === a.choice);
+        got = opt ? opt[1] : '(blank)';
+      } else {
+        const v = parseNum(a.value);
+        ok = v !== null && near(v, it.target, 0.005, 0.011);
+        got = v === null ? '(blank)' : `${fmt(v)} ${it.unit}`;
+      }
+      if (ok) score++; else mistakes.push(it.skill);
+      skills[it.skill] = ok;
+      results.push({ id: it.id, title: it.title, skill: it.skill, ok, got, right: it.type === 'choice' ? it.options.find(o => o[0] === it.answer)[1] : it.right, explain: it.explain });
+    });
+    const total = items.length || 1;
+    return { score, total, percent: Math.round((score / total) * 100), results, mistakes, skills };
+  }
+
   window.RC = {
     pick, round, near, fmt, neg, parseNum, ENGINE_N, MAX_ENGINES, CART_KG, MAX_KG, force, makeRun, RIGS, DUELS, newRig, TRIALS, BURN, trialRule, sampleTable,
-    checkSpeed, PREDICT_T, graphSpec, checkPlot, Q, SETUP, newMission, runOf, areaOf, checkSetup, missionQ, grade, workProblem, chainWork
+    checkSpeed, PREDICT_T, graphSpec, checkPlot, Q, SETUP, newMission, runOf, areaOf, checkSetup, missionQ, grade, workProblem, chainWork,
+    buildQuiz, gradeQuiz
   };
 })();

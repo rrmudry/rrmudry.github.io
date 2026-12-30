@@ -6715,20 +6715,19 @@ const lessonsData = [
     ]
   },
   {
-    "date": "2026-01-12",
+    "date": "2027-01-11",
     "day": 1,
     "unit": 4,
-    "title": "Understanding Car Crashes",
-    "summary": "Welcome back! Today we transition from static forces to the physics of impact.",
-    "details": "Watched the YouTube video (MythBusters: Crash Force) and completed the Google Doc.",
+    "title": "Understanding Car Crashes & Impact",
+    "summary": "Welcome back! Transition from static forces to the physics of impact with crash-test analysis and quick hallway cart demos.",
+    "details": "Watch the MythBusters Crash Force phenomenon clip, compare light vs. heavy toy carts hitting foam blocks, and complete a prediction exit card.",
     "type": "Activity",
     "dok": 1,
-    "links": {
-      "video": "https://www.youtube.com/watch?v=2XKOzibVqJg",
-      "worksheet": "https://docs.google.com/document/d/1-byPZiH6PZ6kOckrk3-35An7i1IDFM6GL_S3jvvXqNs/edit?usp=sharing"
-    },
     "semester": 2,
     "isFeatured": true,
+    "links": {
+      "video": "https://www.youtube.com/watch?v=2XKOzibVqJg"
+    },
     "essentialQuestion": "How does the physics of impact differ from static forces?",
     "standards": [
       "HS-PS2-1",
@@ -6736,72 +6735,86 @@ const lessonsData = [
     ]
   },
   {
-    "date": "2026-01-13",
+    "date": "2027-01-12",
     "day": 2,
     "unit": 4,
-    "title": "Momentum (PowerPoint Intro)",
-    "summary": "Formal introduction to the mathematical definition of momentum.",
-    "details": "Lecture and demonstration covering p=mv. Students began notes using the class presentation.",
+    "title": "Momentum Foundations (p = m · v)",
+    "summary": "Measure, record, and graph how mass and velocity determine an object's momentum — replacing the legacy lecture deck.",
+    "details": "Students collect cart momentum data, graph p vs. v, and solve one-step momentum problems with direction signs (right +, left −).",
     "type": "Activity",
     "dok": 2,
-    "links": {
-      "notes": "https://orangeusdorg-my.sharepoint.com/:p:/g/personal/rmudry_orangeusd_org/IQDAf56uDWDvRrHKm_dqPjndAaZFIsdJv1aFlRtInx7he0M?e=tpeQBO"
-    },
     "semester": 2,
     "isFeatured": false,
-    "essentialQuestion": "What is momentum and how is it mathematically defined?",
+    "assignments": [
+      {
+        "title": "Momentum Foundations Studio",
+        "status": "planned",
+        "typeLabel": "Interactive Studio"
+      }
+    ],
+    "essentialQuestion": "What is momentum and how do mass and velocity determine it?",
     "standards": [
       "HS-PS2-1",
       "HS-PS2-2"
     ]
   },
   {
-    "date": "2026-01-14",
+    "date": "2027-01-13",
     "day": 3,
     "unit": 4,
-    "title": "Momentum and Impulse Practice",
-    "summary": "Numerical practice with p=mv and J=Ft equations.",
-    "details": "Computational worksheet to solidify the mathematical relationship between force, time, and momentum change.",
-    "type": "Practice",
-    "dok": 2,
-    "links": {
-      "worksheet": "https://orangeusdorg-my.sharepoint.com/:w:/g/personal/rmudry_orangeusd_org/IQCwJD7mmYGORJTobad0Q3FjAZ70FTiLHMdqRQNOBAPoVOk?e=P4qdky"
-    },
-    "semester": 2,
-    "isFeatured": false,
-    "essentialQuestion": "How do we calculate momentum and impulse using p=mv and J=Ft?",
-    "standards": [
-      "HS-PS2-1",
-      "HS-PS2-2"
-    ]
-  },
-  {
-    "date": "2026-01-15",
-    "day": 4,
-    "unit": 4,
-    "title": "Hey! Stop that thing!! (Impulse)",
-    "summary": "Scenario-based lab calculating the impulse needed to stop an object.",
-    "details": "Students create scenarios where objects with momentum are brought to a stop, calculating force and time requirements. Lab worksheet available on dashboard.",
+    "title": "Rocket Cart Lab: Impulse & Momentum",
+    "summary": "Fire a rocket cart along a frictionless 3D sky rail, graph momentum vs. burn time, and connect impulse to change in momentum.",
+    "details": "Graded 3D inquiry studio with Google Sign-In, automatic Firestore saving, Desmos calculation checks, Mastery Check, and PDF Certificate.",
     "type": "Lab",
     "dok": 3,
-    "links": {
-      "worksheet": "https://docs.google.com/document/d/1S_9AbUsIyIVDCooBL63XZ5qcB95RGBQCnODqmRtfD3Y/edit?usp=sharing"
-    },
     "semester": 2,
-    "isFeatured": false,
-    "essentialQuestion": "What determines how much force is needed to stop a moving object?",
+    "isFeatured": true,
+    "assignments": [
+      {
+        "title": "Rocket Cart Lab",
+        "url": "rocket-cart-lab/index.html",
+        "typeLabel": "Graded 3D Lab",
+        "submission": "Cloud Auto-Saved ✓"
+      }
+    ],
+    "essentialQuestion": "What is the relationship between impulse (Fₙₑₜ · Δt) and the change in an object's momentum?",
     "standards": [
       "HS-PS2-1",
       "HS-PS2-2"
     ]
   },
   {
-    "date": "2026-01-16",
+    "date": "2027-01-14",
+    "day": 4,
+    "unit": 4,
+    "title": "Castle Crash Lab: Stopping Time & Force",
+    "summary": "Crash a knight's cart into five barriers, measure force and stopping time, predict a sixth barrier, and keep the knight under the force limit.",
+    "details": "Graded 3D impulse and crash-force studio with Google Sign-In, automatic Firestore saving, Desmos calculation checks, Mastery Check, and PDF Certificate.",
+    "type": "Lab",
+    "dok": 3,
+    "semester": 2,
+    "isFeatured": true,
+    "assignments": [
+      {
+        "title": "Castle Crash Lab",
+        "url": "castle-crash-lab/index.html",
+        "typeLabel": "Graded 3D Lab",
+        "submission": "Cloud Auto-Saved ✓"
+      }
+    ],
+    "essentialQuestion": "How does increasing stopping time reduce the average force needed to stop a moving object?",
+    "standards": [
+      "HS-PS2-1",
+      "HS-PS2-3"
+    ]
+  },
+  {
+    "date": "2027-01-15",
     "day": 5,
     "unit": 4,
-    "title": "Momentum & Impulse Quiz",
-    "summary": "Quiz covering momentum foundations and the impulse-momentum theorem.",
-    "details": "Summative assessment on the first week's concepts.",
+    "title": "Momentum & Impulse Checkpoint Quiz",
+    "summary": "Week 1 formative assessment covering momentum, impulse, Force–Time graphs, and stopping-time trade-offs.",
+    "details": "Digital checkpoint with embedded Desmos calculator and a brief practical calculation using your own lab numbers.",
     "type": "Assessment",
     "dok": 3,
     "semester": 2,
@@ -6813,136 +6826,115 @@ const lessonsData = [
     ]
   },
   {
-    "date": "2026-01-19",
+    "date": "2027-01-19",
     "day": 6,
     "unit": 4,
-    "title": "MLK Day - No School",
-    "summary": "Holiday observed. No school activities scheduled.",
-    "details": "Martin Luther King Jr. Day observed.",
-    "type": "Activity",
-    "semester": 2,
-    "isFeatured": false,
-    "standards": [
-      "HS-PS2-1",
-      "HS-PS2-2"
-    ]
-  },
-  {
-    "date": "2026-01-20",
-    "day": 7,
-    "unit": 4,
     "title": "Project Launch: Operation Safe Heeler",
-    "summary": "Today we launch our Unit 4 project: Operation Safe Heeler!",
-    "details": "Introduction to crash attenuation barriers. Students will design and build a safety system for a cart. Project Worksheet and Day 7 Link available on dashboard.",
-    "type": "Activity",
+    "summary": "Launch the Unit 4 engineering challenge: design a crash attenuation barrier to protect a rolling cart passenger.",
+    "details": "Review real highway crash barrier videos, project constraints, and material budgets on the Operation Safe Heeler website. (Note: MLK Jr. Day was Mon, Jan 18 — No School.)",
+    "type": "Engineering",
     "dok": 3,
-    "links": {
-      "worksheet": "https://docs.google.com/document/d/1hn4Wwx4MjXH5IWOp-Md69w7-nHm6eNq7SO1o1MgSFYA/edit?usp=sharing",
-      "project website": "operation-safe-heeler.html",
-      "Day 7 Link": "https://docs.google.com/forms/d/e/1FAIpQLSe43Z06ocBI9LJXwOOFsx4zbF6SfLm73l5uQvU-l76Lpu8bEw/viewform?usp=publish-editor",
-      "crash barriers video": "https://www.youtube.com/watch?v=w6CKltZfToY&t=61s"
-    },
-    "semester": 2,
-    "isFeatured": false,
-    "essentialQuestion": "How can we engineer safety systems to reduce impulse during a crash?",
-    "standards": [
-      "HS-PS2-1",
-      "HS-PS2-2"
-    ]
-  },
-  {
-    "date": "2026-01-21",
-    "day": 8,
-    "unit": 4,
-    "title": "Rocket Cart Lab: Impulse & Momentum",
-    "summary": "Interactive lab exploring impulse and momentum with rocket-powered carts.",
-    "details": "Students use the Rocket Cart Lab webapp to investigate the relationship between impulse and momentum.",
-    "type": "Lab",
-    "dok": 3,
-    "links": {
-      "webapp": "https://rrmudry.github.io/rocket-cart-lab/index.html",
-      "worksheet": "https://docs.google.com/document/d/1Wdb2nz8V71ER6nSFD-mLFTPlBpVAbEQP86q2BWbG1EQ/edit?usp=sharing"
-    },
     "semester": 2,
     "isFeatured": true,
-    "essentialQuestion": "What is the relationship between impulse and the change in an object's momentum?",
+    "links": {
+      "project website": "operation-safe-heeler.html",
+      "crash barriers video": "https://www.youtube.com/watch?v=w6CKltZfToY&t=61s"
+    },
+    "essentialQuestion": "How can we engineer safety systems to lower impact force during a crash?",
     "standards": [
-      "HS-PS2-1",
-      "HS-PS2-2"
+      "HS-PS2-3",
+      "HS-ETS1-1",
+      "HS-ETS1-2"
     ]
   },
   {
-    "date": "2026-01-22",
-    "day": 9,
+    "date": "2027-01-20",
+    "day": 7,
     "unit": 4,
-    "title": "Project Build: Operation Safe Heeler",
+    "title": "Operation Safe Heeler: Prototype Blueprint",
+    "summary": "Sketch, dimension, and justify your barrier crush zone before cutting materials.",
+    "details": "Teams predict stopping time Δt and average stopping force using Castle Crash Lab evidence, then clear teacher QC.",
+    "type": "Engineering",
+    "dok": 3,
+    "semester": 2,
+    "isFeatured": false,
+    "essentialQuestion": "How do barrier depth and material stiffness change the stopping time Δt?",
+    "standards": [
+      "HS-PS2-3",
+      "HS-ETS1-2"
+    ]
+  },
+  {
+    "date": "2027-01-21",
+    "day": 8,
+    "unit": 4,
+    "title": "Operation Safe Heeler: Barrier Build Day",
     "summary": "Hands-on construction day for building crash attenuation barriers.",
-    "details": "Students apply their knowledge of impulse and momentum to engineer safety systems for the 'Operation Safe Heeler' project.",
-    "type": "Activity",
+    "details": "Apply impulse-momentum principles and material constraints to assemble and pre-test your barrier prototype.",
+    "type": "Engineering",
     "dok": 3,
     "semester": 2,
     "isFeatured": true,
     "essentialQuestion": "How do material choices affect the time of impact and the resulting force?",
     "standards": [
-      "HS-PS2-1",
-      "HS-PS2-2"
+      "HS-PS2-3",
+      "HS-ETS1-2"
     ]
   },
   {
-    "date": "2026-01-23",
-    "day": 10,
+    "date": "2027-01-22",
+    "day": 9,
     "unit": 4,
-    "title": "Project Testing: Operation Safe Heeler (Crash Test Day)",
-    "summary": "Crash test day! Testing barriers and analyzing impulse results.",
-    "details": "Final testing day for the crash attenuation barriers. Results available on the project dashboard.",
-    "type": "Activity",
+    "title": "Operation Safe Heeler: Crash Test Day",
+    "summary": "Official crash test day! Record slow-motion video, measure stopping times, and analyze impact forces.",
+    "details": "Final testing day for crash attenuation barriers. Compare results across periods on the results dashboard.",
+    "type": "Engineering",
     "dok": 3,
+    "semester": 2,
+    "isFeatured": true,
     "links": {
       "project results": "operation_safe_heeler_results.html"
     },
-    "semester": 2,
-    "isFeatured": true,
-    "essentialQuestion": "Which design features are most effective at increasing impact time to protect a passenger?",
+    "essentialQuestion": "Which design features were most effective at increasing impact time to protect a passenger?",
     "standards": [
-      "HS-PS2-1",
-      "HS-PS2-2"
+      "HS-PS2-2",
+      "HS-PS2-3",
+      "HS-ETS1-2"
     ]
   },
   {
-    "date": "2026-01-26",
+    "date": "2027-01-25",
+    "day": 10,
+    "unit": 4,
+    "title": "Operation Safe Heeler: Engineering Debrief",
+    "summary": "OHS Modified Day — Short focused debrief comparing predicted vs. actual stopping force and wrapping the engineering report.",
+    "details": "Analyze crash test telemetry and frame-by-frame stopping times during the shortened Modified Day schedule.",
+    "type": "Activity",
+    "dok": 3,
+    "semester": 2,
+    "isFeatured": false,
+    "modifiedDay": true,
+    "essentialQuestion": "What does the gap between our predicted and tested crash force tell us about real barriers?",
+    "standards": [
+      "HS-PS2-3",
+      "HS-ETS1-2"
+    ]
+  },
+  {
+    "date": "2027-01-26",
     "day": 11,
     "unit": 4,
-    "title": "FINAL ENGINEERING REPORT",
-    "summary": "Internal forces driving objects apart. Video analysis.",
-    "details": "Students analyze the physics of explosions and internal forces.",
+    "title": "Conservation of Momentum: 1D Explosions",
+    "summary": "Investigate internal forces driving objects apart in 1D using momentum conservation simulations and hands-on recoil checks.",
+    "details": "Use the Conservation of Momentum simulator and 1D Lab Report Webapp to verify that total momentum stays constant before and after separation.",
     "type": "Lab",
     "dok": 3,
-    "links": {
-      "worksheet": "https://docs.google.com/document/d/15eeYq-2sPEcbqNAOQ0AN9TQ_3i-XIMWXb9Nx_q_w0ps/edit?usp=sharing"
-    },
     "semester": 2,
     "isFeatured": true,
-    "essentialQuestion": "How do internal forces drive objects apart in an explosion?",
-    "standards": [
-      "HS-PS2-1",
-      "HS-PS2-2"
-    ]
-  },
-  {
-    "date": "2026-01-27",
-    "day": 12,
-    "unit": 4,
-    "title": "Conservation of Momentum Day 1 Explosions in 1D",
-    "summary": "Simulated explosions! Applying conservation laws to 1D system. <span class=\"inline-flex items-center gap-1 bg-red-950/40 text-red-400 text-[10px] font-bold px-2 py-0.5 rounded border border-red-500/30 ml-2 animate-pulse\">⚠ SUB PRESENT</span>",
-    "details": "In-class investigation of 1D explosions using the simulator. Links: <a href='https://rrmudry.github.io/physics-momentum-lab-report/index.html'>Lab Report Webapp</a> | <a href='https://rrmudry.github.io/conservation-of-momentum/index.html'>Simulation</a>",
-    "type": "Lab",
-    "dok": 3,
     "links": {
-      "Lab Report Webapp": "https://rrmudry.github.io/physics-momentum-lab-report/index.html",
-      "Simulation": "https://rrmudry.github.io/conservation-of-momentum/index.html"
+      "Lab Report Webapp": "physics-momentum-lab-report/index.html",
+      "Simulation": "conservation-of-momentum/index.html"
     },
-    "semester": 2,
-    "isFeatured": true,
     "essentialQuestion": "How is momentum conserved in a closed system during an explosion?",
     "standards": [
       "HS-PS2-1",
@@ -6950,81 +6942,110 @@ const lessonsData = [
     ]
   },
   {
-    "date": "2026-01-28",
+    "date": "2027-01-27",
+    "day": 12,
+    "unit": 4,
+    "title": "2D Momentum & Vector Conservation Lab",
+    "summary": "Analyze conservation of momentum in two dimensions by separating x and y velocity components.",
+    "details": "Conduct a 2D explosion investigation recording masses and (vₓ, vᵧ) components to verify vector momentum conservation.",
+    "type": "Lab",
+    "dok": 3,
+    "semester": 2,
+    "isFeatured": true,
+    "links": {
+      "Lab Report Webapp": "physics-2d-momentum-lab/index.html",
+      "Simulation": "conservation-of-momentum/index.html"
+    },
+    "essentialQuestion": "How do we apply conservation of momentum using vector components in two dimensions?",
+    "standards": [
+      "HS-PS2-1",
+      "HS-PS2-2"
+    ]
+  },
+  {
+    "date": "2027-01-28",
     "day": 13,
     "unit": 4,
-    "title": "PHYSICS LAB: 2D MOMENTUM",
-    "summary": "Analyzing conservation of momentum in two dimensions using vector addition. <span class=\"inline-flex items-center gap-1 bg-red-950/40 text-red-400 text-[10px] font-bold px-2 py-0.5 rounded border border-red-500/30 ml-2 animate-pulse\">⚠ SUB PRESENT</span>",
-    "details": "Students conduct a 2D explosion lab, recording masses and (vx, vy) components to verify conservation rules. Links: <a href='https://rrmudry.github.io/physics-2d-momentum-lab/index.html'>Lab Report Webapp</a> | <a href='https://rrmudry.github.io/conservation-of-momentum/index.html'>Simulation</a>",
+    "title": "Collisions in 1D Lab (PhET Simulation)",
+    "summary": "Investigate elastic bounces and stick-together inelastic collisions using PhET Collision Lab.",
+    "details": "Collect mass and velocity trials before and after impact to test whether total momentum is conserved in every collision type.",
     "type": "Lab",
-    "dok": 3,
-    "links": {
-      "Lab Report Webapp": "https://rrmudry.github.io/physics-2d-momentum-lab/index.html",
-      "Simulation": "https://rrmudry.github.io/conservation-of-momentum/index.html"
-    },
+    "dok": 2,
     "semester": 2,
     "isFeatured": true,
-    "essentialQuestion": "How do we apply conservation of momentum using vector addition in two dimensions?",
+    "practice": [
+      {
+        "title": "PhET Collision Lab",
+        "url": "https://phet.colorado.edu/sims/html/collision-lab/latest/collision-lab_all.html",
+        "typeLabel": "Simulation"
+      }
+    ],
+    "assignments": [
+      {
+        "title": "1D Collisions Inquiry Studio",
+        "status": "planned",
+        "typeLabel": "Interactive Lab"
+      }
+    ],
+    "essentialQuestion": "What stays the same and what changes in elastic vs. inelastic collisions?",
     "standards": [
       "HS-PS2-1",
       "HS-PS2-2"
     ]
   },
   {
-    "date": "2026-01-29",
+    "date": "2027-01-29",
     "day": 14,
     "unit": 4,
-    "title": "Collisions in 1D Lab (PhET Simulation)",
-    "summary": "Investigating elastic and inelastic collisions using PhET simulation. Partners allowed.",
-    "details": "Students used the PhET Collision Lab to collect data and verify conservation of momentum in 1D. Links provided for the simulation and lab worksheet.",
-    "type": "Lab",
+    "title": "Elastic vs. Inelastic Collisions Demo & Sort",
+    "summary": "Hands-on bouncy-ball vs. clay impact demos paired with interactive collision classification.",
+    "details": "Compare momentum conservation and kinetic energy retention between bouncing (elastic) and crushing/sticking (inelastic) collisions.",
+    "type": "Activity",
     "dok": 2,
-    "links": {
-      "PhET Simulation": "https://phet.colorado.edu/sims/html/collision-lab/latest/collision-lab_all.html",
-      "worksheet": "https://orangeusdorg-my.sharepoint.com/:w:/g/personal/rmudry_orangeusd_org/IQBqZra85A4SSK1ZmAvZcPY-ASLOQK3ArJx-cqWamoCeOBc?e=tHrura"
-    },
     "semester": 2,
-    "isFeatured": true,
-    "essentialQuestion": "What are the differences between elastic and inelastic collisions in terms of momentum conservation?",
+    "isFeatured": false,
+    "essentialQuestion": "How does kinetic energy distinguish elastic from inelastic collisions?",
     "standards": [
-      "HS-PS2-1",
-      "HS-PS2-2"
+      "HS-PS2-2",
+      "HS-PS2-3"
     ]
   },
   {
-    "date": "2026-01-30",
+    "date": "2027-02-01",
     "day": 15,
     "unit": 4,
-    "title": "Project Launch: Egg Drop Challenge",
-    "summary": "Instructions & constraints for the classic Egg Drop project.",
-    "details": "Introduction to the Egg Drop Challenge. Students will review the project guidelines, material constraints, and the physics of impulse reduction required to keep their egg safe.",
-    "type": "Activity",
+    "title": "Collision Calculations Practice Studio",
+    "summary": "Scaffolded Desmos practice solving elastic, inelastic, and recoil momentum problems with direction signs.",
+    "details": "Structured calculation ladder replacing the legacy paper worksheet, with step-by-step stacked math and hints.",
+    "type": "Practice",
     "dok": 2,
     "semester": 2,
-    "isFeatured": true,
-    "essentialQuestion": "How can we apply the impulse-momentum theorem to protect a fragile object from a fall?",
+    "isFeatured": false,
+    "assignments": [
+      {
+        "title": "Elastic & Inelastic Practice Studio",
+        "status": "planned",
+        "typeLabel": "Interactive Practice"
+      }
+    ],
+    "essentialQuestion": "How do we mathematically predict the velocities of colliding objects?",
     "standards": [
       "HS-PS2-2",
-      "HS-PS2-3",
-      "HS-ETS1-2"
+      "HS-PS2-3"
     ]
   },
   {
-    "date": "2026-02-02",
+    "date": "2027-02-02",
     "day": 16,
     "unit": 4,
-    "title": "Reading: Elastic vs. Inelastic Collisions",
-    "summary": "AVID annotations of reading material & Egg Drop project kickoff.",
-    "details": "Students annotated the text on Elastic and Inelastic Collisions. We also reviewed the instructions for the upcoming Egg Drop challenge.",
-    "type": "Activity",
+    "title": "Project Launch: Egg Drop Challenge",
+    "summary": "Review engineering constraints, material rules, and drop height for the Unit 4 Egg Drop capstone.",
+    "details": "Use g = 10 m/s² to predict impact speed and momentum at landing, then plan a crush zone to keep peak force below egg-shell failure.",
+    "type": "Engineering",
     "dok": 2,
-    "links": {
-      "worksheet": "https://docs.google.com/document/d/1SSEvaA1CjvFzp_syOhSzLdmLxeYmgo4XvjxS0VEK-6Q/edit?usp=sharing",
-      "Egg Drop Instructions": "https://orangeusdorg-my.sharepoint.com/:w:/g/personal/rmudry_orangeusd_org/IQCK_YeyS2K9R6Rpf-S4iTzOAe736fEhXKILK4262BaDQbY?e=FbF2YO"
-    },
     "semester": 2,
     "isFeatured": true,
-    "essentialQuestion": "How does the conservation of kinetic energy distinguish elastic from inelastic collisions?",
+    "essentialQuestion": "How can we apply the impulse-momentum theorem to protect a fragile egg from a fall?",
     "standards": [
       "HS-PS2-2",
       "HS-PS2-3",
@@ -7032,59 +7053,51 @@ const lessonsData = [
     ]
   },
   {
-    "date": "2026-02-03",
+    "date": "2027-02-03",
     "day": 17,
     "unit": 4,
-    "title": "Practice: Elastic & Inelastic Collisions",
-    "summary": "Guided review of collision calculations followed by independent practice.",
-    "details": "We reviewed the PowerPoint slides on collision types and worked through example problems. Students then completed the practice worksheet.",
-    "type": "Practice",
-    "dok": 2,
-    "links": {
-      "worksheet": "https://docs.google.com/document/d/1oPYECLlG-p7O3gOdFiw0aGqtdZxQLd9OvZ5jA0VVzSA/edit?usp=sharing"
-    },
+    "title": "Egg Drop: Engineering Build Day 1",
+    "summary": "Hands-on construction of egg drop protection containers using approved materials.",
+    "details": "Build the primary crumple structure and cradle while tracking mass and dimension constraints.",
+    "type": "Engineering",
+    "dok": 3,
     "semester": 2,
-    "isFeatured": true,
-    "essentialQuestion": "How do we mathematically predict the outcomes of various types of collisions?",
+    "isFeatured": false,
+    "essentialQuestion": "How do we maximize stopping time Δt inside strict material and size limits?",
     "standards": [
-      "HS-PS2-2",
       "HS-PS2-3",
       "HS-ETS1-2"
     ]
   },
   {
-    "date": "2026-02-04",
+    "date": "2027-02-04",
     "day": 18,
     "unit": 4,
-    "title": "Impulse, Momentum, and Collisions Review",
-    "summary": "Students will work on an impulse, momentum, and collisions review.",
-    "details": "Review session covering key concepts of Unit 4 including impulse, momentum, and collision types.",
-    "type": "Practice",
-    "dok": 2,
-    "links": {
-      "worksheet": "https://docs.google.com/document/d/1NTlmnUfAbc-M5DIXjM16fddZQ4kT22gp/edit?usp=drive_link&ouid=111972921986195834260&rtpof=true&sd=true"
-    },
+    "title": "Egg Drop: Build Day 2 & Readiness Check",
+    "summary": "Finalize egg protection containers, pass inspection, and record pre-drop mass and design predictions.",
+    "details": "Complete weigh-in, confirm drop readiness, and predict the stopping time needed to survive impact.",
+    "type": "Engineering",
+    "dok": 3,
     "semester": 2,
     "isFeatured": true,
-    "essentialQuestion": "How do we demonstrate mastery of Unit 4 concepts through comprehensive review?",
+    "essentialQuestion": "Does our final prototype meet all constraints and safely extend impact time?",
     "standards": [
-      "HS-PS2-2",
       "HS-PS2-3",
       "HS-ETS1-2"
     ]
   },
   {
-    "date": "2026-02-05",
+    "date": "2027-02-05",
     "day": 19,
     "unit": 4,
-    "title": "Egg Drop: Building Day",
-    "summary": "Hands-on construction of egg drop protection containers.",
-    "details": "Students build their egg drop protection containers using approved materials, applying impulse reduction principles to protect the egg during impact.",
-    "type": "Activity",
+    "title": "Egg Drop: Official Drop Test Day",
+    "summary": "Drop day! Test egg containers from the designated height and capture slow-motion impact video.",
+    "details": "Collect survival results and slow-mo impact timing to calculate real stopping forces on Monday.",
+    "type": "Engineering",
     "dok": 3,
     "semester": 2,
     "isFeatured": true,
-    "essentialQuestion": "How do we apply engineering constraints to maximize safety in a collision?",
+    "essentialQuestion": "Which design features were most effective at increasing impact time to protect the egg?",
     "standards": [
       "HS-PS2-2",
       "HS-PS2-3",
@@ -7092,21 +7105,75 @@ const lessonsData = [
     ]
   },
   {
-    "date": "2026-02-06",
+    "date": "2027-02-08",
     "day": 20,
     "unit": 4,
-    "title": "Egg Drop: Test Day",
-    "summary": "Drop day! Testing egg containers and analyzing impulse reduction effectiveness.",
-    "details": "Students drop their egg containers from designated height and analyze which designs were most effective at reducing impulse to protect the egg.",
+    "title": "Egg Drop Data Analysis & Failure Report",
+    "summary": "OHS Modified Day — Calculate your container's impact impulse and force from drop video, or complete the Failure Report.",
+    "details": "Use slow-motion video frames to estimate Δt and average stopping force during the shortened Modified Day schedule.",
     "type": "Activity",
     "dok": 3,
     "semester": 2,
-    "isFeatured": true,
-    "essentialQuestion": "Which design features are most effective at increasing impact time to protect a passenger?",
+    "isFeatured": false,
+    "modifiedDay": true,
+    "essentialQuestion": "How can we use measured stopping time to explain why a design succeeded or failed?",
     "standards": [
+      "HS-PS2-3",
+      "HS-ETS1-2"
+    ]
+  },
+  {
+    "date": "2027-02-09",
+    "day": 21,
+    "unit": 4,
+    "title": "Impulse, Momentum & Collisions Review",
+    "summary": "Forensics review stations covering p = m · v, J = F · Δt, F–t graphs, explosions, and elastic/inelastic collisions.",
+    "details": "Targeted review preparing for the Unit 4 Summative Assessment with embedded Desmos practice and peer challenges.",
+    "type": "Practice",
+    "dok": 2,
+    "semester": 2,
+    "isFeatured": true,
+    "essentialQuestion": "How do we connect impulse, momentum conservation, and collision energy in one problem?",
+    "standards": [
+      "HS-PS2-1",
+      "HS-PS2-2",
+      "HS-PS2-3"
+    ]
+  },
+  {
+    "date": "2027-02-10",
+    "day": 22,
+    "unit": 4,
+    "title": "Unit 4 Summative Assessment",
+    "summary": "Unit 4 assessment covering momentum, impulse, Force–Time graphs, conservation laws, and crash safety.",
+    "details": "Summative test assessing NGSS HS-PS2-1, HS-PS2-2, HS-PS2-3, and HS-ETS1-2.",
+    "type": "Assessment",
+    "dok": 3,
+    "semester": 2,
+    "isFeatured": true,
+    "essentialQuestion": "How do we demonstrate mastery of Unit 4 Momentum and Impulse?",
+    "standards": [
+      "HS-PS2-1",
       "HS-PS2-2",
       "HS-PS2-3",
       "HS-ETS1-2"
+    ]
+  },
+  {
+    "date": "2027-02-11",
+    "day": 23,
+    "unit": 4,
+    "title": "Unit 4 Portfolio Wrap & Bridge to Unit 5",
+    "summary": "Finalize outstanding Unit 4 labs, Egg Drop Failure Reports, and bridge momentum collisions into Unit 5 particle motion and heat.",
+    "details": "Final day before the 4-day Presidents' Day weekend (Fri, Feb 12 & Mon, Feb 15 — No School).",
+    "type": "Activity",
+    "dok": 2,
+    "semester": 2,
+    "isFeatured": false,
+    "essentialQuestion": "How do microscopic particle collisions connect Unit 4 momentum to Unit 5 temperature and heat?",
+    "standards": [
+      "HS-PS2-2",
+      "HS-PS3-2"
     ]
   },
   {

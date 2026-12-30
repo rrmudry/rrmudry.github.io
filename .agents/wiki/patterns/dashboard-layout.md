@@ -153,6 +153,7 @@ Clicking a lesson card opens a detail drawer/modal containing expanded details, 
 
 ## Evidence
 - Patterns extracted across all 7 unit dashboards (`unit1-dashboard.html` through `unit7-dashboard.html`)
-- Native `<dialog closedby="any">` modals with progressive-enhancement pointer light-dismiss adopted on `unit3-dashboard.html`
+- Native `<dialog closedby="any">` modals with progressive-enhancement pointer light-dismiss adopted on `unit3-dashboard.html` and `unit4-dashboard.html`
+- High-Contrast Light Mode + `<meta name="color-scheme">` FOUC-prevention script + Projector Mode root font scaling + live theme-adaptive HTML5 simulation canvases adopted on `unit4-dashboard.html`
 - Glass card pattern confirmed consistent across all dashboards
 - Navigation tab pattern consistent across all dashboards

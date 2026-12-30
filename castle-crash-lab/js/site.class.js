@@ -10,6 +10,8 @@
     preview: true,      // ?preview and ?view= let a teacher look at each version
     anyPart: false,     // each part opens when the one before it is finished
     readTime: true,     // after a miss, the explanation stays up for a few seconds before the next try
+    graded: true,
+    certPercent: 75,
     ideas: []
   };
 })();

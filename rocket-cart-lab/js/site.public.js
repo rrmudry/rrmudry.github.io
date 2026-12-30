@@ -12,6 +12,7 @@ window.Site = {
   preview: false,
   anyPart: true,
   readTime: false,
+  graded: false,
   ideas: [
     'Launch a 2 kg cart. Then launch a 10 kg cart with the same engines and burn time. Which number stays the same?',
     'Find two different launches that both end with a momentum of 30 kg·m/s.',

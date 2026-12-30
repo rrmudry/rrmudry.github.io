@@ -101,13 +101,245 @@ body[data-screen=menu] #top, body[data-screen=menu] #lab { opacity: 0; visibilit
 .hud2 { position: fixed; left: .7rem; display: flex; gap: .45rem; pointer-events: none; }
 .lock2 { line-height: 1.5; padding: 0 .5rem; } .freebtns { width: 100%; display: grid; gap: .5rem; } .freebtns label { font-weight: 700; } .freebtns input { width: 1.2rem; height: 1.2rem; accent-color: var(--x); vertical-align: -.2rem; }
 #hud2::before { content: ''; position: fixed; left: 0; right: calc(var(--side) + 1.4rem); margin-top: -10px; height: 4px; background: var(--ink); }
+
+/* Sign-in overlay, header status chips, Mastery Check & certificate */
+.login-gate { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 1rem; background: rgba(14, 9, 32, .72); backdrop-filter: blur(8px); }
+.gate-card { width: min(29rem, 100%); background: var(--card); color: var(--text); border: 4px solid var(--ink); border-radius: 1.2rem; padding: 1.5rem 1.6rem; text-align: center; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
+.gate-icon { font-size: 2.4rem; line-height: 1; margin-bottom: .35rem; }
+.gate-title { margin: 0; font-size: 1.85rem; line-height: 1.05; color: var(--text); text-shadow: none; }
+.gate-sub { margin: .35rem 0 .8rem; font-weight: 900; font-size: .95rem; color: var(--teal); }
+.gate-text { margin: 0 0 .85rem; font-size: .95rem; }
+.gate-grading { text-align: left; font-size: .85rem; background: var(--soft); border-radius: .7rem; padding: .6rem .8rem; margin-bottom: 1rem; display: grid; gap: .25rem; }
+.btn-google { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; background: #fff; color: #1f2937; border: 2px solid #cbd5e1; padding: .7rem 1rem; font-size: 1rem; border-radius: .65rem; }
+.btn-google:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+.gate-guest { margin-top: .7rem; }
+.btn-guest { background: none; color: var(--text); text-decoration: underline; font-size: .9rem; min-height: 2rem; }
+.gate-guest-note { margin: .15rem 0 0; font-size: .8rem; opacity: .8; }
+.gate-status { margin: .6rem 0 0; font-size: .88rem; font-weight: 700; color: var(--teal); }
+.gate-error { margin: .6rem 0 0; font-size: .88rem; font-weight: 700; color: var(--bad); background: var(--badbg); padding: .45rem .6rem; border-radius: .5rem; }
+.gate-ngss { margin-top: .7rem; }
+
+.score-pill { background: var(--gold); color: var(--ink); font-weight: 900; font-size: .82rem; padding: .2rem .55rem; border-radius: 999px; white-space: nowrap; }
+.save-indicator { font-size: .78rem; font-weight: 700; padding: .2rem .45rem; border-radius: .4rem; white-space: nowrap; }
+.save-ok { color: #a5f0c0; }
+.save-busy { color: var(--gold); }
+.save-err { color: #ffc2c2; background: #55172b; }
+.save-guest { color: #e4def2; opacity: .85; }
+.user-chip { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; background: #2c224a; padding: .2rem .45rem; border-radius: .5rem; white-space: nowrap; }
+.user-track { opacity: .78; font-size: .74rem; }
+.tool-mini { min-height: 1.7rem; padding: 0 .45rem; font-size: .75rem; background: #4a3d73; color: #fff; border-radius: .35rem; }
+
+.quiz-list { display: grid; gap: .45rem; margin: .7rem 0; }
+.quiz-row { padding: .5rem .65rem; border-radius: .55rem; border: 2px solid var(--line); font-size: .9rem; }
+.quiz-row.ok { background: var(--goodbg); border-color: var(--good); }
+.quiz-row.bad { background: var(--badbg); border-color: var(--bad); }
+.quiz-row small { display: block; opacity: .9; margin-top: .15rem; }
+.quiz-ctx { background: var(--soft); padding: .55rem .7rem; border-radius: .55rem; margin: .5rem 0; }
+.cert-box { margin: .8rem 0; padding: .7rem .8rem; border-radius: .65rem; border: 2px solid var(--line); font-size: .9rem; display: grid; gap: .45rem; }
+.cert-ready { background: var(--goodbg); border-color: var(--good); }
+.cert-wait { background: var(--soft); }
+
 </style>
+  <!-- Firebase compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <!-- Shared device check: records which device saves student work -->
+  <script>
+// === assets/device-id.js ===
+// Shared device check for student studios.
+// Gives each browser a random device ID (stored only in that browser) and adds it, with the device type,
+// screen size and time zone, to every save a student makes in student_results, practice_results or physics_labs.
+// Nothing here can identify the device outside this site, and it reads nothing private from the device.
+// Load it right after the Firebase Firestore script.
+(function () {
+  if (typeof window === 'undefined' || window.MudryDevice) return;
+  const KEY = 'mudry_device_id';
+  const FIRST_KEY = 'mudry_device_first';
+
+  const randomId = () => {
+    try {
+      const b = new Uint8Array(8);
+      crypto.getRandomValues(b);
+      return 'd' + Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    } catch (e) {
+      return 'd' + Math.random().toString(16).slice(2, 18).padEnd(16, '0');
+    }
+  };
+
+  let id = null, firstSeen = null, stored = true;
+  try {
+    id = localStorage.getItem(KEY);
+    firstSeen = Number(localStorage.getItem(FIRST_KEY)) || null;
+    if (!id || !/^d[0-9a-f]{16}$/.test(id)) {
+      id = randomId();
+      firstSeen = Date.now();
+      localStorage.setItem(KEY, id);
+      localStorage.setItem(FIRST_KEY, String(firstSeen));
+    }
+  } catch (e) {
+    stored = false;
+    id = randomId();
+    firstSeen = Date.now();
+  }
+
+  const ua = (navigator && navigator.userAgent) || '';
+  const os = /CrOS/.test(ua) ? 'ChromeOS'
+    : /iPhone|iPad|iPod/.test(ua) ? 'iOS'
+      : /Android/.test(ua) ? 'Android'
+        : /Windows/.test(ua) ? 'Windows'
+          : /Mac OS X|Macintosh/.test(ua) ? 'macOS'
+            : /Linux/.test(ua) ? 'Linux' : 'Other';
+  const browser = /Edg\//.test(ua) ? 'Edge'
+    : /OPR\//.test(ua) ? 'Opera'
+      : /Firefox\//.test(ua) ? 'Firefox'
+        : /Chrome\//.test(ua) ? 'Chrome'
+          : /Safari\//.test(ua) ? 'Safari' : 'Other';
+  let tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
+  const scr = (typeof screen !== 'undefined' && screen.width) ? `${screen.width}x${screen.height}` : '';
+
+  const info = {
+    id,
+    os,
+    browser,
+    mobile: /Mobi|iPhone|iPad|Android/.test(ua),
+    screen: scr,
+    tz,
+    stored,
+    firstSeen
+  };
+
+  window.MudryDevice = { id, info, get: () => Object.assign({}, info) };
+
+  // ---------- Attach the device to every student save ----------
+  const STUDENT_DOC = /^(student_results|practice_results)\/[^/]+\/students\/[^/]+$|^physics_labs\/[^/]+$/;
+  const isStudentDoc = ref => !!(ref && typeof ref.path === 'string' && STUDENT_DOC.test(ref.path));
+  const plain = d => d && typeof d === 'object' && !Array.isArray(d) && Object.getPrototypeOf(d) === Object.prototype;
+
+  function deviceFields(FV) {
+    return {
+      device: Object.assign({}, info, { lastSeen: Date.now() }),
+      deviceSeen: { [id]: { os, browser, mobile: info.mobile, screen: scr, tz, last: FV ? FV.serverTimestamp() : Date.now() } }
+    };
+  }
+
+  function patch() {
+    const fb = window.firebase;
+    if (!fb || !fb.firestore || !fb.firestore.DocumentReference) return false;
+    const FV = fb.firestore.FieldValue;
+    const DR = fb.firestore.DocumentReference.prototype;
+    if (DR.__mudryDevice) return true;
+    DR.__mudryDevice = true;
+
+    const origSet = DR.set;
+    DR.set = function (data, opts) {
+      try {
+        if (isStudentDoc(this) && plain(data) && !(opts && opts.mergeFields)) {
+          const extra = deviceFields(FV);
+          // A full overwrite (no merge) keeps only the current device; merged saves also keep the history map.
+          data = (opts && opts.merge) ? Object.assign({}, data, extra) : Object.assign({}, data, { device: extra.device });
+        }
+      } catch (e) { /* never block a save */ }
+      return origSet.call(this, data, opts);
+    };
+
+    const origUpdate = DR.update;
+    DR.update = function (data) {
+      try {
+        if (arguments.length === 1 && isStudentDoc(this) && plain(data)) {
+          const extra = deviceFields(FV);
+          data = Object.assign({}, data, { device: extra.device, [`deviceSeen.${id}`]: extra.deviceSeen[id] });
+          return origUpdate.call(this, data);
+        }
+      } catch (e) { /* never block a save */ }
+      return origUpdate.apply(this, arguments);
+    };
+
+    const WB = fb.firestore.WriteBatch && fb.firestore.WriteBatch.prototype;
+    if (WB && !WB.__mudryDevice) {
+      WB.__mudryDevice = true;
+      const bSet = WB.set;
+      WB.set = function (ref, data, opts) {
+        try {
+          if (isStudentDoc(ref) && plain(data) && !(opts && opts.mergeFields)) {
+            const extra = deviceFields(FV);
+            data = (opts && opts.merge) ? Object.assign({}, data, extra) : Object.assign({}, data, { device: extra.device });
+          }
+        } catch (e) { /* never block a save */ }
+        return bSet.call(this, ref, data, opts);
+      };
+    }
+    return true;
+  }
+
+  if (!patch()) {
+    // Firebase loaded after this file: keep trying briefly.
+    let tries = 0;
+    const t = setInterval(() => { if (patch() || ++tries > 100) clearInterval(t); }, 100);
+  }
+
+  // ---------- One-line notice on the sign-in screen ----------
+  function addNotice() {
+    try {
+      if (document.querySelector('.mudry-device-note')) return;
+      const host = document.querySelector('#loginGate .gate-card, .gate-card, #loginGate, #gate');
+      if (!host) return;
+      const p = document.createElement('p');
+      p.className = 'mudry-device-note';
+      p.textContent = '🔒 This page records which device you use to keep your work secure.';
+      p.style.cssText = 'margin:0.6rem 0 0;font-size:0.78rem;line-height:1.3;opacity:0.75;text-align:center;';
+      host.appendChild(p);
+    } catch (e) { /* ignore */ }
+  }
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addNotice);
+    else addNotice();
+  }
+})();
+
+</script>
+<script>
+    const firebaseConfig = {
+      projectId: "site-6e500",
+      appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+      storageBucket: "site-6e500.firebasestorage.app",
+      apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+      authDomain: "site-6e500.firebaseapp.com",
+      messagingSenderId: "591530758858"
+    };
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  </script>
   <!-- Desmos Scientific Calculator API (same key as the other studios). Without it, answers can be typed. -->
   <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6" defer></script>
   <script src="../assets/ngss-helper.js" defer></script>
 </head>
 <body data-screen="menu">
 <canvas id="stage" aria-hidden="true"></canvas>
+
+<div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <div class="gate-icon" aria-hidden="true">🚀</div>
+    <h2 id="gateTitle" class="gate-title">Rocket Cart Lab</h2>
+    <p class="gate-sub">Unit 4 · Impulse &amp; Momentum</p>
+    <p class="gate-text">Sign in with your <strong>@orangeusd.org</strong> Google account. Your work saves automatically on any computer so you can pick up right where you left off.</p>
+    <div class="gate-grading">
+      <div>Guided parts (6 pts): First Burn, Test Burns, Graph It, Missions</div>
+      <div>Mastery Check (4 pts): best score counts · PDF certificate at 75%+</div>
+    </div>
+    <button type="button" id="btnGateSignIn" class="btn-google">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20">
+      Sign in with Google
+    </button>
+    <div class="gate-guest">
+      <button type="button" id="btnGateGuest" class="btn-guest">Continue as Guest</button>
+      <p class="gate-guest-note">Guest progress stays on this device only and is <strong>not graded</strong>.</p>
+    </div>
+    <p id="gateStatus" class="gate-status" aria-live="polite"></p>
+    <p id="gateError" class="gate-error" role="alert" hidden></p>
+    <div class="gate-ngss" data-ngss="HS-PS2-1,HS-PS2-2"></div>
+  </div>
+</div>
 
 <section id="menu" aria-label="Start">
   <h1><span class="a">Rocket</span><span class="b">Cart Lab</span></h1>
@@ -129,6 +361,14 @@ body[data-screen=menu] #top, body[data-screen=menu] #lab { opacity: 0; visibilit
   <button type="button" id="btnMenu" class="tool">Menu</button>
   <nav id="parts" aria-label="Parts of the lab"></nav>
   <div id="tools">
+    <span id="scorePill" class="score-pill" hidden>0 / 10</span>
+    <span id="saveIndicator" class="save-indicator save-guest" hidden></span>
+    <div id="userChip" class="user-chip" hidden>
+      <span id="userName"></span>
+      <span id="userTrack" class="user-track"></span>
+      <button type="button" id="btnChipSignIn" class="tool-mini" hidden>Sign in</button>
+      <button type="button" id="btnSignOut" class="tool-mini" hidden>Out</button>
+    </div>
     <label id="viewWrap" hidden>View as <select id="viewSel"><option value="conceptual">Periods 1–3</option><option value="cp">Periods 4–6</option><option value="honors">Period 0</option></select></label>
     <button type="button" id="btnAbout" class="tool" aria-expanded="false">The model</button>
     <button type="button" id="btnSound" class="tool">Sound</button>
@@ -700,6 +940,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     preview: true,      // ?preview and ?view= let a teacher look at each version
     anyPart: false,     // each part opens when the one before it is finished
     readTime: true,     // after a miss, the explanation stays up for a few seconds before the next try
+    graded: true,
+    certPercent: 75,
     ideas: []
   };
 })();
@@ -1023,9 +1265,197 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return Object.assign({}, last, { nums: [].concat(...used.map(u => u.nums)), fns: [].concat(...used.map(u => u.fns)) });
   }
 
+  // ---------- Mastery Check (new real-world contexts + 1 spiral question) ----------
+  function buildQuiz(tier) {
+    const items = [];
+    if (tier === 'conceptual') {
+      const m1 = pick([4, 5, 6]), v1 = pick([3, 4, 5]), p1 = m1 * v1;
+      items.push({
+        id: 'q_sled_p', skill: 'momentum', type: 'calc', title: 'Supply sled momentum',
+        context: `A supply sled of mass <b>${m1} kg</b> slides across smooth ice at <b>${v1} m/s</b>.`,
+        ask: 'Calculate the sled’s momentum.', formula: 'p = m × v', sym: 'p', unit: kgms, target: p1, calc: true,
+        needs: { routes: [[m1, v1]], from: 'the mass and the speed' },
+        right: `p = ${m1} kg × ${v1} m/s = ${p1} ${kgms}`,
+        explain: 'Momentum is mass times speed.'
+      });
+      const f2 = pick([10, 15, 20]), t2 = pick([2, 3, 4]), j2 = f2 * t2;
+      items.push({
+        id: 'q_boat_J', skill: 'impulse', type: 'calc', title: 'Tugboat push',
+        context: `A tugboat pushes a barge with a steady net force of <b>${f2} N</b> for <b>${t2} s</b>.`,
+        ask: 'How much impulse does the tugboat give the barge?', formula: 'impulse = F_net × t', sym: 'impulse', unit: 'N·s', target: j2, calc: true,
+        needs: { routes: [[f2, t2]], from: 'the net force and the time' },
+        right: `impulse = ${f2} N × ${t2} s = ${j2} N·s`,
+        explain: 'Impulse is net force times the time it pushes.'
+      });
+      items.push({
+        id: 'q_equal_p', skill: 'same_impulse', type: 'choice', title: 'Two bumper boats',
+        context: 'A light bumper boat and a heavy bumper boat get the <b>same push</b> for the <b>same amount of time</b> from rest.',
+        ask: 'Which statement is true after the push stops?',
+        options: [
+          ['same_p', 'Both boats end up with the same momentum.'],
+          ['heavy_p', 'The heavy boat ends up with more momentum.'],
+          ['same_v', 'Both boats end up with the same speed.'],
+          ['light_p', 'The light boat ends up with more momentum.']
+        ],
+        answer: 'same_p',
+        explain: 'Same net force for the same time gives the same impulse, so both boats gain the same momentum. The light boat simply moves faster.'
+      });
+      const m4 = pick([2, 4, 5]), v4 = pick([3, 4, 5]), t4 = pick([2, 4]);
+      items.push({
+        id: 'q_spiral_d', skill: 'spiral_motion', type: 'calc', title: 'Coasting curling stone',
+        context: `After the push stops, a <b>${m4} kg</b> curling stone coasts steadily at <b>${v4} m/s</b> for <b>${t4} s</b>.`,
+        ask: 'How far does the curling stone slide? (From our motion unit)', formula: 'd = v × t', sym: 'd', unit: 'm', target: v4 * t4, calc: true,
+        needs: { routes: [[v4, t4]], from: 'the speed and the time' },
+        right: `d = ${v4} m/s × ${t4} s = ${v4 * t4} m`,
+        explain: 'With zero net force, speed stays constant, so distance equals speed times time.'
+      });
+      const f5 = pick([10, 20]), t5 = pick([3, 4]);
+      items.push({
+        id: 'q_double_t', skill: 'ratio', type: 'calc', title: 'Longer ice push',
+        context: `A skater pushes a crate with <b>${f5} N</b> for <b>${t5} s</b> and gives it ${f5 * t5} kg·m/s of momentum. Next time, the skater pushes with the same force for <b>twice as long</b> (${t5 * 2} s).`,
+        ask: 'What is the crate’s new momentum?', formula: 'twice the time = twice the impulse', sym: 'p', unit: kgms, target: f5 * t5 * 2, calc: true,
+        needs: { routes: [[f5 * t5, 2], [f5, t5 * 2]], from: 'the first momentum or the force and new time' },
+        right: `p = 2 × ${f5 * t5} ${kgms} = ${f5 * t5 * 2} ${kgms}`,
+        explain: 'Doubling the push time with the same force doubles the impulse and the momentum.'
+      });
+      return items;
+    }
+
+    if (tier === 'cp') {
+      const m1 = pick([4, 5, 8]), f1 = pick([10, 20, 40]), t1 = pick([2, 3, 4]), vf1 = round((f1 * t1) / m1);
+      items.push({
+        id: 'q_rover_v', skill: 'find_v', type: 'calc', title: 'Lunar rover boost',
+        context: `A <b>${m1} kg</b> lunar rover starts from rest. Its thruster fires with <b>${f1} N</b> of net force for <b>${t1} s</b>.`,
+        ask: 'What is the rover’s speed when the thruster shuts off?', formula: 'v = (F_net × t) ÷ m', sym: 'v', unit: 'm/s', target: vf1, calc: true,
+        needs: { routes: [[f1, t1, m1], [f1 * t1, m1]], from: 'the net force, the time, and the mass' },
+        right: `v = (${f1} N × ${t1} s) ÷ ${m1} kg = ${fmt(vf1)} m/s`,
+        explain: 'Find the impulse F_net × t, then divide by the mass to get the speed.'
+      });
+      const m2 = pick([5, 10]), v2 = pick([6, 8, 12]), t2 = pick([2, 3, 4]), f2 = round((m2 * v2) / t2);
+      items.push({
+        id: 'q_barge_F', skill: 'find_F', type: 'calc', title: 'Harbor launch force',
+        context: `A <b>${m2} kg</b> cargo pod speeds up from rest to <b>${v2} m/s</b> in <b>${t2} s</b>.`,
+        ask: 'What net force pushed the cargo pod?', formula: 'F_net = (m × v) ÷ t', sym: 'F_net', unit: 'N', target: f2, calc: true,
+        needs: { routes: [[m2, v2, t2], [m2 * v2, t2]], from: 'the mass, the speed, and the time' },
+        right: `F_net = (${m2} kg × ${v2} m/s) ÷ ${t2} s = ${fmt(f2)} N`,
+        explain: 'On a momentum-versus-time graph, the slope Δp ÷ Δt equals the net force.'
+      });
+      items.push({
+        id: 'q_slope_meaning', skill: 'graph_slope', type: 'choice', title: 'Slope of a momentum graph',
+        context: 'A student graphs a cart’s momentum (vertical axis) against burn time (horizontal axis) and gets a straight line.',
+        ask: 'What does the slope of that line represent?',
+        options: [
+          ['Fnet', 'The net force pushing the cart.'],
+          ['mass', 'The mass of the cart.'],
+          ['dist', 'The total distance traveled.'],
+          ['speed', 'The final speed of the cart.']
+        ],
+        answer: 'Fnet',
+        explain: 'Slope = Δp ÷ Δt, and impulse = F_net × Δt, so the slope is the net force.'
+      });
+      const m4 = pick([4, 5, 10]), f4 = pick([10, 20, 25]), a4 = round(f4 / m4);
+      items.push({
+        id: 'q_spiral_a', skill: 'spiral_fnet', type: 'calc', title: 'Newton’s 2nd Law link',
+        context: `A <b>${m4} kg</b> sled feels a steady net force of <b>${f4} N</b> on smooth ice.`,
+        ask: 'What is the sled’s acceleration? (From our forces unit)', formula: 'a = F_net ÷ m', sym: 'a', unit: 'm/s²', target: a4, calc: true,
+        needs: { routes: [[f4, m4]], from: 'the net force and the mass' },
+        right: `a = ${f4} N ÷ ${m4} kg = ${fmt(a4)} m/s²`,
+        explain: 'Impulse = m × Δv = (m × a) × Δt connects directly back to F_net = m × a.'
+      });
+      const e5 = pick([2, 3, 4]), t5 = pick([2, 3, 5]);
+      items.push({
+        id: 'q_t_need', skill: 'find_t', type: 'calc', title: 'Reaching target momentum',
+        context: `A probe needs <b>${force(e5) * t5} kg·m/s</b> of momentum. Its thruster produces <b>${force(e5)} N</b> of net force.`,
+        ask: 'How many seconds must the thruster burn?', formula: 't = p ÷ F_net', sym: 't', unit: 's', target: t5, calc: true,
+        needs: { routes: [[force(e5) * t5, force(e5)]], from: 'the target momentum and the net force' },
+        right: `t = ${force(e5) * t5} ${kgms} ÷ ${force(e5)} N = ${t5} s`,
+        explain: 'Divide the needed impulse by the net force to find the burn time.'
+      });
+      return items;
+    }
+
+    // honors
+    const m1 = pick([4, 5, 8]), v01 = -pick([3, 4, 5]), f1 = pick([10, 20]), t1 = pick([2, 3, 4]);
+    const vf1 = round(v01 + (f1 * t1) / m1);
+    items.push({
+      id: 'q_hon_vf', skill: 'signed_vf', type: 'calc', title: 'Reverse-thrust maneuver',
+      context: `A <b>${m1} kg</b> space tug moves left at <b>${fmt(v01)} m/s</b>. A thruster pushes right with <b>+${f1} N</b> for <b>${t1} s</b>.`,
+      ask: 'Find the tug’s final velocity, with its sign.', formula: 'v_f = v_0 + (F_net × t) ÷ m', sym: 'v_f', unit: 'm/s', target: vf1, calc: true,
+      needs: { routes: [[f1, t1, m1, v01], [f1 * t1, m1, v01]], from: 'the starting velocity, net force, time, and mass' },
+      right: `v_f = ${fmt(v01)} m/s + (${f1} N × ${t1} s) ÷ ${m1} kg = ${fmt(vf1)} m/s`,
+      explain: 'Add the impulse-driven velocity change to the negative starting velocity.'
+    });
+    const m2 = pick([4, 5]), v02 = -pick([4, 6, 8]), f2 = pick([10, 20]), t2 = round((m2 * Math.abs(v02)) / f2);
+    items.push({
+      id: 'q_hon_stop', skill: 'stop_time', type: 'calc', title: 'Docking stop burn',
+      context: `A <b>${m2} kg</b> supply craft drifts left at <b>${fmt(v02)} m/s</b>. A braking thruster pushes right with <b>+${f2} N</b>.`,
+      ask: 'How long must it burn to bring the craft to a stop?', formula: 't = (0 − m × v_0) ÷ F_net', sym: 't', unit: 's', target: t2, calc: true,
+      needs: { routes: [[m2, v02, f2], [m2 * Math.abs(v02), f2]], from: 'the mass, starting velocity, and net force' },
+      right: `t = (0 − (${m2 * v02})) ${kgms} ÷ ${f2} N = ${fmt(t2)} s`,
+      explain: 'To stop, the impulse must cancel the starting momentum completely.'
+    });
+    const peak = pick([10, 20]), up = pick([1, 2]), hold = pick([1, 2]), down = pick([1, 2]);
+    const areaJ = peak * (up / 2 + hold + down / 2);
+    items.push({
+      id: 'q_hon_area', skill: 'ft_area', type: 'calc', title: 'Changing-force thruster pulse',
+      context: `A booster ramps linearly from 0 N to <b>${peak} N</b> over <b>${up} s</b>, holds at <b>${peak} N</b> for <b>${hold} s</b>, then drops linearly back to 0 N over <b>${down} s</b>.`,
+      ask: 'Find the total impulse from this Force–Time pulse.', formula: 'impulse = area under the F–t graph', sym: 'impulse', unit: 'N·s', target: areaJ, calc: true,
+      needs: { routes: [[peak]], from: 'the peak force and time intervals' },
+      right: `impulse = ${fmt(up * peak / 2)} + ${hold * peak} + ${fmt(down * peak / 2)} = ${fmt(areaJ)} N·s`,
+      explain: 'Add the two triangular ramps (½ × base × height) and the rectangular middle.'
+    });
+    items.push({
+      id: 'q_hon_intercept', skill: 'intercept', type: 'choice', title: 'Reading the y-intercept',
+      context: 'A straight line on a momentum-versus-time graph crosses the vertical axis at p = −15 kg·m/s with a positive slope of +5 N.',
+      ask: 'What does that vertical-axis intercept tell you about the object?',
+      options: [
+        ['p0', 'It started with momentum −15 kg·m/s, moving left before the push began.'],
+        ['fneg', 'The net force pulled it to the left at −15 N.'],
+        ['stop', 'It stopped moving at t = −15 s.'],
+        ['loss', 'It lost 15 kg of mass during the burn.']
+      ],
+      answer: 'p0',
+      explain: 'At t = 0, the momentum axis value is the initial momentum p_0 = m × v_0.'
+    });
+    const m5 = pick([2, 4, 5]), v5 = pick([3, 4, 5]), t5 = pick([2, 3, 4]);
+    items.push({
+      id: 'q_hon_spiral', skill: 'spiral_ke', type: 'calc', title: 'Energy check after the burn',
+      context: `A <b>${m5} kg</b> test sled starts from rest and reaches <b>${v5} m/s</b> after its burn (ignore friction).`,
+      ask: 'How much kinetic energy does it carry now? (From Unit 3)', formula: 'KE = ½ × m × v²', sym: 'KE', unit: 'J', target: 0.5 * m5 * v5 * v5, calc: true,
+      needs: { routes: [[m5, v5]], from: 'the mass and the speed' },
+      right: `KE = 0.5 × ${m5} kg × (${v5} m/s)² = ${fmt(0.5 * m5 * v5 * v5)} J`,
+      explain: 'Momentum grows linearly with v, while kinetic energy grows with v².'
+    });
+    return items;
+  }
+
+  function gradeQuiz(items, answers) {
+    const results = [], mistakes = [], skills = {};
+    let score = 0;
+    items.forEach((it, idx) => {
+      const a = answers[idx] || {};
+      let ok = false, got = '';
+      if (it.type === 'choice') {
+        ok = a.choice === it.answer;
+        const opt = it.options.find(o => o[0] === a.choice);
+        got = opt ? opt[1] : '(blank)';
+      } else {
+        const v = parseNum(a.value);
+        ok = v !== null && near(v, it.target, 0.005, 0.011);
+        got = v === null ? '(blank)' : `${fmt(v)} ${it.unit}`;
+      }
+      if (ok) score++; else mistakes.push(it.skill);
+      skills[it.skill] = ok;
+      results.push({ id: it.id, title: it.title, skill: it.skill, ok, got, right: it.type === 'choice' ? it.options.find(o => o[0] === it.answer)[1] : it.right, explain: it.explain });
+    });
+    const total = items.length || 1;
+    return { score, total, percent: Math.round((score / total) * 100), results, mistakes, skills };
+  }
+
   window.RC = {
     pick, round, near, fmt, neg, parseNum, ENGINE_N, MAX_ENGINES, CART_KG, MAX_KG, force, makeRun, RIGS, DUELS, newRig, TRIALS, BURN, trialRule, sampleTable,
-    checkSpeed, PREDICT_T, graphSpec, checkPlot, Q, SETUP, newMission, runOf, areaOf, checkSetup, missionQ, grade, workProblem, chainWork
+    checkSpeed, PREDICT_T, graphSpec, checkPlot, Q, SETUP, newMission, runOf, areaOf, checkSetup, missionQ, grade, workProblem, chainWork,
+    buildQuiz, gradeQuiz
   };
 })();
 
@@ -1033,12 +1463,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // Rocket Cart Lab — the order of the lesson for each version. One short task per page, and every page ends with something to do.
 (function () {
   const RC = window.RC, Q = RC.Q;
-  const PARTS = [
+  const GUIDED_PARTS = [
     { id: 'first', name: 'First Burn' },
     { id: 'test', name: 'Test Burns' },
     { id: 'graph', name: 'Graph It' },
     { id: 'fly', name: 'Missions' }
   ];
+  const PARTS = (window.Site && window.Site.graded) ? GUIDED_PARTS.concat([{ id: 'quiz', name: 'Mastery Check' }]) : GUIDED_PARTS;
   const TIERS = ['conceptual', 'cp', 'honors'];
 
   const FIRST = [
@@ -1087,15 +1518,43 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     : [impulsePage].concat(MISSIONS[tier].map((gen, i) => ({ id: `m${i + 1}`, kind: 'mission', gen, title: `Mission ${i + 1}` })));
 
   // A new student's saved work. Everything is plain JSON with no arrays inside arrays, so it can go straight to Firestore later.
+  const emptyQuiz = () => ({ best: 0, attempts: [], last: null, cur: null, lockUntil: 0 });
   function newState(period, tier) {
     const d = RC.pick(RC.DUELS);
     const parts = {}; PARTS.forEach(p => { parts[p.id] = { i: 0, far: 0, done: false }; });
-    return { v: 1, period, tier, rig: RC.newRig(tier), duel: Object.assign({}, d), table: [], pts: null, cur: 'first', parts, pg: {}, tries: {}, mistakes: {}, time: {} };
+    return { v: 1, period, tier, rig: RC.newRig(tier), duel: Object.assign({}, d), table: [], pts: null, cur: 'first', parts, pg: {}, tries: {}, mistakes: {}, time: {}, quiz: emptyQuiz(), cert: null, savedAt: 0 };
   }
-  const progress = (st, id) => { const p = st.parts[id]; return p.done ? 1 : p.far / pages(id, st.tier).length; };
-  const valid = s => !!(s && s.v === 1 && TIERS.includes(s.tier) && s.rig && s.duel && Array.isArray(s.table) && s.parts && PARTS.every(p => s.parts[p.id]) && s.pg && s.tries && s.mistakes && s.time);
+  const progress = (st, id) => {
+    if (id === 'quiz') return st.quiz && st.quiz.best > 0 ? Math.min(1, st.quiz.best / 100) : 0;
+    const p = st.parts[id]; return p.done ? 1 : p.far / pages(id, st.tier).length;
+  };
+  function valid(s) {
+    if (!s || s.v !== 1 || !TIERS.includes(s.tier) || !s.rig || !s.duel || !Array.isArray(s.table) || !s.parts || !s.pg || !s.tries || !s.mistakes || !s.time) return false;
+    if (!GUIDED_PARTS.every(p => s.parts[p.id])) return false;
+    if (!s.parts.quiz) s.parts.quiz = { i: 0, far: 0, done: false };
+    if (!s.quiz) s.quiz = emptyQuiz();
+    return true;
+  }
+  function scoreState(st) {
+    const guidedPts = GUIDED_PARTS.reduce((sum, p) => sum + 1.5 * progress(st, p.id), 0);
+    const best = (st.quiz && st.quiz.best) || 0;
+    const quizPts = Math.round((best / 100) * 40) / 10;
+    const points = Math.min(10, Math.round((guidedPts + quizPts) * 10) / 10);
+    const triesList = Object.values(st.tries || {});
+    const firstTry = triesList.length ? Math.round((triesList.filter(t => t.first).length / triesList.length) * 100) : 0;
+    const minutes = Math.round(Object.values(st.time || {}).reduce((a, b) => a + b, 0) / 60 * 10) / 10;
+    const done = {}; PARTS.forEach(p => { done[p.id] = p.id === 'quiz' ? best >= 75 : !!st.parts[p.id].done; });
+    const prog = {}; PARTS.forEach(p => { prog[p.id] = Math.round(progress(st, p.id) * 100); });
+    return {
+      points, maxPoints: 10, percentage: Math.round((points / 10) * 100),
+      guidedPts: Math.round(guidedPts * 10) / 10, quizPts, quizBest: best,
+      quizHistory: (st.quiz && st.quiz.attempts) || [],
+      done, progress: prog, firstTry, minutes,
+      mistakes: st.mistakes || {}, cert: st.cert || null
+    };
+  }
 
-  window.Lesson = { PARTS, TIERS, pages, newState, progress, valid };
+  window.Lesson = { PARTS, GUIDED_PARTS, TIERS, pages, newState, progress, valid, scoreState, emptyQuiz };
 })();
 
 // === rocket-cart-lab/js/audio.js ===
@@ -1736,7 +2195,7 @@ window.createRail2d = function (canvas, hooks) {
   const readUntil = seconds => Date.now() + (Site.readTime ? seconds * 1000 : 0);
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } } };
   const audio = window.createRailAudio();
-  const A = { st: null, ui: {}, sim: null, free: null, preview };
+  const A = { st: null, ui: {}, sim: null, free: null, preview, cloud: null, profile: null };
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // Real subscripts, and numbers that never wrap away from their units. Only text between tags is changed.
   const math = s => String(s).split(/(<[^>]+>)/).map(p => p[0] === '<' ? p : p.replace(/\b([Fvpt])_(net|[012f])\b/g, '$1<sub>$2</sub>').replace(/(\d) (?=(?:kg|m\/s|N·s|N|s|seconds?)(?![A-Za-z]))/g, '$1\u00a0').replace(/ ([=×÷−+]) /g, '\u00a0$1\u00a0')).join('');
@@ -1793,7 +2252,18 @@ window.createRail2d = function (canvas, hooks) {
   }
 
   // ---------- Saving: the one place work is kept. A.st is plain JSON. ----------
-  A.save = () => { if (A.st && !preview) store.set(KEY, JSON.stringify(A.st)); };
+  function updateScorePill() {
+    const el = $('scorePill');
+    if (!el || !Site.graded || !A.st || !L.scoreState) return;
+    const s = L.scoreState(A.st);
+    el.hidden = false;
+    el.textContent = `${s.points} / ${s.maxPoints}`;
+  }
+  A.save = immediate => {
+    if (!A.st || preview) return;
+    if (Site.graded && A.cloud) { A.cloud.queueSave(!!immediate); updateScorePill(); return; }
+    store.set(KEY, JSON.stringify(A.st));
+  };
   const loadSaved = () => { try { const s = JSON.parse(store.get(KEY)); return L.valid(s) ? s : null; } catch (e) { return null; } };
   const tried = (key, r) => { const t = A.st.tries[key] || (A.st.tries[key] = { n: 0, first: false }); t.n++; if (t.n === 1) t.first = !!r.ok; if (!r.ok && r.mistake) A.st.mistakes[r.mistake] = (A.st.mistakes[r.mistake] || 0) + 1; };
   let lastInput = Date.now(); ['pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { lastInput = Date.now(); }, true));
@@ -1801,7 +2271,12 @@ window.createRail2d = function (canvas, hooks) {
 
   // ---------- Where we are ----------
   const part = () => A.st.parts[A.st.cur], pages = () => L.pages(A.st.cur, A.st.tier), page = () => pages()[part().i], D = id => A.st.pg[id || page().id] || (A.st.pg[id || page().id] = {});
-  const open = id => { const i = L.PARTS.findIndex(p => p.id === id); return preview || Site.anyPart || i === 0 || A.st.parts[L.PARTS[i - 1].id].done; };
+  const open = id => {
+    const i = L.PARTS.findIndex(p => p.id === id);
+    if (preview || Site.anyPart || i === 0) return true;
+    if (id === 'quiz') return A.st.parts.fly.done || (A.st.quiz && A.st.quiz.attempts.length > 0);
+    return A.st.parts[L.PARTS[i - 1].id].done;
+  };
   const freshUi = () => { A.ui = { draft: '', work: null, note: null, hints: A.st.tier === 'conceptual' ? 1 : 0, rec: {}, burn: A.ui.burn || 3, e: A.ui.e || 1 }; calcClear(); };
   function go(i) { const p = part(); p.i = i; p.far = Math.max(p.far, Math.min(i, pages().length)); if (i >= pages().length) p.done = true; freshUi(); A.save(); render(); }
   function openPart(id) { if (!open(id)) return; A.free = null; A.st.cur = id; if (preview || Site.anyPart) sample(); if (part().i >= pages().length) part().i = 0; freshUi(); A.save(); render(); }
@@ -1998,7 +2473,126 @@ window.createRail2d = function (canvas, hooks) {
     ['hud', 'fig', 'ctl', 'board'].forEach(x => { $(x).innerHTML = ''; }); if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = true; $('table').innerHTML = math(tableHTML()); S.visible = true; show([idle(rigCart())]); rail.cheer(); audio.play('gate'); calcSync(); fitView();
     $('task').innerHTML = `<h2>${next ? `${L.PARTS[i].name} is finished` : 'You finished the lab'}</h2><p class="say">${next ? { first: 'The same push for the same time gives the same momentum. Next, find out what the burn time does.', test: 'Your table is full. Next, turn it into a graph.', graph: 'Your graph can predict launches. Next, use it to fly missions.' }[A.st.cur] : `You got ${first} of ${T.length} answers right on the first try. Impulse is net force × time, and it equals the change in momentum.`}</p><div class="acts"><button type="button" class="btn2" data-do="back">Back</button>${next ? `<button type="button" class="btn" data-part="${next.id}">${next.name}</button>` : '<button type="button" class="btn" data-do="free">Try the ${Site.freeName.toLowerCase()}</button>'}</div>`;
   }
-  function render(keepRun) { renderParts(); if (!page()) return doneCard(); renderStage(keepRun); renderTask(); }
+  // ---------- Mastery Check & PDF Certificate ----------
+  function certStatus() {
+    const missing = L.GUIDED_PARTS.filter(p => !A.st.parts[p.id].done);
+    const best = (A.st.quiz && A.st.quiz.best) || 0;
+    const need = Site.certPercent || 75;
+    return { ready: !missing.length && A.st.quiz.attempts.length > 0 && best >= need, missing, best, need };
+  }
+  function updateCert() {
+    if (!Site.graded || !window.Certificate) return;
+    const p = A.profile || { guest: true };
+    if ((p.guest && !p.preview) || !certStatus().ready) return;
+    const id = p.preview ? 'SAMPLE' : (A.cloud && A.cloud.studentId) || 'TEACHER';
+    const code = window.Certificate.code(id, A.st.quiz.best);
+    if (!A.st.cert || A.st.cert.code !== code) A.st.cert = { code, at: (A.st.cert && A.st.cert.at) || Date.now() };
+  }
+  function certBoxHTML() {
+    if (!Site.graded) return '';
+    const p = A.profile || { guest: true }, c = certStatus();
+    if (p.guest && !p.preview) return '<div class="cert-box cert-wait"><strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
+    if (c.ready) return '<div class="cert-box cert-ready"><strong>You earned your certificate!</strong><button type="button" class="btn" data-do="cert">Download certificate (PDF)</button></div>';
+    const miss = c.missing.length ? `finish ${c.missing.map(x => x.name).join(', ')} and ` : '';
+    return `<div class="cert-box cert-wait"><strong>Earn your certificate:</strong> ${miss}score ${c.need}% or higher on the Mastery Check. Best so far: ${c.best}%.</div>`;
+  }
+  async function downloadCert(b) {
+    updateCert();
+    if (!A.st.cert || !window.Certificate) return;
+    const p = A.profile || {}, label = b.textContent;
+    b.disabled = true; b.textContent = 'Making PDF…';
+    try {
+      await window.Certificate.download({
+        name: p.preview ? 'Sample Student' : p.name, sample: !!p.preview, best: A.st.quiz.best,
+        honors: A.st.tier === 'honors', period: p.teacher ? 'Teacher' : (p.period !== null && p.period !== undefined ? `Period ${p.period}` : ''),
+        earned: A.st.cert.at, code: A.st.cert.code
+      });
+      b.textContent = label;
+    } catch (e) { console.error(e); b.textContent = 'Try again'; }
+    b.disabled = false;
+    A.save(true);
+  }
+  function renderQuiz() {
+    if (!A.st.quiz) A.st.quiz = L.emptyQuiz();
+    const Q = A.st.quiz, cur = Q.cur;
+    ['hud', 'fig', 'ctl', 'board'].forEach(x => { $(x).innerHTML = ''; });
+    if ($('hud2')) $('hud2').remove();
+    $('fig').hidden = $('board').hidden = true;
+    $('table').innerHTML = math(`<div class="lock2"><b>Mastery Check</b><br>Best score counts (4 pts).<br>Use the calculator for number problems.</div>`);
+    S.visible = true; show([idle(rigCart())]);
+    renderParts(); updateScorePill();
+
+    if (!cur) {
+      const last = Q.last, wait = Q.lockUntil && Q.lockUntil > Date.now();
+      let bodyHtml = `<h2>Mastery Check</h2><p class="say">Solve 5 new situations about momentum, impulse, and motion. Your best score counts toward your grade.</p>`;
+      if (last) {
+        const rows = last.results.map(r => `<div class="quiz-row ${r.ok ? 'ok' : 'bad'}"><b>${r.ok ? '✓' : '✗'} ${r.title}</b> — ${r.ok ? 'Correct' : `You wrote: ${esc(r.got)}`}${r.ok ? '' : `<small>Right answer: ${r.right}<br>${r.explain}</small>`}</div>`).join('');
+        bodyHtml += note(last.pct >= 75, `<b>Last attempt: ${last.score} / ${last.total} (${last.pct}%)</b> · Best: <b>${Q.best}%</b>`) + `<div class="quiz-list">${rows}</div>`;
+      }
+      bodyHtml += certBoxHTML();
+      const startLabel = last ? 'Retake Mastery Check' : 'Start Mastery Check';
+      bodyHtml += acts(btn(startLabel, 'qstart', wait ? Q.lockUntil : 0));
+      $('task').innerHTML = math(bodyHtml);
+      calcSync(); fitView();
+      return;
+    }
+
+    const it = cur.items[cur.i], ans = cur.answers[cur.i] || {};
+    A.ui.draft = it.type === 'calc' ? (ans.value || '') : '';
+    const typed = !it.calc || !window.Desmos;
+    let qHtml = `<div class="count"><span>Question ${cur.i + 1} of ${cur.items.length}</span><button type="button" data-do="say">Read to me</button></div>`;
+    qHtml += `<h2>${it.title}</h2><div id="say"><p class="quiz-ctx">${it.context}</p><p class="say">${it.ask}</p></div>`;
+    if (it.type === 'choice') {
+      qHtml += `<div class="pick">${it.options.map(([k, txt]) => `<button type="button" data-do="qpick" data-v="${k}" aria-pressed="${ans.choice === k}">${txt}</button>`).join('')}</div>`;
+    } else {
+      qHtml += `<span class="formula">${it.formula}</span><label class="ans"><span class="sym">${it.sym} =</span><input id="answer" type="text" inputmode="text" autocomplete="off" value="${esc(A.ui.draft)}" ${typed ? '' : 'readonly placeholder="calculator"'} aria-label="Your answer"><span class="unit">${it.unit}</span></label>`;
+    }
+    const isLast = cur.i + 1 === cur.items.length;
+    qHtml += uiNote() + `<div class="acts">${cur.i > 0 ? '<button type="button" class="btn2" data-do="qback">Back</button>' : ''}${btn(isLast ? 'Submit Check' : 'Next', 'qnext')}</div>`;
+    $('task').innerHTML = math(qHtml);
+    const inp = $('answer');
+    if (inp && !inp.readOnly) inp.addEventListener('input', () => { A.ui.draft = inp.value; cur.answers[cur.i] = { value: inp.value, work: A.ui.work || null }; A.save(); });
+    calcSync(); fitView();
+  }
+  function quizAction(act, v, btnEl) {
+    const Q = A.st.quiz;
+    if (act === 'cert') return downloadCert(btnEl);
+    if (act === 'qstart') {
+      if (Q.lockUntil && Q.lockUntil > Date.now()) return;
+      const items = RC.buildQuiz(A.st.tier);
+      Q.cur = { items, answers: items.map(() => null), i: 0, startedAt: Date.now() };
+      A.ui.note = null; A.ui.draft = ''; A.ui.work = null; calcClear(); A.save(); return renderQuiz();
+    }
+    const cur = Q.cur; if (!cur) return;
+    const it = cur.items[cur.i];
+    if (act === 'qpick') { cur.answers[cur.i] = { choice: v }; A.ui.note = null; A.save(); return renderQuiz(); }
+    if (act === 'qback') { if (cur.i > 0) { cur.i--; A.ui.note = null; calcClear(); renderQuiz(); } return; }
+    if (act === 'qnext') {
+      if (it.type === 'choice') { if (!(cur.answers[cur.i] && cur.answers[cur.i].choice)) { A.ui.note = { msg: 'Pick an answer first.' }; return renderQuiz(); } }
+      else {
+        if (A.ui.draft !== '') cur.answers[cur.i] = { value: A.ui.draft, work: A.ui.work || null };
+        const val = cur.answers[cur.i] && RC.parseNum(cur.answers[cur.i].value);
+        if (val === null) { A.ui.note = { msg: 'Enter an answer first.' }; return renderQuiz(); }
+      }
+      A.ui.note = null;
+      if (cur.i + 1 < cur.items.length) { cur.i++; calcClear(); A.save(); return renderQuiz(); }
+      const res = RC.gradeQuiz(cur.items, cur.answers);
+      res.mistakes.forEach(m => { A.st.mistakes[m] = (A.st.mistakes[m] || 0) + 1; });
+      Q.attempts.push({ n: Q.attempts.length + 1, score: res.score, total: res.total, pct: res.percent, at: Date.now(), skills: res.skills });
+      Q.best = Math.max(Q.best || 0, res.percent);
+      Q.last = res;
+      if (Q.best >= (Site.certPercent || 75)) A.st.parts.quiz.done = true;
+      Q.lockUntil = res.score < res.total ? readUntil(8) : 0;
+      Q.cur = null;
+      updateCert(); calcClear(); audio.play(res.percent >= 75 ? 'gate' : 'bad'); A.save(true); renderQuiz();
+    }
+  }
+
+  function render(keepRun) {
+    if (!A.free && A.st && A.st.cur === 'quiz') return renderQuiz();
+    renderParts(); updateScorePill();
+    if (!page()) return doneCard(); renderStage(keepRun); renderTask();
+  }
 
   // ---------- Free lab ----------
   function openFree() {
@@ -2028,7 +2622,18 @@ window.createRail2d = function (canvas, hooks) {
 
   // ---------- Calculator: answers come from real work on the calculator ----------
   let desmos = null;
-  function calcQ() { if (A.free || !A.st || !page()) return null; const pg = page(), k = K[pg.kind], d = D(), q = k.q ? k.q(pg, d) : null, s = pg.kind === 'trial' ? d.ask || {} : d; return q && q.calc && !s.ok && !s.bad ? q : null; }
+  function calcQ() {
+    if (A.free || !A.st) return null;
+    if (A.st.cur === 'quiz') {
+      const cur = A.st.quiz && A.st.quiz.cur;
+      if (!cur) return null;
+      const it = cur.items[cur.i];
+      return it && it.type === 'calc' ? it : null;
+    }
+    if (!page()) return null;
+    const pg = page(), k = K[pg.kind], d = D(), q = k.q ? k.q(pg, d) : null, s = pg.kind === 'trial' ? d.ask || {} : d;
+    return q && q.calc && !s.ok && !s.bad ? q : null;
+  }
   function calcSync() {
     const on = !!(calcQ() && window.Desmos); $('calc').hidden = !on; if (body.classList.contains('calcing') !== on) { body.classList.toggle('calcing', on); fitView(); if (!$('board').hidden && A.drawBoard) A.drawBoard(); } if (!on) return;
     if (!desmos) desmos = window.Desmos.ScientificCalculator($('calcHost'), { degreeMode: true, invertedColors: root.classList.contains('theme-dark'), settingsMenu: false }); else if (desmos.resize) desmos.resize();
@@ -2038,7 +2643,9 @@ window.createRail2d = function (canvas, hooks) {
   $('btnUse').onclick = () => {
     const q = calcQ(); if (!q || !desmos) return; const list = ((desmos.getState().expressions || {}).list || []).filter(x => x && x.latex); if (!list.length) return calcSay('Type your calculation into the calculator first.');
     let prev = null; const lines = list.map(x => { const p = window.Engine.parseCalc(x.latex, true, prev); if (p) prev = p; return p; }); if (!lines[lines.length - 1]) return calcSay('The calculator line is not finished. Check it and try again.');
-    const w = RC.chainWork(lines), bad = RC.workProblem(w, q.needs); if (bad) return calcSay(bad); calcSay(''); A.ui.draft = String(Number(w.value.toFixed(3))); A.ui.work = list.map(x => x.latex).join(' ; '); A.ui.note = null; renderTask();
+    const r = RC.chainWork(lines), bad = RC.workProblem(r, q.needs); if (bad) return calcSay(bad); calcSay(''); A.ui.draft = String(Number(r.value.toFixed(3))); A.ui.work = list.map(x => x.latex).join(' ; '); A.ui.note = null;
+    if (A.st.cur === 'quiz' && A.st.quiz && A.st.quiz.cur) { A.st.quiz.cur.answers[A.st.quiz.cur.i] = { value: A.ui.draft, work: A.ui.work }; A.save(); return renderQuiz(); }
+    renderTask();
   };
   addEventListener('load', () => { if (A.st && !A.free && body.dataset.screen === 'lab' && page()) renderTask(); });
 
@@ -2054,7 +2661,9 @@ window.createRail2d = function (canvas, hooks) {
     const p = e.target.closest('[data-part]'); if (p) { audio.play('tick'); return openPart(p.dataset.part); }
     const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; const act = b.dataset.do; audio.start();
     if (A.free) { if (freeDo[act]) freeDo[act](); return; }
-    if (act === 'free') return openFree(); if (act === 'say') return speak(); if (act === 'back') { audio.play('tick'); return go(Math.max(0, Math.min(part().i, pages().length) - 1)); }
+    if (act === 'free') return openFree(); if (act === 'say') return speak();
+    if (act === 'cert' || act === 'qstart' || act === 'qpick' || act === 'qback' || act === 'qnext') return quizAction(act, b.dataset.v, b);
+    if (act === 'back') { audio.play('tick'); return go(Math.max(0, Math.min(part().i, pages().length) - 1)); }
     const pg = page(), k = pg && K[pg.kind]; if (!k) return;
     if (act === 'next') { audio.play('tick'); return go(part().i + 1); } if (act === 'hint') { A.ui.hints++; return renderTask(); }
     if (act === 'check') k.check(pg, D()); if (act === 'launch') k.launch(pg, D()); if (act === 'guess') k.guess(b.dataset.v); if (act === 'new') k.again(pg);
@@ -2083,11 +2692,369 @@ window.createRail2d = function (canvas, hooks) {
   $('btnSound').onclick = () => { audio.toggle(); paint(); };
   if ($('viewSel')) $('viewSel').onchange = e => start(newFor(choiceOf(e.target.value)));
 
+  function bootCloud({ state, cloud, profile }) {
+    A.cloud = cloud; A.profile = profile;
+    if (profile.teacher || profile.preview) {
+      if ($('viewWrap')) $('viewWrap').hidden = false;
+      if ($('viewSel')) $('viewSel').value = state.tier || 'cp';
+    }
+    if ($('saveIndicator')) $('saveIndicator').hidden = false;
+    start(state);
+    updateScorePill();
+  }
   paint();
-  if (preview) { const t = L.TIERS.includes(params.get('view')) ? params.get('view') : 'conceptual'; $('viewWrap').hidden = false; $('viewSel').value = t; start(newFor(choiceOf(t))); } else menu();
+  if (Site.graded) {
+    S.title = true; show([{ m: 5, engines: 4, x: 0, v: 7, idle: true }]); fitView();
+  } else if (preview) { const t = L.TIERS.includes(params.get('view')) ? params.get('view') : 'conceptual'; $('viewWrap').hidden = false; $('viewSel').value = t; start(newFor(choiceOf(t))); } else menu();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitView);
-  window.RCLab = { A, rail, page, D, go, tick };
+  window.RCLab = { A, rail, page, D, go, tick, bootCloud };
 })();
+
+// === rocket-cart-lab/js/certificate.js ===
+// Rocket Cart Lab — PDF certificate (vendored jsPDF) with deterministic verification code.
+(function () {
+  const CODE_PREFIX = 'MUD-RC';
+  const LAB_NAME = 'Rocket Cart Lab';
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  async function loadJsPDF() {
+    if (!window.jspdf) {
+      await loadScript('../assets/vendor/jspdf.umd.min.js');
+    }
+    return window.jspdf.jsPDF;
+  }
+
+  function verificationCode(id, pct) {
+    let h = 2166136261;
+    const str = `${id}|${pct}|${LAB_NAME}`;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return `${CODE_PREFIX}-${pct}-${(h >>> 0).toString(36).toUpperCase().slice(0, 5)}`;
+  }
+
+  async function download({ name, best, period, honors, earned, code, sample }) {
+    const jsPDF = await loadJsPDF();
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+    const navy = [27, 19, 48], accent = [208, 20, 44], teal = [6, 127, 119], muted = [71, 85, 105];
+
+    doc.setFillColor(255, 248, 232);
+    doc.rect(0, 0, W, H, 'F');
+    doc.setDrawColor(...navy); doc.setLineWidth(4);
+    doc.rect(24, 24, W - 48, H - 48);
+    doc.setDrawColor(...accent); doc.setLineWidth(1.5);
+    doc.rect(34, 34, W - 68, H - 68);
+
+    if (sample) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(72); doc.setTextColor(226, 216, 196);
+      doc.text('SAMPLE', W / 2, H / 2 + 20, { align: 'center', angle: 22 });
+    }
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(...accent);
+    doc.text('CERTIFICATE OF COMPLETION · UNIT 4 IMPULSE & MOMENTUM', W / 2, 84, { align: 'center' });
+
+    doc.setFontSize(30); doc.setTextColor(...navy);
+    doc.text(LAB_NAME, W / 2, 126, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(14); doc.setTextColor(...muted);
+    doc.text('Awarded to', W / 2, 174, { align: 'center' });
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(32); doc.setTextColor(...navy);
+    doc.text(String(name || 'Student'), W / 2, 222, { align: 'center' });
+    doc.setDrawColor(...teal); doc.setLineWidth(1.5);
+    doc.line(W / 2 - 180, 236, W / 2 + 180, 236);
+
+    const track = honors ? 'Honors Physics (Period 0)' : (period || 'Physics');
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(13); doc.setTextColor(...muted);
+    doc.text(`${track}  ·  Mastery Check Best: ${best}%`, W / 2, 266, { align: 'center' });
+
+    doc.setFontSize(12); doc.setTextColor(...navy);
+    doc.text('Collected rocket cart trials, graphed momentum versus burn time, verified the impulse-momentum theorem, and passed the Mastery Check.', W / 2, 316, { align: 'center', maxWidth: W - 160 });
+
+    const d = new Date(earned || Date.now()).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    doc.setFontSize(11); doc.setTextColor(...muted);
+    doc.text('Instructor: Mr. Mudry', 64, H - 64);
+    doc.text(`Issued: ${d}  ·  Verify: ${code || verificationCode(name, best)}`, W - 64, H - 64, { align: 'right' });
+
+    doc.save(`Certificate_Rocket_Cart_${String(name || 'Student').replace(/[^A-Za-z0-9]+/g, '_')}.pdf`);
+  }
+
+  window.Certificate = { code: verificationCode, download };
+})();
+
+// === rocket-cart-lab/js/auth.js ===
+// Rocket Cart Lab — Google Sign-In gate, roster lookup, and Firestore progress + score sync.
+// Writes ONLY student_results/unit4_day3_rocket_cart_lab/students/{studentId} (never parent doc).
+const ASSIGNMENT_ID = 'unit4_day3_rocket_cart_lab';
+const MAX_POINTS = 10;
+const TEACHER_EMAILS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
+const GUEST_KEY = 'rcl_state_guest';
+
+const tierForPeriod = p => (p === 0 ? 'honors' : [1, 2, 3].includes(p) ? 'conceptual' : 'cp');
+
+class RocketCartAuth {
+  constructor(onReady) {
+    this.onReady = onReady;
+    this.started = false;
+    this.user = null;
+    this.studentId = null;
+    this.saveTimer = null;
+    this.saving = false;
+    this.pending = false;
+    this.state = null;
+    this.guest = false;
+    this.preview = false;
+    this.profile = null;
+
+    this.gate = document.getElementById('loginGate');
+    this.gateError = document.getElementById('gateError');
+    this.gateBtn = document.getElementById('btnGateSignIn');
+    this.gateStatus = document.getElementById('gateStatus');
+    this.indicator = document.getElementById('saveIndicator');
+
+    if (this.gateBtn) this.gateBtn.addEventListener('click', () => this.signIn());
+    const guestBtn = document.getElementById('btnGateGuest');
+    if (guestBtn) guestBtn.addEventListener('click', () => this.startGuest());
+    const outBtn = document.getElementById('btnSignOut');
+    if (outBtn) outBtn.addEventListener('click', () => this.signOut());
+    const chipBtn = document.getElementById('btnChipSignIn');
+    if (chipBtn) chipBtn.addEventListener('click', () => this.signIn());
+
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && this.saveTimer) this.flush(); });
+    window.addEventListener('pagehide', () => { if (this.saveTimer) this.flush(); });
+    window.addEventListener('beforeunload', e => {
+      if (this.saveTimer || this.saving) { this.flush(); e.preventDefault(); e.returnValue = ''; }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('preview') || ['conceptual', 'cp', 'honors'].includes(params.get('view'))) {
+      this.startPreview(params.get('view') || 'cp');
+      return;
+    }
+
+    if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) {
+      this.showError('Could not load Google Sign-In. Check your internet connection and refresh, or continue as a guest.');
+      if (this.gateBtn) this.gateBtn.disabled = true;
+      return;
+    }
+    this.db = firebase.firestore();
+    firebase.auth().getRedirectResult().catch(err => this.showError(`Sign-in error: ${err.message || err.code}`));
+    firebase.auth().onAuthStateChanged(user => this.handleUser(user));
+  }
+
+  showError(msg) { if (this.gateError) { this.gateError.textContent = msg; this.gateError.hidden = !msg; } }
+  setGateBusy(text) { if (this.gateStatus) this.gateStatus.textContent = text || ''; if (this.gateBtn) this.gateBtn.hidden = !!text; }
+
+  signIn() {
+    if (!this.db) return;
+    this.showError('');
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ hd: 'orangeusd.org', prompt: 'select_account' });
+    if (this.gateBtn) this.gateBtn.disabled = true;
+    firebase.auth().signInWithPopup(provider)
+      .catch(err => {
+        if (err.code === 'auth/popup-blocked') firebase.auth().signInWithRedirect(provider);
+        else if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+          this.showError(`Google Sign-In error: ${err.message || err.code}`);
+        }
+      })
+      .finally(() => { if (this.gateBtn) this.gateBtn.disabled = false; });
+  }
+
+  async signOut() {
+    if (!window.confirm('Sign out? Your progress is saved to your school account.')) return;
+    await this.flush();
+    await firebase.auth().signOut();
+    window.location.reload();
+  }
+
+  docRef() {
+    return this.db.collection('student_results').doc(ASSIGNMENT_ID).collection('students').doc(this.studentId);
+  }
+  localKey() { return this.guest ? GUEST_KEY : `rcl_state_${this.studentId}`; }
+
+  static readLocal(key) {
+    try {
+      const s = JSON.parse(localStorage.getItem(key));
+      return window.Lesson.valid(s) ? s : null;
+    } catch (e) { return null; }
+  }
+
+  showChip(name, track) {
+    const n = document.getElementById('userName');
+    const t = document.getElementById('userTrack');
+    const c = document.getElementById('userChip');
+    if (n) n.textContent = name;
+    if (t) t.textContent = track || '';
+    if (c) c.hidden = false;
+  }
+
+  startPreview(view) {
+    const tier = ['conceptual', 'cp', 'honors'].includes(view) ? view : 'cp';
+    this.preview = true; this.guest = true;
+    this.state = window.Lesson.newState(tier === 'honors' ? 0 : tier === 'conceptual' ? 1 : 4, tier);
+    this.profile = { guest: true, preview: true, tier, period: null, name: 'Preview Student' };
+    this.started = true;
+    if (this.gate) this.gate.hidden = true;
+    this.showChip('Preview', '');
+    const outBtn = document.getElementById('btnSignOut');
+    if (outBtn) outBtn.hidden = true;
+    this.onReady({ state: this.state, cloud: this, profile: this.profile });
+    this.setIndicator('guest', 'Nothing saved');
+  }
+
+  startGuest() {
+    if (this.started) return;
+    this.guest = true;
+    this.state = RocketCartAuth.readLocal(GUEST_KEY) || window.Lesson.newState(null, 'cp');
+    this.profile = { guest: true, tier: this.state.tier || 'cp', period: null, name: 'Guest' };
+    this.started = true;
+    if (this.gate) this.gate.hidden = true;
+    this.showChip('Guest', 'Not graded');
+    const outBtn = document.getElementById('btnSignOut');
+    const chipBtn = document.getElementById('btnChipSignIn');
+    if (outBtn) outBtn.hidden = true;
+    if (chipBtn) chipBtn.hidden = false;
+    this.onReady({ state: this.state, cloud: this, profile: this.profile });
+    this.setIndicator('guest', 'Local only');
+  }
+
+  async handleUser(user) {
+    if (!user) return;
+    const email = (user.email || '').toLowerCase();
+    const isTeacher = TEACHER_EMAILS.includes(email);
+    if (!isTeacher && !email.endsWith('@orangeusd.org')) {
+      this.showError(`Please sign in with your @orangeusd.org school account (signed in as ${email}).`);
+      await firebase.auth().signOut();
+      return;
+    }
+    this.setGateBusy('Loading your saved progress…');
+    this.user = user;
+    this.guest = false;
+    this.studentId = email.split('@')[0];
+
+    let period = null;
+    let displayName = user.displayName || this.studentId;
+    if (!isTeacher) {
+      try {
+        const snap = await this.db.collection('roster').doc(this.studentId).get();
+        if (snap.exists) {
+          const r = snap.data() || {};
+          if (r.class_period !== undefined && r.class_period !== null) period = Number(r.class_period);
+          if (r.first_name || r.last_name) displayName = `${r.first_name || ''} ${r.last_name || ''}`.trim();
+        }
+      } catch (e) { /* fallback CP */ }
+    }
+    const tier = isTeacher ? 'cp' : tierForPeriod(period);
+    this.profile = {
+      guest: false, teacher: isTeacher, tier,
+      period: isTeacher ? 'T' : (period !== null ? period : null),
+      name: displayName, email
+    };
+
+    let cloudState = null;
+    try {
+      const doc = await this.docRef().get();
+      if (doc.exists && doc.data() && window.Lesson.valid(doc.data().state)) {
+        cloudState = doc.data().state;
+      }
+    } catch (e) { /* first visit */ }
+
+    const localState = RocketCartAuth.readLocal(this.localKey());
+    if (cloudState && localState) {
+      this.state = (cloudState.savedAt || 0) >= (localState.savedAt || 0) ? cloudState : localState;
+    } else {
+      this.state = cloudState || localState || window.Lesson.newState(isTeacher ? null : period, tier);
+    }
+
+    this.started = true;
+    if (this.gate) this.gate.hidden = true;
+    const trackLabel = isTeacher ? 'Teacher' : (tier === 'honors' ? 'Period 0 · Honors' : (period !== null ? `Period ${period}` : ''));
+    this.showChip(displayName, trackLabel);
+    const outBtn = document.getElementById('btnSignOut');
+    const chipBtn = document.getElementById('btnChipSignIn');
+    if (outBtn) outBtn.hidden = false;
+    if (chipBtn) chipBtn.hidden = true;
+    this.onReady({ state: this.state, cloud: this, profile: this.profile });
+    this.setIndicator('ok', 'Saved');
+  }
+
+  setIndicator(cls, text) {
+    if (!this.indicator) return;
+    this.indicator.className = `save-indicator save-${cls}`;
+    this.indicator.textContent = text;
+  }
+
+  queueSave(immediate = false) {
+    if (this.preview || !this.state) return;
+    this.state.savedAt = Date.now();
+    try { localStorage.setItem(this.localKey(), JSON.stringify(this.state)); } catch (e) {}
+    if (this.guest) { this.setIndicator('guest', 'Local only'); return; }
+    this.setIndicator('busy', 'Saving…');
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    if (immediate) return this.flush();
+    this.saveTimer = setTimeout(() => this.flush(), 900);
+  }
+
+  sanitize(obj) {
+    return JSON.parse(JSON.stringify(obj, (k, v) => (v === undefined ? null : v)));
+  }
+
+  async flush() {
+    if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveTimer = null; }
+    if (this.guest || this.preview || !this.user || !this.state) return;
+    if (this.saving) { this.pending = true; return; }
+    this.saving = true;
+    try {
+      const s = window.Lesson.scoreState(this.state);
+      const cleanPeriod = (this.profile.period !== undefined && this.profile.period !== null) ? this.profile.period : null;
+      const payload = this.sanitize({
+        studentId: this.studentId,
+        studentName: this.profile.name || this.studentId,
+        email: this.profile.email || '',
+        period: cleanPeriod,
+        class_period: cleanPeriod,
+        tier: this.profile.tier || 'cp',
+        score: s.points,
+        points: s.points,
+        maxScore: MAX_POINTS,
+        maxPoints: MAX_POINTS,
+        percentage: s.percentage,
+        quizBest: s.quizBest,
+        quiz_history: Array.isArray(s.quizHistory) ? s.quizHistory : [],
+        done: s.done,
+        progress: s.progress,
+        firstTry: s.firstTry,
+        minutes: s.minutes,
+        mistakes: s.mistakes,
+        cert: s.cert,
+        isCompleted: s.points >= MAX_POINTS,
+        state: this.state
+      });
+      payload.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+      payload.timestamp = firebase.firestore.FieldValue.serverTimestamp();
+      await this.docRef().set(payload, { merge: true });
+      this.setIndicator('ok', '✓ Saved');
+    } catch (e) {
+      console.error('Firestore save error:', e);
+      this.setIndicator('err', '⚠ Save error');
+    } finally {
+      this.saving = false;
+      if (this.pending) { this.pending = false; this.flush(); }
+    }
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (window.RCLab && window.RCLab.bootCloud) {
+    new RocketCartAuth(payload => window.RCLab.bootCloud(payload));
+  }
+});
 
 </script>
 </body>

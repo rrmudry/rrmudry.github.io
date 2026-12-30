@@ -4,7 +4,7 @@
 > **Last Updated**: 2026-12-22
 
 ## Status
-Building and testing. **Not assigned to students.** Companion to `rocket-cart-lab.md` and a lead-in to the Operation Safe Heeler barrier project. No sign-in, Firestore, Classroom grading, Mastery Check or certificate yet. Work is kept only in `localStorage` (`ccl_state_v1`).
+Wired for classroom grading (2026-12-30): companion to `rocket-cart-lab.md` and lead-in to Operation Safe Heeler. Includes Google Sign-In (`@orangeusd.org` + Guest + `?preview`/`?view=`), `roster/{id}` period lookup, debounced Firestore persistence at `student_results/unit4_day4_castle_crash_lab/students/{studentId}`, 5-question tiered Mastery Check (`CC.buildQuiz` / `CC.gradeQuiz`), 10-point scoring (`6` guided + `4` Mastery Check), and vendored jsPDF certificate (`MUD-CC`). Static Firestore rules coverage gate is green; **live student-token verification (`npm run verify`) has NOT yet been run** and must pass from `ryan-school` before assigning. Public build (`../physicshero/castle-crash-lab/`) remains ungraded with zero class/Firebase code.
 
 ## Build
 Same as the Rocket Cart Lab: edit `src.html`, `js/` and `css/`, then run `node scripts/inline-studio.js castle-crash-lab`, and add `--public ../physicshero` for the physicshero.net page. See `class-and-public-builds.md`.

@@ -6,7 +6,7 @@
   const readUntil = seconds => Date.now() + (Site.readTime ? seconds * 1000 : 0);
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } } };
   const audio = window.createRailAudio();
-  const A = { st: null, ui: {}, sim: null, free: null, preview };
+  const A = { st: null, ui: {}, sim: null, free: null, preview, cloud: null, profile: null };
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // Real subscripts, and numbers that never wrap away from their units. Only text between tags is changed.
   const math = s => String(s).split(/(<[^>]+>)/).map(p => p[0] === '<' ? p : p.replace(/\b([Fvpt])_(net|[012f])\b/g, '$1<sub>$2</sub>').replace(/(\d) (?=(?:kg|m\/s|N·s|N|s|seconds?)(?![A-Za-z]))/g, '$1\u00a0').replace(/ ([=×÷−+]) /g, '\u00a0$1\u00a0')).join('');
@@ -63,7 +63,18 @@
   }
 
   // ---------- Saving: the one place work is kept. A.st is plain JSON. ----------
-  A.save = () => { if (A.st && !preview) store.set(KEY, JSON.stringify(A.st)); };
+  function updateScorePill() {
+    const el = $('scorePill');
+    if (!el || !Site.graded || !A.st || !L.scoreState) return;
+    const s = L.scoreState(A.st);
+    el.hidden = false;
+    el.textContent = `${s.points} / ${s.maxPoints}`;
+  }
+  A.save = immediate => {
+    if (!A.st || preview) return;
+    if (Site.graded && A.cloud) { A.cloud.queueSave(!!immediate); updateScorePill(); return; }
+    store.set(KEY, JSON.stringify(A.st));
+  };
   const loadSaved = () => { try { const s = JSON.parse(store.get(KEY)); return L.valid(s) ? s : null; } catch (e) { return null; } };
   const tried = (key, r) => { const t = A.st.tries[key] || (A.st.tries[key] = { n: 0, first: false }); t.n++; if (t.n === 1) t.first = !!r.ok; if (!r.ok && r.mistake) A.st.mistakes[r.mistake] = (A.st.mistakes[r.mistake] || 0) + 1; };
   let lastInput = Date.now(); ['pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { lastInput = Date.now(); }, true));
@@ -71,7 +82,12 @@
 
   // ---------- Where we are ----------
   const part = () => A.st.parts[A.st.cur], pages = () => L.pages(A.st.cur, A.st.tier), page = () => pages()[part().i], D = id => A.st.pg[id || page().id] || (A.st.pg[id || page().id] = {});
-  const open = id => { const i = L.PARTS.findIndex(p => p.id === id); return preview || Site.anyPart || i === 0 || A.st.parts[L.PARTS[i - 1].id].done; };
+  const open = id => {
+    const i = L.PARTS.findIndex(p => p.id === id);
+    if (preview || Site.anyPart || i === 0) return true;
+    if (id === 'quiz') return A.st.parts.fly.done || (A.st.quiz && A.st.quiz.attempts.length > 0);
+    return A.st.parts[L.PARTS[i - 1].id].done;
+  };
   const freshUi = () => { A.ui = { draft: '', work: null, note: null, hints: A.st.tier === 'conceptual' ? 1 : 0, rec: {}, burn: A.ui.burn || 3, e: A.ui.e || 1 }; calcClear(); };
   function go(i) { const p = part(); p.i = i; p.far = Math.max(p.far, Math.min(i, pages().length)); if (i >= pages().length) p.done = true; freshUi(); A.save(); render(); }
   function openPart(id) { if (!open(id)) return; A.free = null; A.st.cur = id; if (preview || Site.anyPart) sample(); if (part().i >= pages().length) part().i = 0; freshUi(); A.save(); render(); }
@@ -268,7 +284,126 @@
     ['hud', 'fig', 'ctl', 'board'].forEach(x => { $(x).innerHTML = ''; }); if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = true; $('table').innerHTML = math(tableHTML()); S.visible = true; show([idle(rigCart())]); rail.cheer(); audio.play('gate'); calcSync(); fitView();
     $('task').innerHTML = `<h2>${next ? `${L.PARTS[i].name} is finished` : 'You finished the lab'}</h2><p class="say">${next ? { first: 'The same push for the same time gives the same momentum. Next, find out what the burn time does.', test: 'Your table is full. Next, turn it into a graph.', graph: 'Your graph can predict launches. Next, use it to fly missions.' }[A.st.cur] : `You got ${first} of ${T.length} answers right on the first try. Impulse is net force × time, and it equals the change in momentum.`}</p><div class="acts"><button type="button" class="btn2" data-do="back">Back</button>${next ? `<button type="button" class="btn" data-part="${next.id}">${next.name}</button>` : '<button type="button" class="btn" data-do="free">Try the ${Site.freeName.toLowerCase()}</button>'}</div>`;
   }
-  function render(keepRun) { renderParts(); if (!page()) return doneCard(); renderStage(keepRun); renderTask(); }
+  // ---------- Mastery Check & PDF Certificate ----------
+  function certStatus() {
+    const missing = L.GUIDED_PARTS.filter(p => !A.st.parts[p.id].done);
+    const best = (A.st.quiz && A.st.quiz.best) || 0;
+    const need = Site.certPercent || 75;
+    return { ready: !missing.length && A.st.quiz.attempts.length > 0 && best >= need, missing, best, need };
+  }
+  function updateCert() {
+    if (!Site.graded || !window.Certificate) return;
+    const p = A.profile || { guest: true };
+    if ((p.guest && !p.preview) || !certStatus().ready) return;
+    const id = p.preview ? 'SAMPLE' : (A.cloud && A.cloud.studentId) || 'TEACHER';
+    const code = window.Certificate.code(id, A.st.quiz.best);
+    if (!A.st.cert || A.st.cert.code !== code) A.st.cert = { code, at: (A.st.cert && A.st.cert.at) || Date.now() };
+  }
+  function certBoxHTML() {
+    if (!Site.graded) return '';
+    const p = A.profile || { guest: true }, c = certStatus();
+    if (p.guest && !p.preview) return '<div class="cert-box cert-wait"><strong>Certificates are for signed-in students.</strong> Sign in with your school account to earn yours.</div>';
+    if (c.ready) return '<div class="cert-box cert-ready"><strong>You earned your certificate!</strong><button type="button" class="btn" data-do="cert">Download certificate (PDF)</button></div>';
+    const miss = c.missing.length ? `finish ${c.missing.map(x => x.name).join(', ')} and ` : '';
+    return `<div class="cert-box cert-wait"><strong>Earn your certificate:</strong> ${miss}score ${c.need}% or higher on the Mastery Check. Best so far: ${c.best}%.</div>`;
+  }
+  async function downloadCert(b) {
+    updateCert();
+    if (!A.st.cert || !window.Certificate) return;
+    const p = A.profile || {}, label = b.textContent;
+    b.disabled = true; b.textContent = 'Making PDF…';
+    try {
+      await window.Certificate.download({
+        name: p.preview ? 'Sample Student' : p.name, sample: !!p.preview, best: A.st.quiz.best,
+        honors: A.st.tier === 'honors', period: p.teacher ? 'Teacher' : (p.period !== null && p.period !== undefined ? `Period ${p.period}` : ''),
+        earned: A.st.cert.at, code: A.st.cert.code
+      });
+      b.textContent = label;
+    } catch (e) { console.error(e); b.textContent = 'Try again'; }
+    b.disabled = false;
+    A.save(true);
+  }
+  function renderQuiz() {
+    if (!A.st.quiz) A.st.quiz = L.emptyQuiz();
+    const Q = A.st.quiz, cur = Q.cur;
+    ['hud', 'fig', 'ctl', 'board'].forEach(x => { $(x).innerHTML = ''; });
+    if ($('hud2')) $('hud2').remove();
+    $('fig').hidden = $('board').hidden = true;
+    $('table').innerHTML = math(`<div class="lock2"><b>Mastery Check</b><br>Best score counts (4 pts).<br>Use the calculator for number problems.</div>`);
+    S.visible = true; show([idle(rigCart())]);
+    renderParts(); updateScorePill();
+
+    if (!cur) {
+      const last = Q.last, wait = Q.lockUntil && Q.lockUntil > Date.now();
+      let bodyHtml = `<h2>Mastery Check</h2><p class="say">Solve 5 new situations about momentum, impulse, and motion. Your best score counts toward your grade.</p>`;
+      if (last) {
+        const rows = last.results.map(r => `<div class="quiz-row ${r.ok ? 'ok' : 'bad'}"><b>${r.ok ? '✓' : '✗'} ${r.title}</b> — ${r.ok ? 'Correct' : `You wrote: ${esc(r.got)}`}${r.ok ? '' : `<small>Right answer: ${r.right}<br>${r.explain}</small>`}</div>`).join('');
+        bodyHtml += note(last.pct >= 75, `<b>Last attempt: ${last.score} / ${last.total} (${last.pct}%)</b> · Best: <b>${Q.best}%</b>`) + `<div class="quiz-list">${rows}</div>`;
+      }
+      bodyHtml += certBoxHTML();
+      const startLabel = last ? 'Retake Mastery Check' : 'Start Mastery Check';
+      bodyHtml += acts(btn(startLabel, 'qstart', wait ? Q.lockUntil : 0));
+      $('task').innerHTML = math(bodyHtml);
+      calcSync(); fitView();
+      return;
+    }
+
+    const it = cur.items[cur.i], ans = cur.answers[cur.i] || {};
+    A.ui.draft = it.type === 'calc' ? (ans.value || '') : '';
+    const typed = !it.calc || !window.Desmos;
+    let qHtml = `<div class="count"><span>Question ${cur.i + 1} of ${cur.items.length}</span><button type="button" data-do="say">Read to me</button></div>`;
+    qHtml += `<h2>${it.title}</h2><div id="say"><p class="quiz-ctx">${it.context}</p><p class="say">${it.ask}</p></div>`;
+    if (it.type === 'choice') {
+      qHtml += `<div class="pick">${it.options.map(([k, txt]) => `<button type="button" data-do="qpick" data-v="${k}" aria-pressed="${ans.choice === k}">${txt}</button>`).join('')}</div>`;
+    } else {
+      qHtml += `<span class="formula">${it.formula}</span><label class="ans"><span class="sym">${it.sym} =</span><input id="answer" type="text" inputmode="text" autocomplete="off" value="${esc(A.ui.draft)}" ${typed ? '' : 'readonly placeholder="calculator"'} aria-label="Your answer"><span class="unit">${it.unit}</span></label>`;
+    }
+    const isLast = cur.i + 1 === cur.items.length;
+    qHtml += uiNote() + `<div class="acts">${cur.i > 0 ? '<button type="button" class="btn2" data-do="qback">Back</button>' : ''}${btn(isLast ? 'Submit Check' : 'Next', 'qnext')}</div>`;
+    $('task').innerHTML = math(qHtml);
+    const inp = $('answer');
+    if (inp && !inp.readOnly) inp.addEventListener('input', () => { A.ui.draft = inp.value; cur.answers[cur.i] = { value: inp.value, work: A.ui.work || null }; A.save(); });
+    calcSync(); fitView();
+  }
+  function quizAction(act, v, btnEl) {
+    const Q = A.st.quiz;
+    if (act === 'cert') return downloadCert(btnEl);
+    if (act === 'qstart') {
+      if (Q.lockUntil && Q.lockUntil > Date.now()) return;
+      const items = RC.buildQuiz(A.st.tier);
+      Q.cur = { items, answers: items.map(() => null), i: 0, startedAt: Date.now() };
+      A.ui.note = null; A.ui.draft = ''; A.ui.work = null; calcClear(); A.save(); return renderQuiz();
+    }
+    const cur = Q.cur; if (!cur) return;
+    const it = cur.items[cur.i];
+    if (act === 'qpick') { cur.answers[cur.i] = { choice: v }; A.ui.note = null; A.save(); return renderQuiz(); }
+    if (act === 'qback') { if (cur.i > 0) { cur.i--; A.ui.note = null; calcClear(); renderQuiz(); } return; }
+    if (act === 'qnext') {
+      if (it.type === 'choice') { if (!(cur.answers[cur.i] && cur.answers[cur.i].choice)) { A.ui.note = { msg: 'Pick an answer first.' }; return renderQuiz(); } }
+      else {
+        if (A.ui.draft !== '') cur.answers[cur.i] = { value: A.ui.draft, work: A.ui.work || null };
+        const val = cur.answers[cur.i] && RC.parseNum(cur.answers[cur.i].value);
+        if (val === null) { A.ui.note = { msg: 'Enter an answer first.' }; return renderQuiz(); }
+      }
+      A.ui.note = null;
+      if (cur.i + 1 < cur.items.length) { cur.i++; calcClear(); A.save(); return renderQuiz(); }
+      const res = RC.gradeQuiz(cur.items, cur.answers);
+      res.mistakes.forEach(m => { A.st.mistakes[m] = (A.st.mistakes[m] || 0) + 1; });
+      Q.attempts.push({ n: Q.attempts.length + 1, score: res.score, total: res.total, pct: res.percent, at: Date.now(), skills: res.skills });
+      Q.best = Math.max(Q.best || 0, res.percent);
+      Q.last = res;
+      if (Q.best >= (Site.certPercent || 75)) A.st.parts.quiz.done = true;
+      Q.lockUntil = res.score < res.total ? readUntil(8) : 0;
+      Q.cur = null;
+      updateCert(); calcClear(); audio.play(res.percent >= 75 ? 'gate' : 'bad'); A.save(true); renderQuiz();
+    }
+  }
+
+  function render(keepRun) {
+    if (!A.free && A.st && A.st.cur === 'quiz') return renderQuiz();
+    renderParts(); updateScorePill();
+    if (!page()) return doneCard(); renderStage(keepRun); renderTask();
+  }
 
   // ---------- Free lab ----------
   function openFree() {
@@ -298,7 +433,18 @@
 
   // ---------- Calculator: answers come from real work on the calculator ----------
   let desmos = null;
-  function calcQ() { if (A.free || !A.st || !page()) return null; const pg = page(), k = K[pg.kind], d = D(), q = k.q ? k.q(pg, d) : null, s = pg.kind === 'trial' ? d.ask || {} : d; return q && q.calc && !s.ok && !s.bad ? q : null; }
+  function calcQ() {
+    if (A.free || !A.st) return null;
+    if (A.st.cur === 'quiz') {
+      const cur = A.st.quiz && A.st.quiz.cur;
+      if (!cur) return null;
+      const it = cur.items[cur.i];
+      return it && it.type === 'calc' ? it : null;
+    }
+    if (!page()) return null;
+    const pg = page(), k = K[pg.kind], d = D(), q = k.q ? k.q(pg, d) : null, s = pg.kind === 'trial' ? d.ask || {} : d;
+    return q && q.calc && !s.ok && !s.bad ? q : null;
+  }
   function calcSync() {
     const on = !!(calcQ() && window.Desmos); $('calc').hidden = !on; if (body.classList.contains('calcing') !== on) { body.classList.toggle('calcing', on); fitView(); if (!$('board').hidden && A.drawBoard) A.drawBoard(); } if (!on) return;
     if (!desmos) desmos = window.Desmos.ScientificCalculator($('calcHost'), { degreeMode: true, invertedColors: root.classList.contains('theme-dark'), settingsMenu: false }); else if (desmos.resize) desmos.resize();
@@ -308,7 +454,9 @@
   $('btnUse').onclick = () => {
     const q = calcQ(); if (!q || !desmos) return; const list = ((desmos.getState().expressions || {}).list || []).filter(x => x && x.latex); if (!list.length) return calcSay('Type your calculation into the calculator first.');
     let prev = null; const lines = list.map(x => { const p = window.Engine.parseCalc(x.latex, true, prev); if (p) prev = p; return p; }); if (!lines[lines.length - 1]) return calcSay('The calculator line is not finished. Check it and try again.');
-    const w = RC.chainWork(lines), bad = RC.workProblem(w, q.needs); if (bad) return calcSay(bad); calcSay(''); A.ui.draft = String(Number(w.value.toFixed(3))); A.ui.work = list.map(x => x.latex).join(' ; '); A.ui.note = null; renderTask();
+    const r = RC.chainWork(lines), bad = RC.workProblem(r, q.needs); if (bad) return calcSay(bad); calcSay(''); A.ui.draft = String(Number(r.value.toFixed(3))); A.ui.work = list.map(x => x.latex).join(' ; '); A.ui.note = null;
+    if (A.st.cur === 'quiz' && A.st.quiz && A.st.quiz.cur) { A.st.quiz.cur.answers[A.st.quiz.cur.i] = { value: A.ui.draft, work: A.ui.work }; A.save(); return renderQuiz(); }
+    renderTask();
   };
   addEventListener('load', () => { if (A.st && !A.free && body.dataset.screen === 'lab' && page()) renderTask(); });
 
@@ -324,7 +472,9 @@
     const p = e.target.closest('[data-part]'); if (p) { audio.play('tick'); return openPart(p.dataset.part); }
     const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; const act = b.dataset.do; audio.start();
     if (A.free) { if (freeDo[act]) freeDo[act](); return; }
-    if (act === 'free') return openFree(); if (act === 'say') return speak(); if (act === 'back') { audio.play('tick'); return go(Math.max(0, Math.min(part().i, pages().length) - 1)); }
+    if (act === 'free') return openFree(); if (act === 'say') return speak();
+    if (act === 'cert' || act === 'qstart' || act === 'qpick' || act === 'qback' || act === 'qnext') return quizAction(act, b.dataset.v, b);
+    if (act === 'back') { audio.play('tick'); return go(Math.max(0, Math.min(part().i, pages().length) - 1)); }
     const pg = page(), k = pg && K[pg.kind]; if (!k) return;
     if (act === 'next') { audio.play('tick'); return go(part().i + 1); } if (act === 'hint') { A.ui.hints++; return renderTask(); }
     if (act === 'check') k.check(pg, D()); if (act === 'launch') k.launch(pg, D()); if (act === 'guess') k.guess(b.dataset.v); if (act === 'new') k.again(pg);
@@ -353,8 +503,20 @@
   $('btnSound').onclick = () => { audio.toggle(); paint(); };
   if ($('viewSel')) $('viewSel').onchange = e => start(newFor(choiceOf(e.target.value)));
 
+  function bootCloud({ state, cloud, profile }) {
+    A.cloud = cloud; A.profile = profile;
+    if (profile.teacher || profile.preview) {
+      if ($('viewWrap')) $('viewWrap').hidden = false;
+      if ($('viewSel')) $('viewSel').value = state.tier || 'cp';
+    }
+    if ($('saveIndicator')) $('saveIndicator').hidden = false;
+    start(state);
+    updateScorePill();
+  }
   paint();
-  if (preview) { const t = L.TIERS.includes(params.get('view')) ? params.get('view') : 'conceptual'; $('viewWrap').hidden = false; $('viewSel').value = t; start(newFor(choiceOf(t))); } else menu();
+  if (Site.graded) {
+    S.title = true; show([{ m: 5, engines: 4, x: 0, v: 7, idle: true }]); fitView();
+  } else if (preview) { const t = L.TIERS.includes(params.get('view')) ? params.get('view') : 'conceptual'; $('viewWrap').hidden = false; $('viewSel').value = t; start(newFor(choiceOf(t))); } else menu();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitView);
-  window.RCLab = { A, rail, page, D, go, tick };
+  window.RCLab = { A, rail, page, D, go, tick, bootCloud };
 })();

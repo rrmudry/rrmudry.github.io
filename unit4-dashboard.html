@@ -2,699 +2,1948 @@
 <html lang="en" class="dark-theme">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unit 4 Dashboard: Momentum & Impulse</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="assets/unit4-favicon.svg">
-    <link rel="stylesheet" href="assets/theme.css" />
-    <style>
-        html {
-            scroll-behavior: smooth;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('u4_theme');
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = (stored === 'light' || stored === 'dark') ? stored : 'light dark';
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var useLight = stored === 'light' || (!stored && prefersLight);
+        document.documentElement.classList.toggle('light-theme', useLight);
+        document.documentElement.classList.toggle('dark-theme', !useLight);
+      } catch (e) {
+        document.documentElement.classList.add('dark-theme');
+      }
+    })();
+  </script>
+  <title>Unit 4 Dashboard: Momentum &amp; Impulse</title>
+  <link rel="icon" type="image/svg+xml" href="assets/unit4-favicon.svg">
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-page: #07060a;
+      --bg-card: rgba(20, 14, 18, 0.80);
+      --bg-card-solid: #140e12;
+      --bg-nav: rgba(12, 9, 13, 0.94);
+      --bg-subtle: rgba(255, 255, 255, 0.04);
+      --border-card: rgba(249, 115, 22, 0.24);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-orange: #f97316;
+      --accent-amber: #fbbf24;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --grid-line: rgba(249, 115, 22, 0.055);
+      --glow-1: rgba(249, 115, 22, 0.16);
+      --glow-2: rgba(56, 189, 248, 0.12);
+    }
 
-        :root {
-            --accent-neon: #00f3ff;
-            --font-tech: 'Inter', sans-serif;
-        }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #050810;
-            color: #f8fafc;
-            min-height: 100vh;
-        }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
 
-        .glass-card {
-            background: rgba(13, 19, 40, 0.6);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(120, 141, 255, 0.16);
-            border-radius: 20px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-            transition: transform 0.3s ease, border-color 0.3s ease;
-        }
+    html.light-theme {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-solid: #ffffff;
+      --bg-nav: rgba(255, 255, 255, 0.97);
+      --bg-subtle: #f1f5f9;
+      --border-card: #cbd5e1;
+      --border-subtle: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #1e293b;
+      --text-muted: #334155;
+      --accent-orange: #c2410c;
+      --accent-amber: #b45309;
+      --accent-cyan: #0369a1;
+      --accent-emerald: #047857;
+      --accent-rose: #be123c;
+      --grid-line: rgba(15, 23, 42, 0.045);
+      --glow-1: rgba(249, 115, 22, 0.07);
+      --glow-2: rgba(2, 132, 199, 0.06);
+    }
 
-        .glass-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--accent-neon);
-        }
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
 
-        .nav-btn {
-            position: relative;
-            padding: 1rem 1.5rem;
-            color: #cbd5f5;
-            transition: color 0.3s ease;
-        }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
 
-        .nav-btn.active {
-            color: var(--accent-neon);
-            font-weight: 700;
-        }
+    .font-orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
 
-        .nav-btn.active::after {
-            content: "";
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: var(--accent-neon);
-            box-shadow: 0 0 10px var(--accent-neon);
-        }
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
 
-        .chart-bg {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 12px;
-            padding: 1rem;
-        }
+    /* Fixed Atmospheric Impact Grid */
+    .impact-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 14% 18%, var(--glow-1), transparent 44%),
+        radial-gradient(circle at 86% 74%, var(--glow-2), transparent 46%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
 
-        .gemini-loader {
-            display: inline-block;
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-top: 2px solid var(--accent-neon);
-            border-radius: 50%;
-            width: 14px;
-            height: 14px;
-            animation: spin 1s linear infinite;
-        }
+    .impact-backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 60%, var(--bg-page) 100%);
+      pointer-events: none;
+    }
 
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-card);
+      border-radius: 1.25rem;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
 
-            100% {
-                transform: rotate(360deg);
-            }
-        }
+    html.light-theme .glass-card {
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
 
-        /* Modal Scrollbar */
-        .custom-scroll::-webkit-scrollbar {
-            width: 6px;
-        }
+    .glass-card.interactive-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-orange);
+    }
 
-        .custom-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
+    .sticky-unit-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-nav);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-card);
+    }
 
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-        }
+    .nav-btn {
+      position: relative;
+      padding: 0.75rem 0.65rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 0.65rem;
+      transition: color 0.2s ease, background-color 0.2s ease;
+      text-align: center;
+      cursor: pointer;
+    }
 
-        .content-section {
-            scroll-margin-top: 100px;
-            padding-bottom: 4rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
+    .nav-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
 
-        .content-section:last-child {
-            border-bottom: none;
-        }
-    </style>
+    .nav-btn.active {
+      color: var(--accent-orange);
+      background: rgba(249, 115, 22, 0.14);
+    }
+
+    html.light-theme .nav-btn.active {
+      color: #9a3412;
+      background: #ffedd5;
+      box-shadow: inset 0 -2px 0 #c2410c;
+    }
+
+    .content-section {
+      scroll-margin-top: 84px;
+    }
+
+    /* Prevent transparent clip from hiding subscripts/superscripts */
+    .bg-clip-text sub,
+    .bg-clip-text sup,
+    #modal-title sub,
+    #modal-title sup {
+      -webkit-text-fill-color: var(--accent-orange);
+      color: var(--accent-orange);
+      font-size: 0.72em;
+      vertical-align: baseline;
+      position: relative;
+      bottom: -0.2em;
+    }
+
+    .bg-clip-text sup,
+    #modal-title sup {
+      bottom: 0.35em;
+    }
+
+    /* Stacked physics fraction notation (no LaTeX) */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 0.2rem;
+    }
+
+    .frac .num {
+      padding: 0 0.35rem 0.15rem;
+      border-bottom: 2px solid currentColor;
+      font-weight: 700;
+    }
+
+    .frac .den {
+      padding: 0.15rem 0.35rem 0;
+      font-weight: 700;
+    }
+
+    /* Native Modal Dialog Styling (per Modern Web Guidance) */
+    dialog {
+      padding: 0;
+      border: none;
+      background: transparent;
+      max-width: min(56rem, calc(100vw - 1.5rem));
+      max-height: calc(100vh - 2rem);
+      margin: auto;
+      color: var(--text-primary);
+    }
+
+    dialog#planned-notice-modal {
+      max-width: min(34rem, calc(100vw - 1.5rem));
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-shell {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-card);
+      border-radius: 1.25rem;
+      color: var(--text-primary);
+      max-height: calc(100vh - 2.5rem);
+      overflow-y: auto;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    html.light-theme .dialog-shell {
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    }
+
+    /* High-Contrast Light Mode Overrides (WCAG AAA >= 14:1) */
+    html.light-theme .text-white {
+      color: #0f172a !important;
+    }
+
+    html.light-theme .btn-preserve-white,
+    html.light-theme .btn-preserve-white * {
+      color: #ffffff !important;
+    }
+
+    html.light-theme .btn-preserve-dark,
+    html.light-theme .btn-preserve-dark * {
+      color: #0f172a !important;
+    }
+
+    html.light-theme .text-slate-200,
+    html.light-theme .text-slate-300,
+    html.light-theme .text-slate-400 {
+      color: #1e293b !important;
+    }
+
+    html.light-theme .text-orange-200,
+    html.light-theme .text-orange-300,
+    html.light-theme .text-orange-400,
+    html.light-theme .text-orange-500 {
+      color: #c2410c !important;
+    }
+
+    html.light-theme .text-amber-200,
+    html.light-theme .text-amber-300,
+    html.light-theme .text-amber-400 {
+      color: #92400e !important;
+    }
+
+    html.light-theme .text-sky-300,
+    html.light-theme .text-sky-400 {
+      color: #0369a1 !important;
+    }
+
+    html.light-theme .text-emerald-300,
+    html.light-theme .text-emerald-400 {
+      color: #047857 !important;
+    }
+
+    html.light-theme .text-rose-300,
+    html.light-theme .text-rose-400 {
+      color: #be123c !important;
+    }
+
+    html.light-theme .bg-slate-800,
+    html.light-theme .bg-slate-800\/80,
+    html.light-theme .bg-slate-900,
+    html.light-theme .bg-slate-900\/70,
+    html.light-theme .bg-slate-900\/75,
+    html.light-theme .bg-slate-900\/80,
+    html.light-theme .bg-slate-900\/90,
+    html.light-theme .bg-slate-950\/60,
+    html.light-theme .bg-black\/30,
+    html.light-theme .bg-black\/40 {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    html.light-theme .border-white\/10,
+    html.light-theme .border-slate-700,
+    html.light-theme .border-orange-500\/20,
+    html.light-theme .border-orange-400\/30 {
+      border-color: #cbd5e1 !important;
+    }
+
+    html.light-theme input[type="range"] {
+      accent-color: #c2410c;
+    }
+
+    input[type="range"] {
+      accent-color: #f97316;
+    }
+
+    canvas {
+      max-width: 100%;
+    }
+  </style>
 </head>
 
-<body class="bg-slate-950">
-    <div data-include="header"></div>
+<body>
+  <div class="impact-backdrop" aria-hidden="true"></div>
 
-    <div id="app-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <header class="text-center mb-12">
-            <h1
-                class="text-4xl md:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-yellow-200">
-                Interactive Unit Plan</h1>
-            <p class="text-xl text-blue-300 mt-2 font-medium">Unit 4: Momentum & Impulse</p>
-            <div class="w-32 h-1 bg-orange-500 mx-auto mt-4 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.5)]"></div>
-        </header>
+  <!-- Global Site Header -->
+  <div data-include="header"></div>
 
-        <nav
-            class="flex justify-center border-b border-white/10 mb-10 sticky top-[73px] bg-slate-950/80 backdrop-blur-md z-40">
-            <button data-target="at-a-glance" class="nav-btn active">At a Glance</button>
-            <button data-target="pacing-guide" class="nav-btn">Pacing Guide</button>
-            <button data-target="resources" class="nav-btn">Resources</button>
-        </nav>
-
-        <main id="main-content">
-            <!-- At a Glance Section -->
-            <section id="at-a-glance" class="content-section space-y-8">
-                <div class="glass-card p-8">
-                    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-                        <h2 class="text-2xl font-bold">Unit Overview</h2>
-                        <button id="suggest-project-btn"
-                            class="bg-gradient-to-r from-orange-500 to-orange-600 text-black font-bold px-5 py-2.5 rounded-full hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all flex items-center gap-2">
-                            ✨ Suggest Project
-                        </button>
-                    </div>
-                    <p class="text-blue-100/80 leading-relaxed text-lg">In this unit, we transition from observing
-                        motion and forces to analyzing the impact of those interactions through the lens of
-                        **Momentum**. Students explore how the product of mass and velocity defines an object's state of
-                        motion, and how **Impulse** describes the change in that state. We'll use the principles of
-                        conservation to predict the outcomes of collisions and explosions, applying our findings to
-                        real-world safety technology like car crumple zones and protective sports gear.</p>
-                    <div id="project-idea-container" class="mt-6 hidden"></div>
-                </div>
-
-                <div class="grid md:grid-cols-2 gap-8">
-                    <div class="glass-card p-8">
-                        <h2 class="text-2xl font-bold mb-4 text-orange-400">Essential Questions</h2>
-                        <ul class="space-y-3 text-blue-100/70">
-                            <li class="flex items-start gap-3"><span class="text-orange-500 mt-1">▹</span> How can we
-                                use the laws of physics to mitigate the forces of impact in a collision?</li>
-                            <li class="flex items-start gap-3"><span class="text-orange-500 mt-1">▹</span> Is momentum
-                                ever truly lost, or does it always find a new path?</li>
-                            <li class="flex items-start gap-3"><span class="text-orange-500 mt-1">▹</span> What
-                                separates an elastic bounce from a permanent crush in physics terms?</li>
-                            <li class="flex items-start gap-3"><span class="text-orange-500 mt-1">▹</span> How do
-                                explosions and collisions follow the exact same mathematical rules?</li>
-                        </ul>
-                    </div>
-                    <div class="glass-card p-8">
-                        <h2 class="text-2xl font-bold mb-4 text-orange-400">Key Concepts</h2>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-sm">Momentum
-                                (p=mv)</span>
-                            <span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-sm">Impulse
-                                (J=Ft)</span>
-                            <span
-                                class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-sm">Impulse-Momentum
-                                Theorem</span>
-                            <span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-sm">Conservation
-                                of Momentum</span>
-                            <span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-sm">Elastic
-                                Collisions</span>
-                            <span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-sm">Inelastic
-                                Collisions</span>
-                            <span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-sm">Center of
-                                Mass</span>
-                        </div>
-                    </div>
-                    <div id="unit4-ngss-alignment" class="mt-6"></div>
-                </div>
-
-                <div class="glass-card p-8">
-                    <h2 class="text-2xl font-bold mb-6">Learning Objectives</h2>
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        <div
-                            class="bg-white/5 p-4 rounded-xl border border-white/5 hover:border-blue-500/30 transition-colors">
-                            <div class="text-blue-400 font-bold mb-1">DOK 1</div>
-                            <p class="text-sm text-blue-100/60">Calculate momentum for various objects and state the
-                                units of p and J.</p>
-                        </div>
-                        <div
-                            class="bg-white/5 p-4 rounded-xl border border-white/5 hover:border-blue-500/30 transition-colors">
-                            <div class="text-blue-400 font-bold mb-1">DOK 2</div>
-                            <p class="text-sm text-blue-100/60">Apply the Impulse-Momentum Theorem to solve for force,
-                                time, or change in velocity.</p>
-                        </div>
-                        <div
-                            class="bg-white/5 p-4 rounded-xl border border-white/5 hover:border-blue-500/30 transition-colors">
-                            <div class="text-blue-400 font-bold mb-1">DOK 3</div>
-                            <p class="text-sm text-blue-100/60">Analyze multi-body systems to verify the conservation of
-                                momentum in collisions.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Pacing Guide Section -->
-            <section id="pacing-guide" class="content-section">
-                <div class="text-center mb-10">
-                    <h2 class="text-3xl font-bold">Cognitive Progression Chart</h2>
-                    <p class="text-blue-300/70 mt-2">DOK levels by lesson day. Watch the complexity ramp up!</p>
-                </div>
-                <div class="chart-bg h-80 mb-12">
-                    <canvas id="dokChart"></canvas>
-                </div>
-                <div id="pacing-cards-container"
-                    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                    <!-- Filled by JS -->
-                </div>
-            </section>
-
-            <!-- Resources Section -->
-            <section id="resources" class="content-section">
-                <div class="grid md:grid-cols-2 gap-10">
-                    <div>
-                        <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
-                            <span
-                                class="w-8 h-8 bg-orange-500/20 text-orange-500 rounded-lg flex items-center justify-center text-sm">🧪</span>
-                            Labs & Activities
-                        </h2>
-                        <ul id="labs-list" class="space-y-4"></ul>
-                    </div>
-                    <div>
-                        <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
-                            <span
-                                class="w-8 h-8 bg-blue-500/20 text-blue-500 rounded-lg flex items-center justify-center text-sm">📝</span>
-                            Assessments
-                        </h2>
-                        <ul id="assessments-list" class="space-y-4">
-                            <!-- Egg Drop Failure Report (Permanent) -->
-                            <li
-                                class="bg-white/5 p-4 rounded-xl border border-orange-500/30 hover:border-orange-500/50 transition-colors">
-                                <div class="flex items-start justify-between gap-4">
-                                    <div>
-                                        <h3 class="font-bold text-orange-400 mb-1">📋 Egg Drop Failure Report</h3>
-                                        <p class="text-sm text-blue-100/60">Analyze your design, identify failure
-                                            points, and propose improvements based on impulse principles.
-                                            <strong>Completing this report can improve your project grade by up to
-                                                10%.</strong></p>
-                                    </div>
-                                    <a href="https://docs.google.com/document/d/1Mi5dkZuzI04Ou9dw7aEPboi8WLXooDe6z8xcy3mED8k/edit?usp=sharing"
-                                        target="_blank"
-                                        class="bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap border border-orange-500/30">
-                                        Open Template ↗
-                                    </a>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <!-- Modal -->
-    <div id="modal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden z-50">
-        <div class="glass-card w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
-            <div class="p-8">
-                <div class="flex justify-between items-start mb-6">
-                    <div>
-                        <h3 id="modal-title"
-                            class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-yellow-200">
-                        </h3>
-                        <p id="modal-subtitle" class="text-blue-300 font-medium mt-1"></p>
-                    </div>
-                    <button id="close-modal"
-                        class="text-white/40 hover:text-white transition-colors text-3xl">&times;</button>
-                </div>
-                <div id="modal-content" class="text-blue-100/80 space-y-4 custom-scroll overflow-y-auto max-h-[60vh]">
-                </div>
-            </div>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
+    <!-- Hero & Classroom Readability Controls -->
+    <section class="glass-card p-6 sm:p-8 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+        <div class="space-y-3 max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider">
+            <span class="px-3 py-1 rounded-full bg-orange-500/15 border border-orange-400/40 text-orange-300">Unit 4 • Semester 2 Launch</span>
+            <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300">23 Days • Jan 11 – Feb 11, 2027</span>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">g = 10 m/s²</span>
+          </div>
+          <h1 class="font-orbitron text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
+            💥 Unit 4: <span class="text-orange-400">Momentum</span> &amp; Impulse
+          </h1>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Explore Momentum (<strong class="text-orange-300">p = m · v</strong>), Impulse (<strong class="text-amber-300">J = F · Δt</strong>), the Impulse–Momentum Theorem (<strong class="text-sky-300">F · Δt = m · Δv</strong>), Elastic &amp; Inelastic Collisions, Explosions, and crash-safety engineering.
+            <span class="block mt-1 text-xs text-slate-400">OHS Calendar: MLK Jr. Day Mon, Jan 18 (No School) • Modified Days Mon, Jan 25 &amp; Mon, Feb 8 • Presidents' Day Fri, Feb 12 &amp; Mon, Feb 15 (No School).</span>
+          </p>
         </div>
+
+        <!-- Classroom Projection & Theme Toolbar -->
+        <div class="flex flex-col gap-3 w-full lg:w-[19rem] lg:shrink-0">
+          <div class="bg-slate-900/70 border border-white/10 rounded-xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Classroom View</span>
+              <button id="btn-theme-toggle" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold border border-orange-400/40 bg-orange-500/15 text-orange-300 hover:bg-orange-500/25 transition">
+                ☀️ High-Contrast Light
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-400">Text Size:</span>
+              <div class="flex flex-wrap gap-1 flex-1 justify-end" role="group" aria-label="Text Size">
+                <button type="button" data-font-size="16px" class="font-size-btn px-2 py-1 rounded text-xs font-bold border border-orange-400/50 bg-orange-500/20 text-orange-300">Normal</button>
+                <button type="button" data-font-size="20px" class="font-size-btn px-2 py-1 rounded text-xs font-bold border border-white/10 text-slate-300 hover:border-orange-400/40">Large</button>
+                <button type="button" data-font-size="25px" class="font-size-btn px-2 py-1 rounded text-xs font-bold border border-white/10 text-slate-300 hover:border-orange-400/40">Projector</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Unit Pacing Progress -->
+          <div class="bg-slate-900/70 border border-white/10 rounded-xl p-3">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 text-xs font-semibold mb-1.5">
+              <span class="text-slate-300">Unit 4 Pacing Progress</span>
+              <span id="unit-progress-label" class="text-orange-300 font-bold">0 / 23 Days</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+              <div id="unit-progress-bar" class="h-full rounded-full bg-gradient-to-r from-orange-500 via-amber-400 to-sky-400 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <div id="unit-progress-sub" class="text-[11px] text-slate-400 mt-1">Starts Mon, Jan 11 • Ends Thu, Feb 11, 2027</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sticky Zero-Scroll 5-Tab Navigation -->
+    <nav class="sticky-unit-nav rounded-2xl mb-8 px-2 py-1.5 shadow-lg" aria-label="Unit 4 Dashboard Sections">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+        <button type="button" class="nav-btn active" data-tab="overview">🧭 Overview &amp; Scope</button>
+        <button type="button" class="nav-btn" data-tab="pacing">📅 Weekly Pacing</button>
+        <button type="button" class="nav-btn" data-tab="simulator">💥 Collision &amp; Impulse Lab</button>
+        <button type="button" class="nav-btn" data-tab="matrix">📐 Formula Matrix</button>
+        <button type="button" class="nav-btn" data-tab="assessments">🧪 Labs &amp; Assessments</button>
+      </div>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="overview" class="tab-panel content-section space-y-6">
+      <!-- NGSS Interactive Banner -->
+      <div id="unit4-ngss-banner"></div>
+      <div class="sr-only" data-ngss="HS-PS2-1,HS-PS2-2,HS-PS2-3,HS-ETS1-1,HS-ETS1-2"></div>
+
+      <!-- Featured Same-Impulse Preview Canvas & DOK Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Live Impulse Preview</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Same Impulse: J = 100 N·s</span>
+                <button id="scope-toggle-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-white/20 text-slate-200 hover:border-orange-400 transition">⏸ Pause</button>
+              </div>
+            </div>
+            <h2 class="font-orbitron text-xl font-bold text-white mb-2">Same Impulse, Different Force</h2>
+            <p class="text-sm text-slate-300 mb-4">
+              Two identical <strong class="text-white">10 kg</strong> carts roll at <strong class="text-white">10 m/s</strong> (<strong class="text-orange-300">p = 100 kg·m/s</strong>). Stretching the stopping time by <strong>10×</strong> with a crumple barrier cuts the average impact force by <strong>10×</strong>—while the shaded area (<strong class="text-sky-300">F · Δt</strong>) stays identical!
+            </p>
+          </div>
+          <div class="bg-slate-900/80 border border-white/10 rounded-xl p-3">
+            <canvas id="scopeCanvas" width="640" height="270" class="w-full h-auto block rounded-lg"></canvas>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-center text-xs">
+            <div class="bg-slate-900/70 rounded-lg p-2 border border-white/10">
+              <div class="text-slate-400">Concrete Wall Δt</div>
+              <div class="font-bold text-rose-300 font-mono">0.05 s</div>
+            </div>
+            <div class="bg-slate-900/70 rounded-lg p-2 border border-white/10">
+              <div class="text-slate-400">Wall Force F</div>
+              <div class="font-bold text-rose-300 font-mono">2,000 N</div>
+            </div>
+            <div class="bg-slate-900/70 rounded-lg p-2 border border-white/10">
+              <div class="text-slate-400">Barrier Δt</div>
+              <div class="font-bold text-emerald-300 font-mono">0.50 s</div>
+            </div>
+            <div class="bg-slate-900/70 rounded-lg p-2 border border-white/10">
+              <div class="text-slate-400">Barrier Force F</div>
+              <div class="font-bold text-emerald-300 font-mono">200 N</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOK Distribution Chart + Stats -->
+        <div class="lg:col-span-5 glass-card p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Cognitive Rigor Profile</span>
+            <h2 class="font-orbitron text-xl font-bold text-white mt-1 mb-2">Depth of Knowledge (DOK) Balance</h2>
+            <p class="text-xs text-slate-300 mb-4">Unit 4 builds from core momentum ideas and crash-force observations (DOK 1–2) up to rocket-cart impulse labs, 1D/2D collisions, and safety engineering challenges (DOK 3).</p>
+          </div>
+          <div class="relative h-56 w-full flex items-center justify-center">
+            <canvas id="dokChart"></canvas>
+          </div>
+          <div id="dok-stats-row" class="grid grid-cols-4 gap-2 mt-4 text-center text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Essential Questions & Student-Facing Outcomes -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card p-6 space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Unit Driving Inquiry</span>
+            <h2 class="font-orbitron text-xl font-bold text-white mt-1">Four Essential Questions</h2>
+          </div>
+          <div class="space-y-3 text-sm">
+            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-white/10">
+              <div class="font-bold text-orange-300 mb-1">EQ1 • Momentum &amp; Impulse (Week 1)</div>
+              <p class="text-slate-300">How do mass and velocity combine to make a moving object harder to stop, and how do force and contact time change that motion?</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-white/10">
+              <div class="font-bold text-amber-300 mb-1">EQ2 • Crash-Safety Engineering (Week 2)</div>
+              <p class="text-slate-300">How can crumple zones, airbags, and crash barriers increase stopping time to lower the peak force on a passenger?</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-white/10">
+              <div class="font-bold text-sky-300 mb-1">EQ3 • Conservation &amp; Collisions (Week 3)</div>
+              <p class="text-slate-300">Why does the total momentum of a closed system stay the same before and after an explosion or collision—even when objects stick together?</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-white/10">
+              <div class="font-bold text-emerald-300 mb-1">EQ4 • Elastic vs. Inelastic &amp; Design (Week 4)</div>
+              <p class="text-slate-300">What separates a bouncy elastic collision from a permanent inelastic crush, and how does that inform real protective gear designs?</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card p-6 space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">By the End of Unit 4</span>
+            <h2 class="font-orbitron text-xl font-bold text-white mt-1">What You Will Be Able to Do</h2>
+          </div>
+          <ul class="space-y-3 text-sm">
+            <li class="p-3.5 rounded-xl bg-slate-900/70 border border-white/10 text-slate-300"><strong class="text-orange-300">Momentum:</strong> Compare and calculate momentum (<strong class="text-white">p = m · v</strong>) with direction signs and proper units (<strong class="text-white">kg·m/s</strong>).</li>
+            <li class="p-3.5 rounded-xl bg-slate-900/70 border border-white/10 text-slate-300"><strong class="text-amber-300">Impulse:</strong> Use Force–Time graphs and the Impulse–Momentum Theorem (<strong class="text-white">F · Δt = m · Δv</strong>) to find stopping force, time, or change in speed.</li>
+            <li class="p-3.5 rounded-xl bg-slate-900/70 border border-white/10 text-slate-300"><strong class="text-sky-300">Conservation:</strong> Track total momentum before and after explosions, bounces, and stick-together collisions inside a closed system.</li>
+            <li class="p-3.5 rounded-xl bg-slate-900/70 border border-white/10 text-slate-300"><strong class="text-rose-300">Collision types:</strong> Tell elastic bounces apart from inelastic crushes using both motion observations and energy checks.</li>
+            <li class="p-3.5 rounded-xl bg-slate-900/70 border border-white/10 text-slate-300"><strong class="text-emerald-300">Crash engineering:</strong> Design, build, test, and refine crash barriers and egg drop containers that keep impact forces safe.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WEEKLY PACING -->
+    <section id="pacing" class="tab-panel content-section hidden space-y-6">
+      <div class="glass-card p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="font-orbitron text-xl font-bold text-white">23-Day Curriculum Schedule</h2>
+          <p class="text-xs text-slate-300 mt-1">Click any day card to view Essential Questions, WICOR strategies, NGSS standards, and categorized links or previews.</p>
+        </div>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by week">
+          <button type="button" class="week-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-orange-400 bg-orange-500/20 text-orange-300" data-week="all">All (Days 1–23)</button>
+          <button type="button" class="week-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-white/10 text-slate-300 hover:border-orange-400/50" data-week="1">Wk 1: Impulse</button>
+          <button type="button" class="week-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-white/10 text-slate-300 hover:border-orange-400/50" data-week="2">Wk 2: Safe Heeler</button>
+          <button type="button" class="week-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-white/10 text-slate-300 hover:border-orange-400/50" data-week="3">Wk 3: Collisions</button>
+          <button type="button" class="week-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-white/10 text-slate-300 hover:border-orange-400/50" data-week="4">Wk 4: Egg Drop</button>
+          <button type="button" class="week-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-white/10 text-slate-300 hover:border-orange-400/50" data-week="5">Wk 5: Wrap &amp; Test</button>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 flex items-center gap-3">
+        <span class="text-lg">📅</span>
+        <span><strong>OHS 2027 Calendar:</strong> MLK Jr. Day is <strong>Mon, Jan 18</strong> (No School). OHS Modified Days are <strong>Mon, Jan 25</strong> (Day 10) and <strong>Mon, Feb 8</strong> (Day 20). Presidents' Day weekend is <strong>Fri, Feb 12 – Mon, Feb 15</strong> (No School).</span>
+      </div>
+
+      <div id="pacing-cards-container" class="space-y-6"></div>
+    </section>
+
+    <!-- TAB 3: INTERACTIVE 1D COLLISION & IMPULSE SANDBOX -->
+    <section id="simulator" class="tab-panel content-section hidden space-y-6">
+      <div class="glass-card p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Interactive Simulation Sandbox</span>
+            <h2 class="font-orbitron text-2xl font-bold text-white mt-1">💥 1D Collision &amp; Impulse Lab</h2>
+            <p class="text-sm text-slate-300 mt-1">Pick a collision type, set cart masses and starting velocities, then launch. Compare <strong class="text-orange-300">p₁</strong>, <strong class="text-sky-300">p₂</strong>, and <strong class="text-emerald-300">p<sub>total</sub></strong> before and after impact.</p>
+          </div>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Collision Mode">
+            <button type="button" data-col-mode="elastic" class="col-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-orange-400 bg-orange-500/20 text-orange-300">💥 Elastic Bounce</button>
+            <button type="button" data-col-mode="inelastic" class="col-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-white/10 text-slate-300 hover:border-orange-400/50">🧲 Inelastic Stick</button>
+            <button type="button" data-col-mode="explosion" class="col-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-white/10 text-slate-300 hover:border-orange-400/50">🚀 Explosion / Recoil</button>
+          </div>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-semibold text-slate-400 mr-1">Quick Presets:</span>
+          <button type="button" id="preset-heavy-light" class="px-3 py-1.5 rounded-lg font-bold bg-amber-500/15 border border-amber-400/40 text-amber-300 hover:bg-amber-500/25">Heavy vs. Light</button>
+          <button type="button" id="preset-head-on" class="px-3 py-1.5 rounded-lg font-bold bg-rose-500/15 border border-rose-400/40 text-rose-300 hover:bg-rose-500/25">Equal Head-On</button>
+          <button type="button" id="preset-target" class="px-3 py-1.5 rounded-lg font-bold bg-sky-500/15 border border-sky-400/40 text-sky-300 hover:bg-sky-500/25">Stationary Target</button>
+        </div>
+
+        <!-- Sliders & Playback Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 bg-slate-900/70 border border-white/10 rounded-xl p-4">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <label for="sim-m1" class="text-orange-300">Cart A Mass m₁</label>
+              <span id="sim-m1-val" class="text-orange-300 font-mono">4 kg</span>
+            </div>
+            <input id="sim-m1" type="range" min="1" max="10" step="1" value="4" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <label for="sim-v1" class="text-orange-300">Cart A Speed v₁</label>
+              <span id="sim-v1-val" class="text-orange-300 font-mono">+6 m/s</span>
+            </div>
+            <input id="sim-v1" type="range" min="-10" max="10" step="1" value="6" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <label for="sim-m2" class="text-sky-300">Cart B Mass m₂</label>
+              <span id="sim-m2-val" class="text-sky-300 font-mono">2 kg</span>
+            </div>
+            <input id="sim-m2" type="range" min="1" max="10" step="1" value="2" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <label for="sim-v2" class="text-sky-300">Cart B Speed v₂</label>
+              <span id="sim-v2-val" class="text-sky-300 font-mono">0 m/s</span>
+            </div>
+            <input id="sim-v2" type="range" min="-10" max="10" step="1" value="0" class="w-full">
+          </div>
+          <div class="flex items-end gap-2">
+            <button id="sim-launch-btn" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-orange-500 text-slate-950 hover:bg-orange-400 transition btn-preserve-dark">▶ Launch</button>
+            <button id="sim-reset-btn" type="button" class="py-2 px-3 rounded-lg text-xs font-bold border border-white/20 text-slate-200 hover:border-orange-400 transition">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- Dual Canvas Output -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 bg-slate-900/80 border border-white/10 rounded-xl p-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-400 px-1 mb-2">
+              <span>Frictionless 1D Track (Right +, Left −)</span>
+              <span id="sim-status-badge" class="text-emerald-300 font-mono">Before Collision</span>
+            </div>
+            <canvas id="trackCanvas" width="680" height="290" class="w-full h-auto block rounded-lg"></canvas>
+            <p id="sim-mode-note" class="text-xs text-slate-400 mt-2 px-1">Elastic collision: carts bounce off cleanly; both total momentum and total kinetic energy are conserved.</p>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-900/80 border border-white/10 rounded-xl p-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-400 px-1 mb-2">
+              <span>Momentum Before vs. After</span>
+              <span class="font-mono text-emerald-300">p<sub>total</sub> conserved</span>
+            </div>
+            <canvas id="momentumBarCanvas" width="460" height="290" class="w-full h-auto block rounded-lg"></canvas>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 text-center text-xs">
+              <div class="p-2 rounded-lg bg-slate-950/60 border border-white/10">
+                <div class="text-slate-400">p₁ (i → f)</div>
+                <div id="readout-p1" class="font-bold font-mono text-orange-300 whitespace-nowrap">+24 → +8</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-950/60 border border-white/10">
+                <div class="text-slate-400">p₂ (i → f)</div>
+                <div id="readout-p2" class="font-bold font-mono text-sky-300 whitespace-nowrap">0 → +16</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-950/60 border border-white/10">
+                <div class="text-slate-400">p<sub>total</sub> (kg·m/s)</div>
+                <div id="readout-ptot" class="font-bold font-mono text-emerald-300 whitespace-nowrap">+24</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-950/60 border border-white/10">
+                <div class="text-slate-400">Δp₁ (N·s)</div>
+                <div id="readout-dp1" class="font-bold font-mono text-orange-300 whitespace-nowrap">−16</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-950/60 border border-white/10">
+                <div class="text-slate-400">Δp₂ (N·s)</div>
+                <div id="readout-dp2" class="font-bold font-mono text-sky-300 whitespace-nowrap">+16</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-950/60 border border-white/10">
+                <div class="text-slate-400">KE Retained</div>
+                <div id="readout-ke" class="font-bold font-mono text-amber-300 whitespace-nowrap">100%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FORMULA MATRIX & TOOLS -->
+    <section id="matrix" class="tab-panel content-section hidden space-y-6">
+      <div class="glass-card p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Reference Standards • g = 10 m/s²</span>
+            <h2 class="font-orbitron text-2xl font-bold text-white mt-1">Momentum &amp; Impulse Formula Matrix</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="rocket-cart-lab/index.html" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-500/15 border border-orange-400/40 text-orange-300 hover:bg-orange-500/25 transition">🚀 Rocket Cart Lab ↗</a>
+            <a href="castle-crash-lab/index.html" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/15 border border-amber-400/40 text-amber-300 hover:bg-amber-500/25 transition">🏰 Castle Crash Lab ↗</a>
+            <a href="operation-safe-heeler.html" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/25 transition">🛡️ Operation Safe Heeler ↗</a>
+            <a href="conservation-of-momentum/index.html" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500/15 border border-sky-400/40 text-sky-300 hover:bg-sky-500/25 transition">💥 Conservation Sim ↗</a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-900/75 border border-white/10 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-300">1. Linear Momentum</div>
+            <div class="text-lg font-mono font-bold text-white">p = m · v</div>
+            <p class="text-xs text-slate-300">Units: <strong>kg·m/s</strong> (same as N·s). Vector quantity: right is positive (+), left is negative (−).</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/75 border border-white/10 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-300">2. Impulse</div>
+            <div class="text-lg font-mono font-bold text-white">J = F · Δt</div>
+            <p class="text-xs text-slate-300">Units: <strong>N·s</strong>. Average force multiplied by the contact time interval Δt.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/75 border border-white/10 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-300">3. Impulse–Momentum Theorem</div>
+            <div class="text-lg font-mono font-bold text-white">
+              F · Δt = m · Δv &nbsp;|&nbsp; F = <span class="frac"><span class="num">Δp</span><span class="den">Δt</span></span>
+            </div>
+            <p class="text-xs text-slate-300">Same change in momentum Δp: longer stopping time Δt means a smaller average force F.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/75 border border-white/10 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">4. Conservation of Momentum</div>
+            <div class="text-base font-mono font-bold text-white">m₁v₁<sub>i</sub> + m₂v₂<sub>i</sub> = m₁v₁<sub>f</sub> + m₂v₂<sub>f</sub></div>
+            <p class="text-xs text-slate-300">In a closed system with zero outside net force, total momentum before equals total momentum after.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/75 border border-white/10 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-300">5. Perfectly Inelastic (Stick)</div>
+            <div class="text-base font-mono font-bold text-white">
+              m₁v₁ + m₂v₂ = (m₁ + m₂) · v<sub>f</sub>
+            </div>
+            <p class="text-xs text-slate-300">Objects latch together and move at one shared final velocity: v<sub>f</sub> = <span class="frac"><span class="num">p<sub>total</sub></span><span class="den">m₁ + m₂</span></span>.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/75 border border-white/10 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-300">6. Force–Time Graph Area</div>
+            <div class="text-base font-mono font-bold text-white">J = Area under F–t curve</div>
+            <p class="text-xs text-slate-300">Rectangle area = F · Δt; triangle pulse area = <span class="frac"><span class="num">1</span><span class="den">2</span></span> · F<sub>peak</sub> · Δt. Negative area slows or reverses motion.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desmos Drawer -->
+      <div class="glass-card p-6 space-y-3">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <h3 class="font-orbitron text-lg font-bold text-white">Desmos Scientific Calculator</h3>
+          <button id="toggle-desmos" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/15 border border-sky-400/40 text-sky-300 hover:bg-sky-500/25">Show / Load Calculator</button>
+        </div>
+        <div id="desmos-wrap" class="hidden rounded-xl overflow-hidden border border-white/15 bg-white">
+          <div id="desmos-calculator" style="width: 100%; height: 270px;"></div>
+        </div>
+        <p id="desmos-status" class="text-xs text-slate-400">Open the Desmos scientific calculator for Unit 4 calculations. Stack every step one line at a time: formula, numbers with units, answer.</p>
+      </div>
+    </section>
+
+    <!-- TAB 5: LABS & ASSESSMENTS -->
+    <section id="assessments" class="tab-panel content-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-orbitron text-xl font-bold text-orange-300">🧪 Unit 4 Labs &amp; Engineering Builds</h2>
+            <span class="text-xs text-slate-400">Click any lab for full plan</span>
+          </div>
+          <div id="labs-list" class="space-y-3"></div>
+        </div>
+        <div class="glass-card p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-orbitron text-xl font-bold text-sky-300">📝 Checkpoints &amp; Assessments</h2>
+            <span class="text-xs text-slate-400">Click any item for details</span>
+          </div>
+          <div id="assessments-list" class="space-y-3">
+            <!-- Egg Drop Failure Report (Permanent) -->
+            <div class="p-4 rounded-xl bg-orange-500/10 border border-orange-400/40 space-y-2">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-orange-300">Project Recovery Option</div>
+                  <h3 class="font-bold text-sm text-white mt-0.5">📋 Egg Drop Failure Report</h3>
+                  <p class="text-xs text-slate-300 mt-1">Analyze your design, identify failure points, and propose improvements using impulse principles. <strong>Completing this report can improve your project grade by up to 10%.</strong></p>
+                </div>
+                <a href="https://docs.google.com/document/d/1Mi5dkZuzI04Ou9dw7aEPboi8WLXooDe6z8xcy3mED8k/edit?usp=sharing"
+                  target="_blank" rel="noopener"
+                  class="shrink-0 bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 px-3 py-1.5 rounded-lg text-xs font-bold border border-orange-400/40 whitespace-nowrap transition">
+                  Open Template ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Lesson Detail Modal -->
+  <dialog id="modal" closedby="any" aria-labelledby="modal-title">
+    <div class="dialog-shell p-6 sm:p-8 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+        <div class="space-y-1.5">
+          <div id="modal-badges" class="flex flex-wrap gap-2 text-xs font-bold"></div>
+          <h2 id="modal-title" class="font-orbitron text-xl sm:text-2xl font-bold text-white">Lesson Title</h2>
+          <p id="modal-topic" class="text-sm text-orange-300 font-semibold"></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="Close lesson details"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold border border-white/20 text-slate-300 hover:border-orange-400 hover:text-orange-300 transition">✕ Close</button>
+        </form>
+      </div>
+
+      <div id="modal-eq" class="p-3.5 rounded-xl bg-orange-500/10 border border-orange-400/25 text-sm"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="p-4 rounded-xl bg-slate-900/75 border border-white/10 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">Lesson Concept Summary</h3>
+          <p id="modal-summary" class="text-slate-300 leading-relaxed"></p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900/75 border border-white/10 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Activity &amp; Details</h3>
+          <p id="modal-activity" class="text-slate-300 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div id="modal-bellringer" class="hidden p-4 rounded-xl bg-slate-900/75 border border-white/10 space-y-2 text-sm"></div>
+
+      <div id="modal-wicor-wrap" class="hidden p-4 rounded-xl bg-slate-900/75 border border-white/10 space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-orange-300">WICOR Inquiry Breakdown</h3>
+        <div id="modal-wicor" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300"></div>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">NGSS Alignment (Click pill for 3D Details)</h3>
+        <div id="modal-standards" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="modal-preview" class="hidden space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Preview</h3>
+          <a id="modal-preview-open" href="#" target="_blank" rel="noopener" class="text-xs font-bold text-sky-300 hover:underline">Open in new tab ↗</a>
+        </div>
+        <iframe id="modal-preview-frame" title="Lesson material preview" class="w-full rounded-xl border border-white/15 bg-white" style="height: 24rem;" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+
+      <div class="space-y-3 pt-2 border-t border-white/10">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Materials &amp; Activities</h3>
+        <div id="modal-links" class="space-y-3"></div>
+      </div>
     </div>
+  </dialog>
 
-    <script src="assets/partials.js"></script>
-    <script src="assets/lessons-data.js"></script>
-    <script>
-        // Adapter: Filter for Unit 4 and map fields to match dashboard expectations
-        // This allows us to use the central lessons-data.js as the single source of truth
-        const unitData = (typeof lessonsData !== 'undefined' ? lessonsData : [])
-            .filter(lesson => lesson.unit === 4)
-            .sort((a, b) => a.day - b.day) // Ensure chronological order
-            .map(lesson => ({
-                ...lesson,
-                topic: lesson.title,      // Map title -> topic
-                activity: lesson.summary  // Map summary -> activity
-            }));
+  <!-- Native Planned Activity Notice Modal -->
+  <dialog id="planned-notice-modal" closedby="any" aria-labelledby="planned-modal-title">
+    <div class="dialog-shell p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <h2 id="planned-modal-title" class="font-orbitron text-lg font-bold text-orange-300">🚧 Activity Planned / Not Posted Yet</h2>
+        <form method="dialog">
+          <button type="submit" aria-label="Close notice" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-white/20 text-slate-300">✕</button>
+        </form>
+      </div>
+      <p id="planned-modal-body" class="text-sm text-slate-300 leading-relaxed">
+        This Unit 4 activity is scheduled in the pacing outline and will be linked here once Mr. Mudry publishes the interactive edition or handout.
+      </p>
+      <div class="flex justify-end">
+        <form method="dialog">
+          <button type="submit" autofocus class="px-4 py-2 rounded-lg text-xs font-bold bg-orange-500 text-slate-950 hover:bg-orange-400 btn-preserve-dark">Got It</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
 
-        // Automated status calculation
-        function getLessonStatus(dateStr) {
-            if (!dateStr) return 'planned';
-            const now = new Date();
-            const lessonDate = new Date(dateStr + 'T00:00:00'); // Ensure local date interp
+  <div data-include="footer"></div>
 
-            // Strip time for clean date comparison
-            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  <script src="assets/partials.js"></script>
+  <script src="assets/lessons-data.js"></script>
+  <script src="ngss-explorer/standards-data.js"></script>
+  <script src="assets/ngss-helper.js"></script>
 
-            if (lessonDate < today) {
-                return 'completed';
-            } else if (lessonDate.getTime() === today.getTime()) {
-                // If it's today, check if it's past 3:30 PM (15:30)
-                const currentHour = now.getHours();
-                const currentMinute = now.getMinutes();
-                if (currentHour > 15 || (currentHour === 15 && currentMinute >= 30)) {
-                    return 'completed';
-                } else {
-                    return 'in-progress';
-                }
-            } else {
-                return 'planned';
-            }
+  <script>
+    (function () {
+      const unit4Lessons = (typeof lessonsData !== 'undefined' ? lessonsData : [])
+        .filter(item => item && item.unit === 4)
+        .sort((a, b) => (a.day || 0) - (b.day || 0));
+
+      function fmt(text) {
+        return String(text || '').replace(/\b([A-Za-zΔ]+)_([A-Za-z0-9]+)\b/g, '$1<sub>$2</sub>');
+      }
+
+      // Strip legacy 2026 sub-present alert badges or inline HTML tags for clean card summaries
+      function cleanSummary(text) {
+        return fmt(String(text || '').replace(/<span[^>]*>[^<]*SUB PRESENT[^<]*<\/span>/gi, '').trim());
+      }
+
+      function safeReadStorage(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+
+      function safeWriteStorage(key, val) {
+        try {
+          if (val === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, val);
+        } catch (e) { /* storage blocked */ }
+      }
+
+      const systemPrefersLight = () => window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      let isLightTheme = document.documentElement.classList.contains('light-theme');
+      let dokChartInstance = null;
+      let desmosInstance = null;
+
+      // Light-dismiss fallback for browsers without <dialog closedby>
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        document.querySelectorAll('dialog[closedby="any"]').forEach(dlg => {
+          dlg.addEventListener('click', (event) => {
+            if (event.target !== dlg) return;
+            const r = dlg.getBoundingClientRect();
+            const inside = r.top <= event.clientY && event.clientY <= r.top + r.height && r.left <= event.clientX && event.clientX <= r.left + r.width;
+            if (!inside) dlg.close();
+          });
+        });
+      }
+
+      // Theme & Projector Font Size Management (synced with <meta name="color-scheme">)
+      const htmlEl = document.documentElement;
+      const themeMeta = document.querySelector('meta[name="color-scheme"]');
+      const themeBtn = document.getElementById('btn-theme-toggle');
+
+      function syncThemeUI(light) {
+        isLightTheme = light;
+        htmlEl.classList.toggle('light-theme', light);
+        htmlEl.classList.toggle('dark-theme', !light);
+        if (themeBtn) themeBtn.textContent = light ? '🌙 Dark Cyber Mode' : '☀️ High-Contrast Light';
+        renderDokChart();
+        drawScopeCanvas();
+        drawCollisionFrame();
+      }
+
+      function toggleTheme() {
+        const targetLight = !isLightTheme;
+        const sysLight = systemPrefersLight();
+        if (targetLight === sysLight) {
+          safeWriteStorage('u4_theme', null);
+          if (themeMeta) themeMeta.content = 'light dark';
+        } else {
+          const val = targetLight ? 'light' : 'dark';
+          safeWriteStorage('u4_theme', val);
+          if (themeMeta) themeMeta.content = val;
         }
+        syncThemeUI(targetLight);
+      }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const navButtons = document.querySelectorAll('.nav-btn');
-            const contentSections = document.querySelectorAll('.content-section');
-            const pacingCards = document.getElementById('pacing-cards-container');
-            const modal = document.getElementById('modal');
-            const closeModal = document.getElementById('close-modal');
-            const labsList = document.getElementById('labs-list');
-            const assessmentsList = document.getElementById('assessments-list');
+      if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
 
-            // Scroll Navigation
-            navButtons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const targetId = btn.dataset.target;
-                    const targetEl = document.getElementById(targetId);
-                    if (targetEl) {
-                        targetEl.scrollIntoView({ behavior: 'smooth' });
-                    }
-                });
-            });
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'u4_theme') {
+          const stored = e.newValue;
+          if (themeMeta) themeMeta.content = (stored === 'light' || stored === 'dark') ? stored : 'light dark';
+          syncThemeUI(stored === 'light' || (!stored && systemPrefersLight()));
+        }
+      });
 
-            // Intersection Observer for active nav state
-            const observerOptions = {
-                root: null,
-                rootMargin: '-150px 0px -50% 0px',
-                threshold: 0
-            };
+      document.querySelectorAll('.font-size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const size = btn.dataset.fontSize;
+          htmlEl.style.fontSize = size;
+          safeWriteStorage('u4_font_size', size);
+          document.querySelectorAll('.font-size-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('border-orange-400/50', active);
+            b.classList.toggle('bg-orange-500/20', active);
+            b.classList.toggle('text-orange-300', active);
+            b.classList.toggle('border-white/10', !active);
+            b.classList.toggle('text-slate-300', !active);
+          });
+        });
+      });
 
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const id = entry.target.getAttribute('id');
-                        navButtons.forEach(btn => {
-                            btn.classList.toggle('active', btn.dataset.target === id);
-                        });
-                    }
-                });
-            }, observerOptions);
+      const savedSize = safeReadStorage('u4_font_size');
+      if (savedSize) {
+        const matchBtn = document.querySelector(`.font-size-btn[data-font-size="${savedSize}"]`);
+        if (matchBtn) matchBtn.click();
+      }
 
-            contentSections.forEach(section => observer.observe(section));
+      // Unit Pacing Progress Bar
+      function updateProgressBar() {
+        const now = new Date();
+        const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const label = document.getElementById('unit-progress-label');
+        const bar = document.getElementById('unit-progress-bar');
+        const sub = document.getElementById('unit-progress-sub');
+        const total = unit4Lessons.length || 20;
+        const unitStart2027 = '2027-01-11';
 
-            // Initialize App Data
-            // Dynamically aggregate all unique NGSS standards across all unit lessons
-            const uniqueStandards = Array.from(new Set(unitData.flatMap(d => d.standards || [])));
-            const targetStandards = uniqueStandards.length > 0 ? uniqueStandards : ['HS-PS2-1', 'HS-PS2-2', 'HS-PS2-3', 'HS-ETS1-1', 'HS-ETS1-2'];
-            if (typeof NGSSHelper !== 'undefined') {
-                NGSSHelper.renderStandardsBanner(targetStandards, 'unit4-ngss-alignment');
-            }
+        let completed = 0;
+        if (todayIso >= unitStart2027) {
+          completed = unit4Lessons.filter(l => l.date && l.date <= todayIso).length;
+          completed = Math.min(total, Math.max(0, completed));
+        }
+        const pct = total ? Math.round((completed / total) * 100) : 0;
+        if (label) label.textContent = `${completed} / ${total} Days`;
+        if (bar) bar.style.width = `${pct}%`;
+        if (sub) {
+          if (todayIso < unitStart2027) {
+            sub.textContent = 'Pre-Launch • Starts Mon, Jan 11, 2027';
+          } else {
+            sub.textContent = `Baseline schedule (${pct}% • ${total} days total)`;
+          }
+        }
+      }
 
-            unitData.forEach(day => {
-                const status = getLessonStatus(day.date);
+      // Tab Switching
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          navBtns.forEach(b => b.classList.toggle('active', b === btn));
+          tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== target));
+          if (target === 'simulator') drawCollisionFrame();
+        });
+      });
 
-                // Card for Pacing
-                const statusStyles = {
-                    'completed': 'border-green-500/50 hover:border-green-400',
-                    'in-progress': 'border-yellow-500/50 hover:border-yellow-400 shadow-[0_0_15px_rgba(234,179,8,0.2)]',
-                    'planned': 'hover:border-orange-500/50'
-                };
-                const statusLabel = {
-                    'completed': '<span class="text-green-400 text-[10px] font-bold">✓ DONE</span>',
-                    'in-progress': '<span class="text-yellow-400 text-[10px] font-bold animate-pulse">● IN PROGRESS</span>',
-                    'planned': '<span class="text-blue-300/40 text-[10px] font-bold">SCHEDULED</span>'
-                };
+      // NGSS Banner Init
+      if (window.NGSSHelper) {
+        NGSSHelper.renderStandardsBanner(['HS-PS2-1', 'HS-PS2-2', 'HS-PS2-3', 'HS-ETS1-1', 'HS-ETS1-2'], 'unit4-ngss-banner');
+        NGSSHelper.autoInit();
+      }
 
-                const card = document.createElement('div');
-                card.className = `glass-card p-5 cursor-pointer transition-all ${statusStyles[status]}`;
-                card.innerHTML = `
-                    <div class="flex justify-between items-start mb-3">
-                        <div>
-                            <span class="text-orange-500 font-bold block">Day ${day.day}</span>
-                            <span class="text-[10px] text-blue-300/60 uppercase tracking-wider">${day.date || ''}</span>
-                        </div>
-                        <div class="flex flex-col items-end gap-1">
-                            <span class="text-[10px] bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full border border-blue-500/30">DOK ${day.dok || 1}</span>
-                            ${statusLabel[status]}
-                        </div>
-                    </div>
-                    <p class="text-sm font-semibold text-white/90 leading-tight">${day.topic}</p>
-                    ${day.standards ? `<div class="mt-2 flex flex-wrap gap-1 relative z-10">${day.standards.map(s => `<span class="text-[9px] bg-orange-950/80 text-orange-300 border border-orange-500/40 px-1.5 py-0.5 rounded font-mono font-bold" data-ngss-code="${s}">${s}</span>`).join('')}</div>` : ''}
-                `;
-                card.onclick = () => {
-                    const modalTitle = document.getElementById('modal-title');
-                    const modalSubtitle = document.getElementById('modal-subtitle');
-                    const modalContent = document.getElementById('modal-content');
-
-                    modalTitle.textContent = `Day ${day.day}: ${day.topic}`;
-                    modalSubtitle.textContent = `${day.date ? day.date + ' • ' : ''}DOK Level ${day.dok}`;
-
-                    let embedHtml = '';
-                    let linksHtml = '';
-                    let wicorHtml = '';
-                    let eqHtml = '';
-
-                    if (day.essentialQuestion) {
-                        eqHtml = `
-                            <div class="bg-gradient-to-br from-blue-500/10 to-cyan-600/10 p-5 rounded-xl border border-blue-500/20 mb-4 shadow-inner">
-                                <h4 class="text-blue-400 font-bold mb-2 text-xs uppercase tracking-widest flex items-center gap-2">
-                                    <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
-                                    Essential Question
-                                </h4>
-                                <p class="text-xl font-bold text-white/90 leading-tight">"${day.essentialQuestion}"</p>
-                            </div>
-                        `;
-                    }
-
-                    if (day.wicor) {
-                        wicorHtml = `
-                            <div class="bg-gradient-to-br from-orange-500/10 to-yellow-600/10 p-5 rounded-xl border border-orange-500/20 mb-4 shadow-inner">
-                                <h4 class="text-orange-400 font-bold mb-3 text-xs uppercase tracking-widest flex items-center gap-2">
-                                    <span class="w-2 h-2 bg-orange-500 rounded-full"></span>
-                                    WICOR / AVID Strategies
-                                </h4>
-                                <div class="grid grid-cols-1 gap-3">
-                                    ${Object.entries(day.wicor).map(([key, value]) => `
-                                        <div class="flex items-start gap-3">
-                                            <span class="text-xs font-bold text-orange-300 uppercase w-24 pt-0.5">${key}:</span>
-                                            <p class="text-sm text-blue-100/70">${value}</p>
-                                        </div>
-                                    `).join('')}
-                                </div>
-                            </div>
-                        `;
-                    }
-
-                    if (day.links) {
-                        linksHtml = Object.entries(day.links).map(([label, url]) => `
-                            <a href="${url}" target="_blank" class="text-xs bg-white/5 hover:bg-white/10 px-4 py-2 rounded-lg transition-colors border border-white/10 inline-block capitalize">
-                                Open ${label} ↗
-                            </a>
-                        `).join('');
-
-                        if (day.links.video && day.links.video.includes('youtube.com/watch?v=')) {
-                            const videoId = day.links.video.split('v=')[1].split('&')[0];
-                            embedHtml += `
-                                <div class="aspect-video w-full rounded-xl overflow-hidden border border-white/10 mb-6 group relative shadow-2xl">
-                                    <iframe class="w-full h-full" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                                </div>
-                            `;
-                        }
-
-                        if (day.links.worksheet) {
-                            if (day.links.worksheet.includes('docs.google.com/document')) {
-                                embedHtml += `
-                                    <div class="w-full h-[400px] rounded-xl overflow-hidden border border-white/10 mb-6 bg-white/5 shadow-inner">
-                                        <iframe class="w-full h-full" src="${day.links.worksheet.replace('/edit', '/preview')}"></iframe>
-                                    </div>
-                                `;
-                            } else if (day.links.worksheet.includes('sharepoint.com')) {
-                                // SharePoint/OneDrive embedding logic
-                                const embedLink = day.links.worksheet.includes('?')
-                                    ? `${day.links.worksheet}&action=embedview`
-                                    : `${day.links.worksheet}?action=embedview`;
-                                embedHtml += `
-                                    <div class="w-full h-[500px] rounded-xl overflow-hidden border border-white/10 mb-6 bg-white/5 shadow-inner">
-                                        <iframe class="w-full h-full" src="${embedLink}" frameborder="0"></iframe>
-                                    </div>
-                                `;
-                            }
-                        }
-                    }
-
-                    if (day.day === 1) {
-                        embedHtml += `
-                            <div class="bg-blue-950/40 p-6 rounded-xl border border-blue-500/30 mb-6 group hover:border-blue-400/50 transition-colors shadow-lg">
-                                <h4 class="text-blue-400 font-bold text-xs uppercase tracking-widest mb-4 flex items-center gap-2">
-                                    <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
-                                    Interactive: Momentum Sandbox
-                                </h4>
-                                <div class="grid grid-cols-2 gap-6 items-center">
-                                    <div class="space-y-4">
-                                        <div>
-                                            <label class="text-[10px] text-blue-300 block mb-1">Mass (kg): <span id="mass-val" class="text-white font-bold ml-1">5</span></label>
-                                            <input type="range" id="mass-slider" min="1" max="20" value="5" class="w-full accent-blue-500 h-1.5 bg-blue-900/50 rounded-lg appearance-none cursor-pointer">
-                                        </div>
-                                        <div>
-                                            <label class="text-[10px] text-blue-300 block mb-1">Velocity (m/s): <span id="vel-val" class="text-white font-bold ml-1">10</span></label>
-                                            <input type="range" id="vel-slider" min="1" max="50" value="10" class="w-full accent-blue-500 h-1.5 bg-blue-900/50 rounded-lg appearance-none cursor-pointer">
-                                        </div>
-                                    </div>
-                                    <div class="text-center p-4 bg-black/40 rounded-lg border border-white/5 shadow-inner">
-                                        <div class="text-[10px] text-blue-400 uppercase font-bold">Total Momentum (p)</div>
-                                        <div id="p-total" class="text-3xl font-black text-white mt-1 tabular-nums">50 <span class="text-xs font-normal text-blue-300/50 italic">kg·m/s</span></div>
-                                    </div>
-                                </div>
-                                <div class="mt-6 h-12 bg-black/20 rounded-full relative overflow-hidden flex items-center px-4 border border-white/5">
-                                    <div id="p-visual" class="h-6 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full transition-all duration-300 shadow-[0_0_20px_rgba(59,130,246,0.4)]" style="width: 5%"></div>
-                                </div>
-                            </div>
-                        `;
-                        setTimeout(() => initSandbox(), 100);
-                    }
-
-                    const escapedTopic = day.topic.replace(/'/g, "\\'");
-
-                    modalContent.innerHTML = `
-                        <div class="space-y-4">
-                            ${eqHtml}
-                            ${wicorHtml}
-                            ${embedHtml}
-                            <div class="bg-white/5 p-4 rounded-xl border border-white/5">
-                                <h4 class="text-orange-400 font-bold mb-2 text-xs uppercase tracking-widest">Activity Insight</h4>
-                                <p class="text-lg leading-relaxed text-blue-50/90">${day.activity}</p>
-                            </div>
-                            ${day.standards && day.standards.length > 0 ? `<div data-ngss="${day.standards.join(',')}"></div>` : ''}
-                            <div class="pt-6 border-t border-white/10 flex flex-wrap gap-3">
-                                <button onclick="generateAnalogy('${escapedTopic}')" class="text-xs bg-gradient-to-r from-orange-500/20 to-orange-600/20 text-orange-400 px-4 py-2 rounded-lg hover:from-orange-500/30 hover:to-orange-600/30 transition-colors border border-orange-500/30 shadow-lg shadow-orange-500/10">✨ Generate Analogy</button>
-                                ${linksHtml}
-                            </div>
-                        </div>
-                    `;
-                    if (window.NGSSHelper) {
-                        window.NGSSHelper.autoInit();
-                    }
-                    modal.classList.remove('hidden');
-                };
-                pacingCards.appendChild(card);
-
-                const li = document.createElement('li');
-                li.className = 'glass-card p-4 hover:bg-white/5 transition-colors';
-                li.innerHTML = `<span class="text-orange-500 font-bold mr-2">D${day.day}</span> ${day.topic}`;
-                if (day.type === 'Assessment') assessmentsList.appendChild(li);
-                else labsList.appendChild(li);
-            });
-
-            if (window.NGSSHelper) {
-                window.NGSSHelper.autoInit();
-            }
-
-            closeModal.onclick = () => modal.classList.add('hidden');
-
-            // Chart initialization
-            const ctx = document.getElementById('dokChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: unitData.map(d => `Day ${d.day}`),
-                    datasets: [{
-                        label: 'Cognitive Demand (DOK)',
-                        data: unitData.map(d => d.dok),
-                        backgroundColor: 'rgba(249, 115, 22, 0.4)',
-                        borderColor: '#f97316',
-                        borderWidth: 2,
-                        borderRadius: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: { beginAtZero: true, max: 4, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
-                        x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
-                    },
-                    plugins: {
-                        legend: { display: false }
-                    }
+      // DOK Chart
+      function renderDokChart() {
+        const ctx = document.getElementById('dokChart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        const counts = [1, 2, 3, 4].map(level => unit4Lessons.filter(l => Number(l.dok) === level).length);
+        const statsRow = document.getElementById('dok-stats-row');
+        if (statsRow) {
+          const labels = ['DOK 1', 'DOK 2', 'DOK 3', 'DOK 4'];
+          const colors = ['text-slate-300', 'text-sky-300', 'text-orange-300', 'text-emerald-300'];
+          statsRow.innerHTML = counts.map((c, idx) => `
+            <div class="p-2 rounded-lg bg-slate-900/70 border border-white/10">
+              <div class="text-slate-400">${labels[idx]}</div>
+              <div class="font-bold font-mono ${colors[idx]}">${c} days</div>
+            </div>
+          `).join('');
+        }
+        if (dokChartInstance) dokChartInstance.destroy();
+        dokChartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['DOK 1 Recall', 'DOK 2 Skill', 'DOK 3 Strategic', 'DOK 4 Extended'],
+            datasets: [{
+              data: counts,
+              backgroundColor: ['#64748b', '#38bdf8', '#f97316', '#34d399'],
+              borderColor: isLightTheme ? '#ffffff' : '#140e12',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: {
+                  color: isLightTheme ? '#0f172a' : '#e2e8f0',
+                  boxWidth: 12,
+                  font: { size: 11, weight: '600' }
                 }
-            });
+              }
+            }
+          }
+        });
+      }
+
+      // Helpers for categorized links & planned fallback notices
+      function openPlannedNotice(title) {
+        const dlg = document.getElementById('planned-notice-modal');
+        const body = document.getElementById('planned-modal-body');
+        if (body) {
+          body.textContent = `"${title}" is scheduled in the Unit 4 pacing outline and will become interactive here once Mr. Mudry publishes the assignment link.`;
+        }
+        if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+      }
+
+      function classifyLegacyLink(label, url) {
+        const l = String(label || '').toLowerCase();
+        const u = String(url || '').toLowerCase();
+        if (/webapp|lab report|worksheet|form|day 7 link/.test(l)) return 'assignment';
+        if (/simulation|phet|results|project website/.test(l) || u.includes('phet.colorado.edu') || u.includes('conservation-of-momentum')) return 'practice';
+        return 'resource';
+      }
+
+      function getCategorizedLinks(lesson) {
+        const assignments = Array.isArray(lesson.assignments) ? [...lesson.assignments] : [];
+        const resources = Array.isArray(lesson.resources) ? [...lesson.resources] : [];
+        const practice = Array.isArray(lesson.practice) ? [...lesson.practice] : [];
+        const hasExplicit = assignments.length || resources.length || practice.length;
+
+        if (!hasExplicit && lesson.links) {
+          Object.entries(lesson.links).forEach(([label, url]) => {
+            const bucket = classifyLegacyLink(label, url);
+            const entry = { title: label, url, typeLabel: label };
+            if (bucket === 'assignment') assignments.push(entry);
+            else if (bucket === 'practice') practice.push(entry);
+            else resources.push(entry);
+          });
+        }
+        return { assignments, resources, practice };
+      }
+
+      function renderCardActionBadges(lesson) {
+        const { assignments, resources, practice } = getCategorizedLinks(lesson);
+        const items = [];
+        assignments.forEach(a => {
+          if (a.url && a.status !== 'planned') {
+            items.push(`<a href="${a.url}" target="${/^https?:/.test(a.url) ? '_blank' : '_self'}" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 border border-amber-400/40 text-amber-300 hover:bg-amber-500/30 capitalize">${a.title} ↗</a>`);
+          } else {
+            items.push(`<button type="button" class="planned-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 border border-amber-400/30 text-amber-300 hover:bg-amber-500/25" data-planned-title="${String(a.title || '').replace(/"/g, '&quot;')}">🚧 ${fmt(a.title)}</button>`);
+          }
+        });
+        practice.forEach(p => {
+          if (p.url && p.status !== 'planned') {
+            items.push(`<a href="${p.url}" target="${/^https?:/.test(p.url) ? '_blank' : '_self'}" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 border border-sky-400/40 text-sky-300 hover:bg-sky-500/30 capitalize">${p.title} ↗</a>`);
+          }
+        });
+        if (!assignments.length && !practice.length) {
+          resources.forEach(r => {
+            if (r.url && r.status !== 'planned') {
+              items.push(`<a href="${r.url}" target="${/^https?:/.test(r.url) ? '_blank' : '_self'}" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800/80 border border-white/15 text-slate-300 hover:border-orange-400/40 capitalize">${r.title} ↗</a>`);
+            }
+          });
+        }
+        return items.join(' ');
+      }
+
+      function formatNiceDate(iso) {
+        if (!iso) return '';
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function getWeekNumber(day) {
+        if (day <= 5) return 1;
+        if (day <= 9) return 2;
+        if (day <= 14) return 3;
+        if (day <= 19) return 4;
+        return 5;
+      }
+
+      const weekTitles = {
+        1: 'Week 1: Momentum & Impulse Foundations (Jan 11 – Jan 15)',
+        2: 'Week 2: Operation Safe Heeler (Jan 19 – Jan 22)',
+        3: 'Week 3: Conservation & Collisions (Jan 25 – Jan 29)',
+        4: 'Week 4: Practice & Egg Drop Capstone (Feb 1 – Feb 5)',
+        5: 'Week 5: Analysis, Review & Summative (Feb 8 – Feb 11)'
+      };
+
+      function renderPacingCards(filterWeek = 'all') {
+        const container = document.getElementById('pacing-cards-container');
+        if (!container) return;
+        const weeks = [1, 2, 3, 4, 5].filter(w => filterWeek === 'all' || Number(filterWeek) === w);
+
+        container.innerHTML = weeks.map(w => {
+          const days = unit4Lessons.filter(l => getWeekNumber(l.day) === w);
+          const cardsHtml = days.map(lesson => {
+            const { assignments, practice } = getCategorizedLinks(lesson);
+            const modBadge = (lesson.modifiedDay || lesson.date === '2027-01-25' || lesson.date === '2027-02-08')
+              ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] font-bold">OHS Modified Day</span>'
+              : '';
+            const tierBadge = assignments.length
+              ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-bold">📝 WORK</span>'
+              : practice.length
+                ? '<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/35 text-sky-300 text-[10px] font-bold">🧪 PRACTICE</span>'
+                : '<span class="px-2 py-0.5 rounded bg-slate-800/80 border border-white/10 text-slate-300 text-[10px] font-bold">📖 LESSON</span>';
+
+            const stdPills = (lesson.standards || []).map(code =>
+              `<span data-ngss-code="${code}" class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/35 text-sky-300 text-[11px] font-bold cursor-pointer">${code}</span>`
+            ).join('');
+
+            return `
+              <article class="glass-card interactive-card p-5 flex flex-col justify-between gap-3">
+                <div class="space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-300 font-bold">Day ${lesson.day}</span>
+                      ${tierBadge}
+                      ${modBadge}
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      ${lesson.dok ? `<span class="px-2 py-0.5 rounded bg-slate-800/80 text-slate-300 font-mono text-[11px]">DOK ${lesson.dok}</span>` : ''}
+                      <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">${lesson.type || 'Activity'}</span>
+                    </div>
+                  </div>
+                  <h3 class="font-orbitron text-base font-bold text-white leading-snug">${fmt(lesson.title)}</h3>
+                  <p class="text-[11px] text-slate-400 font-medium">${lesson.date ? formatNiceDate(lesson.date) : ''}</p>
+                  <p class="text-xs text-slate-300 line-clamp-3 leading-relaxed">${cleanSummary(lesson.summary)}</p>
+                </div>
+                <div class="space-y-2 pt-2 border-t border-white/10">
+                  <div class="flex flex-wrap gap-1.5">${stdPills}</div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex flex-wrap gap-1.5">${renderCardActionBadges(lesson)}</div>
+                    <button type="button" data-open-day="${lesson.day}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-slate-950 hover:bg-orange-400 transition btn-preserve-dark">Full Plan →</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+
+          const mlkBanner = w === 2 && filterWeek === 'all'
+            ? `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 mb-3">✊ MLK Jr. Day: Mon, Jan 18, 2027 (No School)</div>`
+            : '';
+          const presBanner = w === 5 && filterWeek === 'all'
+            ? `<div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/30 text-xs text-sky-200 mt-3">🏛️ Presidents' Day Weekend: Fri, Feb 12 – Mon, Feb 15, 2027 (No School) — Unit 5 begins Tue, Feb 16</div>`
+            : '';
+
+          return `
+            <div class="space-y-3">
+              ${mlkBanner}
+              <h3 class="font-orbitron text-lg font-bold text-orange-300 border-l-4 border-orange-500 pl-3">${weekTitles[w]}</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${cardsHtml}</div>
+              ${presBanner}
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-open-day]').forEach(btn => {
+          btn.addEventListener('click', () => openLessonModal(Number(btn.dataset.openDay)));
+        });
+        container.querySelectorAll('.planned-btn').forEach(btn => {
+          btn.addEventListener('click', () => openPlannedNotice(btn.dataset.plannedTitle));
+        });
+        if (window.NGSSHelper) NGSSHelper.autoInit();
+      }
+
+      document.querySelectorAll('.week-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.week-filter-btn').forEach(b => {
+            const on = b === btn;
+            b.classList.toggle('border-orange-400', on);
+            b.classList.toggle('bg-orange-500/20', on);
+            b.classList.toggle('text-orange-300', on);
+            b.classList.toggle('border-white/10', !on);
+            b.classList.toggle('text-slate-300', !on);
+          });
+          renderPacingCards(btn.dataset.week);
+        });
+      });
+
+      // Labs & Assessments Lists
+      function renderLabsAndAssessments() {
+        const labsList = document.getElementById('labs-list');
+        const assessList = document.getElementById('assessments-list');
+        if (!labsList || !assessList) return;
+
+        const labs = unit4Lessons.filter(l => /Lab|Project|Crash|Drop|Engineering/i.test(`${l.type || ''} ${l.title || ''}`) && !/Quiz|Assessment/i.test(l.type || ''));
+        const checks = unit4Lessons.filter(l => /Quiz|Assessment|Review/i.test(`${l.type || ''} ${l.title || ''}`));
+
+        const buildRow = (lesson, accent) => `
+          <div class="p-3.5 rounded-xl bg-slate-900/75 border border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold ${accent}">Day ${lesson.day} • ${lesson.type || 'Activity'}${lesson.dok ? ` • DOK ${lesson.dok}` : ''}</div>
+              <div class="font-bold text-sm text-white">${fmt(lesson.title)}</div>
+              <div class="text-xs text-slate-400 mt-0.5">${cleanSummary(lesson.summary)}</div>
+            </div>
+            <button type="button" data-open-day="${lesson.day}" class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold border border-white/20 text-slate-200 hover:border-orange-400 transition">Inspect →</button>
+          </div>
+        `;
+
+        labsList.innerHTML = labs.map(l => buildRow(l, 'text-orange-300')).join('');
+        // Append baseline assessments above/below the permanent Egg Drop Failure Report card
+        checks.forEach(c => {
+          const wrapper = document.createElement('div');
+          wrapper.innerHTML = buildRow(c, 'text-sky-300');
+          assessList.appendChild(wrapper.firstElementChild);
         });
 
-        // AI Analogy Engine
-        function generateAnalogy(topic) {
-            const analogies = {
-                'p=mv': "Momentum is like a heavy freight train versus a bicycle; even if the train moves slowly, its 'oomph' is massive because of its mass.",
-                'Impulse': "Impulse is like the follow-through in a golf swing; the longer you stay in contact with the ball, the more you change its momentum.",
-                'Conservation': "Conservation of momentum is like a game of pool; the 'oomph' you give the cue ball is distributed among the other balls, but the total 'oomph' stays the same.",
-                'Collisions': "Inelastic collisions are like two pieces of gum hitting each other—they stick and move as one. Elastic collisions are like bouncy superballs."
-            };
+        [labsList, assessList].forEach(el => {
+          el.querySelectorAll('[data-open-day]').forEach(btn => {
+            btn.addEventListener('click', () => openLessonModal(Number(btn.dataset.openDay)));
+          });
+        });
+      }
 
-            const key = Object.keys(analogies).find(k => topic.includes(k)) || 'p=mv';
-            const analogy = analogies[key];
+      function toEmbedUrl(url) {
+        if (!url) return null;
+        if (url.includes('youtube.com/watch?v=')) {
+          const id = url.split('v=')[1].split('&')[0];
+          return `https://www.youtube.com/embed/${id}`;
+        }
+        if (url.includes('docs.google.com/document') && url.includes('/edit')) {
+          return url.replace('/edit', '/preview');
+        }
+        if (url.includes('sharepoint.com')) {
+          return url.includes('?') ? `${url}&action=embedview` : `${url}?action=embedview`;
+        }
+        if (!/^https?:/.test(url)) return url;
+        return null;
+      }
 
-            const btn = event.target;
-            const originalText = btn.innerText;
-            btn.innerHTML = `<span class="gemini-loader mr-2"></span> Thinking...`;
-            btn.disabled = true;
+      function renderModalTier(title, badge, badgeCls, items, cardCls) {
+        if (!items.length) return '';
+        const rows = items.map(item => {
+          const isPlanned = item.status === 'planned' || !item.url || item.url === '#';
+          const action = isPlanned
+            ? `<button type="button" class="planned-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40" data-planned-title="${String(item.title || '').replace(/"/g, '&quot;')}">Preview Notice</button>`
+            : `<a href="${item.url}" target="${/^https?:/.test(item.url) ? '_blank' : '_self'}" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 whitespace-nowrap">Open ↗</a>`;
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${cardCls}">
+              <div>
+                <div class="text-xs font-bold text-white capitalize">${fmt(item.title)}</div>
+                <div class="text-[11px] text-slate-400">${item.typeLabel || 'Material'}</div>
+              </div>
+              ${action}
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <h4 class="text-xs font-bold text-slate-200">${title}</h4>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${badge}</span>
+            </div>
+            <div class="space-y-2">${rows}</div>
+          </div>
+        `;
+      }
 
-            setTimeout(() => {
-                const container = document.createElement('div');
-                container.className = 'mt-4 p-4 bg-orange-500/10 border border-orange-500/20 rounded-xl animate-in slide-in-from-top-4 duration-500';
-                container.innerHTML = `
-                    <div class="flex items-start gap-3">
-                        <span class="text-orange-400 text-xl">💡</span>
-                        <div>
-                            <h4 class="text-orange-400 font-bold text-xs uppercase tracking-widest mb-1">AI Analogy</h4>
-                            <p class="text-blue-100/90 italic">"${analogy}"</p>
-                        </div>
-                    </div>
-                `;
-                btn.parentElement.after(container);
-                btn.innerText = originalText;
-                btn.disabled = false;
-                btn.onclick = null; // Prevent duplicates
-                btn.classList.add('opacity-50', 'cursor-not-allowed');
-            }, 1000);
+      // Lesson Detail Modal
+      function openLessonModal(dayNum) {
+        const lesson = unit4Lessons.find(l => l.day === dayNum);
+        if (!lesson) return;
+        const dlg = document.getElementById('modal');
+
+        document.getElementById('modal-badges').innerHTML = `
+          <span class="px-2.5 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-300">Unit 4 • Day ${lesson.day}</span>
+          ${lesson.date ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">${formatNiceDate(lesson.date)}</span>` : ''}
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">${lesson.type || 'Activity'}</span>
+          ${lesson.dok ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300">DOK ${lesson.dok}</span>` : ''}
+        `;
+        document.getElementById('modal-title').innerHTML = fmt(lesson.title);
+        document.getElementById('modal-topic').innerHTML = lesson.topic ? fmt(lesson.topic) : `Momentum & Impulse • Day ${lesson.day}`;
+        document.getElementById('modal-eq').innerHTML = `<strong class="text-orange-300">Essential Question:</strong> <span class="text-slate-200">${fmt(lesson.essentialQuestion || 'How does momentum and impulse explain this interaction?')}</span>`;
+        document.getElementById('modal-summary').innerHTML = cleanSummary(lesson.summary);
+        document.getElementById('modal-activity').innerHTML = fmt(lesson.activity || lesson.details || 'See classroom directions for this lesson.');
+
+        const br = lesson.bellRinger;
+        const brEl = document.getElementById('modal-bellringer');
+        if (br) {
+          brEl.innerHTML = `<div class="text-xs font-bold uppercase tracking-wider text-orange-300">Bell-Ringer Prompt</div><p class="text-slate-200 mt-1">${fmt(br.promptQuestion)}</p>`;
+          brEl.classList.remove('hidden');
+        } else {
+          brEl.classList.add('hidden');
         }
 
-        // Momentum Sandbox Logic
-        function initSandbox() {
-            const massSlider = document.getElementById('mass-slider');
-            const velSlider = document.getElementById('vel-slider');
-            const massVal = document.getElementById('mass-val');
-            const velVal = document.getElementById('vel-val');
-            const pTotal = document.getElementById('p-total');
-            const pVisual = document.getElementById('p-visual');
-
-            if (!massSlider) return;
-
-            function update() {
-                const m = parseInt(massSlider.value);
-                const v = parseInt(velSlider.value);
-                const p = m * v;
-
-                massVal.innerText = m;
-                velVal.innerText = v;
-                pTotal.innerHTML = `${p} <span class="text-xs font-normal text-blue-300/50 italic">kg·m/s</span>`;
-
-                // Max p is 20 * 50 = 1000. Normalize to 100%
-                const pct = (p / 1000) * 100;
-                pVisual.style.width = `${Math.max(5, pct)}%`;
-            }
-
-            massSlider.addEventListener('input', update);
-            velSlider.addEventListener('input', update);
-            update(); // Initial call
+        const wicorWrap = document.getElementById('modal-wicor-wrap');
+        const wicorEl = document.getElementById('modal-wicor');
+        if (lesson.wicor && Object.keys(lesson.wicor).length) {
+          wicorEl.innerHTML = Object.entries(lesson.wicor).map(([k, v]) =>
+            `<div class="p-2 rounded-lg bg-slate-950/60 border border-white/10"><strong class="text-orange-300 capitalize">${k}:</strong> ${fmt(v)}</div>`
+          ).join('');
+          wicorWrap.classList.remove('hidden');
+        } else {
+          wicorWrap.classList.add('hidden');
         }
 
-        // Project Suggestion Engine
-        const projectIdeas = [
-            { title: "Egg Drop 2.0", description: "Design a reusable chassis for an egg drop that uses impulse-distribution materials like foam and springs.", icon: "🥚" },
-            { title: "Collision Detective", description: "Analyze real dashcam footage of car crashes to estimate momentum conservation and initial velocities.", icon: "🚗" },
-            { title: "Sports Impact Study", description: "Use slow-motion video of a bat hitting a ball to calculate the force of impact and time of contact.", icon: "⚾" }
+        document.getElementById('modal-standards').innerHTML = (lesson.standards || []).map(code =>
+          `<span data-ngss-code="${code}" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-300 text-xs font-bold cursor-pointer">${code}</span>`
+        ).join('');
+
+        const { assignments, resources, practice } = getCategorizedLinks(lesson);
+        const linksEl = document.getElementById('modal-links');
+        const html = [
+          renderModalTier('🎯 Graded Assignments & Lab Work', 'SUBMISSION REQUIRED', 'bg-amber-500/15 border-amber-400/40 text-amber-300', assignments, 'bg-amber-500/10 border-amber-400/30'),
+          renderModalTier('🧪 Practice Tools & Simulations', 'EXPLORE & MODEL', 'bg-sky-500/15 border-sky-400/40 text-sky-300', practice, 'bg-sky-500/10 border-sky-400/30'),
+          renderModalTier('📖 Learning Resources & Reference', 'STUDY & REFERENCE', 'bg-slate-800 border-white/15 text-slate-300', resources, 'bg-slate-900/75 border-white/10')
+        ].filter(Boolean).join('');
+
+        linksEl.innerHTML = html || '<p class="text-xs text-slate-400">No external links assigned for this day yet.</p>';
+        linksEl.querySelectorAll('.planned-btn').forEach(btn => {
+          btn.addEventListener('click', () => openPlannedNotice(btn.dataset.plannedTitle));
+        });
+
+        // Inline preview for first embeddable link
+        const firstLink = Object.values(lesson.links || {}).find(u => toEmbedUrl(u));
+        const embedUrl = toEmbedUrl(firstLink);
+        const previewWrap = document.getElementById('modal-preview');
+        const previewFrame = document.getElementById('modal-preview-frame');
+        if (embedUrl) {
+          previewFrame.src = embedUrl;
+          document.getElementById('modal-preview-open').href = firstLink;
+          previewWrap.classList.remove('hidden');
+        } else {
+          previewFrame.removeAttribute('src');
+          previewWrap.classList.add('hidden');
+        }
+
+        if (window.NGSSHelper) NGSSHelper.autoInit();
+        if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+      }
+
+      // -------------------------------------------------------------
+      // 1) Overview Live Canvas: "Same Impulse, Different Force"
+      // -------------------------------------------------------------
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let scopePlaying = !reducedMotion;
+      let scopeT = 0; // loop 0..1.0 normalized cycle (4.4s real duration)
+      const scopeBtn = document.getElementById('scope-toggle-btn');
+      if (scopeBtn) {
+        scopeBtn.textContent = scopePlaying ? '⏸ Pause' : '▶ Play';
+        scopeBtn.addEventListener('click', () => {
+          scopePlaying = !scopePlaying;
+          scopeBtn.textContent = scopePlaying ? '⏸ Pause' : '▶ Play';
+        });
+      }
+
+      function drawScopeCanvas() {
+        const canvas = document.getElementById('scopeCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const light = isLightTheme;
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = light ? '#f8fafc' : '#0b0a10';
+        ctx.fillRect(0, 0, W, H);
+
+        // Two lanes left side (x: 18..360), F-t pulse graphs right side (x: 382..624)
+        const palette = {
+          text: light ? '#0f172a' : '#f1f5f9',
+          muted: light ? '#334155' : '#94a3b8',
+          track: light ? '#cbd5e1' : '#334155',
+          divider: light ? '#cbd5e1' : 'rgba(255,255,255,0.08)',
+          wall: light ? '#be123c' : '#fb7185',
+          barrier: light ? '#047857' : '#34d399',
+          cartA: light ? '#c2410c' : '#f97316',
+          cartB: light ? '#0369a1' : '#38bdf8'
+        };
+
+        // Center divider
+        ctx.strokeStyle = palette.divider;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(372, 14);
+        ctx.lineTo(372, H - 14);
+        ctx.stroke();
+
+        // Cycle timings (0..0.42 approach, 0.42..0.48 wall stop, 0.42..0.78 barrier stop, 0.78..1 hold)
+        const hitT = 0.42;
+        const wallEnd = 0.48;
+        const barEnd = 0.78;
+
+        const wallProgress = Math.min(1, Math.max(0, (scopeT - hitT) / (wallEnd - hitT)));
+        const barProgress = Math.min(1, Math.max(0, (scopeT - hitT) / (barEnd - hitT)));
+
+        const startX = 34;
+        const wallX = 326;
+        const cartW = 48;
+        const cartH = 26;
+
+        // Top lane: Concrete Wall
+        const lane1Y = 92;
+        ctx.fillStyle = palette.text;
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('Concrete Wall (Δt = 0.05 s)', 22, 32);
+        ctx.strokeStyle = palette.track;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(22, lane1Y);
+        ctx.lineTo(wallX + 18, lane1Y);
+        ctx.stroke();
+        // Wall block
+        ctx.fillStyle = palette.wall;
+        ctx.fillRect(wallX, lane1Y - 48, 16, 48);
+
+        let x1;
+        if (scopeT < hitT) {
+          x1 = startX + (scopeT / hitT) * (wallX - cartW - startX);
+        } else {
+          const ease = 1 - Math.pow(1 - wallProgress, 2);
+          x1 = (wallX - cartW) + ease * 2;
+        }
+        ctx.fillStyle = palette.cartA;
+        ctx.fillRect(x1, lane1Y - cartH - 4, cartW, cartH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText('10 kg', x1 + 9, lane1Y - cartH + 13);
+        // Wheels
+        ctx.fillStyle = palette.text;
+        ctx.beginPath();
+        ctx.arc(x1 + 12, lane1Y - 3, 4, 0, Math.PI * 2);
+        ctx.arc(x1 + cartW - 12, lane1Y - 3, 4, 0, Math.PI * 2);
+        ctx.fill();
+        if (scopeT >= hitT && scopeT <= wallEnd + 0.05) {
+          ctx.fillStyle = palette.wall;
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText('← 2,000 N!', wallX - 72, lane1Y - 38);
+        }
+
+        // Bottom lane: Crumple Barrier
+        const lane2Y = 218;
+        ctx.fillStyle = palette.text;
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('Crumple Barrier (Δt = 0.50 s)', 22, 158);
+        ctx.strokeStyle = palette.track;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(22, lane2Y);
+        ctx.lineTo(wallX + 18, lane2Y);
+        ctx.stroke();
+        // Crumple cushion compresses on impact
+        const maxCrush = 42;
+        const barEase = 1 - Math.pow(1 - barProgress, 2);
+        const cushionW = 58 - (scopeT > hitT ? barEase * maxCrush : 0);
+        const barrierLeft = wallX - cushionW;
+        ctx.fillStyle = light ? 'rgba(4,120,87,0.28)' : 'rgba(52,211,153,0.35)';
+        ctx.strokeStyle = palette.barrier;
+        ctx.lineWidth = 2;
+        ctx.fillRect(barrierLeft, lane2Y - 40, cushionW, 40);
+        ctx.strokeRect(barrierLeft, lane2Y - 40, cushionW, 40);
+        ctx.fillStyle = palette.text;
+        ctx.fillRect(wallX, lane2Y - 48, 12, 48);
+
+        let x2;
+        if (scopeT < hitT) {
+          x2 = startX + (scopeT / hitT) * ((wallX - 58) - cartW - startX);
+        } else {
+          x2 = (wallX - 58 - cartW) + barEase * maxCrush;
+        }
+        ctx.fillStyle = palette.cartB;
+        ctx.fillRect(x2, lane2Y - cartH - 4, cartW, cartH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText('10 kg', x2 + 9, lane2Y - cartH + 13);
+        ctx.fillStyle = palette.text;
+        ctx.beginPath();
+        ctx.arc(x2 + 12, lane2Y - 3, 4, 0, Math.PI * 2);
+        ctx.arc(x2 + cartW - 12, lane2Y - 3, 4, 0, Math.PI * 2);
+        ctx.fill();
+        if (scopeT >= hitT && scopeT <= barEnd + 0.04) {
+          ctx.fillStyle = palette.barrier;
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText('← 200 N', barrierLeft - 58, lane2Y - 38);
+        }
+
+        // Right panel: F–t graphs with equal shaded area (J = 100 N·s)
+        function drawPulseGraph(topY, label, color, wFrac, hFrac, fillProgress) {
+          const gx = 398;
+          const gw = 216;
+          const gh = 78;
+          const baseY = topY + gh;
+          ctx.strokeStyle = palette.muted;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(gx, topY);
+          ctx.lineTo(gx, baseY);
+          ctx.lineTo(gx + gw, baseY);
+          ctx.stroke();
+
+          ctx.fillStyle = palette.text;
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.fillText(label, gx + 4, topY - 6);
+
+          const pulseW = gw * wFrac;
+          const pulseH = gh * hFrac;
+          const px0 = gx + 14;
+          ctx.fillStyle = color + '33';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.fillRect(px0, baseY - pulseH, pulseW * fillProgress, pulseH);
+          ctx.strokeRect(px0, baseY - pulseH, pulseW, pulseH);
+
+          ctx.fillStyle = color;
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.fillText('Area = 100 N·s', px0 + pulseW + 8, baseY - 12);
+          ctx.fillStyle = palette.muted;
+          ctx.font = '10px Inter, sans-serif';
+          ctx.fillText('Time (s)', gx + gw - 42, baseY + 13);
+        }
+
+        drawPulseGraph(34, 'Force vs. Time — Wall', palette.wall, 0.11, 0.88, scopeT < hitT ? 0 : wallProgress);
+        drawPulseGraph(160, 'Force vs. Time — Barrier', palette.barrier, 0.56, 0.17, scopeT < hitT ? 0 : barProgress);
+      }
+
+      // -------------------------------------------------------------
+      // 2) Interactive 1D Collision & Impulse Sandbox
+      // -------------------------------------------------------------
+      let colMode = 'elastic'; // elastic | inelastic | explosion
+      let simPlaying = false;
+      let simTime = 0;
+      const COL_T = 1.4; // seconds until collision (or explosion)
+      const MAX_T = 3.2;
+
+      const m1Input = document.getElementById('sim-m1');
+      const v1Input = document.getElementById('sim-v1');
+      const m2Input = document.getElementById('sim-m2');
+      const v2Input = document.getElementById('sim-v2');
+      const launchBtn = document.getElementById('sim-launch-btn');
+      const resetBtn = document.getElementById('sim-reset-btn');
+
+      function signed(n) {
+        const rounded = Math.round(n * 10) / 10;
+        if (Object.is(rounded, -0) || rounded === 0) return '0';
+        return (rounded > 0 ? '+' : '−') + Math.abs(rounded);
+      }
+
+      function computeCollision() {
+        const m1 = Number(m1Input.value);
+        const m2 = Number(m2Input.value);
+        let v1i = Number(v1Input.value);
+        let v2i = Number(v2Input.value);
+        let v1f = v1i;
+        let v2f = v2i;
+
+        if (colMode === 'explosion') {
+          v1i = 0;
+          v2i = 0;
+          const impulse = 12; // symmetric internal spring impulse
+          v1f = -impulse / m1;
+          v2f = impulse / m2;
+        } else if (colMode === 'elastic') {
+          v1f = ((m1 - m2) * v1i + 2 * m2 * v2i) / (m1 + m2);
+          v2f = ((m2 - m1) * v2i + 2 * m1 * v1i) / (m1 + m2);
+        } else {
+          const vf = (m1 * v1i + m2 * v2i) / (m1 + m2);
+          v1f = vf;
+          v2f = vf;
+        }
+
+        const p1i = m1 * v1i;
+        const p2i = m2 * v2i;
+        const p1f = m1 * v1f;
+        const p2f = m2 * v2f;
+        const keI = 0.5 * m1 * v1i * v1i + 0.5 * m2 * v2i * v2i;
+        const keF = 0.5 * m1 * v1f * v1f + 0.5 * m2 * v2f * v2f;
+        const kePct = keI > 0.01 ? Math.round((keF / keI) * 100) : (colMode === 'explosion' ? 0 : 100);
+
+        return { m1, m2, v1i, v2i, v1f, v2f, p1i, p2i, p1f, p2f, ptot: p1i + p2i, dp1: p1f - p1i, dp2: p2f - p2i, kePct };
+      }
+
+      function updateSliderLabels(data) {
+        document.getElementById('sim-m1-val').textContent = `${data.m1} kg`;
+        document.getElementById('sim-m2-val').textContent = `${data.m2} kg`;
+        document.getElementById('sim-v1-val').textContent = `${signed(data.v1i)} m/s`;
+        document.getElementById('sim-v2-val').textContent = `${signed(data.v2i)} m/s`;
+        v1Input.disabled = colMode === 'explosion';
+        v2Input.disabled = colMode === 'explosion';
+
+        document.getElementById('readout-p1').textContent = `${signed(data.p1i)} → ${signed(data.p1f)}`;
+        document.getElementById('readout-p2').textContent = `${signed(data.p2i)} → ${signed(data.p2f)}`;
+        document.getElementById('readout-ptot').textContent = `${signed(data.ptot)}`;
+        document.getElementById('readout-dp1').textContent = `${signed(data.dp1)}`;
+        document.getElementById('readout-dp2').textContent = `${signed(data.dp2)}`;
+        document.getElementById('readout-ke').textContent = colMode === 'explosion' ? 'Spring +' : `${data.kePct}%`;
+
+        const note = document.getElementById('sim-mode-note');
+        if (colMode === 'elastic') note.textContent = 'Elastic bounce: carts separate cleanly; both total momentum and kinetic energy are conserved.';
+        else if (colMode === 'inelastic') note.textContent = 'Perfectly inelastic stick: carts latch together after impact. Total momentum is conserved, but some KE becomes heat & sound.';
+        else note.textContent = 'Explosion / recoil: an internal spring pushes both carts apart with equal and opposite impulses (±12 N·s), keeping total momentum at 0.';
+      }
+
+      function drawCollisionFrame() {
+        const data = computeCollision();
+        updateSliderLabels(data);
+
+        const trackCanvas = document.getElementById('trackCanvas');
+        const barCanvas = document.getElementById('momentumBarCanvas');
+        if (!trackCanvas || !barCanvas) return;
+
+        const light = isLightTheme;
+        const pal = {
+          bg: light ? '#f8fafc' : '#0b0a10',
+          rail: light ? '#334155' : '#475569',
+          text: light ? '#0f172a' : '#f1f5f9',
+          muted: light ? '#334155' : '#94a3b8',
+          c1: light ? '#c2410c' : '#f97316',
+          c2: light ? '#0369a1' : '#38bdf8',
+          tot: light ? '#047857' : '#34d399',
+          flash: light ? '#b45309' : '#fbbf24'
+        };
+
+        // ---- Track Canvas ----
+        const ctx = trackCanvas.getContext('2d');
+        const W = trackCanvas.width;
+        const H = trackCanvas.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const railY = 200;
+        const cx = W / 2;
+        const scale = 18; // px per meter
+        const cw = 64;
+        const ch = 40;
+
+        // Tick marks
+        ctx.strokeStyle = light ? '#cbd5e1' : 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = 1;
+        for (let m = -16; m <= 16; m += 4) {
+          const x = cx + m * scale;
+          ctx.beginPath();
+          ctx.moveTo(x, railY - 120);
+          ctx.lineTo(x, railY + 18);
+          ctx.stroke();
+        }
+        // Main rail
+        ctx.strokeStyle = pal.rail;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(28, railY);
+        ctx.lineTo(W - 28, railY);
+        ctx.stroke();
+
+        // Compute cart positions relative to center contact at t = COL_T
+        let x1Center, x2Center, v1Now, v2Now;
+        if (colMode === 'explosion') {
+          if (simTime < COL_T) {
+            x1Center = cx - cw / 2 - 2;
+            x2Center = cx + cw / 2 + 2;
+            v1Now = 0; v2Now = 0;
+          } else {
+            const dt = simTime - COL_T;
+            x1Center = cx - cw / 2 - 2 + data.v1f * scale * dt;
+            x2Center = cx + cw / 2 + 2 + data.v2f * scale * dt;
+            v1Now = data.v1f; v2Now = data.v2f;
+          }
+        } else {
+          if (simTime < COL_T) {
+            const dt = simTime - COL_T; // negative
+            x1Center = (cx - cw / 2) + data.v1i * scale * dt;
+            x2Center = (cx + cw / 2) + data.v2i * scale * dt;
+            v1Now = data.v1i; v2Now = data.v2i;
+          } else {
+            const dt = simTime - COL_T;
+            x1Center = (cx - cw / 2) + data.v1f * scale * dt;
+            x2Center = (cx + cw / 2) + data.v2f * scale * dt;
+            v1Now = data.v1f; v2Now = data.v2f;
+          }
+        }
+
+        // Clamp visually inside track frame
+        x1Center = Math.max(40, Math.min(W - 40, x1Center));
+        x2Center = Math.max(40, Math.min(W - 40, x2Center));
+
+        const statusBadge = document.getElementById('sim-status-badge');
+        const nearImpact = Math.abs(simTime - COL_T) < 0.14;
+        if (statusBadge) {
+          if (nearImpact && (simPlaying || simTime > 0)) {
+            statusBadge.textContent = colMode === 'explosion' ? 'Spring Pop!' : 'Impact!';
+          } else if (simTime >= COL_T) {
+            statusBadge.textContent = colMode === 'explosion' ? 'After Recoil' : 'After Collision';
+          } else {
+            statusBadge.textContent = colMode === 'explosion' ? 'Loaded Spring' : 'Before Collision';
+          }
+        }
+
+        // Impact ring
+        if (nearImpact && (simPlaying || simTime > 0)) {
+          ctx.fillStyle = pal.flash + '55';
+          ctx.beginPath();
+          ctx.arc(cx, railY - ch / 2 - 4, 34, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw cart helper
+        function drawCart(xMid, mass, vel, color, label) {
+          const x = xMid - cw / 2;
+          const y = railY - ch - 6;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.roundRect(x, y, cw, ch, 8);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${label}: ${mass}kg`, xMid, y + 25);
+
+          // Wheels
+          ctx.fillStyle = pal.text;
+          ctx.beginPath();
+          ctx.arc(x + 15, railY - 5, 5, 0, Math.PI * 2);
+          ctx.arc(x + cw - 15, railY - 5, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Velocity arrow
+          if (Math.abs(vel) > 0.15) {
+            const len = Math.max(18, Math.min(95, Math.abs(vel) * 9)) * Math.sign(vel);
+            const ay = y - 18;
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(xMid, ay);
+            ctx.lineTo(xMid + len, ay);
+            ctx.stroke();
+            const dir = Math.sign(len);
+            ctx.beginPath();
+            ctx.moveTo(xMid + len, ay);
+            ctx.lineTo(xMid + len - dir * 8, ay - 6);
+            ctx.lineTo(xMid + len - dir * 8, ay + 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.fillText(`${signed(vel)} m/s`, xMid + len / 2, ay - 10);
+          }
+          ctx.textAlign = 'left';
+        }
+
+        drawCart(x1Center, data.m1, v1Now, pal.c1, 'A');
+        drawCart(x2Center, data.m2, v2Now, pal.c2, 'B');
+
+        // ---- Momentum Bar Chart Canvas ----
+        const bctx = barCanvas.getContext('2d');
+        const BW = barCanvas.width;
+        const BH = barCanvas.height;
+        bctx.clearRect(0, 0, BW, BH);
+        bctx.fillStyle = pal.bg;
+        bctx.fillRect(0, 0, BW, BH);
+
+        const midY = BH / 2 + 6;
+        const maxP = Math.max(20, Math.abs(data.p1i), Math.abs(data.p2i), Math.abs(data.p1f), Math.abs(data.p2f), Math.abs(data.ptot));
+        const maxBarH = (BH / 2) - 42;
+
+        // Zero axis
+        bctx.strokeStyle = pal.rail;
+        bctx.lineWidth = 2;
+        bctx.beginPath();
+        bctx.moveTo(32, midY);
+        bctx.lineTo(BW - 20, midY);
+        bctx.stroke();
+
+        bctx.fillStyle = pal.muted;
+        bctx.font = 'bold 10px Inter, sans-serif';
+        bctx.fillText('0', 16, midY + 4);
+        bctx.fillText('BEFORE', 92, 22);
+        bctx.fillText('AFTER', 302, 22);
+
+        // Divider between Before and After
+        bctx.setLineDash([4, 4]);
+        bctx.strokeStyle = light ? '#cbd5e1' : 'rgba(255,255,255,0.12)';
+        bctx.beginPath();
+        bctx.moveTo(BW / 2, 16);
+        bctx.lineTo(BW / 2, BH - 16);
+        bctx.stroke();
+        bctx.setLineDash([]);
+
+        const bars = [
+          { x: 54, label: 'p₁', val: data.p1i, color: pal.c1 },
+          { x: 108, label: 'p₂', val: data.p2i, color: pal.c2 },
+          { x: 162, label: 'pₜ', val: data.ptot, color: pal.tot },
+          { x: 262, label: 'p₁', val: data.p1f, color: pal.c1 },
+          { x: 316, label: 'p₂', val: data.p2f, color: pal.c2 },
+          { x: 370, label: 'pₜ', val: data.ptot, color: pal.tot }
         ];
 
-        let projectIndex = 0;
-        document.getElementById('suggest-project-btn').onclick = () => {
-            const container = document.getElementById('project-idea-container');
-            const project = projectIdeas[projectIndex];
-
-            container.innerHTML = `
-                <div class="bg-white/5 p-6 rounded-2xl border border-orange-500/30 animate-in zoom-in duration-300">
-                    <div class="flex items-center gap-4 mb-3">
-                        <span class="text-3xl">${project.icon}</span>
-                        <h3 class="text-xl font-bold text-orange-400">${project.title}</h3>
-                    </div>
-                    <p class="text-blue-100/70 text-sm leading-relaxed">${project.description}</p>
-                </div>
-            `;
-            container.classList.remove('hidden');
-            projectIndex = (projectIndex + 1) % projectIdeas.length;
-        };
-    </script>
-    <!-- NGSS Database Integration -->
-    <script src="ngss-explorer/standards-data.js"></script>
-    <script src="assets/ngss-helper.js"></script>
-    <script>
-        window.addEventListener('load', () => {
-            if (typeof NGSSHelper !== 'undefined') {
-                NGSSHelper.renderStandardsBanner(['HS-PS2-1', 'HS-PS2-2', 'HS-PS2-3', 'HS-ETS1-1', 'HS-ETS1-2'], 'unit4-ngss-alignment');
-            }
+        bars.forEach(b => {
+          const h = (b.val / maxP) * maxBarH;
+          const bw = 38;
+          bctx.fillStyle = b.color;
+          if (h >= 0) {
+            bctx.fillRect(b.x, midY - h, bw, h);
+          } else {
+            bctx.fillRect(b.x, midY, bw, -h);
+          }
+          bctx.fillStyle = pal.text;
+          bctx.font = 'bold 11px Inter, sans-serif';
+          bctx.textAlign = 'center';
+          bctx.fillText(signed(b.val), b.x + bw / 2, h >= 0 ? midY - h - 6 : midY - h + 14);
+          bctx.fillStyle = pal.muted;
+          bctx.fillText(b.label, b.x + bw / 2, BH - 10);
+          bctx.textAlign = 'left';
         });
-    </script>
+      }
+
+      document.querySelectorAll('.col-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          colMode = btn.dataset.colMode;
+          document.querySelectorAll('.col-mode-btn').forEach(b => {
+            const on = b === btn;
+            b.classList.toggle('border-orange-400', on);
+            b.classList.toggle('bg-orange-500/20', on);
+            b.classList.toggle('text-orange-300', on);
+            b.classList.toggle('border-white/10', !on);
+            b.classList.toggle('text-slate-300', !on);
+          });
+          simPlaying = false;
+          simTime = 0;
+          launchBtn.textContent = '▶ Launch';
+          drawCollisionFrame();
+        });
+      });
+
+      [m1Input, v1Input, m2Input, v2Input].forEach(el => {
+        el.addEventListener('input', () => {
+          simPlaying = false;
+          simTime = 0;
+          launchBtn.textContent = '▶ Launch';
+          drawCollisionFrame();
+        });
+      });
+
+      launchBtn.addEventListener('click', () => {
+        if (simTime >= MAX_T) simTime = 0;
+        simPlaying = !simPlaying;
+        launchBtn.textContent = simPlaying ? '⏸ Pause' : '▶ Launch';
+      });
+
+      resetBtn.addEventListener('click', () => {
+        simPlaying = false;
+        simTime = 0;
+        launchBtn.textContent = '▶ Launch';
+        drawCollisionFrame();
+      });
+
+      document.getElementById('preset-heavy-light').addEventListener('click', () => {
+        m1Input.value = 8; v1Input.value = 4; m2Input.value = 2; v2Input.value = 0;
+        if (colMode === 'explosion') document.querySelector('[data-col-mode="elastic"]').click();
+        else { simPlaying = false; simTime = 0; launchBtn.textContent = '▶ Launch'; drawCollisionFrame(); }
+      });
+
+      document.getElementById('preset-head-on').addEventListener('click', () => {
+        m1Input.value = 4; v1Input.value = 5; m2Input.value = 4; v2Input.value = -5;
+        if (colMode === 'explosion') document.querySelector('[data-col-mode="elastic"]').click();
+        else { simPlaying = false; simTime = 0; launchBtn.textContent = '▶ Launch'; drawCollisionFrame(); }
+      });
+
+      document.getElementById('preset-target').addEventListener('click', () => {
+        m1Input.value = 4; v1Input.value = 6; m2Input.value = 4; v2Input.value = 0;
+        if (colMode === 'explosion') document.querySelector('[data-col-mode="elastic"]').click();
+        else { simPlaying = false; simTime = 0; launchBtn.textContent = '▶ Launch'; drawCollisionFrame(); }
+      });
+
+      // Desmos Scientific Calculator Drawer
+      document.getElementById('toggle-desmos').addEventListener('click', () => {
+        const wrap = document.getElementById('desmos-wrap');
+        const status = document.getElementById('desmos-status');
+        wrap.classList.toggle('hidden');
+        if (!wrap.classList.contains('hidden') && !desmosInstance) {
+          if (typeof Desmos !== 'undefined') {
+            desmosInstance = Desmos.ScientificCalculator(document.getElementById('desmos-calculator'));
+          } else if (status) {
+            status.textContent = 'Desmos could not load on this network. Use a handheld calculator or device calculator app.';
+          }
+        }
+      });
+
+      // Animation Loop (drives both overview canvas and collision sim when active)
+      let lastTs = 0;
+      function tick(ts) {
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+        lastTs = ts;
+
+        if (scopePlaying) {
+          scopeT = (scopeT + dt / 4.4) % 1;
+          const ovPanel = document.getElementById('overview');
+          if (ovPanel && !ovPanel.classList.contains('hidden')) drawScopeCanvas();
+        }
+
+        if (simPlaying) {
+          simTime += dt;
+          if (simTime >= MAX_T) {
+            simTime = MAX_T;
+            simPlaying = false;
+            launchBtn.textContent = '↺ Replay';
+          }
+          drawCollisionFrame();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // Initial render
+      updateProgressBar();
+      renderPacingCards('all');
+      renderLabsAndAssessments();
+      syncThemeUI(isLightTheme);
+      requestAnimationFrame(tick);
+    })();
+  </script>
 </body>
+
 </html>

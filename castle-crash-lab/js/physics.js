@@ -229,6 +229,195 @@
     return Object.assign({}, last, { nums: [].concat(...used.map(u => u.nums)), fns: [].concat(...used.map(u => u.fns)) });
   }
 
+  // ---------- Mastery Check (new crash-safety contexts + 1 spiral link) ----------
+  function buildQuiz(tier) {
+    const items = [];
+    if (tier === 'conceptual') {
+      const m1 = pick([50, 60, 80]), v1 = pick([4, 5, 6]);
+      items.push({
+        id: 'c_mat_J', skill: 'impulse', type: 'calc', title: 'Gym landing mat',
+        context: `A <b>${m1} kg</b> gymnast drops onto a thick foam mat at <b>${v1} m/s</b> and comes to a stop.`,
+        ask: 'How much impulse does the foam mat need to stop the gymnast?', formula: 'impulse = m × v', sym: 'impulse', unit: 'N·s', target: m1 * v1, calc: true,
+        needs: { routes: [[m1, v1]], from: 'the mass and the speed' },
+        right: `impulse = ${m1} kg × ${v1} m/s = ${m1 * v1} N·s`,
+        explain: 'To stop an object, the impulse equals all the momentum it had before impact.'
+      });
+      const F2 = pick([800, 1200, 1600]);
+      items.push({
+        id: 'c_half_F', skill: 'time_force', type: 'calc', title: 'Thicker dock bumper',
+        context: `A boat hits a dock bumper and feels <b>${F2} N</b> of force. A new foam bumper takes <b>twice as long</b> to stop the same boat at the same speed.`,
+        ask: 'What force does the boat feel with the new bumper?', formula: 'twice the time = half the force', sym: 'F', unit: 'N', target: F2 / 2, calc: true,
+        needs: { routes: [[F2, 2]], from: 'the first force and 2' },
+        right: `F = ${F2} N ÷ 2 = ${F2 / 2} N`,
+        explain: 'For the same impulse, doubling the stopping time cuts the average force in half.'
+      });
+      items.push({
+        id: 'c_airbag_why', skill: 'same_impulse', type: 'choice', title: 'Why airbags save lives',
+        context: 'During a car crash, a driver’s body has to come to a stop with or without an airbag.',
+        ask: 'How does an airbag lower the force on the driver?',
+        options: [
+          ['time', 'It keeps the impulse the same and makes the stopping time longer.'],
+          ['impulse', 'It cuts the impulse needed to stop the driver in half.'],
+          ['mass', 'It reduces the mass of the driver during the crash.'],
+          ['bounce', 'It bounces the driver backward at higher speed.']
+        ],
+        answer: 'time',
+        explain: 'The driver loses the same momentum either way, so the impulse is unchanged. Stretching the stopping time reduces the force.'
+      });
+      const F4 = pick([400, 500, 600]), m4 = pick([20, 40, 50]);
+      items.push({
+        id: 'c_heavy_dock', skill: 'mass_force', type: 'calc', title: 'Twice the cargo',
+        context: `An empty cart feels <b>${F4} N</b> during a crash. A loaded cart with <b>twice the mass</b> hits at the same speed and stops in the same time.`,
+        ask: 'What force does the loaded cart feel?', formula: 'twice the momentum = twice the force', sym: 'F', unit: 'N', target: F4 * 2, calc: true,
+        needs: { routes: [[F4, 2]], from: 'the first force and 2' },
+        right: `F = 2 × ${F4} N = ${F4 * 2} N`,
+        explain: 'Twice the mass carries twice the momentum, so stopping in the same time requires twice the force.'
+      });
+      const m5 = pick([5, 10]), v5 = pick([4, 6, 8]);
+      items.push({
+        id: 'c_spiral_p', skill: 'spiral_momentum', type: 'calc', title: 'Before the crash',
+        context: `A <b>${m5} kg</b> rolling bumper cart moves at <b>${v5} m/s</b> before touching a cushion.`,
+        ask: 'What is the cart’s momentum before the crash? (From Rocket Cart Lab)', formula: 'p = m × v', sym: 'p', unit: 'kg·m/s', target: m5 * v5, calc: true,
+        needs: { routes: [[m5, v5]], from: 'the mass and the speed' },
+        right: `p = ${m5} kg × ${v5} m/s = ${m5 * v5} kg·m/s`,
+        explain: 'Momentum is mass multiplied by speed.'
+      });
+      return items;
+    }
+
+    if (tier === 'cp') {
+      const m1 = pick([60, 80, 100]), v1 = pick([4, 5, 6]), T1 = pick([0.2, 0.4, 0.5]), F1 = round((m1 * v1) / T1, 0);
+      items.push({
+        id: 'c_stunt_F', skill: 'find_F', type: 'calc', title: 'Stunt airbag force',
+        context: `A <b>${m1} kg</b> stunt performer hits an airbag at <b>${v1} m/s</b> and stops in <b>${T1} s</b>.`,
+        ask: 'Find the average stopping force from the airbag.', formula: 'F = (m × v) ÷ Δt', sym: 'F', unit: 'N', target: F1, calc: true,
+        needs: { routes: [[m1, v1, T1], [m1 * v1, T1]], from: 'the mass, speed, and stopping time' },
+        right: `F = (${m1} kg × ${v1} m/s) ÷ ${T1} s = ${fmt(F1, 0)} N`,
+        explain: 'Impulse F × Δt equals the momentum lost m × v, so divide by Δt.'
+      });
+      const m2 = pick([80, 100]), v2 = pick([5, 6]), lim2 = pick([1000, 1200]), tNeed = round((m2 * v2) / lim2, 2);
+      items.push({
+        id: 'c_need_t', skill: 'find_t', type: 'calc', title: 'Safe phone-case drop',
+        context: `A <b>${m2} kg</b> test crate drops at <b>${v2} m/s</b>. To protect its sensors, the force must stay at or below <b>${lim2} N</b>.`,
+        ask: 'What minimum stopping time keeps the force safe?', formula: 'Δt = (m × v) ÷ F', sym: 'Δt', unit: 's', target: tNeed, calc: true,
+        needs: { routes: [[m2, v2, lim2], [m2 * v2, lim2]], from: 'the mass, speed, and force limit' },
+        right: `Δt = (${m2} kg × ${v2} m/s) ÷ ${lim2} N = ${fmt(tNeed)} s`,
+        explain: 'Divide the momentum change by the maximum allowed force.'
+      });
+      const m3 = pick([40, 50]), v3 = pick([4, 5]), back3 = pick([2, 3]), T3 = pick([0.2, 0.5]), F3 = round((m3 * (v3 + back3)) / T3, 0);
+      items.push({
+        id: 'c_bounce_F', skill: 'bounce', type: 'calc', title: 'Dock bumper bounce',
+        context: `A <b>${m3} kg</b> test pod hits a rubber dock at <b>${v3} m/s</b> and bounces back at <b>${back3} m/s</b> in <b>${T3} s</b>.`,
+        ask: 'Find the size of the average force on the pod.', formula: 'F = m × (v_in + v_back) ÷ Δt', sym: 'F', unit: 'N', target: F3, calc: true,
+        needs: { routes: [[m3, v3, back3, T3], [m3, v3 + back3, T3]], from: 'the mass, both speeds, and the time' },
+        right: `F = ${m3} kg × (${v3} + ${back3}) m/s ÷ ${T3} s = ${fmt(F3, 0)} N`,
+        explain: 'A bounce reverses the motion, so the speeds add together for the total change.'
+      });
+      items.push({
+        id: 'c_phone_choice', skill: 'bounce_vs_stop', type: 'choice', title: 'Stick vs. bounce impact',
+        context: 'Two identical crates hit a wall at the same speed and take the exact same time Δt. Crate A crushes and stops. Crate B bounces straight back.',
+        ask: 'Which crate feels the larger average force?',
+        options: [
+          ['bounce', 'Crate B, because reversing direction causes a bigger change in momentum.'],
+          ['stop', 'Crate A, because stopping uses up all the momentum.'],
+          ['same', 'Both feel the same force because both hit with the same speed and time.'],
+          ['zero', 'Crate B feels zero force because it keeps moving.']
+        ],
+        answer: 'bounce',
+        explain: 'Same contact time means a bigger momentum change creates a bigger average force.'
+      });
+      const F5 = pick([600, 800, 1000]), T5 = pick([0.2, 0.25, 0.5]), m5 = pick([40, 50]);
+      items.push({
+        id: 'c_spiral_v', skill: 'spiral_v', type: 'calc', title: 'Crash reconstruction',
+        context: `A sensor records <b>${F5} N</b> for <b>${T5} s</b> while stopping a <b>${m5} kg</b> test sled.`,
+        ask: 'How fast was the sled moving before the crash?', formula: 'v = (F × Δt) ÷ m', sym: 'v', unit: 'm/s', target: round((F5 * T5) / m5), calc: true,
+        needs: { routes: [[F5, T5, m5], [F5 * T5, m5]], from: 'the force, time, and mass' },
+        right: `v = (${F5} N × ${T5} s) ÷ ${m5} kg = ${fmt((F5 * T5) / m5)} m/s`,
+        explain: 'Impulse F × Δt equals the starting momentum; divide by mass to recover speed.'
+      });
+      return items;
+    }
+
+    // honors
+    const m1 = pick([40, 50]), v1 = pick([5, 6]), back1 = pick([2, 3]), T1 = pick([0.2, 0.5]);
+    const F1 = round(-(m1 * (v1 + back1)) / T1, 0);
+    items.push({
+      id: 'c_hon_bounce', skill: 'signed_bounce', type: 'calc', title: 'Signed bounce force',
+      context: `A <b>${m1} kg</b> test sled moves in the positive direction at <b>+${v1} m/s</b>, hits a spring barrier for <b>${T1} s</b>, and rebounds at <b>−${back1} m/s</b>.`,
+      ask: 'Find the net force on the sled during the crash, with its sign.', formula: 'F_net = m × (v_f − v_0) ÷ Δt', sym: 'F_net', unit: 'N', target: F1, calc: true,
+      needs: { routes: [[m1, v1, back1, T1], [m1, v1 + back1, T1]], from: 'the mass, both velocities, and the time' },
+      right: `F_net = ${m1} kg × (−${back1} − ${v1}) m/s ÷ ${T1} s = ${fmt(F1, 0)} N`,
+      explain: 'Because the force pushes opposite the initial motion, the signed net force is negative.'
+    });
+    const m2 = pick([60, 80, 100]), v2 = pick([4, 6]), d2 = pick([0.5, 1, 1.5]);
+    const t2 = (2 * d2) / v2, F2 = round((m2 * v2) / t2, 0);
+    items.push({
+      id: 'c_hon_crush', skill: 'crush_dist', type: 'calc', title: 'Crumple-zone distance',
+      context: `A <b>${m2} kg</b> cart hits a barrier at <b>${v2} m/s</b> and stops steadily over a crush distance of <b>${d2} m</b>.`,
+      ask: 'Find the size of the steady stopping force.', formula: 'Δt = 2 × d ÷ v_0<br>F = m × v_0 ÷ Δt', sym: 'F', unit: 'N', target: F2, calc: true,
+      needs: { routes: [[m2, v2, d2], [m2 * v2, t2]], from: 'the mass, speed, and crush distance' },
+      right: `Δt = 2 × ${d2} ÷ ${v2} = ${fmt(t2)} s · F = ${fmt(F2, 0)} N`,
+      explain: 'At constant deceleration, average speed is half of v_0, so Δt = 2d ÷ v_0.'
+    });
+    const peak = pick([1000, 1600, 2000]), T3 = pick([0.2, 0.4, 0.5]), m3 = pick([20, 40, 50]);
+    const v03 = round((0.5 * peak * T3) / m3);
+    items.push({
+      id: 'c_hon_tri', skill: 'ft_area', type: 'calc', title: 'Triangular crash pulse',
+      context: `A force sensor logs a single triangle pulse peaking at <b>${peak} N</b> over <b>${T3} s</b> to stop a <b>${m3} kg</b> dummy cart.`,
+      ask: 'How fast was the cart moving before contact?', formula: 'm × v_0 = ½ × F_peak × Δt', sym: 'v_0', unit: 'm/s', target: v03, calc: true,
+      needs: { routes: [[peak, T3, m3], [0.5 * peak * T3, m3]], from: 'the peak force, stopping time, and mass' },
+      right: `v_0 = (0.5 × ${peak} N × ${T3} s) ÷ ${m3} kg = ${fmt(v03)} m/s`,
+      explain: 'The triangle area is the total impulse; divide by mass for initial speed.'
+    });
+    items.push({
+      id: 'c_hon_lin', skill: 'linearize', type: 'choice', title: 'Straightening the F vs. Δt curve',
+      context: 'A student crashes the same cart at the same speed into five barriers and graphs force F against 1 ÷ Δt, getting a straight line through the origin.',
+      ask: 'What physical quantity equals the slope of that line?',
+      options: [
+        ['dp', 'The size of the momentum change |Δp| (the impulse).'],
+        ['mass', 'The mass of the cart alone.'],
+        ['accel', 'The acceleration of gravity.'],
+        ['crush', 'The thickness of the barrier.']
+      ],
+      answer: 'dp',
+      explain: 'Since F = |Δp| × (1 ÷ Δt), plotting F on y and 1 ÷ Δt on x gives slope = |Δp|.'
+    });
+    const m5 = pick([50, 80, 100]), d5 = pick([0.4, 0.5, 1.0]), v5 = pick([4, 6]);
+    items.push({
+      id: 'c_hon_spiral', skill: 'spiral_we', type: 'calc', title: 'Work–Energy check',
+      context: `A <b>${m5} kg</b> test cart moving at <b>${v5} m/s</b> is stopped by a crumple zone in <b>${d5} m</b>.`,
+      ask: 'How much kinetic energy did the barrier remove as heat? (From Unit 3)', formula: 'KE = ½ × m × v²', sym: 'KE', unit: 'J', target: 0.5 * m5 * v5 * v5, calc: true,
+      needs: { routes: [[m5, v5]], from: 'the mass and the speed' },
+      right: `KE = 0.5 × ${m5} kg × (${v5} m/s)² = ${fmt(0.5 * m5 * v5 * v5, 0)} J`,
+      explain: 'Work done by the barrier equals the initial kinetic energy removed.'
+    });
+    return items;
+  }
+
+  function gradeQuiz(items, answers) {
+    const results = [], mistakes = [], skills = {};
+    let score = 0;
+    items.forEach((it, idx) => {
+      const a = answers[idx] || {};
+      let ok = false, got = '';
+      if (it.type === 'choice') {
+        ok = a.choice === it.answer;
+        const opt = it.options.find(o => o[0] === a.choice);
+        got = opt ? opt[1] : '(blank)';
+      } else {
+        const v = parseNum(a.value);
+        ok = v !== null && near(v, it.target, 0.005, 0.011);
+        got = v === null ? '(blank)' : `${fmt(v)} ${it.unit}`;
+      }
+      if (ok) score++; else mistakes.push(it.skill);
+      skills[it.skill] = ok;
+      results.push({ id: it.id, title: it.title, skill: it.skill, ok, got, right: it.type === 'choice' ? it.options.find(o => o[0] === it.answer)[1] : it.right, explain: it.explain });
+    });
+    const total = items.length || 1;
+    return { score, total, percent: Math.round((score / total) * 100), results, mistakes, skills };
+  }
+
   window.CC = { pick, round, near, fmt, neg, parseNum, makeCrash, freeCrash, MATERIALS, looksLike, WALL_T, BARRIERS, barrier, TESTS, LAST, RIGS, DUELS, CART_KG, BLOCK_KG, crash, newRig, rowOf, TRIALS, trialRule, sampleTable,
-    checkReading, xOf, graphSpec, checkPlot, Q, PAD, SETUP, newMission, runOf, checkSetup, missionQ, grade, workProblem, chainWork };
+    checkReading, xOf, graphSpec, checkPlot, Q, PAD, SETUP, newMission, runOf, checkSetup, missionQ, grade, workProblem, chainWork,
+    buildQuiz, gradeQuiz };
 })();

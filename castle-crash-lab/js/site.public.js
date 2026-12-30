@@ -12,6 +12,7 @@ window.Site = {
   preview: false,
   anyPart: true,
   readTime: false,
+  graded: false,
   ideas: [
     'Find the thinnest straw that keeps the cart off the stone. Then find the thinnest planks. Which barrier is safer for the knight?',
     'Crash once with a stiff barrier and once with a soft one. Which number on the sensor card stays the same?',

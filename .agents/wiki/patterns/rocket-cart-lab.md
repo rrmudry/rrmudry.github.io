@@ -4,7 +4,7 @@
 > **Last Updated**: 2026-12-22
 
 ## Status
-Building and testing. **Not assigned to students.** There is no sign-in, Firestore saving, Classroom grading, Mastery Check or certificate yet; Ryan wants to try the lab first. Work is kept only in `localStorage` (`rcl_state_v1`). `Lesson.newState()` is plain JSON with no nested arrays, so it can go to Firestore as is.
+Wired for classroom grading (2026-12-30): Google Sign-In (`@orangeusd.org` + Guest + `?preview`/`?view=`), `roster/{id}` period lookup, debounced Firestore persistence at `student_results/unit4_day3_rocket_cart_lab/students/{studentId}`, 5-question tiered Mastery Check (`RC.buildQuiz` / `RC.gradeQuiz`), 10-point scoring (`6` guided + `4` Mastery Check), and vendored jsPDF certificate (`MUD-RC`). Static Firestore rules coverage gate is green; **live student-token verification (`npm run verify`) has NOT yet been run** and must pass from `ryan-school` before assigning. Public build (`../physicshero/rocket-cart-lab/`) remains ungraded with zero class/Firebase code.
 
 ## Build
 Edit `src.html`, `js/` and `css/`, then run `node scripts/inline-studio.js rocket-cart-lab` for the class page and add `--public ../physicshero` for the physicshero.net page. See `class-and-public-builds.md`. Never edit `index.html` by hand. `readable.html` and `patch.js` belong to the lab used in January 2026.
