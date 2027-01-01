@@ -1,7 +1,7 @@
 # One Lab, Two Sites (class and public builds)
 
 > **Tags**: `build`, `publishing`, `physicshero`, `differentiation`, `firestore`, `privacy`
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2027-01-01
 
 Ryan's labs can be published twice from one source:
 
@@ -40,4 +40,11 @@ The Unit 3 studios share one app skeleton (`app-core.js`, `app-shell.js` and so 
 - The open lab is a mode in `js/app-open.js`, registered as `A.modes.open`. A mode supplies its own stage, table and task card.
 - The public folder name uses hyphens: `ke_crash_lab` becomes `ke-crash-lab/`.
 - Public builds drop code comments, because comments in these apps mention class details. Put anything about grading or class periods in a `class-only` block, not in shared text.
-- Give the lab its own `favicon.svg`, checked at 16 px, and a 1280 × 720 `thumbnail.webp` in the public folder for the home page card.
+- Give the lab its own `favicon.svg`, checked at 16 px, and a 1280 × 720 `thumbnail.webp` in the public folder for the home page card (see **Card Thumbnail Standard** below).
+
+## Card Thumbnail Standard (`thumbnail.webp`)
+Portal cards on `physicshero.net` hide their HTML heading (`<h3 class="card-title visually-hidden">`), so **the thumbnail itself is both the card's title and visual hook**. Every new or updated webapp card must follow this standard:
+- **Dimensions & format**: `1280 × 720` (`16:9`) WebP saved at `../physicshero/<lab>/thumbnail.webp`.
+- **Large, unmistakable title**: Render the lab name huge and high-contrast in the lab's display typography (with a crisp outline or offset silhouette shadow if over busy/light backgrounds) so it reads effortlessly when shrunk to ~300 px card width.
+- **Close-up hero visual, zero UI chrome**: Frame a dedicated, dramatic close-up render of the simulation's 3D/2D scene in action (key character/vehicle/apparatus and the signature physics visual — e.g. force/velocity/displacement vectors). **Never** use a raw full-page app screenshot showing the right-hand lesson sidebar, input fields, nav bars, or tiny HUD text.
+- **Visual inspection gate**: Always open the generated `thumbnail.webp` with `read_file` before committing to verify framing, zero overlaps, and instant legibility at card scale.
