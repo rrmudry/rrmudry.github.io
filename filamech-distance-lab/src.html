@@ -625,8 +625,12 @@ if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializ
       <button class="lite" id="fwd" type="button" hidden>Fwd →</button>
       <label class="voice-wrap" for="voiceSel">Voice
         <select id="voiceSel">
-          <option value="andrew">Andrew</option>
-          <option value="ava">Ava</option>
+          <option value="andrew" translate="no">Andrew (EN)</option>
+          <option value="ava" translate="no">Ava (EN)</option>
+          <option value="jorge" translate="no">Jorge (ES)</option>
+          <option value="dalia" translate="no">Dalia (ES)</option>
+          <option value="farid" translate="no">Farid (FA)</option>
+          <option value="dilara" translate="no">Dilara (FA)</option>
           <option value="off">Off</option>
         </select>
       </label>
@@ -823,6 +827,7 @@ function clipForStep() {
 }
 function playVoice() { const c = clipForStep(); if (c) Voice.play(c.id, c.key); }
 $('voiceSel').value = Voice.get();
+Voice.onChange(v => { if ($('voiceSel')) $('voiceSel').value = v; });
 $('voiceSel').onchange = e => {
   const next = Voice.set(e.target.value);
   if (next !== 'off') { const c = clipForStep(); if (c) Voice.play(c.id, c.key, true); }
@@ -1330,7 +1335,9 @@ $('read').onclick = () => {
   const S = window.speechSynthesis;
   if (!S) return fb('Read-aloud unavailable.');
   if (S.speaking) return S.cancel();
-  S.speak(Object.assign(new SpeechSynthesisUtterance([$('q'), $('body'), $('hints'), $('fb')].map(e => e.innerText).join('. ')), { rate: 0.94 }));
+  const docLang = (document.documentElement.lang || 'en').trim();
+  const t = [$('q'), $('body'), $('hints'), $('fb')].map(e => e.innerText).join('. ');
+  S.speak(Object.assign(new SpeechSynthesisUtterance(t), { rate: 0.94, lang: docLang }));
 };
 let sure = 0;
 $('reset').onclick = () => {

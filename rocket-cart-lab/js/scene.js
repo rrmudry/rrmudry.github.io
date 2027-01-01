@@ -453,12 +453,141 @@ window.createRail = function (canvas, hooks) {
   function drawMotes(now, time) { ms.forEach((s, i) => { const t = time * (.35 + s[3] * .35);
     motes.setMatrixAt(i, M4(wrap(s[0] * 34 + t * 1.5 - now.x, 34), ((s[1] * 12 - t * .45) % 12 + 12) % 12 - 4, s[2] * 20 - 15, t * 3 + s[0] * 9, t * 2 + s[2] * 9, 0, .7 + s[3] * .8)); }); motes.instanceMatrix.needsUpdate = true; }
 
-  /* ---- the dragon ---- */
+  /* ---- the dragon (playful steered-head flight + sampled wake trail) ---- */
+  const ROAM_KINDS = ['loop', 'corkscrew', 'slalom', 'peek', 'figure8'];
+  function makeWaypoints(kind) {
+    const jx = (Math.random() - 0.5) * 6;
+    const jy = (Math.random() - 0.5) * 1.8;
+    const side = Math.random() < 0.5 ? 1 : -1;
+    if (kind === 'loop') {
+      // Swoops in low, rockets up through a joyful vertical loop-de-loop, dives out fast
+      return [
+        [-22 * side, 6.2, -20], [-6 * side, 5.2, -14], [4 * side, 6.8, -14],
+        [8 * side, 11.8, -16], [1 * side, 15.6 + jy, -18], [-7 * side, 12.2, -18],
+        [-3 * side, 6.0, -14.5], [18 * side, 8.2, -22]
+      ];
+    }
+    if (kind === 'corkscrew') {
+      // Playful 3D spiral weaving across the midground sky
+      return [
+        [-26 * side, 8.2, -24], [-18 * side, 12.4 + jy, -18], [-10 * side, 6.2, -15],
+        [-2 * side, 13.0 + jy, -19], [6 * side, 5.8, -14.5], [14 * side, 12.6 + jy, -19],
+        [24 * side, 7.6, -24]
+      ];
+    }
+    if (kind === 'slalom') {
+      // Energetic S-curve darting left/right with lively climbs and dips
+      return [
+        [-28 * side, 10.2, -26], [-14 * side, 5.4, -14], [-4 * side + jx * 0.4, 11.4 + jy, -17],
+        [6 * side, 5.6, -13.5], [16 * side, 12.4 + jy, -19], [28 * side, 7.4, -24],
+        [10 * side, 11.2, -32], [-12 * side, 9.6, -32]
+      ];
+    }
+    if (kind === 'peek') {
+      // Swoops in close behind the rail to inspect the cart, then shoots skyward
+      return [
+        [-22 * side, 11.8, -28], [-10 * side, 6.4, -14], [-2 + jx * 0.4, 4.9, -10.8],
+        [5 * side, 5.4, -11.2], [11 * side, 10.8, -14.5], [4 * side, 15.2 + jy, -20],
+        [-14 * side, 11.6, -26]
+      ];
+    }
+    // figure8: snappy, expressive figure-8 with bold vertical swoops
+    return [
+      [0 + jx * 0.5, 9.4, -26], [-20 * side, 5.2, -15], [-26 * side, 11.8 + jy, -16],
+      [-10 * side, 13.8, -21], [0, 7.2, -22], [16 * side, 5.0, -14.5],
+      [26 * side, 12.2 + jy, -16], [10 * side, 13.4, -22]
+    ];
+  }
+  function createRoamer() {
+    const startKind = ROAM_KINDS[Math.floor(Math.random() * ROAM_KINDS.length)];
+    const wps = makeWaypoints(startKind);
+    const pos = new V3(...wps[0]);
+    const dir = new V3(...wps[1]).sub(pos).normalize();
+    const trail = [{ s: 0, x: pos.x, y: pos.y, z: pos.z }];
+    const desire = new V3(), goal = new V3();
+    const state = {
+      pos, dir, headS: 0, trail, kind: startKind, wps, wpIdx: 1,
+      step(dt, baseSpeed) {
+        let left = Math.max(0, dt);
+        while (left > 0) {
+          const h = Math.min(0.05, left); left -= h;
+          const wp = state.wps[state.wpIdx];
+          goal.set(wp[0], wp[1], wp[2]);
+          desire.subVectors(goal, pos);
+          const dist = desire.length();
+          if (dist < 4.2) {
+            state.wpIdx++;
+            if (state.wpIdx >= state.wps.length) {
+              const others = ROAM_KINDS.filter(k => k !== state.kind);
+              state.kind = others[Math.floor(Math.random() * others.length)];
+              state.wps = makeWaypoints(state.kind);
+              state.wpIdx = 0;
+            }
+          }
+          if (dist > 1e-4) {
+            desire.divideScalar(dist);
+            const alpha = clamp((CALM ? 0.65 : 2.65) * h, 0, 1);
+            dir.lerp(desire, alpha).normalize();
+          }
+          // Dive faster, climb slower for natural playful swoops
+          const dynSpeed = CALM ? baseSpeed : clamp(baseSpeed * (1 - dir.y * 0.42), 7.5, 22);
+          const ds = dynSpeed * h;
+          pos.addScaledVector(dir, ds);
+          if (pos.z > -10.5) pos.z = lerp(pos.z, -10.5, clamp(5 * h));
+          if (pos.y < 4.2) pos.y = lerp(pos.y, 4.2, clamp(5 * h));
+          state.headS += ds;
+          const last = trail[trail.length - 1];
+          if (state.headS - last.s >= 0.4) {
+            trail.push({ s: state.headS, x: pos.x, y: pos.y, z: pos.z });
+          }
+          while (trail.length > 2 && trail[1].s < state.headS - 36) trail.shift();
+        }
+      },
+      sample(q, out, tNow, ampY, ampX) {
+        if (q >= state.headS) {
+          out.copy(pos).addScaledVector(dir, q - state.headS);
+          return;
+        }
+        const n = trail.length;
+        if (q <= trail[0].s) {
+          out.set(trail[0].x, trail[0].y, trail[0].z);
+        } else {
+          let lo = 0, hi = n - 1;
+          while (hi - lo > 1) {
+            const mid = (lo + hi) >> 1;
+            if (trail[mid].s <= q) lo = mid; else hi = mid;
+          }
+          const a = trail[lo], b = trail[hi];
+          const u = b.s > a.s ? (q - a.s) / (b.s - a.s) : 0;
+          out.set(lerp(a.x, b.x, u), lerp(a.y, b.y, u), lerp(a.z, b.z, u));
+        }
+        const fade = smooth(0, 3.0, state.headS - q);
+        out.y += Math.sin(q * 0.34 - tNow * 2.6) * ampY * fade;
+        out.x += Math.cos(q * 0.28 - tNow * 2.1) * ampX * fade;
+      }
+    };
+    for (let i = 0; i < 90; i++) state.step(0.05, 12.8);
+    return state;
+  }
   let dragon = null, joy = 0;
+  const roamer = createRoamer();
   const flyer = () => { if (!dragon) { dragon = new Dragon({ R: .55, L: 25, segs: 90, rad: 12, limbs: true }); scene.add(dragon.group); } return dragon; };
-  function drawDragon(time) { const on = S.title || joy > 0; if (dragon) dragon.group.visible = on; if (!on) return; const d = flyer(); d.group.visible = true; d.h = 0;
-    const x0 = S.title ? 2.6 + Math.sin(time * .35) * .8 : lerp(46, -22, joy / 5), z0 = S.title ? -7 : -5, y0 = S.title ? 3.7 : 3.4;
-    d.update((q, out) => out.set(x0 + q, y0 + Math.sin(q * .42 + time * 1.7) * 1.1 + (S.title ? q * -.03 : 0), z0 + Math.cos(q * .31 + time * 1.2) * 1.3)); }
+  function drawDragon(time, dt = 0) {
+    const d = flyer(); d.group.visible = true;
+    if (S.title) {
+      d.h = 0;
+      const x0 = 2.6 + Math.sin(time * .35) * .8;
+      d.update((q, out) => out.set(x0 + q, 3.7 + Math.sin(q * .42 + time * 1.7) * 1.1 + q * -.03, -7 + Math.cos(q * .31 + time * 1.2) * 1.3));
+      return;
+    }
+    const baseSpeed = CALM ? 2.5 : 12.8;
+    const boost = joy > 0 ? lerp(0, 7.5, Math.min(1, joy / 2)) : 0;
+    roamer.step(dt, baseSpeed + boost);
+    const ampY = joy > 0 ? 1.35 : 0.85;
+    const ampX = joy > 0 ? 0.90 : 0.55;
+    d.h = roamer.headS;
+    d.update((q, out) => roamer.sample(q, out, time, ampY, ampX));
+  }
 
   /* ---- drawing ---- */
   const S = { actors: [], title: false, visible: true, inset: { l: 0, r: 0, t: 0, b: 0 } };
@@ -490,7 +619,7 @@ window.createRail = function (canvas, hooks) {
     sky.position.copy(camera.position); renderer.setViewport(0, y, W, h); renderer.setScissor(0, y, W, h); renderer.setScissorTest(split); renderer.render(scene, camera);
   }
   function draw(dt) {
-    if (!S.actors.length) return; renderer.clear(); drawDragon(time);
+    if (!S.actors.length) return; renderer.clear(); drawDragon(time, dt);
     if (S.actors.length > 1) { const h = H / 2, cut = S.inset.b / 2; S.actors.forEach((a, i) => { pose(a); view(a, i ? 0 : Math.round(h + cut), i ? Math.round(h + cut) : Math.round(h - cut), dt / 2); }); }
     else { pose(S.actors[0]); view(S.actors[0], 0, H, dt); }
   }
@@ -505,6 +634,6 @@ window.createRail = function (canvas, hooks) {
     step(Math.min(.1, real));
   }
   resize(); theme('day'); requestAnimationFrame(frame);
-  return { S, theme, cheer() { joy = 5; }, calm() { joy = 0; }, stop() { running = false; }, step, info: () => ({ tier, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+  return { S, theme, cheer() { joy = 4.5; }, calm() { joy = 0; }, stop() { running = false; }, step, info: () => ({ tier, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 };
 })();

@@ -16,11 +16,33 @@
     for (let y = g.yMin; y <= g.yMax + 1e-6; y += g.yStep) s += `<text class="num" x="${B.l - 10}" y="${sy(g, y) + 6}" text-anchor="end">${f(y)}</text>`;
     s += `<line class="axis" x1="${B.l}" x2="${B.w - B.r}" y1="${sy(g, 0)}" y2="${sy(g, 0)}"/><line class="axis" x1="${B.l}" x2="${B.l}" y1="${B.t}" y2="${B.h - B.b}"/>
       <text class="ax" x="${(B.l + B.w) / 2}" y="${B.h - 12}" text-anchor="middle">burn time, t (s)</text><text class="ax" transform="translate(22 ${(B.h - B.b + B.t) / 2}) rotate(-90)" text-anchor="middle">momentum, p (kg·m/s)</text>`;
-    if (o.line) { const [a, b] = o.line, k = (b.p - a.p) / (b.t - a.t), y0 = a.p - k * a.t; let x1 = g.xMax; if (y0 + k * x1 > g.yMax) x1 = (g.yMax - y0) / k; s += `<line class="fit" x1="${sx(g, 0)}" y1="${sy(g, y0)}" x2="${sx(g, x1)}" y2="${sy(g, y0 + k * x1)}"/>`; }
+    if (o.line) {
+      const [a, b] = o.line, k = (b.p - a.p) / (b.t - a.t), y0 = a.p - k * a.t;
+      let x1 = g.xMax; if (y0 + k * x1 > g.yMax) x1 = (g.yMax - y0) / k;
+      s += `<line class="fit" x1="${sx(g, 0)}" y1="${sy(g, y0)}" x2="${sx(g, x1)}" y2="${sy(g, y0 + k * x1)}"/>`;
+      if (o.pts) {
+        const ax = sx(g, a.t), ay = sy(g, a.p), bx = sx(g, b.t), by = sy(g, b.p);
+        s += `<line class="rr-line" x1="${ax}" y1="${ay}" x2="${bx}" y2="${ay}"/><line class="rr-line" x1="${bx}" y1="${ay}" x2="${bx}" y2="${by}"/>`;
+        s += `<text class="rr-lbl" x="${(ax + bx) / 2}" y="${ay + (by < ay ? 20 : -10)}" text-anchor="middle">run</text>`;
+        s += `<text class="rr-lbl" x="${bx + (bx > ax ? 10 : -10)}" y="${(ay + by) / 2 + 5}" text-anchor="${bx > ax ? 'start' : 'end'}">rise</text>`;
+      }
+    }
     s += '<line id="hx" class="hair" hidden/><line id="hy" class="hair" hidden/>';
     o.rows.forEach((r, i) => { if (i >= o.plotted) return; const on = o.pts && o.pts.includes(i + 1), X = sx(g, r.t), Y = sy(g, r.p);
       s += `<circle class="pt ${on ? 'on' : ''}" data-pt="${i + 1}" cx="${X}" cy="${Y}" r="${on ? 11 : 8}"/><text class="ptn" x="${X - 13}" y="${Y - 10}" text-anchor="end">${i + 1}</text>`; });
-    if (o.proof) s += `<path class="star" d="M0-15 4-5 15-4 6 3 9 14 0 8-9 14-6 3-15-4-4-5Z" transform="translate(${sx(g, o.proof.t)} ${sy(g, o.proof.p)})"/>`;
+    if (o.proof) {
+      const px = sx(g, o.proof.t), py = sy(g, o.proof.p), y0 = sy(g, 0);
+      const rightSide = px > B.l + (B.w - B.l - B.r) * 0.62;
+      const lx = rightSide ? px - 22 : px + 22;
+      const ly = Math.max(B.t + 26, Math.min(B.h - B.b - 18, py - 18));
+      const anchor = rightSide ? 'end' : 'start';
+      const txt = o.proof.label || `Predicted (${f(o.proof.t)} s, ${f(o.proof.p)})`;
+      s += `<line class="pred-guide" x1="${px}" y1="${py}" x2="${px}" y2="${y0}"/>`
+        + `<line class="pred-guide" x1="${B.l}" y1="${py}" x2="${px}" y2="${py}"/>`
+        + `<circle class="pred-ring" cx="${px}" cy="${py}" r="22"/>`
+        + `<path class="star" d="M0-17 5-5 17-4 7 4 10 16 0 9-10 16-7 4-17-4-5-5Z" transform="translate(${px} ${py})"/>`
+        + `<text class="pred-lbl" x="${lx}" y="${ly}" text-anchor="${anchor}">${txt}</text>`;
+    }
     return s + '</svg>';
   }
   function bind(g, onPick) {

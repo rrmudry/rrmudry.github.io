@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Truck Stop Lab</title>
+<!-- Source page for both sites. Edit this file and build index.html with: node scripts/inline-studio.js truck-stop-lab -->
+<meta name="description" content="A 3D physics lab about momentum and stopping time. Drive a pickup truck to a brake line, read a stopwatch, graph your data, hunt for tying pairs, find the rule p = m × v, and test your predictions.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;color-scheme:light;background:#f4f1e6;color:#1d2226;font:500 17px/1.4 Barlow,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 440px;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+#track{position:relative;overflow:hidden;background:#a9cbe0}#stage,#stage canvas{position:absolute;inset:0;display:block}
+#load{position:absolute;inset:0;display:grid;place-content:center;font-size:20px}
+#top{position:absolute;left:0;top:0;background:#1d2226;color:#f4f1e6;padding:8px 18px 10px;border-radius:0 0 8px 0}
+h1{font:700 32px/1 "Barlow Condensed",Barlow,sans-serif;margin:0}
+#mass{position:absolute;left:18px;top:66px;background:#fffdf5;border-radius:6px;padding:6px 12px;font-size:19px;font-weight:600;white-space:nowrap}
+#watch{position:absolute;right:14px;top:14px;width:clamp(170px,38%,250px)}#watch svg{display:block;width:100%}
+.dial-spot{fill:#f39a1f;opacity:.42;stroke:#c4520a;stroke-width:3}
+#panel{position:absolute;left:0;right:0;bottom:0;background:#1d2226;color:#f4f1e6;display:flex;gap:20px;align-items:center;padding:12px 18px;min-height:84px}
+#panel label{flex:1;display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;font-weight:600}
+#sv{font:700 30px/1 "Barlow Condensed",Barlow,sans-serif;min-width:92px;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:#f39a1f;cursor:pointer}
+.go{background:#f39a1f;color:#1d2226;border:0;border-radius:6px;font-weight:700;font-size:19px;min-height:48px;padding:0 24px;cursor:pointer;white-space:nowrap}.go:hover{background:#ffb347}
+.go:disabled,input:disabled{opacity:.38;cursor:default}
+.lite{background:none;border:2px solid #1d2226;border-radius:6px;min-height:44px;padding:0 14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.lite:hover{background:#e6e1cf}
+:focus-visible{outline:3px solid #0a63b8;outline-offset:2px}
+aside{display:flex;flex-direction:column;height:100%;overflow-y:auto;padding:14px 18px 10px;gap:8px}
+[hidden]{display:none!important}
+#nav{display:flex;gap:7px;align-items:center}
+#nav button{font-size:14px;min-height:34px;padding:0 9px;border-width:1px;white-space:nowrap;flex-shrink:0}
+#nav button:disabled,#foot button:disabled{opacity:.38;cursor:default}
+#dots{flex:1;min-width:44px;display:flex;gap:5px}
+#dots i{flex:1;height:7px;border-radius:4px;background:#d6d0bb}#dots i.on{background:#f39a1f}#dots i.ok{background:#1d2226}
+.voice-wrap{display:inline-flex;align-items:center;gap:4px;background:#1d2226;color:#f4f1e6;border-radius:6px;min-height:34px;padding:0 5px 0 8px;font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.voice-wrap select{background:#2d343a;color:#f4f1e6;border:1px solid #6b7278;border-radius:4px;padding:2px 4px;font-size:13px;font-weight:600;min-height:24px;cursor:pointer}
+.voice-wrap select:focus-visible{outline:3px solid #f39a1f;outline-offset:1px}
+#past{display:none}.looking #card{display:none!important}.looking #past{display:flex}#when{align-self:flex-start;background:#1d2226;color:#f4f1e6;border-radius:4px;padding:2px 10px;font-size:15px;font-weight:600}#past .go{align-self:flex-start}#past button:disabled{opacity:1;cursor:default}
+#replay{position:absolute;left:14px;bottom:14px;background:#fffdf5;border-color:#1d2226;font-size:18px}
+#card{display:flex}#card,#past{flex-shrink:0;min-height:196px;flex-direction:column;gap:8px}
+#card h2,#past h2{font:700 25px/1.12 "Barlow Condensed",Barlow,sans-serif;margin:0;text-wrap:balance}#card p,#past p{margin:0}
+#act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#act input{width:96px;height:48px;border:2px solid #1d2226;border-radius:6px;background:#fff;font-size:21px;font-weight:700;text-align:center}
+#fb,.pfb{font-weight:600;padding:7px 11px;border-radius:6px;background:#fbdcd5}#fb:empty{display:none}#fb.good,.pfb.good{background:#d3ead2}
+#hints{display:grid;gap:6px}#hints:empty{display:none}
+.hint{background:#fff8e1;border-left:4px solid #f39a1f;border-radius:0 6px 6px 0;padding:6px 10px;font-size:15px;font-weight:600;color:#1d2226;line-height:1.35}
+.ref-chips{display:flex;flex-wrap:wrap;gap:5px}
+.ref-chip{background:#e6e1cf;border:2px solid #b9b39d;color:#1d2226;border-radius:6px;padding:2px 8px;font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}
+.ref-chip.ba-chip{background:#f2ebf8;border-color:#6b3fa0;color:#3d1f66}
+.ref-chip.bb-chip{background:#e4f4f4;border-color:#0b6e6e;color:#064040}
+.ref-chip.formula-chip{background:#1d2226;border-color:#1d2226;color:#fffdf5}
+.stack{display:grid;grid-template-columns:auto auto 1fr;gap:0 8px;font-weight:600;white-space:nowrap}
+#tabs{flex-shrink:0;display:grid;gap:4px}table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px}td,th{border:1px solid #b9b39d;height:25px;text-align:center;font-weight:600;padding:0}th{width:118px;text-align:left;padding-left:7px;background:#e6e1cf;white-space:nowrap}td{background:#fffdf5}
+.e th:first-child{box-shadow:inset 5px 0 #0a63b8}.l th:first-child{box-shadow:inset 5px 0 #c4520a}
+.cell-spot{background:#fff0b3!important;color:#1d2226!important;font-weight:700!important;box-shadow:inset 0 0 0 2.5px #d97706;animation:cellPulse 1.8s ease-in-out infinite}
+.cell-spot.ok{background:#d3ead2!important;color:#144d1e!important;box-shadow:inset 0 0 0 2px #1b6b34;animation:none}
+.spot-tag{display:inline-block;padding:1px 5px;border-radius:3px;background:#c4520a;color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;line-height:1.25;vertical-align:middle}
+@keyframes cellPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.06)}}
+.bridge{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px}
+.bridge-box{background:#fffdf5;border:2px solid #1b6b34;border-radius:8px;padding:7px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
+.bridge-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#4a5157}
+.bridge-box b{font-size:16px;color:#1b6b34}
+.bridge-box small{font-size:13px;color:#4a5157}
+.bridge-eq{align-self:center;font-size:24px;font-weight:700;color:#1b6b34}
+.bridge-svg{width:100%;max-width:118px;height:auto;display:block}
+.pred-guide{stroke:#c4520a;stroke-width:2.5;stroke-dasharray:6 5}
+.trend-hint{stroke:#0a63b8;stroke-width:2.5;stroke-dasharray:7 5;opacity:.65}
+.pred-ring{fill:rgba(243,154,31,.25);stroke:#c4520a;stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:predPulse 1.8s ease-in-out infinite}
+@keyframes predPulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.22);opacity:.55}}
+.pred-lbl{fill:#1d2226;font-size:13px;font-weight:700;paint-order:stroke fill;stroke:#fffdf5;stroke-width:4px;stroke-linejoin:round}
+.star{fill:#f39a1f;stroke:#1d2226;stroke-width:2}
+#gwrap{flex:1;min-height:200px}#graph{user-select:none;-webkit-user-select:none;display:block;width:100%;height:100%;touch-action:none}
+#foot{display:flex;gap:8px;justify-content:space-between}#foot button{font-size:15px;min-height:38px;padding:0 11px;border-width:1px;white-space:nowrap}
+svg text{font-family:Barlow,system-ui,sans-serif;font-weight:600}
+@media(prefers-reduced-motion:reduce){.cell-spot,.pred-ring{animation:none}}
+@media(max-height:700px){#card,#past{min-height:170px}#gwrap{min-height:200px}aside{padding-top:9px;gap:6px}}
+@media(max-width:900px){body{display:block;overflow:auto;height:auto}html{height:auto}#track{height:42vh;min-height:330px;position:sticky;top:0;z-index:1}aside{height:auto;overflow:visible}#watch{width:158px}#panel{gap:10px;padding:8px 12px}#gwrap{flex:none;height:250px}h1{font-size:25px}#mass{font-size:16px;left:10px;top:54px;white-space:normal;max-width:calc(100% - 190px)}}
+/* two-truck part */
+#lanes{display:none;position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none}.duo #lanes{display:block}.duo #top,.duo #mass,.duo #watch,.duo #tabs,.duo #gwrap,.duo:not(.steer) #panel{display:none}
+.lane{position:absolute;left:0;right:0;height:50%}.lane.a{top:0;border-bottom:5px solid #1d2226}.lane.b{bottom:0}
+.tag{position:absolute;left:0;top:0;padding:6px 16px 8px;color:#fff;font:700 27px/1.1 "Barlow Condensed",Barlow,sans-serif;border-radius:0 0 8px 0}.a .tag{background:#6b3fa0}.b .tag{background:#0b6e6e}
+.clock{position:absolute;right:14px;top:12px;background:#1d2226;color:#fff;border-radius:8px;padding:4px 14px 6px;font:700 42px/1.05 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;text-align:right;min-width:126px}.clock.off{background:#d8261c}.clock small{display:block;font:600 15px/1.2 Barlow,sans-serif}
+.duo #card,.duo #past{flex:1;gap:10px}.duo #card h2,.duo #past h2{font-size:29px}#body,.pbody{display:grid;gap:10px}#body:empty,#act:empty{display:none}
+.pick{display:grid;gap:8px;width:100%}.pick.two{grid-template-columns:1fr 1fr}.pick button{border:0;border-radius:6px;font-weight:700;font-size:19px;min-height:50px;padding:0 18px;cursor:pointer;text-align:left;color:#fff;background:#1d2226}.pick .ba{background:#6b3fa0}.pick .bb{background:#0b6e6e}.pick button:hover{filter:brightness(1.15)}.pick.two button{text-align:center}.pick button[aria-pressed=true]{background:#f39a1f;color:#1d2226}
+.tries{display:flex;flex-wrap:wrap;gap:6px;font-size:16px;font-weight:600}.tries:empty{display:none}.tries span{background:#e6e1cf;border-radius:4px;padding:3px 9px}
+.ties{font-size:16px}.ties caption{text-align:left;font:700 22px/1.3 "Barlow Condensed",Barlow,sans-serif}.ties th{width:auto;text-align:center;padding:0;color:#fff;background:#1d2226}.ties td,.ties th{height:30px}.ties .ba{background:#6b3fa0}.ties .bb{background:#0b6e6e}.ties .new td{background:#ffe2ad}.ties .no{background:#fbdcd5}.ties .yes{background:#d3ead2}.ties .m{width:66px}
+@media(max-width:900px){.duo #track{height:52vh;min-height:400px}.duo #card,.duo #past{flex:none;min-height:0}.tag{font-size:21px;padding:4px 11px 6px}.clock{font-size:29px;min-width:92px;right:8px;top:8px;padding:3px 10px}.clock small{font-size:13px}}
+/* top bar & public links */
+#who{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;line-height:20px;white-space:nowrap}
+#whoName{overflow:hidden;text-overflow:ellipsis}
+#saved{color:#4a5157}#saved.ok{color:#1b6b34}#saved.err{color:#a3180f}
+#pts{margin-left:auto;background:#1d2226;color:#fff;border-radius:4px;padding:0 9px}
+#who button{background:none;border:0;padding:0;text-decoration:underline;font-size:14px;font-weight:600;cursor:pointer}
+#who select{font:inherit;max-width:130px;background:#fffdf5;border:1px solid #b9b39d;border-radius:4px;padding:1px 4px;min-height:26px}
+.home-link{color:#0a63b8;font-weight:700;text-decoration:none;border-bottom:2px solid transparent}
+.home-link:hover{border-bottom-color:#0a63b8}
+.pub-note{margin-left:auto;color:#4a5157;font-size:13px}
+/* sign-in, Mastery Check, summary */
+#sheet{display:none;position:absolute;inset:0;background:#fffdf5}#sheet svg{width:100%;height:100%;display:block}.sheet #sheet{display:block}.fin #tabs,.fin #gwrap,.fin #panel,.sheet #top,.sheet #mass,.sheet #watch{display:none}.fin #card{flex:1;gap:12px}.fin #card h2{font-size:29px}@media(min-width:901px){.fin #card,.fin #body{min-height:0}.fin #body{overflow-y:auto}.fin aside{overflow:hidden}.fin #act{flex:none}}
+.qval{font:700 34px/1 "Barlow Condensed",Barlow,sans-serif;min-height:34px}.rows{display:grid;gap:6px;font-size:16px}.rows div{border-radius:6px;padding:6px 10px;background:#fbdcd5}.rows .yes{background:#d3ead2}.rows b{display:block}
+</style>
+<style>
+#loginGate{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;padding:16px;background:#1d2226e6;overflow:auto}
+.mudry-device-note{color:#f4f1e6;opacity:1!important}.gate-card [data-ngss]{background:#1d2226;border-radius:12px}.gate-card{width:min(460px,100%);background:#f4f1e6;border-radius:8px;padding:24px 26px;display:grid;gap:12px}.gate-card h2{font:700 38px/1 "Barlow Condensed",Barlow,sans-serif;margin:0}.gate-card p{margin:0}
+.gate-card ul{margin:0;padding:10px 14px 10px 32px;background:#e6e1cf;border-radius:6px}#btnGateSignIn{justify-self:stretch;min-height:54px}#btnGateGuest{background:none;border:0;text-decoration:underline;min-height:44px;cursor:pointer;font-weight:600}#gateError{background:#fbdcd5;border-radius:6px;padding:8px 12px;font-weight:600}#gateStatus{font-weight:700}#gateStatus:empty{display:none}
+</style>
+<!-- Firebase compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<!-- Shared device check: records which device saves student work -->
+  <script>
+// === assets/device-id.js ===
+// Shared device check for student studios.
+// Gives each browser a random device ID (stored only in that browser) and adds it, with the device type,
+// screen size and time zone, to every save a student makes in student_results, practice_results or physics_labs.
+// Nothing here can identify the device outside this site, and it reads nothing private from the device.
+// Load it right after the Firebase Firestore script.
+(function () {
+  if (typeof window === 'undefined' || window.MudryDevice) return;
+  const KEY = 'mudry_device_id';
+  const FIRST_KEY = 'mudry_device_first';
+
+  const randomId = () => {
+    try {
+      const b = new Uint8Array(8);
+      crypto.getRandomValues(b);
+      return 'd' + Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    } catch (e) {
+      return 'd' + Math.random().toString(16).slice(2, 18).padEnd(16, '0');
+    }
+  };
+
+  let id = null, firstSeen = null, stored = true;
+  try {
+    id = localStorage.getItem(KEY);
+    firstSeen = Number(localStorage.getItem(FIRST_KEY)) || null;
+    if (!id || !/^d[0-9a-f]{16}$/.test(id)) {
+      id = randomId();
+      firstSeen = Date.now();
+      localStorage.setItem(KEY, id);
+      localStorage.setItem(FIRST_KEY, String(firstSeen));
+    }
+  } catch (e) {
+    stored = false;
+    id = randomId();
+    firstSeen = Date.now();
+  }
+
+  const ua = (navigator && navigator.userAgent) || '';
+  const os = /CrOS/.test(ua) ? 'ChromeOS'
+    : /iPhone|iPad|iPod/.test(ua) ? 'iOS'
+      : /Android/.test(ua) ? 'Android'
+        : /Windows/.test(ua) ? 'Windows'
+          : /Mac OS X|Macintosh/.test(ua) ? 'macOS'
+            : /Linux/.test(ua) ? 'Linux' : 'Other';
+  const browser = /Edg\//.test(ua) ? 'Edge'
+    : /OPR\//.test(ua) ? 'Opera'
+      : /Firefox\//.test(ua) ? 'Firefox'
+        : /Chrome\//.test(ua) ? 'Chrome'
+          : /Safari\//.test(ua) ? 'Safari' : 'Other';
+  let tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
+  const scr = (typeof screen !== 'undefined' && screen.width) ? `${screen.width}x${screen.height}` : '';
+
+  const info = {
+    id,
+    os,
+    browser,
+    mobile: /Mobi|iPhone|iPad|Android/.test(ua),
+    screen: scr,
+    tz,
+    stored,
+    firstSeen
+  };
+
+  window.MudryDevice = { id, info, get: () => Object.assign({}, info) };
+
+  // ---------- Attach the device to every student save ----------
+  const STUDENT_DOC = /^(student_results|practice_results)\/[^/]+\/students\/[^/]+$|^physics_labs\/[^/]+$/;
+  const isStudentDoc = ref => !!(ref && typeof ref.path === 'string' && STUDENT_DOC.test(ref.path));
+  const plain = d => d && typeof d === 'object' && !Array.isArray(d) && Object.getPrototypeOf(d) === Object.prototype;
+
+  function deviceFields(FV) {
+    return {
+      device: Object.assign({}, info, { lastSeen: Date.now() }),
+      deviceSeen: { [id]: { os, browser, mobile: info.mobile, screen: scr, tz, last: FV ? FV.serverTimestamp() : Date.now() } }
+    };
+  }
+
+  function patch() {
+    const fb = window.firebase;
+    if (!fb || !fb.firestore || !fb.firestore.DocumentReference) return false;
+    const FV = fb.firestore.FieldValue;
+    const DR = fb.firestore.DocumentReference.prototype;
+    if (DR.__mudryDevice) return true;
+    DR.__mudryDevice = true;
+
+    const origSet = DR.set;
+    DR.set = function (data, opts) {
+      try {
+        if (isStudentDoc(this) && plain(data) && !(opts && opts.mergeFields)) {
+          const extra = deviceFields(FV);
+          // A full overwrite (no merge) keeps only the current device; merged saves also keep the history map.
+          data = (opts && opts.merge) ? Object.assign({}, data, extra) : Object.assign({}, data, { device: extra.device });
+        }
+      } catch (e) { /* never block a save */ }
+      return origSet.call(this, data, opts);
+    };
+
+    const origUpdate = DR.update;
+    DR.update = function (data) {
+      try {
+        if (arguments.length === 1 && isStudentDoc(this) && plain(data)) {
+          const extra = deviceFields(FV);
+          data = Object.assign({}, data, { device: extra.device, [`deviceSeen.${id}`]: extra.deviceSeen[id] });
+          return origUpdate.call(this, data);
+        }
+      } catch (e) { /* never block a save */ }
+      return origUpdate.apply(this, arguments);
+    };
+
+    const WB = fb.firestore.WriteBatch && fb.firestore.WriteBatch.prototype;
+    if (WB && !WB.__mudryDevice) {
+      WB.__mudryDevice = true;
+      const bSet = WB.set;
+      WB.set = function (ref, data, opts) {
+        try {
+          if (isStudentDoc(ref) && plain(data) && !(opts && opts.mergeFields)) {
+            const extra = deviceFields(FV);
+            data = (opts && opts.merge) ? Object.assign({}, data, extra) : Object.assign({}, data, { device: extra.device });
+          }
+        } catch (e) { /* never block a save */ }
+        return bSet.call(this, ref, data, opts);
+      };
+    }
+    return true;
+  }
+
+  if (!patch()) {
+    // Firebase loaded after this file: keep trying briefly.
+    let tries = 0;
+    const t = setInterval(() => { if (patch() || ++tries > 100) clearInterval(t); }, 100);
+  }
+
+  // ---------- One-line notice on the sign-in screen ----------
+  function addNotice() {
+    try {
+      if (document.querySelector('.mudry-device-note')) return;
+      const host = document.querySelector('#loginGate .gate-card, .gate-card, #loginGate, #gate');
+      if (!host) return;
+      const p = document.createElement('p');
+      p.className = 'mudry-device-note';
+      p.textContent = '🔒 This page records which device you use to keep your work secure.';
+      p.style.cssText = 'margin:0.6rem 0 0;font-size:0.78rem;line-height:1.3;opacity:0.75;text-align:center;';
+      host.appendChild(p);
+    } catch (e) { /* ignore */ }
+  }
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addNotice);
+    else addNotice();
+  }
+})();
+
+</script>
+<script>
+const firebaseConfig={projectId:"site-6e500",appId:"1:591530758858:web:1996cdca7316ffc3781a33",storageBucket:"site-6e500.firebasestorage.app",apiKey:"AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",authDomain:"site-6e500.firebaseapp.com",messagingSenderId:"591530758858"};
+if(typeof firebase!=='undefined'&&!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+</script>
+<script src="../assets/ngss-helper.js" defer></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head><body>
+<div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle"><div class="gate-card">
+<h2 id="gateTitle">Truck Stop Lab</h2><p>Sign in with your <b>@orangeusd.org</b> Google account. Your work saves as you go, and you can finish on any computer.</p>
+<ul><li>Lab steps: 6 points</li><li>Mastery Check: 4 points. Your best score counts.</li></ul>
+<button class="go" id="btnGateSignIn">Sign in with Google</button><p id="gateStatus" aria-live="polite"></p><p id="gateError" role="alert" hidden></p>
+<button id="btnGateGuest">Continue as a guest (not graded)</button><div data-ngss="HS-PS2-2"></div></div></div>
+<main id="track"><div id="stage"></div><div id="load" role="status">Loading the truck…</div>
+<div id="top"><h1>Truck Stop Lab</h1></div><div id="mass"></div>
+<div id="watch"><svg id="dial" viewBox="0 0 250 262" role="img" aria-label="Stopwatch. Big numbers are seconds. Small marks are tenths of a second."></svg></div>
+<div id="sheet"></div>
+<div id="lanes"><div class="lane a"><div class="tag" id="ta"></div><div class="clock" id="ca"></div></div><div class="lane b"><div class="tag" id="tb"></div><div class="clock" id="cb"></div></div></div>
+<button class="lite" id="replay" hidden>↻ Replay</button>
+<div id="panel"><label for="speed"><span id="sv">2 m/s</span><input type="range" id="speed" min="2" max="12" step="1" value="2" aria-label="Truck speed in meters per second"></label><button class="go" id="drive">Drive</button></div></main>
+<aside>
+<div id="who">
+<span id="whoName"></span><select id="jump" aria-label="Jump to a step" hidden></select><span id="saved" role="status"></span><span id="pts"></span><button id="btnOut"></button>
+</div>
+<div id="nav"><button class="lite" id="back">← Back</button><div id="dots" aria-hidden="true"></div><button class="lite" id="fwd" hidden>Forward →</button><label class="voice-wrap" for="voiceSel">Voice <select id="voiceSel"><option value="andrew" translate="no">Andrew (EN)</option><option value="ava" translate="no">Ava (EN)</option><option value="jorge" translate="no">Jorge (ES)</option><option value="dalia" translate="no">Dalia (ES)</option><option value="farid" translate="no">Farid (FA)</option><option value="dilara" translate="no">Dilara (FA)</option><option value="off">Off</option></select></label></div>
+<section id="past" aria-live="polite"></section>
+<section id="card"><h2 id="q"></h2><div id="body"></div><div id="hints"></div><div id="fb" role="status"></div><div id="act"></div></section>
+<div id="tabs"></div><div id="gwrap"><svg id="graph"></svg></div>
+<div id="foot"><button class="lite" id="read"><span aria-hidden="true">🔊</span> Replay</button><button class="lite" id="hint">Hint</button><button class="lite" id="model">The model</button><button class="lite" id="reset">Start over</button></div></aside>
+  <script>
+// === truck-stop-lab/physics.js ===
+/* Truck Stop Lab: physics and rules. No page code here, so it can be tested on its own.
+   Model: level road, brakes give one constant net force F, no air drag. stop time = m*v/F */
+(function(root){
+const EMPTY=1600,CRATE=100,FORCES=[2500,3200,4000],VMIN=2,VMAX=12;
+const mass=c=>EMPTY+CRATE*c, p=(c,v)=>mass(c)*v, time=(c,v,F)=>p(c,v)/F, dist=(c,v,F)=>v*time(c,v,F)/2;
+const readOK=(typed,t)=>Math.abs(typed-t)<=.151;
+const span=a=>Math.max(...a)-Math.min(...a);
+const pick=(a,not)=>{const b=a.filter(x=>x!==not);return b[Math.floor(Math.random()*b.length)]};
+function untested(tested){const o=[];for(let v=VMIN+1;v<=VMAX;v++)if(!tested.includes(v))o.push(v);return pick(o)}
+/* Two-truck part. Both trucks get new, stronger brakes (F2). A truck is [mass, speed]. */
+const F2=8000,time2=([m,v])=>m*v/F2,first=(a,b)=>Math.sign(a[0]*a[1]-b[0]*b[1]); // -1: a stops first, 0: tie, 1: b stops first
+// Hunt: both masses are given, the student only picks orange's speed (2, 4, ... 12). Mostly double/half pairs, then one third.
+const BET=[[2000,8],[4000,4]],ROUNDS=[{a:[2000,12],m:4000,w:'twice'},{a:[8000,2],m:4000,w:'half'},{a:[4000,8],m:8000,w:'twice'},{a:[6000,4],m:2000,w:'one third of'}];
+const RULES={'+':(m,v)=>m+v,'\u2212':(m,v)=>m-v,'\u00d7':(m,v)=>m*v,'\u00f7':(m,v)=>m/v};
+// prediction pairs: the lighter truck is always faster, so mass alone or speed alone never gives the answer away
+const POOL={'-1':[],0:[],1:[]};for(const m of[2000,4000,6000])for(let n=m+2000;n<=8000;n+=2000)for(let v=4;v<=12;v+=2)for(let u=2;u<v;u+=2){const d=m*v-n*u;if(m*v<=48000&&n*u<=48000&&m*v>=8000&&n*u>=8000&&(!d||Math.abs(d)>=4000&&Math.abs(d)<=16000))POOL[Math.sign(d)].push([[m,v],[n,u]])}
+function deal(not){let q;do{q=pick(POOL[pick([-1,0,1])]);if(Math.random()<.5)q=[q[1],q[0]]}while(not&&JSON.stringify(q)===JSON.stringify(not));return q.map(t=>[...t])}
+root.TS={EMPTY,CRATE,FORCES,VMIN,VMAX,mass,p,time,dist,readOK,span,pick,untested,F2,time2,first,BET,ROUNDS,RULES,POOL,deal};
+if(typeof module!=='undefined')module.exports=root.TS;
+})(typeof window!=='undefined'?window:globalThis);
+
+// === truck-stop-lab/check.js ===
+/* Truck Stop Lab: points and the Mastery Check. No page code, so it can be tested on its own.
+   10 points: 6 for the lab steps, earned a little at a time, and 4 for the best Mastery Check.
+   Every answer is something the student sets on a picture, with the numbers on the picture. */
+(function (root) {
+const pick = a => a[Math.floor(Math.random() * a.length)], r1 = n => Math.round(n * 10) / 10, N = n => n.toLocaleString('en-US');
+/* ---------- points ---------- */
+function guided(s) {
+  if (s.step >= 6) return 6;
+  const d = s.d || {}, ties = (d.ties || []).length;
+  return Math.min(6, .2 * s.E.length + (s.step >= 2 ? .5 : 0) + .25 * s.L.length + .3 * Math.min(5, ties) + (d.named || s.step >= 5 ? .5 : 0) + .5 * Math.min(3, s.step === 5 ? d.top || 0 : 0));
+}
+const newRec = () => ({ guided: 0, best: 0, attempts: [], last: null, lock: 0, tries: {}, time: {} });
+function mergeRec(a, b) { // the better of two records, so points never go down
+  if (!a || !b) return { ...newRec(), ...(a || b || {}) };
+  const more = (a.attempts || []).length >= (b.attempts || []).length ? a : b;
+  return { ...newRec(), ...more, guided: Math.max(a.guided || 0, b.guided || 0), best: Math.max(a.best || 0, b.best || 0) };
+}
+function score(rec, s) {
+  const t = Object.values(rec.tries), g = r1(rec.guided), pts = Math.min(10, r1(rec.guided + rec.best / 100 * 4)), sec = {};
+  Object.entries(rec.time).forEach(([k, v]) => { sec['step' + k] = Math.round(v); });
+  return { points: pts, percentage: Math.round(pts * 10), guided: g, quizBest: rec.best, attempts: rec.attempts, seconds: sec, tries: rec.tries,
+    minutes: r1(Object.values(rec.time).reduce((a, b) => a + b, 0) / 60), firstTry: t.length ? Math.round(t.filter(x => x.first).length / t.length * 100) : 0,
+    done: { trials: s.step > 2, ties: s.step > 3, rule: s.step > 4, predictions: s.step > 5, quiz: rec.best >= 75 } };
+}
+/* ---------- questions ---------- */
+const TIES = [[60, 4, 30], [40, 6, 80], [90, 2, 30], [50, 4, 20], [80, 3, 40]], CARTS = [];
+for (const v of [1, 2, 3, 4, 5, 6]) for (const u of [1, 2, 3, 4, 5, 6]) for (const w of [1, 2, 3, 4, 5, 6]) {
+  const c = [[10, v], [20, u], [30, w]], p = c.map(x => x[0] * x[1]), o = [0, 1, 2].sort((a, b) => p[a] - p[b]);
+  const gap = Math.min(p[o[1]] - p[o[0]], p[o[2]] - p[o[1]]), byV = [0, 1, 2].sort((a, b) => c[a][1] - c[b][1]);
+  // the order never matches "lightest first" or "slowest first", so one number alone gives a wrong answer
+  if (gap >= 10 && new Set([v, u, w]).size === 3 && o.join() !== '0,1,2' && o.join() !== byV.join()) CARTS.push(c);
+}
+function build() {
+  const [m, v, n] = pick(TIES), q = [{ id: 'match', title: 'Two sleds', ask: 'Give the bottom sled the same momentum as the top sled.', min: 1, max: 12, unit: 'm/s', d: [m, v, n], ans: m * v / n, tol: 0,
+    right: [`Top p = ${m} kg × ${v} m/s = ${m * v} kg·m/s`, `Bottom p = ${n} kg × ${m * v / n} m/s = ${m * v} kg·m/s`], why: 'Mass × speed has to match.' }];
+  const c = pick(CARTS).map(x => [...x]).sort(() => Math.random() - .5), o = [0, 1, 2].sort((a, b) => c[a][0] * c[a][1] - c[b][0] * c[b][1]);
+  q.push({ id: 'order', title: 'Three carts, same brakes', ask: 'Tap the carts in order: first to stop, second, last.', d: c.flat(), order: 1, ans: o.join(''),
+    right: o.map(i => `Cart ${'ABC'[i]}: ${c[i][0]} kg × ${c[i][1]} m/s = ${c[i][0] * c[i][1]} kg·m/s`), why: 'The least momentum stops first.' });
+  const [a, b] = pick([[5, 4], [10, 3], [5, 8], [10, 5], [8, 5], [5, 6]]);
+  q.push({ id: 'graph', title: 'A new cart', ask: 'Slide the marker to where this cart belongs on the line.', min: 0, max: 60, d: [a, b], ans: a * b, tol: 2,
+    right: [`p = ${a} kg × ${b} m/s = ${a * b} kg·m/s`, `Time to stop: ${a * b / 10} s`], why: 'Find the momentum first. Then find it along the bottom.' });
+  const T = pick([4, 6]), [mw, vw, k] = pick([['The same mass', 'Twice the speed', 2], ['The same mass', 'Half the speed', .5], ['Twice the mass', 'Half the speed', 1], ['Twice the mass', 'The same speed', 2]]);
+  q.push({ id: 'change', title: 'Same truck, new trip', ask: 'How long will the second trip take to stop? Set the bottom clock.', min: 1, max: 16, unit: 's', d: [T, mw, vw], ans: T * k, tol: 0,
+    right: [`Time to stop: ${T * k} s`], why: k === 2 ? 'Twice the momentum takes twice the time.' : k === 1 ? 'Double and half cancel out. The momentum is the same, so the time is the same.' : 'Half the momentum takes half the time.' });
+  const u = pick([4, 5, 6, 8]), t = pick([3, 4, 5]);
+  q.push({ id: 'motion', title: 'A sliding puck', ask: 'From our motion unit: with no net force, the speed stays the same. Put the flag where the puck will be at the time shown.', min: 0, max: 40, d: [u, t], ans: u * t, tol: 0,
+    right: [`d = ${u} m/s × ${t} s = ${u * t} m`], why: 'Distance is speed × time.' });
+  return q;
+}
+const ok = (q, a) => a !== null && a !== undefined && (q.order ? a === q.ans : Math.abs(a - q.ans) <= q.tol);
+const said = (q, a) => a === null || a === undefined ? 'nothing' : q.order ? [...a].map(i => 'ABC'[i]).join(', ') : q.id === 'graph' ? `${a} kg·m/s` : q.id === 'motion' ? `${a} m` : `${a} ${q.unit}`;
+function grade(items, ans) {
+  const rows = items.map((q, i) => ({ id: q.id, title: q.title, ok: ok(q, ans[i]), said: said(q, ans[i]), right: q.right, why: q.why })), n = rows.filter(r => r.ok).length;
+  return { score: n, total: rows.length, pct: Math.round(n / rows.length * 100), rows };
+}
+/* ---------- pictures: v is the slider value, or null before it is touched ---------- */
+const tx = (x, y, s, t, o = '') => `<text x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`, mid = 'text-anchor="middle"', ink = '#1d2226';
+const arrow = (x, y, len, col) => len < 2 ? '' : `<path d="M${x} ${y}h${len}" stroke="${col}" stroke-width="12"/><path d="M${x + len - 2} ${y - 17}l26 17l-26 17z" fill="${col}"/>`;
+const sled = (y, m, v, col, name) => tx(30, y - 88, 30, name, `fill="${col}"`) + `<rect x="60" y="${y - 70}" width="150" height="66" rx="8" fill="${col}"/><path d="M40 ${y + 12}H214q26 0 26 -30M80 ${y - 4}v16M190 ${y - 4}v16" fill="none" stroke="${ink}" stroke-width="8"/>` + tx(135, y - 26, 34, m + ' kg', mid + ' fill="#fff"') + arrow(262, y - 36, v * 30, col) + tx(262 + v * 30 + 38, y - 24, 34, v + ' m/s');
+const cart = (y, m, v, name, badge) => `<rect x="110" y="${y - 74}" width="150" height="60" rx="6" fill="#0a63b8"/><circle cx="145" cy="${y}" r="15" fill="${ink}"/><circle cx="225" cy="${y}" r="15" fill="${ink}"/>` + tx(48, y - 26, 48, name, mid) + tx(185, y - 33, 32, m + ' kg', mid + ' fill="#fff"') + arrow(280, y - 42, v * 36, '#0a63b8') + tx(280 + v * 36 + 38, y - 30, 34, v + ' m/s') + (badge ? `<circle cx="740" cy="${y - 42}" r="34" fill="#f39a1f"/>` + tx(740, y - 29, 38, badge, mid) : '');
+const clock = (y, t, a, b, col) => tx(60, y - 20, 34, a, `fill="${col}"`) + tx(60, y + 26, 34, b, `fill="${col}"`) + `<rect x="430" y="${y - 72}" width="290" height="118" rx="12" fill="${ink}"/>` + tx(575, y + 14, 70, t, mid + ' fill="#fff"');
+function draw(q, v) {
+  const d = q.d; let h = '';
+  if (q.id === 'match') h = sled(200, d[0], d[1], '#6b3fa0', 'Top sled') + sled(430, d[2], v ?? q.min, '#0b6e6e', 'Bottom sled');
+  if (q.id === 'order') h = [0, 1, 2].map(i => cart(150 + i * 165, d[i * 2], d[i * 2 + 1], 'ABC'[i], v && v.includes(i) ? v.indexOf(i + '') + 1 : '')).join('');
+  if (q.id === 'graph') {
+    const X = p => 100 + p * 11, Y = t => 470 - t * 48;
+    for (let p = 0; p <= 60; p += 10) h += `<path d="M${X(p)} 182V470" stroke="#d6d0bb" stroke-width="2"/>` + tx(X(p), 500, 24, p, mid);
+    for (let t = 0; t <= 6; t++) h += `<path d="M100 ${Y(t)}H760" stroke="#d6d0bb" stroke-width="2"/>` + tx(86, Y(t) + 8, 24, t, 'text-anchor="end"');
+    h += `<path d="M100 182V470H760" fill="none" stroke="${ink}" stroke-width="3"/><path d="M100 470L760 182" stroke="${ink}" stroke-width="4"/>` + tx(430, 540, 26, 'Momentum (kg·m/s)', mid) + `<text transform="translate(40 330) rotate(-90)" font-size="26" ${mid}>Time to stop (s)</text>`;
+    const p = v ?? 0; h += `<path d="M100 ${Y(p / 10)}H${X(p)}V470" fill="none" stroke="#f39a1f" stroke-width="6"/><circle cx="${X(p)}" cy="${Y(p / 10)}" r="15" fill="#f39a1f" stroke="${ink}" stroke-width="4"/>`;
+    h += `<g transform="translate(60 14)">${cart(100, d[0], d[1], '', '')}</g>`;
+  }
+  if (q.id === 'change') h = tx(60, 90, 36, 'First trip') + clock(190, d[0] + ' s', 'Stopped in', d[0] + ' seconds', ink) + tx(60, 330, 36, 'Second trip') + clock(430, v === null ? '?' : v + ' s', d[1], d[2], '#0a63b8');
+  if (q.id === 'motion') {
+    const X = m => 60 + m * 17, f = v ?? 0;
+    h = `<rect x="40" y="330" width="720" height="46" fill="#cfe6f2"/>`; for (let m = 0; m <= 40; m++) h += `<path d="M${X(m)} 376v${m % 5 ? 14 : 28}" stroke="${ink}" stroke-width="${m % 5 ? 2 : 4}"/>` + (m % 5 ? '' : tx(X(m), 434, 26, m, mid));
+    h += tx(400, 480, 28, 'Distance (m)', mid) + `<ellipse cx="60" cy="316" rx="26" ry="13" fill="${ink}"/>` + arrow(60, 270, d[0] * 16, '#0a63b8') + tx(60 + d[0] * 16 + 36, 282, 36, d[0] + ' m/s') + tx(400, 80, 36, 'Net force = 0 N', mid) + tx(400, 140, 44, `Time = ${d[1]} s`, mid) + `<path d="M${X(f)} 340V180l70 26l-70 26" fill="#d8261c" stroke="#d8261c" stroke-width="5"/>`;
+  }
+  return h;
+}
+root.TSCheck = { guided, newRec, mergeRec, score, build, ok, grade, draw, CARTS, TIES };
+if (typeof module !== 'undefined') module.exports = root.TSCheck;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// === truck-stop-lab/voice.js ===
+// Pre-recorded neural-voice instructor playback with EN / ES / FA + Chrome Translate auto-switching.
+// Lazy-loads audio/voice/<voice>/<id>.mp3 on demand.
+(function () {
+  const KEY = 'lab_voice';
+  const SUPPORTED = ['en', 'es', 'fa'];
+  const VOICES_BY_LANG = {
+    en: { m: 'andrew', f: 'ava' },
+    es: { m: 'jorge', f: 'dalia' },
+    fa: { m: 'farid', f: 'dilara' }
+  };
+  const VOICE_INFO = {
+    andrew: { lang: 'en', g: 'm' },
+    ava: { lang: 'en', g: 'f' },
+    jorge: { lang: 'es', g: 'm' },
+    dalia: { lang: 'es', g: 'f' },
+    farid: { lang: 'fa', g: 'm' },
+    dilara: { lang: 'fa', g: 'f' }
+  };
+  const VALID = ['andrew', 'ava', 'jorge', 'dalia', 'farid', 'dilara', 'off'];
+
+  function detectPageLang() {
+    const root = document.documentElement;
+    if (!root) return 'en';
+    const lang = (root.getAttribute('lang') || '').trim().toLowerCase();
+    const translated = !!(root.classList && (root.classList.contains('translated-ltr') || root.classList.contains('translated-rtl')));
+    if (lang.startsWith('es')) return 'es';
+    if (lang.startsWith('fa')) return 'fa';
+    if (translated && lang && !lang.startsWith('en')) return lang;
+    return 'en';
+  }
+
+  let savedMode = 'andrew';
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (VALID.includes(saved)) savedMode = saved;
+  } catch (e) { /* storage blocked */ }
+
+  let mode = savedMode;
+  let autoBaseMode = null;
+  let manualThisPage = false;
+  let pageLang = detectPageLang();
+  const listeners = [];
+
+  if (pageLang !== 'en' && SUPPORTED.includes(pageLang) && VOICE_INFO[mode] && VOICE_INFO[mode].lang !== pageLang) {
+    autoBaseMode = mode;
+    mode = VOICES_BY_LANG[pageLang][VOICE_INFO[mode].g];
+  }
+
+  let audio = null;
+  let unlocked = false;
+  let lastKey = '';
+  let lastId = '';
+  let pending = null;
+
+  function notify() {
+    for (let i = 0; i < listeners.length; i++) {
+      try { listeners[i](mode); } catch (e) {}
+    }
+  }
+
+  function isThirdLang() {
+    return !SUPPORTED.includes(pageLang) && !manualThisPage;
+  }
+
+  function defaultVoice() {
+    return (VOICES_BY_LANG[pageLang] || VOICES_BY_LANG.en).m;
+  }
+
+  function stop() {
+    pending = null;
+    if (audio) {
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+    }
+  }
+
+  function startPlayback(id, voiceOverride) {
+    const v = voiceOverride || (mode === 'off' ? defaultVoice() : mode);
+    if (!id) return false;
+    stop();
+    const src = `audio/voice/${v}/${id}.mp3`;
+    audio = new Audio(src);
+    audio.preload = 'auto';
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        pending = { id, voice: v };
+      });
+    }
+    return true;
+  }
+
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    if (pending && mode !== 'off' && !isThirdLang()) {
+      const { id, voice } = pending;
+      pending = null;
+      startPlayback(id, voice);
+    }
+  }
+  addEventListener('pointerdown', unlock, { once: true, capture: true });
+  addEventListener('keydown', unlock, { once: true, capture: true });
+
+  function syncPageLang() {
+    const nextLang = detectPageLang();
+    if (nextLang === pageLang) return;
+    pageLang = nextLang;
+    if (nextLang === 'en') {
+      if (autoBaseMode && VALID.includes(autoBaseMode)) {
+        const wasPlaying = !!(audio && !audio.paused);
+        mode = autoBaseMode;
+        autoBaseMode = null;
+        notify();
+        if (lastId && unlocked && wasPlaying) startPlayback(lastId, mode);
+      }
+    } else if (SUPPORTED.includes(nextLang)) {
+      if (VOICE_INFO[mode]) {
+        if (!autoBaseMode) autoBaseMode = mode;
+        const mapped = VOICES_BY_LANG[nextLang][VOICE_INFO[mode].g];
+        if (mapped !== mode) {
+          mode = mapped;
+          manualThisPage = false;
+          notify();
+          if (lastId && unlocked) startPlayback(lastId, mode);
+        }
+      }
+    } else if (!manualThisPage) {
+      stop();
+    }
+  }
+
+  if (typeof MutationObserver === 'function' && document.documentElement) {
+    const observer = new MutationObserver(syncPageLang);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'class'] });
+  }
+
+  function play(id, stepKey, force) {
+    if (!id) return false;
+    lastId = id;
+    if (!force && stepKey && stepKey === lastKey) return false;
+    lastKey = stepKey || id;
+    if (isThirdLang()) return false;
+    if (mode === 'off' && !force) return false;
+    if (!unlocked && !force) {
+      pending = { id, voice: mode };
+      return false;
+    }
+    return startPlayback(id, mode === 'off' ? defaultVoice() : mode);
+  }
+
+  function replay() {
+    if (!lastId || isThirdLang()) return false;
+    return startPlayback(lastId, mode === 'off' ? defaultVoice() : mode);
+  }
+
+  function set(next) {
+    if (!VALID.includes(next)) return mode;
+    mode = next;
+    savedMode = next;
+    manualThisPage = true;
+    autoBaseMode = null;
+    try { localStorage.setItem(KEY, mode); } catch (e) {}
+    notify();
+    if (mode === 'off') stop();
+    else if (lastId) startPlayback(lastId, mode);
+    return mode;
+  }
+
+  function onChange(fn) {
+    if (typeof fn !== 'function') return () => {};
+    listeners.push(fn);
+    return () => {
+      const idx = listeners.indexOf(fn);
+      if (idx !== -1) listeners.splice(idx, 1);
+    };
+  }
+
+  window.Voice = {
+    get: () => mode,
+    set,
+    play,
+    stop,
+    replay,
+    currentId: () => lastId,
+    onChange,
+    pageLang: () => pageLang,
+    isThirdLang
+  };
+})();
+
+// === truck-stop-lab/auth.js ===
+// Truck Stop Lab: Google sign-in, roster lookup and Firestore saving, the same way as Rocket Cart Lab.
+// Writes ONLY student_results/unit4_day2_truck_stop_lab/students/{studentId}, never the parent doc.
+// The page waits on TSAuth.ready, which gives { key, cloud, profile }. key is where this person's work lives in localStorage.
+(function () {
+  const ASSIGNMENT_ID = 'unit4_day2_truck_stop_lab', MAX_POINTS = 10;
+  const TEACHER_EMAILS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
+  const $ = i => document.getElementById(i);
+  let db = null, user = null, id = null, profile = null, go, timer = 0, saving = false, next = null, started = false;
+  const ready = new Promise(r => { go = r; });
+  const params = new URLSearchParams(location.search);
+  const error = t => { $('gateError').textContent = t; $('gateError').hidden = !t; };
+  const busy = t => { $('gateStatus').textContent = t || ''; $('btnGateSignIn').hidden = !!t; };
+  const mark = (cls, t) => { $('saved').className = cls; $('saved').textContent = t; };
+  const docRef = () => db.collection('student_results').doc(ASSIGNMENT_ID).collection('students').doc(id);
+
+  function start(key, cloud, p) {
+    if (started) return;
+    started = true; profile = p;
+    $('loginGate').hidden = true;
+    $('whoName').textContent = p.name;
+    $('btnOut').textContent = p.guest ? 'Sign in' : 'Sign out';
+    $('btnOut').hidden = !!p.preview;
+    mark(p.guest ? '' : 'ok', p.preview ? 'Nothing is saved' : p.guest ? 'Not graded' : '✓ Saved');
+    go({ key, cloud, profile: p });
+  }
+  function signIn() {
+    if (!db) return;
+    error('');
+    if (user) return handle(user);          // the last try could not load saved work
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ hd: 'orangeusd.org', prompt: 'select_account' });
+    $('btnGateSignIn').disabled = true;
+    firebase.auth().signInWithPopup(provider).catch(e => {
+      if (e.code === 'auth/popup-blocked') firebase.auth().signInWithRedirect(provider);
+      else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') error(`Google sign-in error: ${e.message || e.code}`);
+    }).finally(() => { $('btnGateSignIn').disabled = false; });
+  }
+  async function handle(u) {
+    if (!u || started) return;
+    const email = (u.email || '').toLowerCase(), teacher = TEACHER_EMAILS.includes(email);
+    if (!teacher && !email.endsWith('@orangeusd.org')) {
+      error(`Please sign in with your @orangeusd.org school account (signed in as ${email}).`);
+      return firebase.auth().signOut();
+    }
+    busy('Loading your saved work…');
+    user = u; id = email.split('@')[0];
+    let period = null, name = u.displayName || id, cloud = null;
+    if (!teacher) {
+      try {
+        const r = await db.collection('roster').doc(id).get(), d = (r.exists && r.data()) || {};
+        if (d.class_period !== undefined && d.class_period !== null) period = Number(d.class_period);
+        if (d.first_name || d.last_name) name = `${d.first_name || ''} ${d.last_name || ''}`.trim();
+      } catch (e) { /* no roster entry: the period stays blank */ }
+    }
+    try {
+      const doc = await docRef().get();
+      if (doc.exists) cloud = doc.data();
+    } catch (e) {
+      // Never start blank here. That would save an empty lab over the student's real work.
+      busy(''); return error('Your saved work did not load. Check the internet, then press Sign in again.');
+    }
+    start(`tsl-${id}`, cloud, { guest: false, teacher, period: teacher ? 'T' : period, name, email });
+  }
+
+  // o = { state, back, rec, score, savedAt }. The work goes in as text because Firestore refuses arrays inside arrays.
+  function queue(o, now) {
+    if (!profile || profile.guest) return;
+    next = o; mark('busy', 'Saving…'); clearTimeout(timer);
+    timer = setTimeout(flush, now ? 0 : 900);
+  }
+  async function flush() {
+    clearTimeout(timer); timer = 0;
+    if (saving || !next) return;
+    const o = next; next = null; saving = true;
+    try {
+      const s = o.score, stamp = firebase.firestore.FieldValue.serverTimestamp();
+      await docRef().set({
+        studentId: id, studentName: profile.name || id, email: profile.email || '',
+        period: profile.period, class_period: profile.period,
+        score: s.points, points: s.points, maxScore: MAX_POINTS, maxPoints: MAX_POINTS, percentage: s.percentage,
+        guidedPoints: s.guided, quizBest: s.quizBest, quiz_history: s.attempts, done: s.done, firstTry: s.firstTry, tries: s.tries, minutes: s.minutes, stepSeconds: s.seconds,
+        isCompleted: s.points >= MAX_POINTS,
+        stateJson: JSON.stringify(o.state), backJson: JSON.stringify(o.back), recJson: JSON.stringify(o.rec), savedAt: o.savedAt,
+        updatedAt: stamp, timestamp: stamp
+      }, { merge: true });
+      if (!next) mark('ok', '✓ Saved');
+    } catch (e) {
+      console.error('Save error:', e);
+      mark('err', 'Not saved yet. Trying again.');
+      next = next || o; timer = setTimeout(flush, 8000);
+      saving = false; return;
+    }
+    saving = false;
+    if (next) flush();
+  }
+
+  $('btnGateSignIn').onclick = signIn;
+  $('btnGateGuest').onclick = () => start('truck-stop-lab-2', null, { guest: true, name: 'Guest' });
+  $('btnOut').onclick = async () => {
+    if (profile.guest) return location.reload();
+    if (!confirm('Sign out? Your work is saved to your school account.')) return;
+    await flush(); await firebase.auth().signOut(); location.reload();
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && next) flush(); });
+  addEventListener('pagehide', () => { if (next) flush(); });
+
+  window.TSAuth = { ready, queue, ASSIGNMENT_ID, isPublic: false };
+  if (params.has('preview')) start('tsl-preview', null, { guest: true, preview: true, name: 'Preview' });
+  else if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) {
+    error('Google sign-in did not load. Check the internet and refresh, or continue as a guest.');
+    $('btnGateSignIn').disabled = true;
+  } else {
+    db = firebase.firestore();
+    firebase.auth().getRedirectResult().catch(e => error(`Sign-in error: ${e.message || e.code}`));
+    firebase.auth().onAuthStateChanged(handle);
+  }
+})();
+
+</script>
+<script type="module">
+const C=TSCheck,boot=await TSAuth.ready,IS_PUBLIC=!!TSAuth.isPublic;
+const Voice=window.Voice||{get:()=>'off',set:()=>'off',play:()=>false,stop:()=>{},replay:()=>false};
+const $=i=>document.getElementById(i),P=TS,NEW=()=>({F:P.pick(P.FORCES),step:0,E:[],L:[],q:null,x:'v',miss:0});
+const KEY=boot.key,PREVIEW=!!boot.profile.preview,good=o=>o&&P.FORCES.includes(o.F)&&Array.isArray(o.E)&&Array.isArray(o.L)&&o.step>=0&&o.step<8&&(o.step<3||o.step>5||o.d);
+const store=(k,v)=>{if(!PREVIEW)try{localStorage.setItem(KEY+k,typeof v==='string'?v:JSON.stringify(v))}catch{}},fetchLocal=k=>{try{return PREVIEW?null:JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},parse=t=>{try{return JSON.parse(t)}catch{return null}};
+const cloudOld=boot.cloud;let rec=C.mergeRec(fetchLocal('-rec'),parse(cloudOld?.recJson));
+if(cloudOld?.stateJson&&(cloudOld.savedAt||0)>=(fetchLocal('-at')||0)){store('',cloudOld.stateJson);store('-back',cloudOld.backJson||'[]')}
+let s=NEW();if(!PREVIEW)try{const o=JSON.parse(localStorage.getItem(KEY)),old=boot.profile.guest&&!IS_PUBLIC?JSON.parse(localStorage.getItem('truck-stop-lab-1')):null;if(good(o))s=o;else if(old&&P.FORCES.includes(old.F)&&old.E?.length===5&&old.L?.length===4)s={...NEW(),F:old.F,E:old.E,L:old.L,step:3,d:NEWD()}}catch{}
+if(s.step>6)s.step=6;
+function NEWD(){return{sub:'why',rd:0,ties:[],tries:[],run:0}}
+const save=now=>{if(live)return;rec.guided=Math.max(rec.guided,C.guided(s));points();if(PREVIEW)return;const at=Date.now();store('',s);store('-rec',rec);store('-at',at);TSAuth.queue({state:s,back:hist,rec,score:C.score(rec,s),savedAt:at},now)};
+const points=()=>{if($('pts'))$('pts').textContent=`${C.score(rec,s).points} / 10`};
+const tryIt=(id,ok)=>{const t=rec.tries[id]??={n:0,first:ok,ok:false};if(!t.ok){t.n++;t.ok=ok}};
+const N=n=>n.toLocaleString('en-US'),nb=t=>t.replace(/ /g,'\u00a0'),NEED=[5,0,4];
+const refChips=list=>list.length?`<div class="ref-chips">${list.map(([t,c=''])=>`<span class="ref-chip ${c}">${t}</span>`).join('')}</div>`:'';
+let hist=[],past=-1,live=null,rep=null;
+let phase='set',run=null,pred=null,predOk=null,lastCallOk=null,hintN=0,dialHint=null,timer=0,xk=s.x==='p'?1:0,scene,resetN=0,voiceEvent=null;
+const crates=()=>s.step<2||s.step>5?0:4;
+const v=()=>+$('speed').value,phase0=()=>s.step===1?'pred':'set';
+const dots=k=>{$('dots').dataset.k=k;$('dots').innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<k?'ok':i===k?'on':''}"></i>`).join('')};
+const speedUp=location.hostname==='localhost'&&new URLSearchParams(location.search).has('fast')?12:1;
+/* ---------- stopwatch ---------- */
+{let h='<rect x="112" y="0" width="26" height="16" rx="4" fill="#1d2226"/><circle cx="125" cy="137" r="122" fill="#1d2226"/><circle cx="125" cy="137" r="112" fill="#fffdf5"/><g id="dialSpot"></g>';
+for(let i=0;i<100;i++){const a=i*Math.PI/50,b=i%10===0,m=i%5===0,r=b?89:m?95:101;h+=`<line x1="${125+Math.sin(a)*r}" y1="${137-Math.cos(a)*r}" x2="${125+Math.sin(a)*109}" y2="${137-Math.cos(a)*109}" stroke="#1d2226" stroke-width="${b?3:m?2:1.1}"/>`;if(b)h+=`<text x="${125+Math.sin(a)*75}" y="${137-Math.cos(a)*75+8}" text-anchor="middle" font-size="23">${i/10}</text>`}
+$('dial').innerHTML=h+'<text x="125" y="186" text-anchor="middle" font-size="15">seconds</text><g id="hand"><line x1="125" y1="157" x2="125" y2="30" stroke="#d8261c" stroke-width="2.6"/><circle cx="125" cy="137" r="7" fill="#d8261c"/></g>'}
+const hand=t=>$('hand').setAttribute('transform',`rotate(${t*36} 125 137)`);
+const drawDialSpot=n=>{const g=$('dialSpot');if(!g)return;if(n===null||n===undefined){g.innerHTML='';return}const a=(n%10)*Math.PI/5;g.innerHTML=`<circle class="dial-spot" cx="${125+Math.sin(a)*75}" cy="${137-Math.cos(a)*75}" r="18"/>`};
+/* ---------- graph ---------- */
+const G=()=>{const w=$('graph').clientWidth||400,h=$('graph').clientHeight||240;return{w,h,l:44,r:w-14,t:12,b:h-42}};
+const XM=[13,26000],gx=(c,u,g)=>{const a=u/XM[0],b=P.p(c,u)/XM[1];return g.l+(g.r-g.l)*(a+(b-a)*xk)},gy=(t,g)=>g.b-(g.b-g.t)*t/10;
+function graph(){const g=G(),mom=xk>.5;let h='';for(let t=1;t<10;t+=2)h+=`<line x1="${g.l}" x2="${g.r}" y1="${gy(t,g)}" y2="${gy(t,g)}" stroke="#e4dfcd"/>`+(g.h>300?`<text x="${g.l-7}" y="${gy(t,g)+5}" text-anchor="end" font-size="14">${t}</text>`:'');if(mom)for(let q=2500;q<26000;q+=5000){const x=g.l+(g.r-g.l)*q/XM[1];h+=`<line y1="${g.t}" y2="${g.b}" x1="${x}" x2="${x}" stroke="#e4dfcd"/>`}for(let t=0;t<=10;t+=2)h+=`<line x1="${g.l}" x2="${g.r}" y1="${gy(t,g)}" y2="${gy(t,g)}" stroke="#d6d0bb"/><text x="${g.l-7}" y="${gy(t,g)+5}" text-anchor="end" font-size="14">${t}</text>`;
+for(let i=0;i<=(mom?5:12);i+=mom?1:2){const f=mom?i*5000/XM[1]:i/XM[0],x=g.l+(g.r-g.l)*f;h+=`<line y1="${g.t}" y2="${g.b}" x1="${x}" x2="${x}" stroke="#d6d0bb"/><text x="${x}" y="${g.b+17}" text-anchor="middle" font-size="14">${mom?N(i*5000):i}</text>`}
+h+=`<path d="M${g.l} ${g.t}V${g.b}H${g.r}" fill="none" stroke="#1d2226" stroke-width="2"/><text x="${(g.l+g.r)/2}" y="${g.h-6}" text-anchor="middle" font-size="15">${mom?'Momentum (kg·m/s)':'Speed (m/s)'}</text><text transform="translate(14 ${(g.t+g.b)/2}) rotate(-90)" text-anchor="middle" font-size="15">Time to stop (s)</text>`;
+const px=q=>g.l+(g.r-g.l)*q/XM[1];if(xk===1){const e=Math.min(XM[1],10*s.F);h+=`<line x1="${g.l}" y1="${g.b}" x2="${px(e)}" y2="${gy(e/s.F,g)}" stroke="#1d2226" stroke-width="2"/>`}
+if(phase==='pred'){
+  const x=gx(0,s.q,g);
+  h+=`<rect x="${x-13}" y="${g.t}" width="26" height="${g.b-g.t}" fill="#f39a1f" opacity=".3"/>`+(pred==null?`<text x="${x}" y="${g.t+20}" text-anchor="middle" font-size="20">?</text>`:'');
+  if((hintN>=2||s.miss>0)&&s.E.length>=2){
+    const num=s.E.reduce((acc,[u,t])=>acc+u*t,0),den=s.E.reduce((acc,[u])=>acc+u*u,0),sl=den>0?num/den:0;
+    if(sl>0){const uEnd=Math.min(XM[0],10/sl);h+=`<line class="trend-hint" x1="${g.l}" y1="${g.b}" x2="${gx(0,uEnd,g)}" y2="${gy(sl*uEnd,g)}"/>`}
+  }
+}
+for(const[u,t]of s.E)h+=`<circle cx="${gx(0,u,g)}" cy="${gy(t,g)}" r="6.5" fill="#0a63b8"/>`;
+for(const[u,t]of s.L){const x=gx(4,u,g),y=gy(t,g);h+=`<path d="M${x-7} ${y+6}L${x} ${y-8}L${x+7} ${y+6}Z" fill="#c4520a"/>`}
+if(pred!=null&&s.step===1){
+  const x=gx(0,s.q,g),py=gy(pred,g);
+  if(phase==='pred'){
+    h+=`<line class="pred-guide" x1="${g.l}" y1="${py}" x2="${x}" y2="${py}"/><circle class="pred-ring" cx="${x}" cy="${py}" r="16"/>`;
+    const lx=x>g.r-82?x-20:x+20,anchor=x>g.r-82?'end':'start',ly=Math.max(g.t+16,Math.min(g.b-6,py+5));
+    h+=`<text class="pred-lbl" x="${lx}" y="${ly}" text-anchor="${anchor}">${pred.toFixed(1)} s</text>`;
+  }
+  h+=`<circle cx="${x}" cy="${py}" r="8" fill="none" stroke="#1d2226" stroke-width="3"/>`;
+  if(phase==='show'){
+    const T=P.time(0,s.q,s.F),ay=gy(T,g);
+    h+=`<path class="star" d="M0-13 3.6-4.2 13-3.4 5.5 3 8 12.4 0 7-8 12.4-5.5 3-13-3.4-3.6-4.2Z" transform="translate(${x} ${ay})"/>`;
+    const lx=x>g.r-96?x-18:x+18,anchor=x>g.r-96?'end':'start',dy=ay<=py?-10:16,ly=Math.max(g.t+16,Math.min(g.b-6,ay+dy));
+    h+=`<text class="pred-lbl" x="${lx}" y="${ly}" text-anchor="${anchor}">Actual: ${T.toFixed(1)} s</text>`;
+  }
+}
+$('graph').innerHTML=h;const e=$('graph'),on=phase==='pred';e.style.cursor=on?'ns-resize':'';if(on){e.tabIndex=0;e.setAttribute('role','slider');e.setAttribute('aria-label','Predicted time to stop in seconds. Use the up and down arrow keys.');e.setAttribute('aria-valuemin',0);e.setAttribute('aria-valuemax',10);e.setAttribute('aria-valuenow',pred??0)}else{e.removeAttribute('tabindex');e.setAttribute('role','img');e.setAttribute('aria-label','Graph of your data: '+s.E.map(d=>`empty ${d[0]} meters per second, ${d[1]} seconds`).concat(s.L.map(d=>`loaded ${d[0]} meters per second, ${d[1]} seconds`)).join('; '))}}
+const mark=e=>{if(phase!=='pred')return;const g=G(),y=e.clientY-$('graph').getBoundingClientRect().top;setPred((g.b-y)/(g.b-g.t)*10)},setPred=t=>{pred=Math.max(0,Math.min(10,Math.round(t*10)/10));$('lock')&&($('lock').disabled=false);graph()};
+$('graph').onpointerdown=e=>{mark(e);if(phase==='pred')$('graph').setPointerCapture(e.pointerId)};$('graph').onpointermove=e=>e.buttons&&mark(e);
+$('graph').onkeydown=e=>{const d={ArrowUp:.1,ArrowDown:-.1,PageUp:1,PageDown:-1}[e.key];if(d&&phase==='pred'){e.preventDefault();setPred((pred??0)+d)}};
+new ResizeObserver(()=>graph()).observe($('gwrap'));
+/* ---------- table ---------- */
+function tables(){
+  const row=(c,name,D,n,active)=>{
+    const spCells=Array.from({length:n},(_,i)=>{
+      if(D[i])return`<td>${D[i][0]}</td>`;
+      if(active&&!live&&i===D.length&&phase==='set')return`<td class="cell-spot"><span class="spot-tag">NEXT</span></td>`;
+      return'<td></td>';
+    }).join('');
+    const tmCells=Array.from({length:n},(_,i)=>{
+      if(D[i])return`<td>${D[i][1].toFixed(1)}</td>`;
+      if(active&&!live&&i===D.length&&phase==='read')return`<td class="cell-spot"><span class="spot-tag">READ</span></td>`;
+      return'<td></td>';
+    }).join('');
+    return`<table class="${c}"><caption hidden>${name} truck</caption><tr><th scope="row">${name} (m/s)</th>${spCells}</tr><tr><th scope="row">Time (s)</th>${tmCells}</tr></table>`;
+  };
+  $('tabs').innerHTML=row('e','Empty',s.E,5,s.step===0)+(s.step>=2?row('l','Loaded',s.L,4,s.step===2):'');
+}
+/* ---------- voice helper ---------- */
+function clipForCurrentStep(){
+  if(live||phase==='drive'||morph)return null;
+  if(voiceEvent)return voiceEvent;
+  const k=s.step,p=`r${resetN}:`;
+  if(k===0||k===2){
+    const D=k===2?s.L:s.E,n=D.length;
+    if(phase==='read')return{id:'read_watch',key:`${p}s${k}:read:${n}`};
+    if(!n)return{id:k?'loaded_start':'empty_start',key:`${p}s${k}:start`};
+    if(n===NEED[k]-1&&P.span(D.map(d=>d[0]))<6)return{id:k?'loaded_spread':'empty_spread',key:`${p}s${k}:spread:${n}`};
+    return{id:k?'loaded_more':'empty_more',key:`${p}s${k}:more:${n}`};
+  }
+  if(k===1){
+    if(phase==='pred')return{id:'pred_ask',key:`${p}s1:pred:${s.q}:${s.miss}`};
+    if(phase==='show')return{id:predOk?'pred_ok':'pred_miss',key:`${p}s1:show:${s.q}:${s.miss}:${predOk}`};
+    return null;
+  }
+  if(k===3){
+    if(s.d.sub==='why')return{id:'two_lines',key:`${p}s3:why`};
+    if(s.d.sub==='bet')return phase==='show'?{id:'bet_tie',key:`${p}s3:bet:show`}:{id:'bet_ask',key:`${p}s3:bet:ask`};
+    return phase==='show'?{id:'hunt_tie',key:`${p}s3:hunt:tie:${s.d.rd}`}:{id:'hunt_ask',key:`${p}s3:hunt:ask:${s.d.rd}`};
+  }
+  if(k===4){
+    if(!s.d.named){
+      if(rule==='\u00d7')return{id:'rule_ok',key:`${p}s4:rule:ok`};
+      if(rule)return{id:'rule_miss',key:`${p}s4:rule:miss:${rule}`};
+      return{id:'rule_ask',key:`${p}s4:rule:ask`};
+    }
+    return xk>.5?{id:'mom_one',key:`${p}s4:mom:one`}:{id:'mom_intro',key:`${p}s4:mom:intro`};
+  }
+  if(k===5){
+    if(phase==='show')return{id:lastCallOk?'call_ok':'call_miss',key:`${p}s5:show:${s.d.run}:${s.d.top||0}:${lastCallOk}:${A[0]}:${A[1]}:${B[0]}:${B[1]}`};
+    return{id:'call_ask',key:`${p}s5:ask:${s.d.run}:${A[0]}:${A[1]}:${B[0]}:${B[1]}`};
+  }
+  if(k===6){
+    if(s.qz){const q=s.qz.items[s.qz.i];return{id:'q_'+q.id,key:`${p}s6:q:${s.qz.i}:${q.id}`}}
+    if(!rec.last)return{id:'quiz_intro',key:`${p}s6:intro:0`};
+    return null;
+  }
+  return null;
+}
+function playStepVoice(){const c=clipForCurrentStep();if(c)Voice.play(c.id,c.key)}
+/* ---------- hints ---------- */
+function hintList(){
+  const k=s.step;
+  if(k>5||phase==='drive')return[];
+  if(k===0||k===2){
+    if(phase==='read')return['Big numbers on the stopwatch are seconds.','Each small mark is 0.1 s. Count the marks after the big number.'];
+    return['Try speeds spread between 2 m/s and 12 m/s so your line stretches across the graph.','Each trial needs a speed you have not tested yet.'];
+  }
+  if(k===1)return['Look at your blue points. They make a straight line.','Follow the dashed guide line across the blue points to the orange bar.'];
+  if(k===3){
+    if(s.d.sub==='why')return['Look at the blue points and the orange points. At the same speed, which are higher?'];
+    if(s.d.sub==='bet')return['There is no wrong answer yet. Go with your gut.','The bottom truck has twice the mass, but half the speed.'];
+    const R=P.ROUNDS[s.d.rd];
+    return[`The bottom truck has ${R.w} the mass of the top truck.`,'Stopped too late? Slow the bottom truck down. Too soon? Speed it up.','Look at your ties. When the mass doubles, what happens to the speed?'];
+  }
+  if(k===4){
+    if(!s.d.named)return['Test all four buttons. Read across each row.','You need a rule that says Yes in every row.'];
+    return['Press the button and watch the two lines slide together into one line.'];
+  }
+  return[`Top: ${A[0]/1000} × ${A[1]} = ${A[0]/1000*A[1]}, so its momentum is ${N(A[0]*A[1])} kg·m/s. Now do the bottom truck.`,'Less momentum stops first. Equal momentum is a tie.'];
+}
+function renderHints(){
+  const list=hintList(),open=list.slice(0,hintN);
+  $('hints').innerHTML=open.map(t=>`<div class="hint">${t}</div>`).join('');
+  const hb=$('hint');
+  hb.disabled=s.step>5||phase==='drive'||!list.length||hintN>=list.length;
+  hb.textContent=hintN>0&&hintN<list.length?'Another hint':'Hint';
+}
+/* ---------- the card ---------- */
+const stack=L=>`<div class="stack">${L.map(r=>`<span>${r[0]}</span><span>=</span><span>${nb(r[1])}</span>`).join('')}</div>`;
+const bridgeSVG2=`<svg class="bridge-svg" viewBox="0 0 116 64" aria-hidden="true"><line x1="14" y1="54" x2="108" y2="54" stroke="#1d2226" stroke-width="2"/><line x1="14" y1="54" x2="14" y2="8" stroke="#1d2226" stroke-width="2"/><line x1="14" y1="54" x2="102" y2="28" stroke="#0a63b8" stroke-width="3"/><line x1="14" y1="54" x2="94" y2="10" stroke="#c4520a" stroke-width="3"/></svg>`;
+const bridgeSVG1=`<svg class="bridge-svg" viewBox="0 0 116 64" aria-hidden="true"><line x1="14" y1="54" x2="108" y2="54" stroke="#1d2226" stroke-width="2"/><line x1="14" y1="54" x2="14" y2="8" stroke="#1d2226" stroke-width="2"/><line x1="14" y1="54" x2="104" y2="10" stroke="#1b6b34" stroke-width="3.5"/><circle cx="44" cy="39" r="4" fill="#0a63b8"/><polygon points="74,20 69,29 79,29" fill="#c4520a"/></svg>`;
+const bridgeHTML=`<div class="bridge"><div class="bridge-box"><span class="bridge-tag">By speed</span>${bridgeSVG2}<b>2 lines</b><small>Mass splits them</small></div><span class="bridge-eq" aria-hidden="true">→</span><div class="bridge-box"><span class="bridge-tag">By momentum</span>${bridgeSVG1}<b>1 line</b><small>p = m × v unites them</small></div></div>`;
+history.scrollRestoration='manual';
+function card(t,b='',a=''){if(innerWidth<=900&&$('q').textContent!==t)scrollTo(0,0);$('q').textContent=t;$('body').innerHTML=b;$('act').innerHTML=a;renderHints()}
+const fb=(t='',good=false)=>{$('fb').textContent=t;$('fb').className=good?'good':''};
+const readBox='<label for="t">Time</label><input id="t" inputmode="decimal" autocomplete="off"><span>s</span><button class="go" id="rec">Record</button>';
+function frame(){const D2=duo(),end=!live&&s.step>5;document.body.classList.toggle('fin',end);document.body.classList.toggle('sheet',end&&!!s.qz);points();document.body.classList.toggle('duo',D2);document.body.classList.toggle('steer',D2&&!live&&s.step===3&&s.d.sub==='hunt'&&phase!=='show');const c=crates();$('mass').textContent=c?`Truck ${N(P.EMPTY)} kg + crates ${N(c*100)} kg = ${N(P.mass(c))} kg`:`Empty truck: ${N(P.EMPTY)} kg`;scene?.crates(c);fit()}
+function render(){const D2=duo();frame();if(D2)return renderDuo();if(s.step>5)return renderEnd();if(s.step===1&&s.q){$('speed').value=s.q;label()}const D=s.step===2?s.L:s.E,n=D.length,k=s.step;
+dots(k);
+drawDialSpot(phase==='read'?dialHint:null);
+
+if(k===0||k===2){const w=k?'loaded':'empty',m=N(P.mass(crates()));
+const chips=phase==='read'&&run?refChips([[`Truck: ${m} kg`],[`Speed: ${run.v} m/s`],['Same brakes']]):refChips([[`Truck: ${m} kg`],['Same brakes']]);
+if(phase==='read')card('Read the stopwatch.',chips+'<p>How long did the truck take to stop?</p>',readBox);
+else if(phase==='drive')card('Watch the red hand.','<p>It starts at the red line, when the brakes go on.</p>');
+else if(!n)card(k?'Now add 400 kg. Pick a speed and drive.':'Pick a speed. Press Drive.',chips+(k?'<p>Same brakes. Same road. Heavier truck.</p>':'<p>The driver hits the brakes at the red line. The brakes always push with the same force.</p>'));
+else card(`Pick a new speed. Trial ${n+1} of ${NEED[k]}.`,chips+(n===NEED[k]-1&&P.span(D.map(d=>d[0]))<6?'<p>Your speeds are close together. Go much faster or much slower.</p>':`<p>Use the ${w} truck again.</p>`))}
+if(k===1){if(phase==='pred'){const chips=refChips([[`Untested: ${s.q} m/s`],[`Empty truck: ${N(P.EMPTY)} kg`],[`Trials: ${s.E.length}`]]);card(`Predict: how long to stop from ${s.q}\u00a0m/s?`,chips+'<p>You have not tested this speed. Mark your answer on the orange bar of the graph.</p>',`<button class="go" id="lock" ${pred==null?'disabled':''}>Test it</button>`)}
+else if(phase==='drive')card('Here is the test.','<p>Watch the stopwatch.</p>')}
+if(k===3)card('Two trucks. Two lines.','<p>At the same speed, the heavy truck always takes longer to stop.</p><p>Could a heavy truck ever stop as soon as a light one?</p>','<button class="go" id="race">Race two trucks</button>');
+if(k===4)card(xk>.5?'Two lines became one!':'Mass × speed is called momentum.',xk>.5?bridgeHTML+'<p>Your empty truck and your loaded truck follow the same rule. Momentum sets the time to stop.</p>':stack([['p','m × v']])+'<p>Remember your first graph? It had two lines. Graph the same trials by momentum.</p>',xk>.5?'<button class="go" id="next">Use it</button>':'<button class="go" id="morph">Graph momentum</button>');
+const can=(k===0||k===2)&&phase==='set';$('speed').disabled=!can;$('drive').disabled=!can;
+wire();tables();graph();playStepVoice()}
+function wire(){const r=$('rec');if(r){r.onclick=record;$('t').onkeydown=e=>{if(e.key==='Enter')record()};$('t').focus({preventScroll:true})}
+if($('lock'))$('lock').onclick=()=>{$('speed').value=s.q;label();go(s.q)};
+if($('morph'))$('morph').onclick=()=>{snap();voiceEvent=null;s.x='p';save();$('morph').disabled=true;morph=true};
+if($('race'))$('race').onclick=()=>{snap();voiceEvent=null;s.d.sub='bet';setup();save();render()};
+if($('next'))$('next').onclick=()=>{snap();step(5)}}
+let morph=false;function label(){$('sv').textContent=v()+'\u00a0m/s'}$('speed').oninput=()=>{label();if(duo()){B[1]=v();return pose()}if(phase==='set')idle()};
+function step(k){voiceEvent=null;dialHint=null;predOk=null;lastCallOk=null;s.step=k;s.last=null;s.miss=0;hintN=0;fb();pred=null;if(k===1)s.q=P.untested(s.E.map(d=>d[0]));if(k===3)s.d=NEWD();if(k===5){s.d.run=0;s.d.pair=P.deal()}if(k>2&&k<6)setup();phase=phase0();save();idle();render()}
+/* ---------- trials ---------- */
+const APP=1.3;function idle(){run=rep=null;dialHint=null;drawDialSpot(null);hand(0)}
+$('drive').onclick=()=>{if(duo())return go2();const D=s.step===2?s.L:s.step===0?s.E:null;
+if(D){if(D.some(d=>d[0]===v()))return fb('You already tested that speed. Pick a new one.');const n=NEED[s.step];if(D.length===n-1&&P.span([...D.map(d=>d[0]),v()])<6)return fb('Pick a speed farther from your other trials.')}go(v())};
+function go(u){Voice.stop();voiceEvent=null;dialHint=null;drawDialSpot(null);fb();const c=crates();rep=null;s.last={k:'one',c,v:u};run={v:u,c,t:-APP,T:P.time(c,u,s.F),a:s.F/P.mass(c),end:.35};phase='drive';render()}
+function done(){const{v:u,c,T}=run;if(s.step===0||s.step===2){phase='read';hintN=0;render();return}
+phase='show';if(s.step===1){const ok=Math.abs(pred-T)<=.4;predOk=ok;tryIt('graph_prediction',ok);if(!ok&&hintN<1)hintN=1;card(ok?'Your graph worked!':'Not close enough yet.',`<p>You said ${pred.toFixed(1)}\u00a0s. The truck took ${T.toFixed(1)}\u00a0s.</p>`);fb(ok?'The points make a straight line, so you can read speeds you never tested.':'Your points make a straight line. The new point is on that line too.',ok);after(ok,()=>step(2),()=>step1again());playStepVoice()}
+$('speed').disabled=$('drive').disabled=true;graph()}
+function step1again(){const o=s.q;do s.q=P.untested(s.E.map(d=>d[0]));while(s.q===o);voiceEvent=null;pred=null;predOk=null;phase='pred';s.last=null;s.miss++;fb();save();idle();render()}
+function after(ok,yes,no){$('act').innerHTML=`<button class="go" id="aft" ${ok?'':'disabled'}>${ok?'Next':'New numbers'}</button>`;clearTimeout(timer);const b=$('aft');b.onclick=()=>{snap();(ok?yes:no)()};if(!ok)timer=setTimeout(()=>b.disabled=false,4000)}
+function record(){const x=parseFloat($('t').value.replace(',','.'));if(!isFinite(x))return fb('Type the number of seconds, like 3.4.');
+const readId=`read_${s.step?'loaded':'empty'}_${(s.step?s.L:s.E).length+1}`;const ok=P.readOK(x,run.T);tryIt(readId,ok);if(!ok){const dir=x>run.T?'Too high':'Too low';dialHint=Math.min(9,Math.max(0,Math.floor(run.T)));drawDialSpot(dialHint);if(hintN<1)hintN=1;renderHints();voiceEvent={id:'read_miss',key:'read_miss:'+Date.now()};playStepVoice();$('t').select();return fb(`${dir}. Look at the highlighted big number the red hand just passed, then count the small 0.1\u00a0s marks after it.`)}
+voiceEvent=null;dialHint=null;drawDialSpot(null);hintN=0;const D=s.step===2?s.L:s.E;D.push([run.v,Math.round(x*100)/100]);hist.push(trial(s.step,D.length));keep();save();fb();phase='set';idle();if(D.length===NEED[s.step])step(s.step+1);else render()}
+/* ---------- buttons ---------- */
+$('hint').onclick=()=>{if(s.step>5)return;const list=hintList();if(!list.length)return;if(hintN<list.length)hintN++;renderHints();if(s.step===1&&phase==='pred')graph()};
+$('model').onclick=()=>fb(duo()?'Both trucks have the same brakes, pushing with the same steady force. The road is flat, with no air drag. The trailer’s own mass is counted in its steel blocks.':'This lab keeps it simple: a flat road, no air drag, and brakes that push with one steady force. A real driver also needs time to react.',true);
+$('read').onclick=()=>{if(!live){const c=clipForCurrentStep();if(c&&Voice.play(c.id,c.key,true))return}const S=window.speechSynthesis;if(!S)return fb('This device cannot read aloud.');if(S.speaking)return S.cancel();const docLang=(document.documentElement.lang||'en').trim();let t=(live?[$('past')]:[$('q'),$('body'),$('hints'),$('fb')]).map(e=>e.innerText).join('. ');if(docLang.toLowerCase().startsWith('en'))t=t.replace(/kg·m\/s/g,'kilogram meters per second').replace(/m\/s/g,'meters per second').replace(/kg·/g,'kilogram ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus ').replace(/ =/g,' equals ');S.speak(Object.assign(new SpeechSynthesisUtterance(t),{rate:.92,lang:docLang}))};
+let sure=0;$('reset').onclick=()=>{if(live)look(-1);if(Date.now()-sure>4000){sure=Date.now();$('reset').textContent=IS_PUBLIC?'Sure? Start fresh':'Sure? Points stay';setTimeout(()=>$('reset').textContent='Start over',4000);return}sure=0;$('reset').textContent='Start over';Voice.stop();resetN++;voiceEvent=null;clearTimeout(timer);run2=held=rep=null;hist=[];keep();s=NEW();xk=0;morph=false;$('speed').step=1;$('speed').value=2;label();step(0)};
+/* ---------- two trucks ---------- */
+let A=[...P.BET[0]],B=[...P.BET[1]],run2=null,held=null,rule='';
+function duo(){return s.step===5||s.step===3&&s.d.sub!=='why'||s.step===4&&!s.d.named}
+const kg=m=>N(m)+'\u00a0kg',ms=u=>u+'\u00a0m/s';
+const pick3='<div class="pick"><button class="ba" data-c="-1">Top truck stops first</button><button class="bb" data-c="1">Bottom truck stops first</button><button data-c="0">They tie</button></div>';
+function setup(keepLast){voiceEvent=null;hintN=0;run2=held=rep=null;if(!keepLast)s.last=null;phase='set';rule='';const d=s.d;if(s.step===5)[A,B]=d.pair.map(t=>[...t]);else if(s.step===4){const t=d.ties.at(-1);A=[...t[0]];B=[...t[1]]}else if(d.sub==='bet'){A=[...P.BET[0]];B=[...P.BET[1]]}else if(d.sub==='hunt'){A=[...P.ROUNDS[d.rd].a];B=[P.ROUNDS[d.rd].m,2];$('speed').step=2;$('speed').value=2;label()}pose()}
+const A2=()=>A,B2=()=>B;
+function pose(){held=rep=null;clocks(0)}
+function clocks(t,A=A2(),B=B2()){$('ta').textContent=`Top: ${kg(A[0])}, ${ms(A[1])}`;$('tb').textContent=`Bottom: ${kg(B[0])}, ${ms(B[1])}`;for(const[i,x]of[['ca',A],['cb',B]]){const d=P.time2(x),off=t>=d;$(i).className='clock'+(off?' off':'');$(i).innerHTML=`${Math.min(Math.max(t,0),d).toFixed(2)} s<small>${t<=0?'Brakes off':off?'Stopped':'Braking'}</small>`}}
+const tieTable=hot=>s.d.ties.length?`<table class="ties"><caption>Your ties</caption><tr><th class="ba">Top mass</th><th class="ba">Speed</th><th class="bb">Bottom mass</th><th class="bb">Speed</th></tr>${s.d.ties.map((t,i)=>`<tr class="${hot&&i===s.d.ties.length-1?'new':''}">${t.map(([m,u])=>`<td>${kg(m)}</td><td>${ms(u)}</td>`).join('')}</tr>`).join('')}</table>`:'';
+const ruleTable=o=>{const f=P.RULES[o],w=([m,u])=>{const n=f(m,u);return`${N(m)} ${o} ${u} ${Number.isInteger(n)?'=':'≈'} ${N(Math.round(n))}`};return`<table class="ties"><tr><th class="ba">Top truck</th><th class="bb">Bottom truck</th><th class="m">${o==='\u00d7'?'MATCH!':'Same?'}</th></tr>${s.d.ties.map(([a,b])=>{const y=f(...a)===f(...b);return`<tr><td>${w(a)}</td><td>${w(b)}</td><td class="${y?(o==='\u00d7'?'yes cell-spot ok':'yes'):'no'}">${y?'Yes':'No'}</td></tr>`}).join('')}</table>`};
+function renderDuo(){const d=s.d,k=s.step,busy=phase==='drive';dots(k);
+if(phase==='show'){renderHints();return}$('speed').disabled=$('drive').disabled=busy||d.sub!=='hunt';
+if(k===4){const ok=rule==='\u00d7';card(ok?'It works every time!':'What do all your ties have in common?',`<p>${ok?'In every tie, mass × speed is the same for both trucks.':'Do something with the mass and the speed so top and bottom match. Test an idea.'}</p><div class="pick two">${Object.keys(P.RULES).map(o=>`<button data-o="${o}" aria-pressed="${o===rule}">Mass ${o} speed</button>`).join('')}</div>`+(rule?ruleTable(rule):tieTable()),ok?'<button class="go" id="nm">Next</button>':'');
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{voiceEvent=null;rule=b.dataset.o;tryIt('rule',rule==='×');save();fb(rule==='\u00d7'?'':'They do not match. Test another idea.');render()});if(ok)$('nm').onclick=()=>{snap();voiceEvent=null;d.named=1;save();fb();render()};playStepVoice();return}
+if(busy){card('Watch the clocks.',k===3&&d.sub==='hunt'?tieTable():'');return}
+if(k===5){const chips=refChips([[`Top: ${kg(A[0])}, ${ms(A[1])}`,'ba-chip'],[`Bottom: ${kg(B[0])}, ${ms(B[1])}`,'bb-chip'],['p = m × v','formula-chip']]);card('Which truck stops moving first?',chips+`<p>Use mass × speed. Get 3 right in a row.</p><p>${d.run} of 3 so far.</p>`,pick3);choose(c=>{d.call=c});playStepVoice();return}
+if(d.sub==='bet'){const chips=refChips([[`Top: ${kg(A[0])}, ${ms(A[1])}`,'ba-chip'],[`Bottom: ${kg(B[0])}, ${ms(B[1])}`,'bb-chip']]);card('Which truck stops moving first?',chips+'<p>The top truck is your loaded truck. The bottom one has twice the mass but half the speed.</p><p>Both have new, stronger brakes. They brake at the same moment.</p>',pick3);choose(c=>{snap();d.bet=c});playStepVoice();return}
+const R=P.ROUNDS[d.rd],chips=refChips([[`Top: ${kg(A[0])}, ${ms(A[1])}`,'ba-chip'],[`Bottom mass: ${kg(B[0])}`,'bb-chip'],[`Ties: ${d.ties.length} / ${P.ROUNDS.length+1}`]]);
+card(`The bottom truck has ${R.w} the mass. What speed makes a tie?`,chips+'<p>Try a speed and drive. No math needed yet.</p>'+`<div class="tries">${d.tries.map(t=>`<span>${ms(t[1])}: ${t[2]}</span>`).join('')}</div>`+tieTable());playStepVoice()}
+const choose=f=>document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{f(+b.dataset.c);go2()});
+function go2(){Voice.stop();voiceEvent=null;if(s.step===3&&s.d.sub==='hunt'&&s.last)snap();fb();held=rep=null;s.last={k:'two',A:[...A],B:[...B]};run2={t:-1.2,end:Math.max(P.time2(A),P.time2(B))+.5};phase='drive';render()}
+const more=(t,f)=>{$('act').innerHTML=`<button class="go" id="nx">${t}</button>`;$('nx').onclick=()=>{snap();voiceEvent=null;fb();f();save();render()}};
+function done2(){held=run2.t;run2=null;clocks(held);const d=s.d,w=P.first(A,B),gap=Math.abs(P.time2(A)-P.time2(B)).toFixed(2);phase='show';
+if(s.step===5){const ok=d.call===w;lastCallOk=ok;tryIt('call_'+(1+Object.keys(rec.tries).filter(k=>k.startsWith('call_')).length),ok);d.run=ok?d.run+1:0;d.top=Math.max(d.top||0,d.run);d.pair=P.deal([A,B]);if(!ok&&hintN<1)hintN=1;save();const say=w?`${w<0?'The top truck':'The bottom truck'} has less momentum, so it stops first.`:'Same momentum, so they tie.';render();card(ok?'You called it!':'Not this time.',stack([['Top p',`${N(A[0])} kg × ${A[1]} m/s`],['Top p',`${N(A[0]*A[1])} kg·m/s`],['Bottom p',`${N(B[0])} kg × ${B[1]} m/s`],['Bottom p',`${N(B[0]*B[1])} kg·m/s`]])+`<p>${d.run} of 3 in a row.</p>`);fb(say,ok);
+if(ok)more('Next',()=>d.run>=3?step(6):setup());else after(false,0,()=>{fb();setup();save();render()});playStepVoice();return}
+if(d.sub==='bet'){d.ties=[[A,B].map(t=>[...t])];d.sub='hunt';save();render();card('It is a tie!',`<p>${d.bet?`You picked ${d.bet<0?'the top truck':'the bottom truck'}.`:'You called it.'} The top truck rolled farther, but both stopped at the same moment.</p>`+tieTable(1));more('Is that just luck?',setup);playStepVoice();return}
+tryIt('tie_'+(d.rd+1),!w);if(w){d.tries.push([...B,w<0?'too late':'too soon']);if(d.tries.length>=2&&hintN<1)hintN=1;voiceEvent={id:w<0?'hunt_late':'hunt_soon',key:'hunt:'+Date.now()};save();phase='set';render();fb(`The bottom truck stopped ${gap}\u00a0s ${w<0?'too late. Try a slower speed':'too soon. Try a faster speed'}.`);return}
+voiceEvent=null;d.ties.push([[...A],[...B]]);d.tries=[];d.rd++;const end=d.rd>=P.ROUNDS.length;if(end)s.step=4;save();render();card('That is a tie!','<p>It goes in your table.</p>'+tieTable(1));more(end?'Find the pattern':'Next two trucks',()=>{setup();if(s.step===4)hintN=0});playStepVoice()}
+const st=([m,u],t)=>{const a=P.F2/m,T=m*u/P.F2,q=Math.min(Math.max(t,0),T);return{s:t<0?u*t:u*q-a*q*q/2,n:m/2000-1,a:t>=0&&t<T?a:0,b:t>=0}};
+/* ---------- Mastery Check ---------- */
+function renderEnd(){dots(!s.qz&&rec.best>=75?7:s.step);phase='set';$('speed').disabled=$('drive').disabled=true;$('sheet').innerHTML='';dialHint=null;drawDialSpot(null);hand(0);
+if(s.qz)return question();
+const L=rec.last,introCopy=IS_PUBLIC?'<p>5 questions with new situations. Test what you found! You can take it as many times as you like.</p>':'<p>5 questions with new situations. Use momentum.</p><p>It is worth 4 points. You can take it again, and your best score counts.</p>';
+const resCopy=IS_PUBLIC?`<p>Best score: ${rec.best}%.</p>`:`<p>Best score: ${rec.best}%. Your best score counts.</p>`;
+card(L?`You got ${L.score} of ${L.total}.`:'Mastery Check',L?resCopy+`<div class="rows">${L.rows.map(r=>`<div class="${r.ok?'yes':''}"><b>${r.ok?'✓':'✗'} ${r.title}</b>${r.ok?'':`You set: ${r.said}. ${r.why}${r.right.map(x=>`<br>${x}`).join('')}`}</div>`).join('')}</div>`:introCopy,`<button class="go" id="qgo">${L?'Try new questions':'Start'}</button>`+(IS_PUBLIC&&L?'<a class="lite" href="../">More labs on PhysicsHero</a>':''));
+const wait=rec.lock-Date.now(),b=$('qgo');if(wait>0){b.disabled=true;clearTimeout(timer);timer=setTimeout(()=>b.disabled=false,wait)}
+b.onclick=()=>{const items=C.build();s.qz={i:0,items,ans:items.map(()=>null)};save();render()};playStepVoice()}
+function question(){const z=s.qz,q=z.items[z.i],last=z.i===z.items.length-1,fChip=refChips([[q.id==='motion'?'d = v × t':'p = m × v','formula-chip']]),shown=()=>{const a=z.ans[z.i];$('sheet').innerHTML=`<svg viewBox="0 0 800 560" role="img" aria-label="${q.title}">${C.draw(q,a)}</svg>`;$('qnext').disabled=q.order?(a||'').length<3:a===null;if($('qv'))$('qv').textContent=a!==null&&q.unit?`${a}\u00a0${q.unit}`:''};
+card(q.title,fChip+`<p>${q.ask}</p>`+(q.order?'<div class="pick">'+[0,1,2].map(i=>`<button data-r="${i}">Cart ${'ABC'[i]}</button>`).join('')+'</div>':`${q.unit?'<div class="qval" id="qv"></div>':''}<input type="range" id="qs" min="${q.min}" max="${q.max}" step="1" value="${z.ans[z.i]??q.min}" aria-label="Your answer">`)+`<p>Question ${z.i+1} of ${z.items.length}</p>`,(q.order?'<button class="lite" id="qclear">Clear</button>':'')+`<button class="go" id="qnext">${last?'Turn it in':'Next'}</button>`);
+if(q.order){document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const a=z.ans[z.i]||'';if(!a.includes(b.dataset.r)){z.ans[z.i]=a+b.dataset.r;save();shown()}});$('qclear').onclick=()=>{z.ans[z.i]=null;save();shown()}}
+else $('qs').oninput=()=>{z.ans[z.i]=+$('qs').value;save();shown()};
+$('qnext').onclick=()=>{if(!last){z.i++;save();return render()}const g=C.grade(z.items,z.ans);rec.last=g;rec.best=Math.max(rec.best,g.pct);rec.attempts.push({n:rec.attempts.length+1,score:g.score,total:g.total,pct:g.pct,at:Date.now(),missed:g.rows.filter(r=>!r.ok).map(r=>r.id)});rec.lock=g.pct<100?Date.now()+8000/speedUp:0;s.qz=null;save(true);render()};shown();playStepVoice()}
+/* ---------- back and replay ---------- */
+const copy=o=>JSON.parse(JSON.stringify(o));
+const keep=()=>{if(hist.length>90)hist=hist.slice(-90);store('-back',hist)};
+const trial=(k,n)=>{const S=copy(s),D=k?'L':'E';S.step=k;S.x='v';S.d=null;S[D].length=n;if(!k)S.L=[];const[u,t]=S[D][n-1];return{s:S,k,q:`${k?'Loaded':'Empty'} truck, ${u}\u00a0m/s`,body:`<p>You read ${t.toFixed(1)}\u00a0s on the stopwatch.</p>`,fb:'',phase:'set',pred:null,rep:{k:'one',c:k?4:0,v:u}}};
+function snap(){const t=s.last;hist.push({s:copy(s),k:+$('dots').dataset.k,q:$('q').textContent,body:$('body').innerHTML,fb:$('fb').textContent,good:$('fb').className,phase:phase==='show'?'show':'set',pred,A:t?.A||A,B:t?.B||B,rep:t?copy(t):null});keep()}
+const endT=o=>o.k==='one'?P.time(o.c,o.v,s.F)+.35:Math.max(P.time2(o.A),P.time2(o.B))+.5;
+const startRep=(o,t)=>{rep={...o,t,end:endT(o)};if(o.k==='two')clocks(t,o.A,o.B)};
+function look(i){const root=document.body.classList;
+Voice.stop();
+if(!live)live={s,phase,pred,xk,A,B,held,rep,dialHint,sp:$('speed').value,off:$('speed').disabled,hint:$('hint').disabled,k:+$('dots').dataset.k};
+if(i<0||i>=hist.length){const o=live;live=null;past=-1;({s,phase,pred,xk,A,B,held,rep,dialHint}=o);$('speed').value=o.sp;label();$('speed').disabled=$('drive').disabled=o.off;$('hint').disabled=o.hint;$('model').disabled=false;root.remove('looking');dots(o.k);drawDialSpot(phase==='read'?dialHint:null);if(duo())rep?clocks(rep.t,rep.A,rep.B):clocks(held??0);else if(!run)hand(0)}
+else{past=i;const o=hist[i];s=copy(o.s);phase=o.phase;pred=o.pred;xk=s.x==='p'?1:0;A=o.A||A;B=o.B||B;held=rep=null;drawDialSpot(null);$('speed').disabled=$('drive').disabled=$('hint').disabled=$('model').disabled=true;root.add('looking');dots(o.k);
+if(o.rep?.k==='one'){$('speed').value=o.rep.v;label()}
+$('past').innerHTML=`<span id="when">Looking back: ${i+1} of ${hist.length}</span><h2></h2><div class="pbody">${o.body}</div><div class="pfb ${o.good||''}" ${o.fb?'':'hidden'}></div><button class="go" id="ret">Return to lab</button>`;$('past').querySelector('h2').textContent=o.q;$('past').querySelector('.pfb').textContent=o.fb;$('past').querySelectorAll('.pbody button').forEach(b=>b.disabled=true);$('ret').onclick=()=>look(-1);
+hand(0);if(duo())clocks(0);if(o.rep)startRep(o.rep,endT(o.rep))}
+frame();tables();graph();if(innerWidth<=900)scrollTo(0,0)}
+$('back').onclick=()=>s.qz&&!live?(s.qz.i--,save(),render()):look((live?past:hist.length)-1);$('fwd').onclick=()=>look(past+1);
+$('replay').onclick=()=>{const o=live?hist[past].rep:s.last;if(!o)return;if(!live&&phase==='set'){if(o.k==='one'){$('speed').value=o.v;label()}else{B=[...o.B];$('speed').value=B[1];label()}}startRep(o,o.k==='one'?-APP:-1.2)};
+function nav(){const busy=phase==='drive'||morph;$('back').disabled=busy||(live?past===0:s.qz?!s.qz.i:!hist.length);$('fwd').hidden=!live;$('replay').hidden=busy||!(live?hist[past].rep:s.last);$('replay').style.bottom=$('panel').offsetHeight+14+'px'}
+hist=fetchLocal('-back')||[];
+if(!hist.length){s.E.forEach((_,i)=>hist.push(trial(0,i+1)));s.L.forEach((_,i)=>hist.push(trial(2,i+1)));keep()}
+/* ---------- voice selector ---------- */
+if($('voiceSel')){$('voiceSel').value=Voice.get();Voice.onChange(v=>{if($('voiceSel'))$('voiceSel').value=v});$('voiceSel').onchange=e=>{const next=Voice.set(e.target.value);if(next!=='off'){const c=clipForCurrentStep();if(c)Voice.play(c.id,c.key,true)}}}
+/* ---------- start ---------- */
+let fit=()=>{};if(s.step>2&&s.step<6)setup(s.step===3&&s.d.tries.length);
+phase=phase0();label();render();
+let view;try{if(new URLSearchParams(location.search).has('flat'))throw 0;view=await(await import('./scene.js').catch(()=>import('./scene.js?again'))).make3D($('stage'),f=>$('load').textContent=`Loading the truck… ${Math.min(99,Math.round(f*100))}%`)}catch(e){if(e)console.warn('3D view off:',e.message);view=await(await import('./scene.js')).make2D()}
+scene=view;$('stage').append(view.el);$('load').remove();view.crates(crates());
+let fw=0,fh=0;fit=()=>{const p=$('panel').offsetHeight,w=$('track').clientWidth,h=Math.max(100,$('track').clientHeight-p);$('lanes').style.bottom=p+'px';if(w!==fw||h!==fh)view.size(fw=w,fh=h)};new ResizeObserver(fit).observe($('track'));fit();
+let last=performance.now();
+function tick(now){if(!document.hidden)rec.time[s.step]=(rec.time[s.step]||0)+Math.min(1,(now-last)/1000);const dt=Math.min(.1,(now-last)/1000)*speedUp;last=now;let x=-v()*APP,b=false,a=0;nav();if(rep&&rep.t<rep.end){rep.t+=dt;if(rep.k==='two')clocks(rep.t,rep.A,rep.B)}
+const one=rep?.k==='one'?{...rep,T:P.time(rep.c,rep.v,s.F),a:s.F/P.mass(rep.c)}:live?null:run;
+if(one){if(phase==='drive'&&!live)run.t+=dt;const t=one===run?run.t:one.t;if(t<0){x=one.v*t;hand(0)}else{const q=Math.min(t,one.T);x=one.v*q-one.a*q*q/2;b=true;a=q<one.T?one.a:0;hand(q)}if(!live&&phase==='drive'&&t>run.T+run.end)done()}
+if(morph){xk=Math.min(1,xk+dt/1.8);graph();if(xk===1){morph=false;render()}}
+if(run2){run2.t+=dt;clocks(run2.t);if(run2.t>run2.end)done2()}
+if(duo()){const two=rep?.k==='two'?rep:null,t=two?two.t:run2?run2.t:held??-1.2;view.lanes([st(two?.A||A,t),st(two?.B||B,t)],Math.min(dt,.1))}else view.draw(x,b,Math.min(dt,.05),a);requestAnimationFrame(tick)}
+if(PREVIEW||IS_PUBLIC){const J=$('jump');J.hidden=false;J.innerHTML=['Jump to…','Empty truck','Predict','Loaded truck','Race and ties','Find the rule','Predictions','Mastery Check'].map((t,i)=>`<option value="${i-1}">${t}</option>`).join('');
+J.onchange=()=>{const k=+J.value;if(k<0)return;if(live)look(-1);Voice.stop();voiceEvent=null;clearTimeout(timer);run2=held=rep=null;s=NEW();s.F=3200;rule='';morph=false;const row=c=>u=>[u,+P.time(c,u,s.F).toFixed(1)];if(k>0)s.E=[2,5,8,10,12].map(row(0));if(k>2)s.L=[3,6,9,11].map(row(4));hist=[];s.E.forEach((_,i)=>hist.push(trial(0,i+1)));s.L.forEach((_,i)=>hist.push(trial(2,i+1)));
+if(k>3)s.d={...NEWD(),sub:'hunt',rd:4,ties:[P.BET,...P.ROUNDS.map(R=>[R.a,[R.m,R.a[0]*R.a[1]/R.m]])].map(copy),named:k>4?1:0};xk=k>4?1:0;s.x=xk?'p':'v';$('speed').step=1;$('speed').value=2;label();step(k);J.value=-1}}
+requestAnimationFrame(tick);window.lab={get s(){return s},get phase(){return phase},get run(){return run},get run2(){return run2},get A(){return A},get B(){return B},get rec(){return rec},get rep(){return rep},get hist(){return hist},get past(){return past},kind:view.kind,ready:true};
+</script></body></html>

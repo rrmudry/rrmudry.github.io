@@ -6,6 +6,7 @@
   const readUntil = seconds => Date.now() + (Site.readTime ? seconds * 1000 : 0);
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } } };
   const audio = window.createYardAudio();
+  const Voice = window.Voice || { get: () => 'off', set: () => 'off', play: () => false, stop: () => {}, replay: () => false };
   const A = { st: null, ui: {}, sim: null, free: null, preview, cloud: null, profile: null };
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // Real subscripts, and numbers that never wrap away from their units. Only text between tags is changed.
@@ -113,9 +114,10 @@
   const hintsHTML = list => list.slice(0, A.ui.hints).map(h => `<div class="hint">${h}</div>`).join('') + (A.ui.hints < list.length ? `<button type="button" class="more" data-do="hint">${A.ui.hints ? 'Show another hint' : 'Show a hint'}</button>` : '');
 
   // One number question. s holds the saved result: { ok, val, bad, until, miss }
+  const refsHTML = list => (list && list.length ? `<div class="ref-chips">${list.map(x => `<span class="ref-chip">${x}</span>`).join('')}</div>` : '');
   function askHTML(q, s, o = {}) {
     const over = s.ok || s.bad, typed = !q.calc || !window.Desmos;
-    return `<h2>${o.title || page().title}</h2><div id="say">${o.lead ? `<p>${o.lead}</p>` : ''}<p class="say">${q.ask}</p></div><span class="formula">${q.formula}</span>
+    return `<h2>${o.title || page().title}</h2><div id="say">${o.lead ? `<p>${o.lead}</p>` : ''}<p class="say">${q.ask}</p></div>${refsHTML(o.refs)}<span class="formula">${q.formula}</span>
       <label class="ans"><span class="sym">${q.sym}${q.noEq ? '' : ' ='}</span><input id="answer" type="text" inputmode="text" autocomplete="off" value="${esc(over ? f(s.val) : A.ui.draft)}" ${over ? 'disabled' : typed ? '' : 'readonly placeholder="calculator"'} aria-label="Your answer"><span class="unit">${q.unit}</span></label>
       ${s.ok ? note(true, `<b>Correct.</b> ${q.okMsg || ''}${q.right ? stacks(...[].concat(q.right)) : ''}${s.ok && o.after || ''}`) : s.bad ? note(false, s.bad) : uiNote()}
       ${s.ok ? acts(btn('Next', 'next')) : s.bad ? acts(btn('Try new numbers', 'new', s.until), true) : acts(btn('Check', 'check', s.until)) + hintsHTML(q.hints)}`;
@@ -138,10 +140,36 @@
   function tableHTML() {
     const s = A.st, cell = v => (v === undefined || v === null ? '' : f(v));
     if (s.cur === 'first') { const d = s.duel, r = (h, a, b) => `<tr><th>${h}</th><td>${cell(a)}</td><td>${cell(b)}</td></tr>`; return `<table><caption>Your data: ${f(d.m)} kg carts at ${f(d.v)} m/s</caption><tr><th>Barrier</th><th>Stone</th><th>Feathers</th></tr>${r('force (N)', d.Fs, d.Ff)}${r('stop time (s)', d.ts, d.tf)}${r('impulse (N·s)', d.Js, d.Jf)}</table>`; }
-    const pg = page(), now = pg && (pg.kind === 'trial' || pg.kind === 'plot') ? pg.n - 1 : -1, cols = [...Array(CC.TRIALS).keys()], d = pg && pg.kind === 'trial' ? D() : {}, h = s.tier === 'honors' && s.cur === 'graph';
-    const row = i => s.table[i] || (i === now && d.step ? { b: d.b, t: d.tOk, F: d.FOk } : {}), c = i => (i === now ? ' class="now"' : '');
-    const rows = [['stop time (s)', r => r.t], ...(h ? [['1/Δt (1/s)', r => r.t && CC.round(1 / r.t)]] : []), ['force (N)', r => r.F], ['impulse (N·s)', r => r.J]];
-    return `<table class="${h ? 'tall' : ''}"><caption>${f(s.rig.m)} kg cart at ${f(s.rig.v)} m/s${s.sampled && !preview ? '. Skipped trials are filled in.' : ''}</caption><tr><th>Trial</th>${cols.map(i => `<th${c(i)}>${i + 1}${row(i).b ? `<small>${CC.barrier(row(i).b).short}</small>` : ''}</th>`).join('')}</tr>${rows.map(([n, get]) => `<tr><th>${n}</th>${cols.map(i => `<td${c(i)}>${cell(get(row(i)))}</td>`).join('')}</tr>`).join('')}</table>`;
+    const pg = page(), now = pg && (pg.kind === 'trial' || pg.kind === 'plot') ? pg.n - 1 : -1, cols = [...Array(CC.TRIALS).keys()], d = pg ? D() : {}, h = s.tier === 'honors' && s.cur === 'graph';
+    const colsOn = new Set(), idxOf = id => s.table.findIndex(x => x && x.b === id);
+    let rowSpot = null, spot = null;
+    if (now >= 0) colsOn.add(now);
+    if (pg) {
+      if (pg.id === 'g_same' || (pg.id === 'g_p' && s.tier === 'cp')) rowSpot = { key: 'J', tag: d.ok ? 'SAME!' : 'LOOK', ok: !!d.ok };
+      else if (pg.id === 'g_2') { const a = idxOf('planks'), b = idxOf('barrels'); if (a >= 0) colsOn.add(a); if (b >= 0) colsOn.add(b); }
+      else if (pg.id === 'g_3') { const a = idxOf('barrels'), b = idxOf('feathers'); if (a >= 0) colsOn.add(a); if (b >= 0) colsOn.add(b); }
+      else if (pg.id === 'g_pred' && s.tier === 'conceptual') { const b = idxOf('barrels'); if (b >= 0) { colsOn.add(b); spot = { col: b, key: 'F', tag: 'USE F', ok: false }; } }
+      else if (pg.id === 'g_slope' && s.pts) { s.pts.forEach(p => colsOn.add(p - 1)); }
+    }
+    const row = i => s.table[i] || (i === now && d.step ? { b: d.b, t: d.tOk, F: d.FOk } : {});
+    const thCls = i => (colsOn.has(i) ? ' class="now"' : '');
+    const rows = [
+      ['t', 'stop time (s)', r => r.t],
+      ...(h ? [['inv', '1/Δt (1/s)', r => r.t && CC.round(1 / r.t)]] : []),
+      ['F', 'force (N)', r => r.F],
+      ['J', 'impulse (N·s)', r => r.J]
+    ];
+    const tdHtml = (i, key, val) => {
+      const hitCell = spot && spot.col === i && spot.key === key;
+      const hitRow = rowSpot && rowSpot.key === key;
+      const cls = (hitCell || hitRow) ? `cell-spot${(hitCell ? spot.ok : rowSpot.ok) ? ' ok' : ''}` : (colsOn.has(i) ? 'now' : '');
+      const tag = hitCell ? `<span class="spot-tag">${spot.tag}</span>` : '';
+      return `<td${cls ? ` class="${cls}"` : ''}>${cell(val)}${tag}</td>`;
+    };
+    return `<table class="${h ? 'tall' : ''}"><caption>${f(s.rig.m)} kg cart at ${f(s.rig.v)} m/s${s.sampled && !preview ? '. Skipped trials are filled in.' : ''}</caption><tr><th>Trial</th>${cols.map(i => `<th${thCls(i)}>${i + 1}${row(i).b ? `<small>${CC.barrier(row(i).b).short}</small>` : ''}</th>`).join('')}</tr>${rows.map(([key, n, get]) => {
+      const rh = rowSpot && rowSpot.key === key ? `<span class="spot-tag">${rowSpot.tag}</span>` : '';
+      return `<tr><th${rowSpot && rowSpot.key === key ? ` class="cell-spot${rowSpot.ok ? ' ok' : ''}"` : ''}>${n}${rh}</th>${cols.map(i => tdHtml(i, key, get(row(i)))).join('')}</tr>`;
+    }).join('')}</table>`;
   }
 
   // ---------- Page kinds ----------
@@ -166,14 +194,25 @@
       check(pg, d) { const F = pg.what === 'F', a = duelRow('stone'), b = duelRow('feathers'); if (!checkAll(F ? [['Fs', a.F, 'F', a.t, 'Stone'], ['Ff', b.F, 'F', b.t, 'Feathers']] : [['ts', a.t, 't', a.F, 'Stone'], ['tf', b.t, 't', b.F, 'Feathers']], pg.id)) return; Object.assign(A.st.duel, F ? { Fs: a.F, Ff: b.F } : { ts: a.t, tf: b.t }); d.ok = true; A.save(); render(); }
     },
     ask: {
-      stage(pg) {
+      refs(pg) {
+        const r = A.st.rig, P = r.m * r.v;
+        if (pg.id === 'g_pred') {
+          if (A.st.tier === 'honors') return [`Your slope (Δp): <b>${f(P)} N·s</b>`, `Straw 1 ÷ Δt: <b>2.5 1/s</b>`];
+          if (A.st.tier === 'conceptual') { const bar = CC.rowOf(r, 'barrels'); return [`Barrels (0.2 s): <b>${f(bar.F)} N</b>`, `Straw: <b>0.4 s (2× longer)</b>`]; }
+          return [`Your impulse: <b>${f(P)} N·s</b>`, `Straw Δt: <b>0.4 s</b>`];
+        }
+        return [];
+      },
+      stage(pg, d) {
         const r = A.st.rig, u = A.st.duel;
         if (pg.view === 'duel') return { actors: duelCarts(), coast: true, hud: forceIns(0, pg.id === 'f_ja', 'Stone wall') + timeIns(0, pg.id === 'f_ja', 'Stone wall'), hud2: forceIns(1, pg.id === 'f_jb', 'Feather beds') + timeIns(1, pg.id === 'f_jb', 'Feather beds'), ctl: `<span class="lock loud">Both carts: ${f(u.m)} kg, moving at ${f(u.v)} m/s before the crash</span>` };
+        const refs = K.ask.refs(pg);
         const info = { cart: `Your cart: ${f(r.m)} kg moving at ${f(r.v)} m/s before the crash`, limit: `Force limit of the armor: ${f(r.m * r.v / .5)} N` }[pg.info];
-        return { board: true, line: pg.line, curve: pg.curve, pts: pg.pts, ctl: `<span class="lock ${info ? 'loud' : ''}">${info || 'Use your table and your graph.'}</span>` };
+        const proof = pg.id === 'g_pred' && d.ok ? { x: CC.xOf(A.st.tier, CC.rowOf(r, 'straw')), y: CC.rowOf(r, 'straw').F, label: 'Predicted (straw)' } : null;
+        return { board: true, line: pg.line, curve: pg.curve, pts: pg.pts, proof, ctl: refs.length ? refsHTML(refs) : `<span class="lock ${info ? 'loud' : ''}">${info || 'Use your table and your graph.'}</span>` };
       },
       q: pg => pg.q(A.st),
-      task(pg, d) { const u = A.st.duel; return askHTML(pg.q(A.st), d, { lead: pg.lead, after: pg.pulses ? `<div class="chart">${Graph.sensor([{ run: CC.crash(u, 'stone'), t: 9, name: 'Stone' }, { run: CC.crash(u, 'feathers'), t: 9, cls: 'v', name: 'Feathers' }], { names: true, h: 150 })}</div>Tall and thin, or short and wide: both areas are the same. The area is the impulse.` : '' }); },
+      task(pg, d) { const u = A.st.duel; return askHTML(pg.q(A.st), d, { lead: pg.lead, refs: K.ask.refs(pg), after: pg.pulses ? `<div class="chart">${Graph.sensor([{ run: CC.crash(u, 'stone'), t: 9, name: 'Stone' }, { run: CC.crash(u, 'feathers'), t: 9, cls: 'v', name: 'Feathers' }], { names: true, h: 150 })}</div>Tall and thin, or short and wide: both areas are the same. The area is the impulse.` : '' }); },
       check(pg, d) { checkAsk(pg.q(A.st), d, pg.id, () => { if (pg.id === 'f_ja') A.st.duel.Js = duelRow('stone').J; if (pg.id === 'f_jb') A.st.duel.Jf = duelRow('feathers').J; }); }
     },
     trial: {
@@ -200,12 +239,21 @@
       }
     },
     plot: {
-      stage: (pg, d) => ({ board: true, plotted: pg.n - (d.ok ? 0 : 1), ctl: '<span class="lock">Click the graph to place your point. You can also use the arrow keys and Enter.</span>', pick: d.ok ? null : p => { const r = CC.checkPlot(spec(), points()[pg.n - 1], p); tried(pg.id, r); if (r.ok) { d.ok = true; A.ui.note = null; audio.play('good'); } else { A.ui.note = { msg: r.msg }; audio.play('bad'); } A.save(); if (r.ok) render(); else renderTask(); } }),
+      stage: (pg, d) => ({ board: true, plotted: pg.n - (d.ok ? 0 : 1), ctl: '<span class="lock">Click the graph to place your point. You can also use the arrow keys and Enter.</span>', pick: d.ok ? null : p => {
+        const pt = points()[pg.n - 1], r = CC.checkPlot(spec(), pt, p); tried(pg.id, r);
+        if (r.ok) { d.ok = true; A.ui.note = null; A.ui.plotClip = null; audio.play('good'); Voice.play('plot_ok', `${pg.id}:ok`, true); }
+        else {
+          const clip = r.mistake === 'plot_y' ? (p.y > pt.y ? 'plot_high' : 'plot_low') : r.mistake === 'plot_x' ? (p.x > pt.x ? 'plot_right' : 'plot_left') : 'plot_both';
+          A.ui.plotClip = clip;
+          A.ui.note = { msg: r.msg }; audio.play('bad'); Voice.play(clip, `${pg.id}:miss:${Date.now()}`, true);
+        }
+        A.save(); if (r.ok) render(); else renderTask();
+      } }),
       task: (pg, d) => `<h2>${pg.title}</h2><div id="say"><p class="say">Find Trial ${pg.n} in your table. Put its point on the graph.</p>${A.st.tier === 'honors' ? '<p>Force against time makes a curve. Graph force against <b>1 ÷ stopping time</b> and see what shape you get.</p>' : '<p>Go <b>across</b> to the stopping time. Then go <b>up</b> to the force.</p>'}</div>${d.ok ? note(true, `<b>That is the spot.</b>${pg.n === CC.TRIALS && A.st.tier !== 'honors' ? ' Look at the shape. Short stops have huge forces. Long stops have small forces.' : ''}`) : uiNote()}${acts(d.ok ? btn('Next', 'next') : '')}`
     },
     pick2: {
-      stage: (pg, d) => ({ board: true, line: d.ok, pts: true, ctl: '<span class="lock">Click two of your points.</span>', pickPt: d.ok ? null : n => { let p = A.st.pts || []; p = p.includes(n) ? p.filter(x => x !== n) : p.concat(n).slice(-2); A.st.pts = p; A.ui.note = null; const P = points();
-        if (p.length === 2) { p.sort((a, b) => P[a - 1].x - P[b - 1].x); if (P[p[1] - 1].x - P[p[0] - 1].x >= 4) { d.ok = true; audio.play('good'); } else A.ui.note = { msg: 'Those points are close together. Pick two that are farther apart, so the slope is easier to see.' }; } A.save(); render(); } }),
+      stage: (pg, d) => ({ board: true, line: d.ok, pts: true, ctl: '<span class="lock">Click two of your points.</span>', pickPt: d.ok ? null : n => { let p = A.st.pts || []; p = p.includes(n) ? p.filter(x => x !== n) : p.concat(n).slice(-2); A.st.pts = p; A.ui.note = null; A.ui.plotClip = null; const P = points();
+        if (p.length === 2) { p.sort((a, b) => P[a - 1].x - P[b - 1].x); if (P[p[1] - 1].x - P[p[0] - 1].x >= 4) { d.ok = true; audio.play('good'); } else { A.ui.plotClip = 'pick2_close'; A.ui.note = { msg: 'Those points are close together. Pick two that are farther apart, so the slope is easier to see.' }; Voice.play('pick2_close', `pick2:close:${Date.now()}`, true); } } A.save(); render(); } }),
       task: (pg, d) => `<h2>${pg.title}</h2><div id="say"><p class="say">Now your points make a straight line. Pick two points on it that are far apart.</p></div>${d.ok ? note(true, `<b>Good pick.</b> Trials ${A.st.pts[0]} and ${A.st.pts[1]} are far apart.`) : uiNote()}${acts(d.ok ? btn('Next', 'next') : '')}`
     },
     proof: {
@@ -257,17 +305,48 @@
     const pg = page(), k = K[pg.kind], g = stageNow = k.stage(pg, D());
     $('hud').innerHTML = g.board ? '' : g.hud || ''; const h2 = $('hud2'); if (h2) h2.remove(); if (g.hud2) { $('hud').insertAdjacentHTML('afterend', `<div id="hud2" class="hud2">${g.hud2}</div>`); }
     A.fig = g.fig || null; $('fig').hidden = !g.fig; $('fig').innerHTML = ''; $('board').hidden = !g.board; $('ctl').innerHTML = math(g.ctl || ''); $('table').innerHTML = A.st.cur === 'save' && pg.kind === 'mission' ? math(`<div class="lock2"><b>Impulse = force × time</b><br>It equals the change in momentum.<br>A longer stop needs less force.</div>`) : math(tableHTML());
-    if (g.board) { S.visible = innerWidth <= 900; A.sim = null; replayBar(); const s = A.st, pts = g.pts ? s.pts : null; const draw = A.drawBoard = () => { $('board').innerHTML = Graph.force(spec(), { narrow: body.classList.contains('calcing') && innerWidth > 900, points: points(), plotted: g.plotted === undefined ? s.table.length : g.plotted, pts, curve: g.curve ? s.rig.m * s.rig.v : 0, line: g.line && s.pts && s.pts.length === 2 ? s.pts.map(n => points()[n - 1]) : null }); }; draw(); if (g.pick) Graph.bind(spec(), g.pick);
+    if (g.board) { S.visible = innerWidth <= 900; A.sim = null; replayBar(); const s = A.st, pts = g.pts ? s.pts : null; const draw = A.drawBoard = () => { $('board').innerHTML = Graph.force(spec(), { narrow: body.classList.contains('calcing') && innerWidth > 900, points: points(), plotted: g.plotted === undefined ? s.table.length : g.plotted, pts, proof: g.proof || null, curve: g.curve ? s.rig.m * s.rig.v : 0, line: g.line && s.pts && s.pts.length === 2 ? s.pts.map(n => points()[n - 1]) : null }); }; draw(); if (g.pick) Graph.bind(spec(), g.pick);
       if (g.pickPt) document.querySelectorAll('#board .pt').forEach(c => { c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', `Trial ${c.dataset.pt}`); c.style.cursor = 'pointer'; c.addEventListener('click', () => g.pickPt(+c.dataset.pt)); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') g.pickPt(+c.dataset.pt); }); });
     } else { S.visible = true; if (!keepRun && !g.keep) { yard.calm(); if (g.coast) after(g.actors); else show(g.actors); } drawFig(); }
     if (k.bindCtl) k.bindCtl(); fitView(); live();
   }
+  function clipForCurrentStep() {
+    if (A.free || !A.st) return null;
+    if (A.st.cur === 'quiz') return (A.st.quiz && A.st.quiz.cur) ? null : { id: 'quiz_intro', key: 'quiz:intro' };
+    const pg = page();
+    if (!pg) return null;
+    const d = D();
+    const okClips = ['f_time', 'f_p', 'f_jb', 'g_same', 'g_2', 'g_3', 'g_slope', 'g_need'];
+    if (pg.id === 'f_guess' && d.ran) return { id: 'f_guess_ok', key: 'first:f_guess:ok' };
+    if (pg.id === 'g_test' && d.ran) return { id: 'g_test_ok', key: 'graph:g_test:ok' };
+    if (pg.id === 'g_p' && d.ok) return { id: A.st.tier === 'honors' ? 'g_p_honors_ok' : 'g_p_ok', key: `graph:g_p:${A.st.tier}:ok` };
+    if (okClips.includes(pg.id) && d.ok) return { id: `${pg.id}_ok`, key: `${A.st.cur}:${pg.id}:ok` };
+    if (pg.kind === 'trial') {
+      if (d.step === 'read') return { id: 'trial_read', key: `${pg.id}:read` };
+      if (d.step === 'J' || d.step === 'done') return { id: 'trial_j', key: `${pg.id}:J` };
+      return { id: 'trial_set', key: `${pg.id}:set` };
+    }
+    if (pg.kind === 'plot') {
+      if (d.ok) return { id: 'plot_ok', key: `${pg.id}:ok` };
+      if (A.ui.plotClip) return { id: A.ui.plotClip, key: `${pg.id}:hint` };
+      return { id: 'plot', key: `${pg.id}:plot` };
+    }
+    if (pg.kind === 'pick2' && A.ui.plotClip) return { id: A.ui.plotClip, key: 'pick2:hint' };
+    if (pg.kind === 'mission') {
+      const m = K.mission.m(pg, d);
+      if (d.ok && m.kind === 'bounce') return { id: 'mission_bounce_ok', key: `${pg.id}:bounce:ok` };
+      return { id: CC.SETUP.includes(m.kind) ? 'mission_setup' : 'mission_calc', key: `${pg.id}:m` };
+    }
+    return { id: pg.id, key: `${A.st.cur}:${pg.id}` };
+  }
   function renderTask() {
     const pg = page(), k = K[pg.kind], jump = preview ? `<select id="jump" aria-label="Jump to step">${pages().map((p, i) => `<option value="${i}" ${p === pg || i === part().i ? 'selected' : ''}>${i + 1}. ${p.title}</option>`).join('')}</select>` : '';
-    $('task').innerHTML = `<div class="count"><span>Step ${part().i + 1} of ${pages().length}</span>${jump}<button type="button" data-do="say">Read to me</button></div>${math(k.task(pg, D()))}`;
+    $('task').innerHTML = `<div class="count"><span>Step ${part().i + 1} of ${pages().length}</span>${jump}<button type="button" data-do="say">🔊 Replay</button></div>${math(k.task(pg, D()))}`;
     const i = $('answer'); if (i && !i.disabled && !i.readOnly) i.addEventListener('input', () => { A.ui.draft = i.value; });
     document.querySelectorAll('[data-rec]').forEach(e => e.addEventListener('input', () => { A.ui.rec[e.dataset.rec] = e.value; }));
     if ($('jump')) $('jump').onchange = e => { part().i = +e.target.value; sample(); go(+e.target.value); };
+    const clip = clipForCurrentStep();
+    if (clip) Voice.play(clip.id, clip.key);
     calcSync();
   }
   function renderParts() {
@@ -277,6 +356,8 @@
     const i = L.PARTS.findIndex(p => p.id === A.st.cur), next = L.PARTS[i + 1], T = Object.values(A.st.tries), first = T.filter(t => t.first).length;
     ['hud', 'fig', 'ctl', 'board'].forEach(x => { $(x).innerHTML = ''; }); if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = true; $('table').innerHTML = math(tableHTML()); S.visible = true; A.fig = null; show([rigCart('straw')]); yard.cheer(); audio.play('win'); calcSync(); fitView();
     $('task').innerHTML = `<h2>${next ? `${L.PARTS[i].name} is finished` : 'You finished the lab'}</h2><p class="say">${next ? { first: 'The same cart needs the same impulse to stop. Next, crash into five different barriers.', test: 'Your table is full. Next, turn it into a graph.', graph: 'Your graph can predict crashes. Next, use it to keep the knight safe.' }[A.st.cur] : `You got ${first} of ${T.length} answers right on the first try. A crash barrier cannot change the impulse. It makes the crash last longer, and that makes the force smaller. Airbags and crumple zones work the same way.`}</p><div class="acts"><button type="button" class="btn2" data-do="back">Back</button>${next ? `<button type="button" class="btn" data-part="${next.id}">${next.name}</button>` : `<button type="button" class="btn" data-do="free">Try the ${Site.freeName.toLowerCase()}</button>`}</div>`;
+    if (A.st.cur === 'first') Voice.play('done_first', 'done:first');
+    else if (A.st.cur === 'graph') Voice.play('done_graph', 'done:graph');
   }
   // ---------- Mastery Check & PDF Certificate ----------
   function certStatus() {
@@ -338,6 +419,7 @@
       const startLabel = last ? 'Retake Mastery Check' : 'Start Mastery Check';
       bodyHtml += acts(btn(startLabel, 'qstart', wait ? Q.lockUntil : 0));
       $('task').innerHTML = math(bodyHtml);
+      Voice.play('quiz_intro', 'quiz:intro');
       calcSync(); fitView();
       return;
     }
@@ -401,6 +483,7 @@
 
   // ---------- Free lab: pick a material (its crushing force is fixed) or set the force, then the thickness. The stopping time is the result ----------
   function openFree() {
+    Voice.stop();
     A.free = A.free || { m: 100, v: 6, mat: 'straw', push: 1500, thick: 2 }; body.dataset.screen = 'lab'; S.title = false; $('btnMenu').textContent = A.st ? 'Back to my lab' : 'Menu'; if (A.st) renderParts(); else $('parts').innerHTML = '';
     if ($('hud2')) $('hud2').remove(); A.fig = null; $('fig').hidden = $('board').hidden = true; calcSync(); S.visible = true; yard.calm(); freeReset();
   }
@@ -456,11 +539,20 @@
   };
   addEventListener('load', () => { if (A.st && !A.free && body.dataset.screen === 'lab' && page()) renderTask(); });
 
-  // ---------- Read aloud ----------
+  // ---------- Voice replay / read aloud ----------
   function speak() {
+    const clip = clipForCurrentStep();
+    if (clip && Voice.replay()) return;
+    if (clip && Voice.play(clip.id, clip.key, true)) return;
     const e = $('say'), fm = document.querySelector('#task .formula'); if (!e || !window.speechSynthesis) return; speechSynthesis.cancel();
-    const t = `${e.innerText}. ${fm ? fm.innerText.replace(/\s+/g, ' ') : ''}`.replace(/kg·m\/s/g, 'kilogram meters per second').replace(/N·s/g, 'newton seconds').replace(/m\/s/g, 'meters per second').replace(/(\d)\s*kg\b/g, '$1 kilograms').replace(/(\d)\s*N\b/g, '$1 newtons').replace(/F\s*net/g, 'net force').replace(/Δt/g, ' stopping time ').replace(/Δp/g, ' change in momentum ').replace(/−(?=\d)/g, 'negative ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/=/g, ' equals ').replace(/−/g, ' minus ').replace(/–/g, ' ');
-    speechSynthesis.speak(new SpeechSynthesisUtterance(t));
+    const docLang = (document.documentElement.lang || 'en').trim();
+    let t = `${e.innerText}. ${fm ? fm.innerText.replace(/\s+/g, ' ') : ''}`;
+    if (docLang.toLowerCase().startsWith('en')) {
+      t = t.replace(/kg·m\/s/g, 'kilogram meters per second').replace(/N·s/g, 'newton seconds').replace(/m\/s/g, 'meters per second').replace(/(\d)\s*kg\b/g, '$1 kilograms').replace(/(\d)\s*N\b/g, '$1 newtons').replace(/F\s*net/g, 'net force').replace(/Δt/g, ' stopping time ').replace(/Δp/g, ' change in momentum ').replace(/−(?=\d)/g, 'negative ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/=/g, ' equals ').replace(/−/g, ' minus ').replace(/–/g, ' ');
+    }
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = docLang;
+    speechSynthesis.speak(u);
   }
 
   // ---------- Buttons ----------
@@ -480,6 +572,7 @@
   // ---------- Menu ----------
   let choice = null;
   function menu() {
+    Voice.stop();
     A.free = null; body.dataset.screen = 'menu'; audio.roll(0); if (window.speechSynthesis) speechSynthesis.cancel(); if ($('hud2')) $('hud2').remove(); S.visible = true; S.title = true; yard.calm(); titleCrash(); replayBar();
     const saved = loadSaved(); $('resume').hidden = !saved; $('pickPeriod').hidden = !!saved; fitView();
   }
@@ -497,6 +590,17 @@
   $('btn-theme-toggle').onclick = () => { store.set('rcl_theme', root.classList.toggle('theme-dark') ? 'dark' : 'light'); paint(); };
   $('btn-projector-mode').onclick = () => { store.set('rcl_projector', root.classList.toggle('projector') ? 'on' : 'off'); paint(); };
   $('btnSound').onclick = () => { audio.toggle(); paint(); };
+  if ($('voiceSel')) {
+    $('voiceSel').value = Voice.get();
+    Voice.onChange(v => { if ($('voiceSel')) $('voiceSel').value = v; });
+    $('voiceSel').onchange = e => {
+      const v = Voice.set(e.target.value);
+      if (v !== 'off') {
+        const clip = clipForCurrentStep();
+        if (clip) Voice.play(clip.id, clip.key, true);
+      }
+    };
+  }
   if ($('viewSel')) $('viewSel').onchange = e => start(newFor(choiceOf(e.target.value)));
 
   function bootCloud({ state, cloud, profile }) {

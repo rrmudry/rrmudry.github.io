@@ -140,8 +140,11 @@
     },
     slope(a, b) {
       const s = (b.y - a.y) / (b.x - a.x);
-      return { id: 'slope', sym: 'slope', unit: 'N·s', own: true, calc: true, target: s, rel: 0.01, needs: { routes: [[b.y, a.y, b.x, a.x]], from: 'both of your points' },
-        ask: 'Find the slope of your line from the two points you picked.', formula: 'slope = (F_2 − F_1) ÷ (x_2 − x_1)', hints: ['Rise over run. x is 1 ÷ Δt, from your table.', `In the calculator: (${fmt(b.y)} − ${fmt(a.y)}) ÷ (${fmt(b.x)} − ${fmt(a.x)})`],
+      return { id: 'slope', sym: 'slope', unit: 'N·s', own: true, calc: true, target: s, rel: 0.01, needs: { routes: [[b.y, a.y, b.x, a.x], [b.y - a.y, b.x - a.x]], from: 'both of your points (or the rise and the run)' },
+        ask: 'Find the slope of your line: <b>rise ÷ run</b> between the two points you picked. The slope equation gives the same thing.', formula: 'slope = rise ÷ run<br>slope = (F_2 − F_1) ÷ (x_2 − x_1)',
+        hints: ['Rise is how far UP between the two points. Run is how far ACROSS (x is 1 ÷ Δt from your table).', `In the calculator: ${fmt(b.y - a.y)} ÷ ${fmt(b.x - a.x)} (same as (${fmt(b.y)} − ${fmt(a.y)}) ÷ (${fmt(b.x)} − ${fmt(a.x)}))`],
+        okMsg: 'Rise divided by run and the slope equation give the <b>exact same answer</b>.',
+        right: `slope = ${fmt(b.y - a.y)} ÷ ${fmt(b.x - a.x)} = ${fmt(s)} N·s`,
         mistake: x => near(x, 1 / s, 0.02, 1e-5) ? ['slope_flip', 'That is run ÷ rise. Force goes on top.'] : near(x, b.y - a.y) ? ['slope_rise', 'That is only the rise. Now divide by the run.'] : near(x, -s) ? ['slope_order', 'Subtract in the same order on the top and the bottom.'] : null };
     }
   };

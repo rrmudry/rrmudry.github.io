@@ -149,19 +149,33 @@
     slope(a, b) {
       const s = (b.p - a.p) / (b.t - a.t);
       return {
-        id: 'slope', sym: 'slope', unit: `${kgms} each second`, own: true, calc: true, target: s, needs: { routes: [[b.p, a.p, b.t, a.t]], from: 'both of your points' },
-        ask: 'Find the slope of your line from the two points you picked.', formula: 'slope = (p_2 − p_1) ÷ (t_2 − t_1)',
-        hints: ['Rise over run: how far up, divided by how far across.', `In the calculator: (${fmt(b.p)} − ${neg(a.p)}) ÷ (${fmt(b.t)} − ${fmt(a.t)})`],
+        id: 'slope', sym: 'slope', unit: `${kgms} each second`, own: true, calc: true, target: s, needs: { routes: [[b.p, a.p, b.t, a.t], [b.p - a.p, b.t - a.t]], from: 'both of your points (or the rise and the run)' },
+        ask: 'Find the slope of your line: <b>rise ÷ run</b> between the two points you picked. The slope equation gives the same thing.', formula: 'slope = rise ÷ run<br>slope = (p_2 − p_1) ÷ (t_2 − t_1)',
+        hints: ['Rise is how far UP between the two points. Run is how far ACROSS.', `In the calculator: ${fmt(b.p - a.p)} ÷ ${fmt(b.t - a.t)} (same as (${fmt(b.p)} − ${neg(a.p)}) ÷ (${fmt(b.t)} − ${fmt(a.t)}))`],
+        okMsg: 'Rise divided by run and the slope equation give the <b>exact same answer</b>.',
+        right: `slope = ${fmt(b.p - a.p)} ÷ ${fmt(b.t - a.t)} = ${fmt(s)} ${kgms} each second`,
         mistake: x => near(x, 1 / s, 0.02, 0.002) ? ['slope_flip', 'That is run ÷ rise. Momentum goes on top.'] : near(x, b.p - a.p) ? ['slope_rise', 'That is only the rise. Now divide by the run.'] : near(x, -s) ? ['slope_order', 'Subtract in the same order on the top and the bottom.'] : null
       };
     },
     thrust(engines) {
       const F = force(engines);
+      const bridgeSvg = `<svg class="bridge-svg" viewBox="0 0 116 66" aria-hidden="true">`
+        + `<line x1="16" y1="56" x2="108" y2="56" class="b-ax"/><line x1="16" y1="56" x2="16" y2="8" class="b-ax"/>`
+        + `<line x1="16" y1="56" x2="102" y2="12" class="b-ln"/>`
+        + `<polyline points="26,51 54,51 54,36" fill="none" class="b-step"/>`
+        + `<polyline points="54,36 82,36 82,22" fill="none" class="b-step"/>`
+        + `<text x="40" y="63" class="b-tx">+1s</text><text x="58" y="47" class="b-tx">+${F}</text>`
+        + `<text x="68" y="48" class="b-tx">+1s</text><text x="86" y="32" class="b-tx">+${F}</text></svg>`;
+      const okMsg = `<div class="bridge">`
+        + `<div class="bridge-box"><span class="bridge-tag">Your graph slope</span>${bridgeSvg}<b>${F} ${kgms}</b><small>each second</small></div>`
+        + `<span class="bridge-eq">=</span>`
+        + `<div class="bridge-box"><span class="bridge-tag">Your cart’s push</span><div class="bridge-num">${engines} × 5 N</div><b>F_net = ${F} N</b><small>steady net force</small></div>`
+        + `</div><p class="bridge-cap">Every <b>1 s</b>, a <b>${F} N</b> push adds <b>${F} ${kgms}</b> of momentum — so the slope of momentum against time <b>is</b> the net force.</p>`;
       return {
         id: 'thrust', sym: 'F_net', unit: 'N', own: true, calc: true, target: F, needs: { routes: [[engines, ENGINE_N]], from: 'the number of engines and 5 N' },
         ask: 'Count the engines on your cart. Find the net force.', formula: 'F_net = engines × 5 N',
         hints: ['Each engine pushes with 5 N. Nothing pushes back on this rail.', `In the calculator: ${engines} × 5`],
-        okMsg: 'It matches your slope. <b>The slope of momentum against time is the net force.</b>', mistake: () => null
+        okMsg, mistake: () => null
       };
     },
     predictLine(rig) {

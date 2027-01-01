@@ -33,7 +33,20 @@
     honors: [
       { id: 'g_pick', kind: 'pick2', title: 'Pick two points' },
       ask('g_slope', 'Find the slope', 'graph', s => Q.slope(point(s, s.pts[0]), point(s, s.pts[1])), { line: true, pts: true }),
-      ask('g_p', 'What is the slope?', 'graph', s => Q.momentum(s.rig.m, s.rig.v, { okMsg: 'It matches your slope. F = Δp × (1 ÷ Δt), so <b>the slope is the size of the momentum change.</b>' }), { line: true, info: 'cart' }),
+      ask('g_p', 'What is the slope?', 'graph', s => {
+        const pVal = P(s);
+        const svg = `<svg class="bridge-svg" viewBox="0 0 116 66" aria-hidden="true">`
+          + `<line x1="16" y1="56" x2="108" y2="56" class="b-ax"/><line x1="16" y1="56" x2="16" y2="8" class="b-ax"/>`
+          + `<line x1="16" y1="56" x2="102" y2="12" class="b-ln"/>`
+          + `<polyline points="30,49 78,49 78,24" fill="none" class="b-step"/>`
+          + `<text x="54" y="63" class="b-tx">Δ(1/t)</text><text x="82" y="40" class="b-tx">ΔF</text></svg>`;
+        const okMsg = `<div class="bridge">`
+          + `<div class="bridge-box"><span class="bridge-tag">Your graph slope</span>${svg}<b>${CC.fmt(pVal)} N·s</b><small>F ÷ (1 ÷ Δt)</small></div>`
+          + `<span class="bridge-eq">=</span>`
+          + `<div class="bridge-box"><span class="bridge-tag">Your cart’s momentum</span><div class="bridge-num">${CC.fmt(s.rig.m)} × ${CC.fmt(s.rig.v)}</div><b>Δp = ${CC.fmt(pVal)} kg·m/s</b><small>momentum lost</small></div>`
+          + `</div><p class="bridge-cap">Since F = Δp × (1 ÷ Δt), the slope of force against <b>1 ÷ Δt</b> <b>is</b> the size of the momentum change.</p>`;
+        return Q.momentum(s.rig.m, s.rig.v, { okMsg });
+      }, { line: true, info: 'cart' }),
       ask('g_pred', 'A barrier you did not test', 'graph', s => Q.predictF(P(s)), { line: true }), test
     ]
   };

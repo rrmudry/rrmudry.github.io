@@ -150,6 +150,44 @@ body[data-screen=menu] #top, body[data-screen=menu] #lab { opacity: 0; visibilit
 .cert-box { margin: .8rem 0; padding: .7rem .8rem; border-radius: .65rem; border: 2px solid var(--line); font-size: .9rem; display: grid; gap: .45rem; }
 .cert-ready { background: var(--goodbg); border-color: var(--good); }
 .cert-wait { background: var(--soft); }
+.voice-wrap { display: inline-flex; align-items: center; gap: .35rem; font-size: .88rem; font-weight: 700; color: #fff; background: #3a2f5c; padding: 0 .5rem 0 .65rem; min-height: 2.4rem; border-radius: .6rem; white-space: nowrap; }
+.voice-wrap select { background: #261e40; color: #fff; border: 1px solid #6b5ea0; border-radius: .35rem; padding: .15rem .3rem; font-weight: 700; font-size: .84rem; cursor: pointer; }
+.rr-line { stroke: var(--x); stroke-width: 3; stroke-dasharray: 8 6; }
+.rr-lbl { fill: var(--x); font: 900 18px "Zen Kaku Gothic New", system-ui, sans-serif; paint-order: stroke fill; stroke: var(--card); stroke-width: 5px; }
+.bridge { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: .4rem; margin: .5rem 0 .4rem; }
+.bridge-box { background: var(--field); border: 2px solid var(--good); border-radius: .55rem; padding: .35rem .3rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .12rem; line-height: 1.15; }
+.bridge-tag { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; opacity: .75; }
+.bridge-box b { font-size: .95rem; color: var(--good); }
+.bridge-box small { font-size: .75rem; opacity: .82; }
+.bridge-num { font-size: 1.05rem; font-weight: 900; padding: .45rem 0; color: var(--text); }
+.bridge-eq { align-self: center; font-size: 1.45rem; font-weight: 900; color: var(--good); }
+.bridge-svg { width: 100%; max-width: 7.4rem; height: auto; display: block; }
+.b-ax { stroke: var(--text); stroke-width: 2; opacity: .6; }
+.b-ln { stroke: var(--teal); stroke-width: 3; }
+.b-step { stroke: var(--x); stroke-width: 2; stroke-dasharray: 4 3; }
+.b-tx { fill: var(--x); font: 900 10.5px "Zen Kaku Gothic New", system-ui, sans-serif; }
+.bridge-cap { margin: .35rem 0 0; font-size: .88rem; line-height: 1.3; }
+.pred-guide { stroke: #d97706; stroke-width: 2.5; stroke-dasharray: 7 5; }
+.pred-ring { fill: rgba(255, 194, 61, .28); stroke: #d97706; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: predPulse 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pred-ring { animation: none; } }
+@keyframes predPulse { 0%, 100% { transform: scale(1); opacity: .95; } 50% { transform: scale(1.25); opacity: .55; } }
+.pred-lbl { fill: var(--ink); font: 900 17px "Zen Kaku Gothic New", system-ui, sans-serif; paint-order: stroke fill; stroke: var(--gold); stroke-width: 6px; stroke-linejoin: round; }
+html.theme-dark .pred-lbl { fill: #1b1330; stroke: var(--gold); }
+.star { fill: var(--gold); stroke: var(--ink); stroke-width: 2.5; }
+.ref-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .4rem 0 .45rem; }
+.ref-chip { background: var(--soft); border: 2px solid var(--teal); color: var(--text); border-radius: .5rem; padding: .22rem .5rem; font-size: .86rem; font-weight: 700; line-height: 1.2; }
+.ref-chip b { color: var(--teal); }
+#ctl .ref-chips { margin: 0; }
+#ctl .ref-chip { background: #2c224a; border-color: var(--gold); color: #fff; }
+#ctl .ref-chip b { color: var(--gold); }
+.cell-spot { background: #fff0b3 !important; color: #1b1330 !important; font-weight: 900 !important; box-shadow: inset 0 0 0 3px #d97706; position: relative; animation: cellPulse 1.8s ease-in-out infinite; }
+.cell-spot.ok { background: #bbf7d0 !important; color: #052e16 !important; box-shadow: inset 0 0 0 3px #0b6a3c; }
+html.theme-dark .cell-spot { background: #5c3d00 !important; color: #fff8e8 !important; box-shadow: inset 0 0 0 3px var(--gold); }
+html.theme-dark .cell-spot.ok { background: #0f4c2f !important; color: #dff5e3 !important; box-shadow: inset 0 0 0 3px #4ade80; }
+.spot-tag { display: inline-block; margin-left: .28rem; padding: .04rem .28rem; border-radius: .3rem; background: #d97706; color: #fff; font-size: .64rem; font-weight: 900; letter-spacing: .03em; vertical-align: middle; line-height: 1.25; }
+.cell-spot.ok .spot-tag { background: #0b6a3c; }
+@media (prefers-reduced-motion: reduce) { .cell-spot { animation: none; } }
+@keyframes cellPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.09); } }
 
 </style>
   <!-- Firebase compat SDK -->
@@ -384,6 +422,7 @@ body[data-screen=menu] #top, body[data-screen=menu] #lab { opacity: 0; visibilit
     <label id="viewWrap" hidden>View as <select id="viewSel"><option value="conceptual">Periods 1–3</option><option value="cp">Periods 4–6</option><option value="honors">Period 0</option></select></label>
     <button type="button" id="btnAbout" class="tool" aria-expanded="false">The model</button>
     <button type="button" id="btnSound" class="tool">Sound</button>
+    <label class="voice-wrap">Voice <select id="voiceSel" aria-label="Instructor voice"><option value="andrew" translate="no">Andrew (EN)</option><option value="ava" translate="no">Ava (EN)</option><option value="jorge" translate="no">Jorge (ES)</option><option value="dalia" translate="no">Dalia (ES)</option><option value="farid" translate="no">Farid (FA)</option><option value="dilara" translate="no">Dilara (FA)</option><option value="off">Off</option></select></label>
     <button type="button" id="btn-theme-toggle" class="tool">Night</button>
     <button type="button" id="btn-projector-mode" class="tool">Projector</button>
   </div>
@@ -1103,8 +1142,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     },
     slope(a, b) {
       const s = (b.y - a.y) / (b.x - a.x);
-      return { id: 'slope', sym: 'slope', unit: 'N·s', own: true, calc: true, target: s, rel: 0.01, needs: { routes: [[b.y, a.y, b.x, a.x]], from: 'both of your points' },
-        ask: 'Find the slope of your line from the two points you picked.', formula: 'slope = (F_2 − F_1) ÷ (x_2 − x_1)', hints: ['Rise over run. x is 1 ÷ Δt, from your table.', `In the calculator: (${fmt(b.y)} − ${fmt(a.y)}) ÷ (${fmt(b.x)} − ${fmt(a.x)})`],
+      return { id: 'slope', sym: 'slope', unit: 'N·s', own: true, calc: true, target: s, rel: 0.01, needs: { routes: [[b.y, a.y, b.x, a.x], [b.y - a.y, b.x - a.x]], from: 'both of your points (or the rise and the run)' },
+        ask: 'Find the slope of your line: <b>rise ÷ run</b> between the two points you picked. The slope equation gives the same thing.', formula: 'slope = rise ÷ run<br>slope = (F_2 − F_1) ÷ (x_2 − x_1)',
+        hints: ['Rise is how far UP between the two points. Run is how far ACROSS (x is 1 ÷ Δt from your table).', `In the calculator: ${fmt(b.y - a.y)} ÷ ${fmt(b.x - a.x)} (same as (${fmt(b.y)} − ${fmt(a.y)}) ÷ (${fmt(b.x)} − ${fmt(a.x)}))`],
+        okMsg: 'Rise divided by run and the slope equation give the <b>exact same answer</b>.',
+        right: `slope = ${fmt(b.y - a.y)} ÷ ${fmt(b.x - a.x)} = ${fmt(s)} N·s`,
         mistake: x => near(x, 1 / s, 0.02, 1e-5) ? ['slope_flip', 'That is run ÷ rise. Force goes on top.'] : near(x, b.y - a.y) ? ['slope_rise', 'That is only the rise. Now divide by the run.'] : near(x, -s) ? ['slope_order', 'Subtract in the same order on the top and the bottom.'] : null };
     }
   };
@@ -1421,7 +1463,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     honors: [
       { id: 'g_pick', kind: 'pick2', title: 'Pick two points' },
       ask('g_slope', 'Find the slope', 'graph', s => Q.slope(point(s, s.pts[0]), point(s, s.pts[1])), { line: true, pts: true }),
-      ask('g_p', 'What is the slope?', 'graph', s => Q.momentum(s.rig.m, s.rig.v, { okMsg: 'It matches your slope. F = Δp × (1 ÷ Δt), so <b>the slope is the size of the momentum change.</b>' }), { line: true, info: 'cart' }),
+      ask('g_p', 'What is the slope?', 'graph', s => {
+        const pVal = P(s);
+        const svg = `<svg class="bridge-svg" viewBox="0 0 116 66" aria-hidden="true">`
+          + `<line x1="16" y1="56" x2="108" y2="56" class="b-ax"/><line x1="16" y1="56" x2="16" y2="8" class="b-ax"/>`
+          + `<line x1="16" y1="56" x2="102" y2="12" class="b-ln"/>`
+          + `<polyline points="30,49 78,49 78,24" fill="none" class="b-step"/>`
+          + `<text x="54" y="63" class="b-tx">Δ(1/t)</text><text x="82" y="40" class="b-tx">ΔF</text></svg>`;
+        const okMsg = `<div class="bridge">`
+          + `<div class="bridge-box"><span class="bridge-tag">Your graph slope</span>${svg}<b>${CC.fmt(pVal)} N·s</b><small>F ÷ (1 ÷ Δt)</small></div>`
+          + `<span class="bridge-eq">=</span>`
+          + `<div class="bridge-box"><span class="bridge-tag">Your cart’s momentum</span><div class="bridge-num">${CC.fmt(s.rig.m)} × ${CC.fmt(s.rig.v)}</div><b>Δp = ${CC.fmt(pVal)} kg·m/s</b><small>momentum lost</small></div>`
+          + `</div><p class="bridge-cap">Since F = Δp × (1 ÷ Δt), the slope of force against <b>1 ÷ Δt</b> <b>is</b> the size of the momentum change.</p>`;
+        return Q.momentum(s.rig.m, s.rig.v, { okMsg });
+      }, { line: true, info: 'cart' }),
       ask('g_pred', 'A barrier you did not test', 'graph', s => Q.predictF(P(s)), { line: true }), test
     ]
   };
@@ -1496,6 +1551,197 @@ window.createYardAudio = function () {
     toggle() { on = !on; try { localStorage.setItem('rcl_sound', on ? 'on' : 'off'); } catch (e) { /* storage blocked */ } if (on) start(); else if (roll) { roll.s.stop(); roll = null; } return on; }, get on() { return on; }
   };
 };
+
+// === castle-crash-lab/js/voice.js ===
+// Pre-recorded neural-voice instructor playback with EN / ES / FA + Chrome Translate auto-switching.
+// Lazy-loads audio/voice/<voice>/<id>.mp3 on demand.
+(function () {
+  const KEY = 'lab_voice';
+  const SUPPORTED = ['en', 'es', 'fa'];
+  const VOICES_BY_LANG = {
+    en: { m: 'andrew', f: 'ava' },
+    es: { m: 'jorge', f: 'dalia' },
+    fa: { m: 'farid', f: 'dilara' }
+  };
+  const VOICE_INFO = {
+    andrew: { lang: 'en', g: 'm' },
+    ava: { lang: 'en', g: 'f' },
+    jorge: { lang: 'es', g: 'm' },
+    dalia: { lang: 'es', g: 'f' },
+    farid: { lang: 'fa', g: 'm' },
+    dilara: { lang: 'fa', g: 'f' }
+  };
+  const VALID = ['andrew', 'ava', 'jorge', 'dalia', 'farid', 'dilara', 'off'];
+
+  function detectPageLang() {
+    const root = document.documentElement;
+    if (!root) return 'en';
+    const lang = (root.getAttribute('lang') || '').trim().toLowerCase();
+    const translated = !!(root.classList && (root.classList.contains('translated-ltr') || root.classList.contains('translated-rtl')));
+    if (lang.startsWith('es')) return 'es';
+    if (lang.startsWith('fa')) return 'fa';
+    if (translated && lang && !lang.startsWith('en')) return lang;
+    return 'en';
+  }
+
+  let savedMode = 'andrew';
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (VALID.includes(saved)) savedMode = saved;
+  } catch (e) { /* storage blocked */ }
+
+  let mode = savedMode;
+  let autoBaseMode = null;
+  let manualThisPage = false;
+  let pageLang = detectPageLang();
+  const listeners = [];
+
+  if (pageLang !== 'en' && SUPPORTED.includes(pageLang) && VOICE_INFO[mode] && VOICE_INFO[mode].lang !== pageLang) {
+    autoBaseMode = mode;
+    mode = VOICES_BY_LANG[pageLang][VOICE_INFO[mode].g];
+  }
+
+  let audio = null;
+  let unlocked = false;
+  let lastKey = '';
+  let lastId = '';
+  let pending = null;
+
+  function notify() {
+    for (let i = 0; i < listeners.length; i++) {
+      try { listeners[i](mode); } catch (e) {}
+    }
+  }
+
+  function isThirdLang() {
+    return !SUPPORTED.includes(pageLang) && !manualThisPage;
+  }
+
+  function defaultVoice() {
+    return (VOICES_BY_LANG[pageLang] || VOICES_BY_LANG.en).m;
+  }
+
+  function stop() {
+    pending = null;
+    if (audio) {
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+    }
+  }
+
+  function startPlayback(id, voiceOverride) {
+    const v = voiceOverride || (mode === 'off' ? defaultVoice() : mode);
+    if (!id) return false;
+    stop();
+    const src = `audio/voice/${v}/${id}.mp3`;
+    audio = new Audio(src);
+    audio.preload = 'auto';
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        pending = { id, voice: v };
+      });
+    }
+    return true;
+  }
+
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    if (pending && mode !== 'off' && !isThirdLang()) {
+      const { id, voice } = pending;
+      pending = null;
+      startPlayback(id, voice);
+    }
+  }
+  addEventListener('pointerdown', unlock, { once: true, capture: true });
+  addEventListener('keydown', unlock, { once: true, capture: true });
+
+  function syncPageLang() {
+    const nextLang = detectPageLang();
+    if (nextLang === pageLang) return;
+    pageLang = nextLang;
+    if (nextLang === 'en') {
+      if (autoBaseMode && VALID.includes(autoBaseMode)) {
+        const wasPlaying = !!(audio && !audio.paused);
+        mode = autoBaseMode;
+        autoBaseMode = null;
+        notify();
+        if (lastId && unlocked && wasPlaying) startPlayback(lastId, mode);
+      }
+    } else if (SUPPORTED.includes(nextLang)) {
+      if (VOICE_INFO[mode]) {
+        if (!autoBaseMode) autoBaseMode = mode;
+        const mapped = VOICES_BY_LANG[nextLang][VOICE_INFO[mode].g];
+        if (mapped !== mode) {
+          mode = mapped;
+          manualThisPage = false;
+          notify();
+          if (lastId && unlocked) startPlayback(lastId, mode);
+        }
+      }
+    } else if (!manualThisPage) {
+      stop();
+    }
+  }
+
+  if (typeof MutationObserver === 'function' && document.documentElement) {
+    const observer = new MutationObserver(syncPageLang);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'class'] });
+  }
+
+  function play(id, stepKey, force) {
+    if (!id) return false;
+    lastId = id;
+    if (!force && stepKey && stepKey === lastKey) return false;
+    lastKey = stepKey || id;
+    if (isThirdLang()) return false;
+    if (mode === 'off' && !force) return false;
+    if (!unlocked && !force) {
+      pending = { id, voice: mode };
+      return false;
+    }
+    return startPlayback(id, mode === 'off' ? defaultVoice() : mode);
+  }
+
+  function replay() {
+    if (!lastId || isThirdLang()) return false;
+    return startPlayback(lastId, mode === 'off' ? defaultVoice() : mode);
+  }
+
+  function set(next) {
+    if (!VALID.includes(next)) return mode;
+    mode = next;
+    savedMode = next;
+    manualThisPage = true;
+    autoBaseMode = null;
+    try { localStorage.setItem(KEY, mode); } catch (e) {}
+    notify();
+    if (mode === 'off') stop();
+    else if (lastId) startPlayback(lastId, mode);
+    return mode;
+  }
+
+  function onChange(fn) {
+    if (typeof fn !== 'function') return () => {};
+    listeners.push(fn);
+    return () => {
+      const idx = listeners.indexOf(fn);
+      if (idx !== -1) listeners.splice(idx, 1);
+    };
+  }
+
+  window.Voice = {
+    get: () => mode,
+    set,
+    play,
+    stop,
+    replay,
+    currentId: () => lastId,
+    onChange,
+    pageLang: () => pageLang,
+    isThirdLang
+  };
+})();
 
 // === castle-crash-lab/js/kit.js ===
 /* Castle Crash Lab — drawing kit: cel-shading materials, geometry helpers, the dragon and the wooden cart wheel.
@@ -2220,10 +2466,133 @@ window.createYard = function (canvas, hooks) {
     [-15.5, 1.8, -26.4], [-8.5, -1.6, -29.5], [0.3, 1.6, -27], [4.7, -3.7, -23.4], [8.8, 0.1, -24.2], [18.4, 1.8, -28.9], [25, 5.1, -39.5], [16.6, 7.2, -47.9], [3.2, 5.1, -51.5], [-9, 7.7, -52.8], [-17.9, 5.5, -45.5], [-19, 6.8, -29.6]].map(q => new V3(...q)), true, 'centripetal');
   ROUTE.arcLengthDivisions = 700; const LAP = ROUTE.getLength(), here = new V3(); let flown = 15;
   function fly(dt) { if (S.title && !CALM) { ROUTE.getPointAt(flown / LAP, here); flown = (flown + dt * lerp(8, 22, smooth(12, 75, here.distanceTo(camera.position)))) % LAP; } }
+  const ROAM_KINDS = ['loop', 'corkscrew', 'slalom', 'peek', 'figure8'];
+  function makeWaypoints(kind) {
+    const jx = (Math.random() - 0.5) * 6;
+    const jy = (Math.random() - 0.5) * 1.8;
+    const side = Math.random() < 0.5 ? 1 : -1;
+    if (kind === 'loop') {
+      return [
+        [-24 * side, 7.4, -26], [-6 * side, 6.2, -19], [4 * side, 7.8, -19],
+        [8 * side, 12.8, -21], [1 * side, 16.6 + jy, -23], [-7 * side, 13.0, -23],
+        [-3 * side, 7.0, -19.5], [20 * side, 9.2, -28]
+      ];
+    }
+    if (kind === 'corkscrew') {
+      return [
+        [-28 * side, 9.4, -30], [-18 * side, 13.6 + jy, -23], [-10 * side, 7.2, -20],
+        [-2 * side, 14.0 + jy, -24], [6 * side, 6.8, -19.5], [14 * side, 13.6 + jy, -24],
+        [26 * side, 8.6, -30]
+      ];
+    }
+    if (kind === 'slalom') {
+      return [
+        [-30 * side, 11.4, -32], [-14 * side, 6.6, -19], [-4 * side + jx * 0.4, 12.6 + jy, -22],
+        [6 * side, 6.8, -18.5], [16 * side, 13.4 + jy, -24], [30 * side, 8.6, -30],
+        [10 * side, 12.2, -38], [-12 * side, 10.6, -38]
+      ];
+    }
+    if (kind === 'peek') {
+      return [
+        [-24 * side, 12.8, -34], [-10 * side, 7.4, -19], [-2 + jx * 0.4, 5.9, -15.8],
+        [5 * side, 6.4, -16.2], [11 * side, 11.8, -19.5], [4 * side, 16.2 + jy, -25],
+        [-14 * side, 12.6, -32]
+      ];
+    }
+    return [
+      [0 + jx * 0.5, 10.4, -32], [-20 * side, 6.4, -20], [-28 * side, 12.8 + jy, -22],
+      [-10 * side, 14.8, -26], [0, 8.2, -28], [16 * side, 6.2, -19.5],
+      [28 * side, 13.2 + jy, -22], [10 * side, 14.4, -27]
+    ];
+  }
+  function createRoamer() {
+    const startKind = ROAM_KINDS[Math.floor(Math.random() * ROAM_KINDS.length)];
+    const wps = makeWaypoints(startKind);
+    const pos = new V3(...wps[0]);
+    const dir = new V3(...wps[1]).sub(pos).normalize();
+    const trail = [{ s: 0, x: pos.x, y: pos.y, z: pos.z }];
+    const desire = new V3(), goal = new V3();
+    const state = {
+      pos, dir, headS: 0, trail, kind: startKind, wps, wpIdx: 1,
+      step(dt, baseSpeed) {
+        let left = Math.max(0, dt);
+        while (left > 0) {
+          const h = Math.min(0.05, left); left -= h;
+          const wp = state.wps[state.wpIdx];
+          goal.set(wp[0], wp[1], wp[2]);
+          desire.subVectors(goal, pos);
+          const dist = desire.length();
+          if (dist < 4.2) {
+            state.wpIdx++;
+            if (state.wpIdx >= state.wps.length) {
+              const others = ROAM_KINDS.filter(k => k !== state.kind);
+              state.kind = others[Math.floor(Math.random() * others.length)];
+              state.wps = makeWaypoints(state.kind);
+              state.wpIdx = 0;
+            }
+          }
+          if (dist > 1e-4) {
+            desire.divideScalar(dist);
+            const alpha = clamp((CALM ? 0.65 : 2.65) * h, 0, 1);
+            dir.lerp(desire, alpha).normalize();
+          }
+          const dynSpeed = CALM ? baseSpeed : clamp(baseSpeed * (1 - dir.y * 0.42), 7.5, 22);
+          const ds = dynSpeed * h;
+          pos.addScaledVector(dir, ds);
+          if (pos.z > -15.5) pos.z = lerp(pos.z, -15.5, clamp(5 * h));
+          if (pos.y < 5.2) pos.y = lerp(pos.y, 5.2, clamp(5 * h));
+          state.headS += ds;
+          const last = trail[trail.length - 1];
+          if (state.headS - last.s >= 0.4) {
+            trail.push({ s: state.headS, x: pos.x, y: pos.y, z: pos.z });
+          }
+          while (trail.length > 2 && trail[1].s < state.headS - 36) trail.shift();
+        }
+      },
+      sample(q, out, tNow, ampY, ampX) {
+        if (q >= state.headS) {
+          out.copy(pos).addScaledVector(dir, q - state.headS);
+          return;
+        }
+        const n = trail.length;
+        if (q <= trail[0].s) {
+          out.set(trail[0].x, trail[0].y, trail[0].z);
+        } else {
+          let lo = 0, hi = n - 1;
+          while (hi - lo > 1) {
+            const mid = (lo + hi) >> 1;
+            if (trail[mid].s <= q) lo = mid; else hi = mid;
+          }
+          const a = trail[lo], b = trail[hi];
+          const u = b.s > a.s ? (q - a.s) / (b.s - a.s) : 0;
+          out.set(lerp(a.x, b.x, u), lerp(a.y, b.y, u), lerp(a.z, b.z, u));
+        }
+        const fade = smooth(0, 3.0, state.headS - q);
+        out.y += Math.sin(q * 0.34 - tNow * 2.6) * ampY * fade;
+        out.x += Math.cos(q * 0.28 - tNow * 2.1) * ampX * fade;
+      }
+    };
+    for (let i = 0; i < 90; i++) state.step(0.05, 12.8);
+    return state;
+  }
   let dragon = null, joy = 0;
-  function drawDragon() { const on = S.title || joy > 0; if (dragon) dragon.group.visible = on; if (!on) return; if (!dragon) { dragon = new Dragon({ R: .55, L: 25, segs: 90, rad: 12, limbs: true }); scene.add(dragon.group); } dragon.group.visible = true; dragon.h = 0;
-    if (S.title) { dragon.h = flown; dragon.update((q, out) => { ROUTE.getPointAt(((q / LAP) % 1 + 1) % 1, out); out.y += Math.sin(q * .42 + time * 1.7) * .45; }); return; }
-    const x0 = lerp(46, -22, joy / 5); dragon.update((q, out) => out.set(x0 + q, 5.6 + Math.sin(q * .42 + time * 1.7) * 1.1, -11 + Math.cos(q * .31 + time * 1.2) * 1.3)); }
+  const roamer = createRoamer();
+  function drawDragon(dt = 0) {
+    if (!dragon) { dragon = new Dragon({ R: .55, L: 25, segs: 90, rad: 12, limbs: true }); scene.add(dragon.group); }
+    dragon.group.visible = true;
+    if (S.title) {
+      dragon.h = flown;
+      dragon.update((q, out) => { ROUTE.getPointAt(((q / LAP) % 1 + 1) % 1, out); out.y += Math.sin(q * .42 + time * 1.7) * .45; });
+      return;
+    }
+    const baseSpeed = CALM ? 2.5 : 12.8;
+    const boost = joy > 0 ? lerp(0, 7.5, Math.min(1, joy / 2)) : 0;
+    roamer.step(dt, baseSpeed + boost);
+    const ampY = joy > 0 ? 1.35 : 0.85;
+    const ampX = joy > 0 ? 0.90 : 0.55;
+    dragon.h = roamer.headS;
+    dragon.update((q, out) => roamer.sample(q, out, time, ampY, ampX));
+  }
 
   /* ---- drawing ---- */
   // actor: { m, v, run, t, idle, kind (barrier or null for bare stone), depth (how far it can crush), pop (the helmet flies off), covered }
@@ -2250,7 +2619,7 @@ window.createYard = function (canvas, hooks) {
     sky.position.copy(camera.position); renderer.setViewport(0, y, W, h); renderer.setScissor(0, y, W, h); renderer.setScissorTest(split); renderer.render(scene, camera);
   }
   function draw(dt) {
-    if (!S.actors.length) return; renderer.setScissorTest(false); renderer.clear(); drawDragon();
+    if (!S.actors.length) return; renderer.setScissorTest(false); renderer.clear(); drawDragon(dt);
     if (S.actors.length > 1) { const mid = Math.round(H / 2 + (S.inset.b - S.inset.t) / 2); S.actors.forEach((a, i) => { pose(a, dt); view(i ? 0 : mid, i ? mid : H - mid); }); }
     else { pose(S.actors[0], dt); view(0, H); }
   }
@@ -2265,7 +2634,7 @@ window.createYard = function (canvas, hooks) {
     step(Math.min(.1, real));
   }
   resize(); theme('day'); requestAnimationFrame(frame);
-  return { S, theme, flyTo(d) { flown = d % LAP; }, where: () => flown, cheer() { joy = 5; }, calm() { joy = 0; }, stop() { running = false; }, step, startOf: a => { const full = a.kind ? wallOf(a.depth, a.kind) : 0; return Math.min(-.6, (WAIT - (WALL - full - NOSE)) / a.run.v0); }, info: () => ({ tier, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+  return { S, theme, flyTo(d) { flown = d % LAP; }, where: () => flown, cheer() { joy = 4.5; }, calm() { joy = 0; }, stop() { running = false; }, step, startOf: a => { const full = a.kind ? wallOf(a.depth, a.kind) : 0; return Math.min(-.6, (WAIT - (WALL - full - NOSE)) / a.run.v0); }, info: () => ({ tier, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 };
 })();
 
@@ -2323,10 +2692,32 @@ window.createYard2d = function (canvas, hooks) {
     s += `<line class="axis" x1="${B.l}" x2="${B.w - B.r}" y1="${sy(g, 0)}" y2="${sy(g, 0)}"/><line class="axis" x1="${B.l}" x2="${B.l}" y1="${B.t}" y2="${B.h - B.b}"/>
       <text class="ax" x="${(B.l + B.w) / 2}" y="${B.h - 12}" text-anchor="middle">${g.xName}</text><text class="ax" transform="translate(20 ${(B.h - B.b + B.t) / 2}) rotate(-90)" text-anchor="middle">force, F (N)</text>`;
     if (o.curve) { const p = []; for (let x = Math.max(o.curve / g.yMax, .02); x <= g.xMax + 1e-9; x += .005) p.push(`${sx(g, x).toFixed(1)},${sy(g, o.curve / x).toFixed(1)}`); s += `<polyline class="fit" fill="none" points="${p.join(' ')}"/>`; }
-    if (o.line) { const [a, b] = o.line, k = (b.y - a.y) / (b.x - a.x), x1 = Math.min(g.xMax, g.yMax / k); s += `<line class="fit" x1="${sx(g, 0)}" y1="${sy(g, Math.max(0, a.y - k * a.x))}" x2="${sx(g, x1)}" y2="${sy(g, a.y + k * (x1 - a.x))}"/>`; }
+    if (o.line) {
+      const [a, b] = o.line, k = (b.y - a.y) / (b.x - a.x), x1 = Math.min(g.xMax, g.yMax / k);
+      s += `<line class="fit" x1="${sx(g, 0)}" y1="${sy(g, Math.max(0, a.y - k * a.x))}" x2="${sx(g, x1)}" y2="${sy(g, a.y + k * (x1 - a.x))}"/>`;
+      if (o.pts) {
+        const ax = sx(g, a.x), ay = sy(g, a.y), bx = sx(g, b.x), by = sy(g, b.y);
+        s += `<line class="rr-line" x1="${ax}" y1="${ay}" x2="${bx}" y2="${ay}"/><line class="rr-line" x1="${bx}" y1="${ay}" x2="${bx}" y2="${by}"/>`;
+        s += `<text class="rr-lbl" x="${(ax + bx) / 2}" y="${ay + (by < ay ? 20 : -10)}" text-anchor="middle">run</text>`;
+        s += `<text class="rr-lbl" x="${bx + (bx > ax ? 10 : -10)}" y="${(ay + by) / 2 + 5}" text-anchor="${bx > ax ? 'start' : 'end'}">rise</text>`;
+      }
+    }
     s += '<line id="hx" class="hair" hidden/><line id="hy" class="hair" hidden/>';
     o.points.forEach((r, i) => { if (i >= o.plotted) return; const on = o.pts && o.pts.includes(i + 1), X = sx(g, r.x), Y = sy(g, r.y);
       s += `<circle class="pt ${on ? 'on' : ''}" data-pt="${i + 1}" cx="${X}" cy="${Y}" r="${on ? 11 : 8}"/><text class="ptn" x="${X + 13}" y="${Y - 9}">${i + 1}</text>`; });
+    if (o.proof) {
+      const px = sx(g, o.proof.x), py = sy(g, o.proof.y), y0 = sy(g, 0);
+      const rightSide = px > B.l + (B.w - B.l - B.r) * 0.62;
+      const lx = rightSide ? px - 22 : px + 22;
+      const ly = Math.max(B.t + 26, Math.min(B.h - B.b - 18, py - 18));
+      const anchor = rightSide ? 'end' : 'start';
+      const txt = o.proof.label || `Predicted (${f(o.proof.x)}, ${big(o.proof.y)} N)`;
+      s += `<line class="pred-guide" x1="${px}" y1="${py}" x2="${px}" y2="${y0}"/>`
+        + `<line class="pred-guide" x1="${B.l}" y1="${py}" x2="${px}" y2="${py}"/>`
+        + `<circle class="pred-ring" cx="${px}" cy="${py}" r="22"/>`
+        + `<path class="star" d="M0-17 5-5 17-4 7 4 10 16 0 9-10 16-7 4-17-4-5-5Z" transform="translate(${px} ${py})"/>`
+        + `<text class="pred-lbl" x="${lx}" y="${ly}" text-anchor="${anchor}">${txt}</text>`;
+    }
     return s + '</svg>';
   }
   function bind(g, onPick) {
@@ -2367,6 +2758,7 @@ window.createYard2d = function (canvas, hooks) {
   const readUntil = seconds => Date.now() + (Site.readTime ? seconds * 1000 : 0);
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } } };
   const audio = window.createYardAudio();
+  const Voice = window.Voice || { get: () => 'off', set: () => 'off', play: () => false, stop: () => {}, replay: () => false };
   const A = { st: null, ui: {}, sim: null, free: null, preview, cloud: null, profile: null };
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // Real subscripts, and numbers that never wrap away from their units. Only text between tags is changed.
@@ -2474,9 +2866,10 @@ window.createYard2d = function (canvas, hooks) {
   const hintsHTML = list => list.slice(0, A.ui.hints).map(h => `<div class="hint">${h}</div>`).join('') + (A.ui.hints < list.length ? `<button type="button" class="more" data-do="hint">${A.ui.hints ? 'Show another hint' : 'Show a hint'}</button>` : '');
 
   // One number question. s holds the saved result: { ok, val, bad, until, miss }
+  const refsHTML = list => (list && list.length ? `<div class="ref-chips">${list.map(x => `<span class="ref-chip">${x}</span>`).join('')}</div>` : '');
   function askHTML(q, s, o = {}) {
     const over = s.ok || s.bad, typed = !q.calc || !window.Desmos;
-    return `<h2>${o.title || page().title}</h2><div id="say">${o.lead ? `<p>${o.lead}</p>` : ''}<p class="say">${q.ask}</p></div><span class="formula">${q.formula}</span>
+    return `<h2>${o.title || page().title}</h2><div id="say">${o.lead ? `<p>${o.lead}</p>` : ''}<p class="say">${q.ask}</p></div>${refsHTML(o.refs)}<span class="formula">${q.formula}</span>
       <label class="ans"><span class="sym">${q.sym}${q.noEq ? '' : ' ='}</span><input id="answer" type="text" inputmode="text" autocomplete="off" value="${esc(over ? f(s.val) : A.ui.draft)}" ${over ? 'disabled' : typed ? '' : 'readonly placeholder="calculator"'} aria-label="Your answer"><span class="unit">${q.unit}</span></label>
       ${s.ok ? note(true, `<b>Correct.</b> ${q.okMsg || ''}${q.right ? stacks(...[].concat(q.right)) : ''}${s.ok && o.after || ''}`) : s.bad ? note(false, s.bad) : uiNote()}
       ${s.ok ? acts(btn('Next', 'next')) : s.bad ? acts(btn('Try new numbers', 'new', s.until), true) : acts(btn('Check', 'check', s.until)) + hintsHTML(q.hints)}`;
@@ -2499,10 +2892,36 @@ window.createYard2d = function (canvas, hooks) {
   function tableHTML() {
     const s = A.st, cell = v => (v === undefined || v === null ? '' : f(v));
     if (s.cur === 'first') { const d = s.duel, r = (h, a, b) => `<tr><th>${h}</th><td>${cell(a)}</td><td>${cell(b)}</td></tr>`; return `<table><caption>Your data: ${f(d.m)} kg carts at ${f(d.v)} m/s</caption><tr><th>Barrier</th><th>Stone</th><th>Feathers</th></tr>${r('force (N)', d.Fs, d.Ff)}${r('stop time (s)', d.ts, d.tf)}${r('impulse (N·s)', d.Js, d.Jf)}</table>`; }
-    const pg = page(), now = pg && (pg.kind === 'trial' || pg.kind === 'plot') ? pg.n - 1 : -1, cols = [...Array(CC.TRIALS).keys()], d = pg && pg.kind === 'trial' ? D() : {}, h = s.tier === 'honors' && s.cur === 'graph';
-    const row = i => s.table[i] || (i === now && d.step ? { b: d.b, t: d.tOk, F: d.FOk } : {}), c = i => (i === now ? ' class="now"' : '');
-    const rows = [['stop time (s)', r => r.t], ...(h ? [['1/Δt (1/s)', r => r.t && CC.round(1 / r.t)]] : []), ['force (N)', r => r.F], ['impulse (N·s)', r => r.J]];
-    return `<table class="${h ? 'tall' : ''}"><caption>${f(s.rig.m)} kg cart at ${f(s.rig.v)} m/s${s.sampled && !preview ? '. Skipped trials are filled in.' : ''}</caption><tr><th>Trial</th>${cols.map(i => `<th${c(i)}>${i + 1}${row(i).b ? `<small>${CC.barrier(row(i).b).short}</small>` : ''}</th>`).join('')}</tr>${rows.map(([n, get]) => `<tr><th>${n}</th>${cols.map(i => `<td${c(i)}>${cell(get(row(i)))}</td>`).join('')}</tr>`).join('')}</table>`;
+    const pg = page(), now = pg && (pg.kind === 'trial' || pg.kind === 'plot') ? pg.n - 1 : -1, cols = [...Array(CC.TRIALS).keys()], d = pg ? D() : {}, h = s.tier === 'honors' && s.cur === 'graph';
+    const colsOn = new Set(), idxOf = id => s.table.findIndex(x => x && x.b === id);
+    let rowSpot = null, spot = null;
+    if (now >= 0) colsOn.add(now);
+    if (pg) {
+      if (pg.id === 'g_same' || (pg.id === 'g_p' && s.tier === 'cp')) rowSpot = { key: 'J', tag: d.ok ? 'SAME!' : 'LOOK', ok: !!d.ok };
+      else if (pg.id === 'g_2') { const a = idxOf('planks'), b = idxOf('barrels'); if (a >= 0) colsOn.add(a); if (b >= 0) colsOn.add(b); }
+      else if (pg.id === 'g_3') { const a = idxOf('barrels'), b = idxOf('feathers'); if (a >= 0) colsOn.add(a); if (b >= 0) colsOn.add(b); }
+      else if (pg.id === 'g_pred' && s.tier === 'conceptual') { const b = idxOf('barrels'); if (b >= 0) { colsOn.add(b); spot = { col: b, key: 'F', tag: 'USE F', ok: false }; } }
+      else if (pg.id === 'g_slope' && s.pts) { s.pts.forEach(p => colsOn.add(p - 1)); }
+    }
+    const row = i => s.table[i] || (i === now && d.step ? { b: d.b, t: d.tOk, F: d.FOk } : {});
+    const thCls = i => (colsOn.has(i) ? ' class="now"' : '');
+    const rows = [
+      ['t', 'stop time (s)', r => r.t],
+      ...(h ? [['inv', '1/Δt (1/s)', r => r.t && CC.round(1 / r.t)]] : []),
+      ['F', 'force (N)', r => r.F],
+      ['J', 'impulse (N·s)', r => r.J]
+    ];
+    const tdHtml = (i, key, val) => {
+      const hitCell = spot && spot.col === i && spot.key === key;
+      const hitRow = rowSpot && rowSpot.key === key;
+      const cls = (hitCell || hitRow) ? `cell-spot${(hitCell ? spot.ok : rowSpot.ok) ? ' ok' : ''}` : (colsOn.has(i) ? 'now' : '');
+      const tag = hitCell ? `<span class="spot-tag">${spot.tag}</span>` : '';
+      return `<td${cls ? ` class="${cls}"` : ''}>${cell(val)}${tag}</td>`;
+    };
+    return `<table class="${h ? 'tall' : ''}"><caption>${f(s.rig.m)} kg cart at ${f(s.rig.v)} m/s${s.sampled && !preview ? '. Skipped trials are filled in.' : ''}</caption><tr><th>Trial</th>${cols.map(i => `<th${thCls(i)}>${i + 1}${row(i).b ? `<small>${CC.barrier(row(i).b).short}</small>` : ''}</th>`).join('')}</tr>${rows.map(([key, n, get]) => {
+      const rh = rowSpot && rowSpot.key === key ? `<span class="spot-tag">${rowSpot.tag}</span>` : '';
+      return `<tr><th${rowSpot && rowSpot.key === key ? ` class="cell-spot${rowSpot.ok ? ' ok' : ''}"` : ''}>${n}${rh}</th>${cols.map(i => tdHtml(i, key, get(row(i)))).join('')}</tr>`;
+    }).join('')}</table>`;
   }
 
   // ---------- Page kinds ----------
@@ -2527,14 +2946,25 @@ window.createYard2d = function (canvas, hooks) {
       check(pg, d) { const F = pg.what === 'F', a = duelRow('stone'), b = duelRow('feathers'); if (!checkAll(F ? [['Fs', a.F, 'F', a.t, 'Stone'], ['Ff', b.F, 'F', b.t, 'Feathers']] : [['ts', a.t, 't', a.F, 'Stone'], ['tf', b.t, 't', b.F, 'Feathers']], pg.id)) return; Object.assign(A.st.duel, F ? { Fs: a.F, Ff: b.F } : { ts: a.t, tf: b.t }); d.ok = true; A.save(); render(); }
     },
     ask: {
-      stage(pg) {
+      refs(pg) {
+        const r = A.st.rig, P = r.m * r.v;
+        if (pg.id === 'g_pred') {
+          if (A.st.tier === 'honors') return [`Your slope (Δp): <b>${f(P)} N·s</b>`, `Straw 1 ÷ Δt: <b>2.5 1/s</b>`];
+          if (A.st.tier === 'conceptual') { const bar = CC.rowOf(r, 'barrels'); return [`Barrels (0.2 s): <b>${f(bar.F)} N</b>`, `Straw: <b>0.4 s (2× longer)</b>`]; }
+          return [`Your impulse: <b>${f(P)} N·s</b>`, `Straw Δt: <b>0.4 s</b>`];
+        }
+        return [];
+      },
+      stage(pg, d) {
         const r = A.st.rig, u = A.st.duel;
         if (pg.view === 'duel') return { actors: duelCarts(), coast: true, hud: forceIns(0, pg.id === 'f_ja', 'Stone wall') + timeIns(0, pg.id === 'f_ja', 'Stone wall'), hud2: forceIns(1, pg.id === 'f_jb', 'Feather beds') + timeIns(1, pg.id === 'f_jb', 'Feather beds'), ctl: `<span class="lock loud">Both carts: ${f(u.m)} kg, moving at ${f(u.v)} m/s before the crash</span>` };
+        const refs = K.ask.refs(pg);
         const info = { cart: `Your cart: ${f(r.m)} kg moving at ${f(r.v)} m/s before the crash`, limit: `Force limit of the armor: ${f(r.m * r.v / .5)} N` }[pg.info];
-        return { board: true, line: pg.line, curve: pg.curve, pts: pg.pts, ctl: `<span class="lock ${info ? 'loud' : ''}">${info || 'Use your table and your graph.'}</span>` };
+        const proof = pg.id === 'g_pred' && d.ok ? { x: CC.xOf(A.st.tier, CC.rowOf(r, 'straw')), y: CC.rowOf(r, 'straw').F, label: 'Predicted (straw)' } : null;
+        return { board: true, line: pg.line, curve: pg.curve, pts: pg.pts, proof, ctl: refs.length ? refsHTML(refs) : `<span class="lock ${info ? 'loud' : ''}">${info || 'Use your table and your graph.'}</span>` };
       },
       q: pg => pg.q(A.st),
-      task(pg, d) { const u = A.st.duel; return askHTML(pg.q(A.st), d, { lead: pg.lead, after: pg.pulses ? `<div class="chart">${Graph.sensor([{ run: CC.crash(u, 'stone'), t: 9, name: 'Stone' }, { run: CC.crash(u, 'feathers'), t: 9, cls: 'v', name: 'Feathers' }], { names: true, h: 150 })}</div>Tall and thin, or short and wide: both areas are the same. The area is the impulse.` : '' }); },
+      task(pg, d) { const u = A.st.duel; return askHTML(pg.q(A.st), d, { lead: pg.lead, refs: K.ask.refs(pg), after: pg.pulses ? `<div class="chart">${Graph.sensor([{ run: CC.crash(u, 'stone'), t: 9, name: 'Stone' }, { run: CC.crash(u, 'feathers'), t: 9, cls: 'v', name: 'Feathers' }], { names: true, h: 150 })}</div>Tall and thin, or short and wide: both areas are the same. The area is the impulse.` : '' }); },
       check(pg, d) { checkAsk(pg.q(A.st), d, pg.id, () => { if (pg.id === 'f_ja') A.st.duel.Js = duelRow('stone').J; if (pg.id === 'f_jb') A.st.duel.Jf = duelRow('feathers').J; }); }
     },
     trial: {
@@ -2561,12 +2991,21 @@ window.createYard2d = function (canvas, hooks) {
       }
     },
     plot: {
-      stage: (pg, d) => ({ board: true, plotted: pg.n - (d.ok ? 0 : 1), ctl: '<span class="lock">Click the graph to place your point. You can also use the arrow keys and Enter.</span>', pick: d.ok ? null : p => { const r = CC.checkPlot(spec(), points()[pg.n - 1], p); tried(pg.id, r); if (r.ok) { d.ok = true; A.ui.note = null; audio.play('good'); } else { A.ui.note = { msg: r.msg }; audio.play('bad'); } A.save(); if (r.ok) render(); else renderTask(); } }),
+      stage: (pg, d) => ({ board: true, plotted: pg.n - (d.ok ? 0 : 1), ctl: '<span class="lock">Click the graph to place your point. You can also use the arrow keys and Enter.</span>', pick: d.ok ? null : p => {
+        const pt = points()[pg.n - 1], r = CC.checkPlot(spec(), pt, p); tried(pg.id, r);
+        if (r.ok) { d.ok = true; A.ui.note = null; A.ui.plotClip = null; audio.play('good'); Voice.play('plot_ok', `${pg.id}:ok`, true); }
+        else {
+          const clip = r.mistake === 'plot_y' ? (p.y > pt.y ? 'plot_high' : 'plot_low') : r.mistake === 'plot_x' ? (p.x > pt.x ? 'plot_right' : 'plot_left') : 'plot_both';
+          A.ui.plotClip = clip;
+          A.ui.note = { msg: r.msg }; audio.play('bad'); Voice.play(clip, `${pg.id}:miss:${Date.now()}`, true);
+        }
+        A.save(); if (r.ok) render(); else renderTask();
+      } }),
       task: (pg, d) => `<h2>${pg.title}</h2><div id="say"><p class="say">Find Trial ${pg.n} in your table. Put its point on the graph.</p>${A.st.tier === 'honors' ? '<p>Force against time makes a curve. Graph force against <b>1 ÷ stopping time</b> and see what shape you get.</p>' : '<p>Go <b>across</b> to the stopping time. Then go <b>up</b> to the force.</p>'}</div>${d.ok ? note(true, `<b>That is the spot.</b>${pg.n === CC.TRIALS && A.st.tier !== 'honors' ? ' Look at the shape. Short stops have huge forces. Long stops have small forces.' : ''}`) : uiNote()}${acts(d.ok ? btn('Next', 'next') : '')}`
     },
     pick2: {
-      stage: (pg, d) => ({ board: true, line: d.ok, pts: true, ctl: '<span class="lock">Click two of your points.</span>', pickPt: d.ok ? null : n => { let p = A.st.pts || []; p = p.includes(n) ? p.filter(x => x !== n) : p.concat(n).slice(-2); A.st.pts = p; A.ui.note = null; const P = points();
-        if (p.length === 2) { p.sort((a, b) => P[a - 1].x - P[b - 1].x); if (P[p[1] - 1].x - P[p[0] - 1].x >= 4) { d.ok = true; audio.play('good'); } else A.ui.note = { msg: 'Those points are close together. Pick two that are farther apart, so the slope is easier to see.' }; } A.save(); render(); } }),
+      stage: (pg, d) => ({ board: true, line: d.ok, pts: true, ctl: '<span class="lock">Click two of your points.</span>', pickPt: d.ok ? null : n => { let p = A.st.pts || []; p = p.includes(n) ? p.filter(x => x !== n) : p.concat(n).slice(-2); A.st.pts = p; A.ui.note = null; A.ui.plotClip = null; const P = points();
+        if (p.length === 2) { p.sort((a, b) => P[a - 1].x - P[b - 1].x); if (P[p[1] - 1].x - P[p[0] - 1].x >= 4) { d.ok = true; audio.play('good'); } else { A.ui.plotClip = 'pick2_close'; A.ui.note = { msg: 'Those points are close together. Pick two that are farther apart, so the slope is easier to see.' }; Voice.play('pick2_close', `pick2:close:${Date.now()}`, true); } } A.save(); render(); } }),
       task: (pg, d) => `<h2>${pg.title}</h2><div id="say"><p class="say">Now your points make a straight line. Pick two points on it that are far apart.</p></div>${d.ok ? note(true, `<b>Good pick.</b> Trials ${A.st.pts[0]} and ${A.st.pts[1]} are far apart.`) : uiNote()}${acts(d.ok ? btn('Next', 'next') : '')}`
     },
     proof: {
@@ -2618,17 +3057,48 @@ window.createYard2d = function (canvas, hooks) {
     const pg = page(), k = K[pg.kind], g = stageNow = k.stage(pg, D());
     $('hud').innerHTML = g.board ? '' : g.hud || ''; const h2 = $('hud2'); if (h2) h2.remove(); if (g.hud2) { $('hud').insertAdjacentHTML('afterend', `<div id="hud2" class="hud2">${g.hud2}</div>`); }
     A.fig = g.fig || null; $('fig').hidden = !g.fig; $('fig').innerHTML = ''; $('board').hidden = !g.board; $('ctl').innerHTML = math(g.ctl || ''); $('table').innerHTML = A.st.cur === 'save' && pg.kind === 'mission' ? math(`<div class="lock2"><b>Impulse = force × time</b><br>It equals the change in momentum.<br>A longer stop needs less force.</div>`) : math(tableHTML());
-    if (g.board) { S.visible = innerWidth <= 900; A.sim = null; replayBar(); const s = A.st, pts = g.pts ? s.pts : null; const draw = A.drawBoard = () => { $('board').innerHTML = Graph.force(spec(), { narrow: body.classList.contains('calcing') && innerWidth > 900, points: points(), plotted: g.plotted === undefined ? s.table.length : g.plotted, pts, curve: g.curve ? s.rig.m * s.rig.v : 0, line: g.line && s.pts && s.pts.length === 2 ? s.pts.map(n => points()[n - 1]) : null }); }; draw(); if (g.pick) Graph.bind(spec(), g.pick);
+    if (g.board) { S.visible = innerWidth <= 900; A.sim = null; replayBar(); const s = A.st, pts = g.pts ? s.pts : null; const draw = A.drawBoard = () => { $('board').innerHTML = Graph.force(spec(), { narrow: body.classList.contains('calcing') && innerWidth > 900, points: points(), plotted: g.plotted === undefined ? s.table.length : g.plotted, pts, proof: g.proof || null, curve: g.curve ? s.rig.m * s.rig.v : 0, line: g.line && s.pts && s.pts.length === 2 ? s.pts.map(n => points()[n - 1]) : null }); }; draw(); if (g.pick) Graph.bind(spec(), g.pick);
       if (g.pickPt) document.querySelectorAll('#board .pt').forEach(c => { c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', `Trial ${c.dataset.pt}`); c.style.cursor = 'pointer'; c.addEventListener('click', () => g.pickPt(+c.dataset.pt)); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') g.pickPt(+c.dataset.pt); }); });
     } else { S.visible = true; if (!keepRun && !g.keep) { yard.calm(); if (g.coast) after(g.actors); else show(g.actors); } drawFig(); }
     if (k.bindCtl) k.bindCtl(); fitView(); live();
   }
+  function clipForCurrentStep() {
+    if (A.free || !A.st) return null;
+    if (A.st.cur === 'quiz') return (A.st.quiz && A.st.quiz.cur) ? null : { id: 'quiz_intro', key: 'quiz:intro' };
+    const pg = page();
+    if (!pg) return null;
+    const d = D();
+    const okClips = ['f_time', 'f_p', 'f_jb', 'g_same', 'g_2', 'g_3', 'g_slope', 'g_need'];
+    if (pg.id === 'f_guess' && d.ran) return { id: 'f_guess_ok', key: 'first:f_guess:ok' };
+    if (pg.id === 'g_test' && d.ran) return { id: 'g_test_ok', key: 'graph:g_test:ok' };
+    if (pg.id === 'g_p' && d.ok) return { id: A.st.tier === 'honors' ? 'g_p_honors_ok' : 'g_p_ok', key: `graph:g_p:${A.st.tier}:ok` };
+    if (okClips.includes(pg.id) && d.ok) return { id: `${pg.id}_ok`, key: `${A.st.cur}:${pg.id}:ok` };
+    if (pg.kind === 'trial') {
+      if (d.step === 'read') return { id: 'trial_read', key: `${pg.id}:read` };
+      if (d.step === 'J' || d.step === 'done') return { id: 'trial_j', key: `${pg.id}:J` };
+      return { id: 'trial_set', key: `${pg.id}:set` };
+    }
+    if (pg.kind === 'plot') {
+      if (d.ok) return { id: 'plot_ok', key: `${pg.id}:ok` };
+      if (A.ui.plotClip) return { id: A.ui.plotClip, key: `${pg.id}:hint` };
+      return { id: 'plot', key: `${pg.id}:plot` };
+    }
+    if (pg.kind === 'pick2' && A.ui.plotClip) return { id: A.ui.plotClip, key: 'pick2:hint' };
+    if (pg.kind === 'mission') {
+      const m = K.mission.m(pg, d);
+      if (d.ok && m.kind === 'bounce') return { id: 'mission_bounce_ok', key: `${pg.id}:bounce:ok` };
+      return { id: CC.SETUP.includes(m.kind) ? 'mission_setup' : 'mission_calc', key: `${pg.id}:m` };
+    }
+    return { id: pg.id, key: `${A.st.cur}:${pg.id}` };
+  }
   function renderTask() {
     const pg = page(), k = K[pg.kind], jump = preview ? `<select id="jump" aria-label="Jump to step">${pages().map((p, i) => `<option value="${i}" ${p === pg || i === part().i ? 'selected' : ''}>${i + 1}. ${p.title}</option>`).join('')}</select>` : '';
-    $('task').innerHTML = `<div class="count"><span>Step ${part().i + 1} of ${pages().length}</span>${jump}<button type="button" data-do="say">Read to me</button></div>${math(k.task(pg, D()))}`;
+    $('task').innerHTML = `<div class="count"><span>Step ${part().i + 1} of ${pages().length}</span>${jump}<button type="button" data-do="say">🔊 Replay</button></div>${math(k.task(pg, D()))}`;
     const i = $('answer'); if (i && !i.disabled && !i.readOnly) i.addEventListener('input', () => { A.ui.draft = i.value; });
     document.querySelectorAll('[data-rec]').forEach(e => e.addEventListener('input', () => { A.ui.rec[e.dataset.rec] = e.value; }));
     if ($('jump')) $('jump').onchange = e => { part().i = +e.target.value; sample(); go(+e.target.value); };
+    const clip = clipForCurrentStep();
+    if (clip) Voice.play(clip.id, clip.key);
     calcSync();
   }
   function renderParts() {
@@ -2638,6 +3108,8 @@ window.createYard2d = function (canvas, hooks) {
     const i = L.PARTS.findIndex(p => p.id === A.st.cur), next = L.PARTS[i + 1], T = Object.values(A.st.tries), first = T.filter(t => t.first).length;
     ['hud', 'fig', 'ctl', 'board'].forEach(x => { $(x).innerHTML = ''; }); if ($('hud2')) $('hud2').remove(); $('fig').hidden = $('board').hidden = true; $('table').innerHTML = math(tableHTML()); S.visible = true; A.fig = null; show([rigCart('straw')]); yard.cheer(); audio.play('win'); calcSync(); fitView();
     $('task').innerHTML = `<h2>${next ? `${L.PARTS[i].name} is finished` : 'You finished the lab'}</h2><p class="say">${next ? { first: 'The same cart needs the same impulse to stop. Next, crash into five different barriers.', test: 'Your table is full. Next, turn it into a graph.', graph: 'Your graph can predict crashes. Next, use it to keep the knight safe.' }[A.st.cur] : `You got ${first} of ${T.length} answers right on the first try. A crash barrier cannot change the impulse. It makes the crash last longer, and that makes the force smaller. Airbags and crumple zones work the same way.`}</p><div class="acts"><button type="button" class="btn2" data-do="back">Back</button>${next ? `<button type="button" class="btn" data-part="${next.id}">${next.name}</button>` : `<button type="button" class="btn" data-do="free">Try the ${Site.freeName.toLowerCase()}</button>`}</div>`;
+    if (A.st.cur === 'first') Voice.play('done_first', 'done:first');
+    else if (A.st.cur === 'graph') Voice.play('done_graph', 'done:graph');
   }
   // ---------- Mastery Check & PDF Certificate ----------
   function certStatus() {
@@ -2699,6 +3171,7 @@ window.createYard2d = function (canvas, hooks) {
       const startLabel = last ? 'Retake Mastery Check' : 'Start Mastery Check';
       bodyHtml += acts(btn(startLabel, 'qstart', wait ? Q.lockUntil : 0));
       $('task').innerHTML = math(bodyHtml);
+      Voice.play('quiz_intro', 'quiz:intro');
       calcSync(); fitView();
       return;
     }
@@ -2762,6 +3235,7 @@ window.createYard2d = function (canvas, hooks) {
 
   // ---------- Free lab: pick a material (its crushing force is fixed) or set the force, then the thickness. The stopping time is the result ----------
   function openFree() {
+    Voice.stop();
     A.free = A.free || { m: 100, v: 6, mat: 'straw', push: 1500, thick: 2 }; body.dataset.screen = 'lab'; S.title = false; $('btnMenu').textContent = A.st ? 'Back to my lab' : 'Menu'; if (A.st) renderParts(); else $('parts').innerHTML = '';
     if ($('hud2')) $('hud2').remove(); A.fig = null; $('fig').hidden = $('board').hidden = true; calcSync(); S.visible = true; yard.calm(); freeReset();
   }
@@ -2817,11 +3291,20 @@ window.createYard2d = function (canvas, hooks) {
   };
   addEventListener('load', () => { if (A.st && !A.free && body.dataset.screen === 'lab' && page()) renderTask(); });
 
-  // ---------- Read aloud ----------
+  // ---------- Voice replay / read aloud ----------
   function speak() {
+    const clip = clipForCurrentStep();
+    if (clip && Voice.replay()) return;
+    if (clip && Voice.play(clip.id, clip.key, true)) return;
     const e = $('say'), fm = document.querySelector('#task .formula'); if (!e || !window.speechSynthesis) return; speechSynthesis.cancel();
-    const t = `${e.innerText}. ${fm ? fm.innerText.replace(/\s+/g, ' ') : ''}`.replace(/kg·m\/s/g, 'kilogram meters per second').replace(/N·s/g, 'newton seconds').replace(/m\/s/g, 'meters per second').replace(/(\d)\s*kg\b/g, '$1 kilograms').replace(/(\d)\s*N\b/g, '$1 newtons').replace(/F\s*net/g, 'net force').replace(/Δt/g, ' stopping time ').replace(/Δp/g, ' change in momentum ').replace(/−(?=\d)/g, 'negative ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/=/g, ' equals ').replace(/−/g, ' minus ').replace(/–/g, ' ');
-    speechSynthesis.speak(new SpeechSynthesisUtterance(t));
+    const docLang = (document.documentElement.lang || 'en').trim();
+    let t = `${e.innerText}. ${fm ? fm.innerText.replace(/\s+/g, ' ') : ''}`;
+    if (docLang.toLowerCase().startsWith('en')) {
+      t = t.replace(/kg·m\/s/g, 'kilogram meters per second').replace(/N·s/g, 'newton seconds').replace(/m\/s/g, 'meters per second').replace(/(\d)\s*kg\b/g, '$1 kilograms').replace(/(\d)\s*N\b/g, '$1 newtons').replace(/F\s*net/g, 'net force').replace(/Δt/g, ' stopping time ').replace(/Δp/g, ' change in momentum ').replace(/−(?=\d)/g, 'negative ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/=/g, ' equals ').replace(/−/g, ' minus ').replace(/–/g, ' ');
+    }
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = docLang;
+    speechSynthesis.speak(u);
   }
 
   // ---------- Buttons ----------
@@ -2841,6 +3324,7 @@ window.createYard2d = function (canvas, hooks) {
   // ---------- Menu ----------
   let choice = null;
   function menu() {
+    Voice.stop();
     A.free = null; body.dataset.screen = 'menu'; audio.roll(0); if (window.speechSynthesis) speechSynthesis.cancel(); if ($('hud2')) $('hud2').remove(); S.visible = true; S.title = true; yard.calm(); titleCrash(); replayBar();
     const saved = loadSaved(); $('resume').hidden = !saved; $('pickPeriod').hidden = !!saved; fitView();
   }
@@ -2858,6 +3342,17 @@ window.createYard2d = function (canvas, hooks) {
   $('btn-theme-toggle').onclick = () => { store.set('rcl_theme', root.classList.toggle('theme-dark') ? 'dark' : 'light'); paint(); };
   $('btn-projector-mode').onclick = () => { store.set('rcl_projector', root.classList.toggle('projector') ? 'on' : 'off'); paint(); };
   $('btnSound').onclick = () => { audio.toggle(); paint(); };
+  if ($('voiceSel')) {
+    $('voiceSel').value = Voice.get();
+    Voice.onChange(v => { if ($('voiceSel')) $('voiceSel').value = v; });
+    $('voiceSel').onchange = e => {
+      const v = Voice.set(e.target.value);
+      if (v !== 'off') {
+        const clip = clipForCurrentStep();
+        if (clip) Voice.play(clip.id, clip.key, true);
+      }
+    };
+  }
   if ($('viewSel')) $('viewSel').onchange = e => start(newFor(choiceOf(e.target.value)));
 
   function bootCloud({ state, cloud, profile }) {

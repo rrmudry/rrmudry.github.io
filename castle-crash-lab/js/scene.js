@@ -225,10 +225,133 @@ window.createYard = function (canvas, hooks) {
     [-15.5, 1.8, -26.4], [-8.5, -1.6, -29.5], [0.3, 1.6, -27], [4.7, -3.7, -23.4], [8.8, 0.1, -24.2], [18.4, 1.8, -28.9], [25, 5.1, -39.5], [16.6, 7.2, -47.9], [3.2, 5.1, -51.5], [-9, 7.7, -52.8], [-17.9, 5.5, -45.5], [-19, 6.8, -29.6]].map(q => new V3(...q)), true, 'centripetal');
   ROUTE.arcLengthDivisions = 700; const LAP = ROUTE.getLength(), here = new V3(); let flown = 15;
   function fly(dt) { if (S.title && !CALM) { ROUTE.getPointAt(flown / LAP, here); flown = (flown + dt * lerp(8, 22, smooth(12, 75, here.distanceTo(camera.position)))) % LAP; } }
+  const ROAM_KINDS = ['loop', 'corkscrew', 'slalom', 'peek', 'figure8'];
+  function makeWaypoints(kind) {
+    const jx = (Math.random() - 0.5) * 6;
+    const jy = (Math.random() - 0.5) * 1.8;
+    const side = Math.random() < 0.5 ? 1 : -1;
+    if (kind === 'loop') {
+      return [
+        [-24 * side, 7.4, -26], [-6 * side, 6.2, -19], [4 * side, 7.8, -19],
+        [8 * side, 12.8, -21], [1 * side, 16.6 + jy, -23], [-7 * side, 13.0, -23],
+        [-3 * side, 7.0, -19.5], [20 * side, 9.2, -28]
+      ];
+    }
+    if (kind === 'corkscrew') {
+      return [
+        [-28 * side, 9.4, -30], [-18 * side, 13.6 + jy, -23], [-10 * side, 7.2, -20],
+        [-2 * side, 14.0 + jy, -24], [6 * side, 6.8, -19.5], [14 * side, 13.6 + jy, -24],
+        [26 * side, 8.6, -30]
+      ];
+    }
+    if (kind === 'slalom') {
+      return [
+        [-30 * side, 11.4, -32], [-14 * side, 6.6, -19], [-4 * side + jx * 0.4, 12.6 + jy, -22],
+        [6 * side, 6.8, -18.5], [16 * side, 13.4 + jy, -24], [30 * side, 8.6, -30],
+        [10 * side, 12.2, -38], [-12 * side, 10.6, -38]
+      ];
+    }
+    if (kind === 'peek') {
+      return [
+        [-24 * side, 12.8, -34], [-10 * side, 7.4, -19], [-2 + jx * 0.4, 5.9, -15.8],
+        [5 * side, 6.4, -16.2], [11 * side, 11.8, -19.5], [4 * side, 16.2 + jy, -25],
+        [-14 * side, 12.6, -32]
+      ];
+    }
+    return [
+      [0 + jx * 0.5, 10.4, -32], [-20 * side, 6.4, -20], [-28 * side, 12.8 + jy, -22],
+      [-10 * side, 14.8, -26], [0, 8.2, -28], [16 * side, 6.2, -19.5],
+      [28 * side, 13.2 + jy, -22], [10 * side, 14.4, -27]
+    ];
+  }
+  function createRoamer() {
+    const startKind = ROAM_KINDS[Math.floor(Math.random() * ROAM_KINDS.length)];
+    const wps = makeWaypoints(startKind);
+    const pos = new V3(...wps[0]);
+    const dir = new V3(...wps[1]).sub(pos).normalize();
+    const trail = [{ s: 0, x: pos.x, y: pos.y, z: pos.z }];
+    const desire = new V3(), goal = new V3();
+    const state = {
+      pos, dir, headS: 0, trail, kind: startKind, wps, wpIdx: 1,
+      step(dt, baseSpeed) {
+        let left = Math.max(0, dt);
+        while (left > 0) {
+          const h = Math.min(0.05, left); left -= h;
+          const wp = state.wps[state.wpIdx];
+          goal.set(wp[0], wp[1], wp[2]);
+          desire.subVectors(goal, pos);
+          const dist = desire.length();
+          if (dist < 4.2) {
+            state.wpIdx++;
+            if (state.wpIdx >= state.wps.length) {
+              const others = ROAM_KINDS.filter(k => k !== state.kind);
+              state.kind = others[Math.floor(Math.random() * others.length)];
+              state.wps = makeWaypoints(state.kind);
+              state.wpIdx = 0;
+            }
+          }
+          if (dist > 1e-4) {
+            desire.divideScalar(dist);
+            const alpha = clamp((CALM ? 0.65 : 2.65) * h, 0, 1);
+            dir.lerp(desire, alpha).normalize();
+          }
+          const dynSpeed = CALM ? baseSpeed : clamp(baseSpeed * (1 - dir.y * 0.42), 7.5, 22);
+          const ds = dynSpeed * h;
+          pos.addScaledVector(dir, ds);
+          if (pos.z > -15.5) pos.z = lerp(pos.z, -15.5, clamp(5 * h));
+          if (pos.y < 5.2) pos.y = lerp(pos.y, 5.2, clamp(5 * h));
+          state.headS += ds;
+          const last = trail[trail.length - 1];
+          if (state.headS - last.s >= 0.4) {
+            trail.push({ s: state.headS, x: pos.x, y: pos.y, z: pos.z });
+          }
+          while (trail.length > 2 && trail[1].s < state.headS - 36) trail.shift();
+        }
+      },
+      sample(q, out, tNow, ampY, ampX) {
+        if (q >= state.headS) {
+          out.copy(pos).addScaledVector(dir, q - state.headS);
+          return;
+        }
+        const n = trail.length;
+        if (q <= trail[0].s) {
+          out.set(trail[0].x, trail[0].y, trail[0].z);
+        } else {
+          let lo = 0, hi = n - 1;
+          while (hi - lo > 1) {
+            const mid = (lo + hi) >> 1;
+            if (trail[mid].s <= q) lo = mid; else hi = mid;
+          }
+          const a = trail[lo], b = trail[hi];
+          const u = b.s > a.s ? (q - a.s) / (b.s - a.s) : 0;
+          out.set(lerp(a.x, b.x, u), lerp(a.y, b.y, u), lerp(a.z, b.z, u));
+        }
+        const fade = smooth(0, 3.0, state.headS - q);
+        out.y += Math.sin(q * 0.34 - tNow * 2.6) * ampY * fade;
+        out.x += Math.cos(q * 0.28 - tNow * 2.1) * ampX * fade;
+      }
+    };
+    for (let i = 0; i < 90; i++) state.step(0.05, 12.8);
+    return state;
+  }
   let dragon = null, joy = 0;
-  function drawDragon() { const on = S.title || joy > 0; if (dragon) dragon.group.visible = on; if (!on) return; if (!dragon) { dragon = new Dragon({ R: .55, L: 25, segs: 90, rad: 12, limbs: true }); scene.add(dragon.group); } dragon.group.visible = true; dragon.h = 0;
-    if (S.title) { dragon.h = flown; dragon.update((q, out) => { ROUTE.getPointAt(((q / LAP) % 1 + 1) % 1, out); out.y += Math.sin(q * .42 + time * 1.7) * .45; }); return; }
-    const x0 = lerp(46, -22, joy / 5); dragon.update((q, out) => out.set(x0 + q, 5.6 + Math.sin(q * .42 + time * 1.7) * 1.1, -11 + Math.cos(q * .31 + time * 1.2) * 1.3)); }
+  const roamer = createRoamer();
+  function drawDragon(dt = 0) {
+    if (!dragon) { dragon = new Dragon({ R: .55, L: 25, segs: 90, rad: 12, limbs: true }); scene.add(dragon.group); }
+    dragon.group.visible = true;
+    if (S.title) {
+      dragon.h = flown;
+      dragon.update((q, out) => { ROUTE.getPointAt(((q / LAP) % 1 + 1) % 1, out); out.y += Math.sin(q * .42 + time * 1.7) * .45; });
+      return;
+    }
+    const baseSpeed = CALM ? 2.5 : 12.8;
+    const boost = joy > 0 ? lerp(0, 7.5, Math.min(1, joy / 2)) : 0;
+    roamer.step(dt, baseSpeed + boost);
+    const ampY = joy > 0 ? 1.35 : 0.85;
+    const ampX = joy > 0 ? 0.90 : 0.55;
+    dragon.h = roamer.headS;
+    dragon.update((q, out) => roamer.sample(q, out, time, ampY, ampX));
+  }
 
   /* ---- drawing ---- */
   // actor: { m, v, run, t, idle, kind (barrier or null for bare stone), depth (how far it can crush), pop (the helmet flies off), covered }
@@ -255,7 +378,7 @@ window.createYard = function (canvas, hooks) {
     sky.position.copy(camera.position); renderer.setViewport(0, y, W, h); renderer.setScissor(0, y, W, h); renderer.setScissorTest(split); renderer.render(scene, camera);
   }
   function draw(dt) {
-    if (!S.actors.length) return; renderer.setScissorTest(false); renderer.clear(); drawDragon();
+    if (!S.actors.length) return; renderer.setScissorTest(false); renderer.clear(); drawDragon(dt);
     if (S.actors.length > 1) { const mid = Math.round(H / 2 + (S.inset.b - S.inset.t) / 2); S.actors.forEach((a, i) => { pose(a, dt); view(i ? 0 : mid, i ? mid : H - mid); }); }
     else { pose(S.actors[0], dt); view(0, H); }
   }
@@ -270,6 +393,6 @@ window.createYard = function (canvas, hooks) {
     step(Math.min(.1, real));
   }
   resize(); theme('day'); requestAnimationFrame(frame);
-  return { S, theme, flyTo(d) { flown = d % LAP; }, where: () => flown, cheer() { joy = 5; }, calm() { joy = 0; }, stop() { running = false; }, step, startOf: a => { const full = a.kind ? wallOf(a.depth, a.kind) : 0; return Math.min(-.6, (WAIT - (WALL - full - NOSE)) / a.run.v0); }, info: () => ({ tier, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+  return { S, theme, flyTo(d) { flown = d % LAP; }, where: () => flown, cheer() { joy = 4.5; }, calm() { joy = 0; }, stop() { running = false; }, step, startOf: a => { const full = a.kind ? wallOf(a.depth, a.kind) : 0; return Math.min(-.6, (WAIT - (WALL - full - NOSE)) / a.run.v0); }, info: () => ({ tier, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 };
 })();
