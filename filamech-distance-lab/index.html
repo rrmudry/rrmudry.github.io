@@ -1,0 +1,2595 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-light font-normal">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filamech Lab — Distance &amp; Displacement</title>
+<!-- Source page for both sites. Edit this file and build index.html with: node scripts/inline-studio.js filamech-distance-lab -->
+<meta name="description" content="Introductory 3D physics lab using Filamech robots to teach distance vs. displacement in 1D and 2D.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=JetBrains+Mono:wght@500;700&family=Kanit:ital,wght@1,900&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+  &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+  /* Kit Manual Page palette (Light Mode default — warm bone paper + safety orange-red) */
+  --paper: #e9e6db;
+  --paper-lit: #f3f2ec;
+  --ink: #1f221e;
+  --ink-soft: #55584f;
+  --accent: #ee4b2a;       /* Displacement arrow + primary CTA + logo stripe */
+  --accent-bg: #fce2db;
+  --dist: #145da0;         /* Drafting blueprint blue — Distance path */
+  --dist-bg: #dbeaf7;
+  --start: #1c7c54;        /* 0 m START + success */
+  --start-bg: #d4ece1;
+  --ghost: #a9a89f;
+  --rule: #b5b4ac;
+  --display: Kanit, "Arial Black", Impact, sans-serif;
+  --head: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --body: Manrope, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  font-size: 16px;
+}
+html.font-normal { font-size: 16px; }
+html.font-large  { font-size: 18px; }
+html.font-huge   { font-size: 20.5px; }
+
+html.theme-dark {
+  --paper: #161816;
+  --paper-lit: #1f221f;
+  --ink: #f3f2ec;
+  --ink-soft: #b5b4ac;
+  --accent: #ff6442;
+  --accent-bg: #3b1912;
+  --dist: #4eb3ff;
+  --dist-bg: #12293d;
+  --start: #34d399;
+  --start-bg: #0c2e22;
+  --ghost: #4a4e46;
+  --rule: #3a3e38;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 0.94rem/1.38 var(--body);
+  overflow: hidden;
+}
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Folded paper sheet — creases & SVG grain live only on static chrome (not over WebGL #stage) */
+.sheet {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(24rem, 28.5rem);
+  overflow: hidden;
+}
+aside {
+  position: relative;
+  background-image:
+    linear-gradient(to bottom, #fff0 47%, #ffffff48 52.8%, #0000000a 53%, #0000 57%);
+}
+html.theme-dark aside {
+  background-image:
+    linear-gradient(to bottom, #0000 47%, #ffffff08 52.8%, #0000001c 53%, #0000 57%);
+}
+
+.mono { font: 700 0.72rem/1.2 var(--mono); letter-spacing: 0.09em; text-transform: uppercase; }
+
+/* Left Stage */
+#arena {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1.5px solid var(--ink);
+}
+#arena-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.9rem;
+  border-bottom: 1.5px solid var(--ink);
+  position: relative;
+  z-index: 3;
+}
+#arena-top::before, #arena-top::after {
+  content: ""; position: absolute; bottom: -5px; height: 9px; width: 1.5px; background: var(--ink);
+}
+#arena-top::before { left: 0.5rem; } #arena-top::after { right: 0.5rem; }
+
+/* Level italic logo lockup inspired by Filamech printmytoy.app */
+.lockup {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.lockup h1 {
+  font: italic 900 1.65rem/0.86 var(--display);
+  margin: 0; text-transform: uppercase; letter-spacing: -0.005em;
+}
+.lockup-sub {
+  display: flex; align-items: center; gap: 0.45rem; margin-top: 0.2rem;
+}
+.lockup-sub span {
+  font: 700 0.62rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
+}
+.lockup-sub i {
+  display: inline-block; width: 4.5rem; height: 0.55rem; transform: skewX(-14deg);
+  background: linear-gradient(to right,
+    var(--accent) 0 11%, #0000 11% 15%,
+    var(--accent) 15% 26%, #0000 26% 30%,
+    var(--accent) 30% 41%, #0000 41% 45%,
+    var(--accent) 45%);
+}
+
+/* Kit Manual Robot Switcher */
+.bot-switch {
+  display: flex; align-items: center; gap: 0.35rem;
+}
+.bot-name-box {
+  min-width: 7.4rem;
+  text-align: right;
+  padding-right: 0.2rem;
+}
+.bot-name-box .mono { display: block; color: var(--ink-soft); font-size: 0.6rem; }
+#botName {
+  font: 800 1.08rem/1.05 var(--head);
+  letter-spacing: -0.025em;
+}
+.sq {
+  width: 2rem; height: 2rem; flex: none;
+  display: grid; place-items: center;
+  background: var(--paper-lit); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 3px;
+  cursor: pointer; font-weight: 700; padding: 0;
+}
+.sq:hover:not(:disabled) { background: var(--ink); color: var(--paper-lit); }
+.sq:disabled { opacity: 0.4; cursor: not-allowed; }
+.sq svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#load {
+  position: absolute; inset: 0; z-index: 4;
+  display: grid; place-content: center;
+  font: 700 0.9rem var(--mono); text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--ink); background: var(--paper);
+}
+
+#legend {
+  position: absolute; left: 0.75rem; top: 0.55rem; z-index: 2;
+  display: flex; gap: 0.38rem; flex-wrap: wrap; pointer-events: none;
+}
+.lg-tag {
+  background: var(--paper-lit); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 3px;
+  padding: 0.16rem 0.48rem;
+  font: 700 0.66rem/1.2 var(--mono); letter-spacing: 0.07em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap;
+}
+.lg-sw { width: 0.65rem; height: 0.28rem; display: inline-block; }
+.lg-sw.blue { background: var(--dist); }
+.lg-sw.orange { background: var(--accent); }
+.lg-sw.green { background: var(--start); }
+
+#replay {
+  position: absolute; right: 0.75rem; bottom: 0.6rem; z-index: 3;
+  background: var(--paper-lit); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 3px;
+  padding: 0.28rem 0.68rem; font: 700 0.76rem var(--mono); text-transform: uppercase;
+  cursor: pointer;
+}
+#replay:hover { background: var(--ink); color: var(--paper-lit); }
+
+/* Mastery Check SVG layer */
+#quizLayer {
+  display: none; position: absolute; inset: 0; z-index: 5;
+  background: var(--paper-lit); align-items: center; justify-content: center;
+  padding: 0.6rem;
+}
+.quiz-on #quizLayer { display: flex; }
+#quizLayer svg { width: 100%; height: 100%; display: block; }
+.quiz-on #legend, .quiz-on #panel, .quiz-on #replay { display: none; }
+
+/* Bottom control deck */
+#panel {
+  border-top: 1.5px solid var(--ink);
+  background: var(--paper-lit);
+  padding: 0.6rem 0.9rem;
+  display: flex; align-items: center; gap: 0.85rem;
+  min-height: 4.35rem; flex-wrap: wrap;
+}
+.ctl-group { flex: 1; min-width: 10rem; display: grid; gap: 0.14rem; }
+.ctl-head { display: flex; justify-content: space-between; align-items: center; }
+.ctl-val { font: 700 0.92rem/1 var(--mono); color: var(--accent); white-space: nowrap; }
+#panel input[type=range] { width: 100%; height: 1.7rem; accent-color: var(--accent); cursor: pointer; margin: 0; }
+.dir-toggle { display: flex; gap: 0.3rem; }
+.dir-toggle button {
+  border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink);
+  border-radius: 3px; padding: 0.34rem 0.65rem;
+  font: 700 0.78rem var(--mono); text-transform: uppercase; cursor: pointer;
+}
+.dir-toggle button[aria-pressed="true"] { background: var(--ink); color: var(--paper-lit); }
+#panel-note { flex: 1; font: 700 0.9rem var(--body); }
+
+/* Kit-manual pressable buttons (ink text on safety orange!) */
+.go {
+  background: var(--accent); color: #1f221e;
+  border: 1.5px solid #1f221e; border-radius: 3px;
+  box-shadow: inset 0 -4px 0 #1f221e;
+  font: 800 0.98rem/1 var(--head); letter-spacing: -0.015em;
+  min-height: 2.6rem; padding: 0 1.25rem;
+  cursor: pointer; white-space: nowrap;
+}
+.go:hover:not(:disabled) { background: #f65a39; }
+.go:active:not(:disabled) { box-shadow: inset 0 -1px 0 #1f221e; transform: translateY(2px); }
+.go:disabled, input:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+
+.alt {
+  background: var(--ink); color: var(--paper-lit);
+  border: 1.5px solid var(--ink); border-radius: 3px;
+  font: 700 0.84rem/1 var(--head);
+  min-height: 2.2rem; padding: 0 0.75rem; cursor: pointer; white-space: nowrap;
+}
+.alt:hover:not(:disabled) { opacity: 0.88; }
+
+.lite {
+  background: var(--paper-lit); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 3px;
+  min-height: 1.95rem; padding: 0 0.55rem;
+  font: 700 0.74rem var(--mono); text-transform: uppercase;
+  cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none;
+}
+.lite:hover:not(:disabled) { background: var(--ink); color: var(--paper-lit); }
+.lite:disabled { opacity: 0.38; cursor: not-allowed; }
+
+/* Right Lesson Column */
+aside {
+  background: var(--paper);
+  height: 100%; overflow-y: auto;
+  padding: 0.55rem 0.9rem 0.5rem;
+  display: flex; flex-direction: column; gap: 0.48rem;
+}
+
+#who {
+  display: flex; align-items: center; gap: 0.45rem;
+  font: 700 0.7rem var(--mono); text-transform: uppercase;
+  flex-wrap: wrap;
+}
+#whoName { max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#saved { color: var(--ink-soft); }
+#saved.ok { color: var(--start); }
+#saved.err { color: var(--accent); }
+#pts {
+  margin-left: auto; background: var(--ink); color: var(--paper-lit);
+  padding: 0.14rem 0.45rem; border-radius: 3px;
+}
+#btnOut { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; font: inherit; }
+#jump {
+  background: var(--paper-lit); border: 1.5px solid var(--ink); border-radius: 3px;
+  font: 700 0.7rem var(--mono); padding: 0.12rem 0.25rem; max-width: 7.4rem;
+}
+
+/* Sticky nav bar with Voice selector + Text size + Theme */
+#nav {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--paper);
+  padding: 0.22rem 0;
+  display: flex; align-items: center; gap: 0.32rem;
+  border-bottom: 1.5px solid var(--rule);
+}
+#dots { flex: 1; min-width: 2.5rem; display: flex; gap: 0.22rem; }
+#dots i { flex: 1; height: 0.42rem; border: 1px solid var(--ink); background: var(--paper-lit); }
+#dots i.on { background: var(--accent); }
+#dots i.ok { background: var(--ink); }
+
+.voice-wrap {
+  display: inline-flex; align-items: center; gap: 0.22rem;
+  background: var(--ink); color: var(--paper-lit);
+  border-radius: 3px; padding: 0 0.22rem 0 0.38rem;
+  min-height: 1.85rem; font: 700 0.64rem var(--mono); text-transform: uppercase;
+}
+.voice-wrap select {
+  background: var(--paper-lit); color: var(--ink);
+  border: 0; border-radius: 2px; padding: 0.1rem 0.2rem;
+  font: 700 0.68rem var(--mono); cursor: pointer;
+}
+.font-group { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 3px; overflow: hidden; }
+.font-group button {
+  border: 0; background: var(--paper-lit); color: var(--ink);
+  min-height: 1.7rem; padding: 0 0.34rem;
+  font: 700 0.68rem var(--mono); cursor: pointer;
+}
+.font-group button[aria-pressed="true"] { background: var(--ink); color: var(--paper-lit); }
+
+/* Active Card */
+#card, #past {
+  background: var(--paper-lit);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  padding: 0.68rem 0.8rem;
+  display: flex; flex-direction: column; gap: 0.46rem;
+  flex-shrink: 0;
+}
+#past { display: none; }
+.looking #card { display: none !important; }
+.looking #past { display: flex; }
+
+.tagrow { display: flex; align-items: center; gap: 0.45rem; }
+.tagrow hr { flex: 1; border: 0; border-top: 1px solid var(--rule); margin: 0; }
+.tag {
+  background: var(--ink); color: var(--paper-lit);
+  padding: 0.14rem 0.42rem; border-radius: 2px;
+  font: 700 0.64rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.tag.blue { background: var(--dist); color: #f3f2ec; }
+.tag.orange { background: var(--accent); color: #1f221e; }
+.tag.green { background: var(--start); color: #f3f2ec; }
+
+#card h2, #past h2 {
+  font: 800 1.38rem/1.08 var(--head);
+  letter-spacing: -0.03em; margin: 0; text-wrap: balance;
+}
+#card p, #past p { margin: 0; font-size: 0.9rem; line-height: 1.38; color: var(--ink); }
+
+/* Kit-manual dotted spec list */
+dl.specs { margin: 0; font-size: 0.84rem; display: grid; gap: 0.14rem; }
+dl.specs div { display: flex; align-items: baseline; gap: 0.45rem; }
+dl.specs div::before { content: ""; order: 1; flex: 1; border-bottom: 2px dotted var(--rule); }
+dl.specs dt { order: 0; font: 700 0.72rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+dl.specs dd { order: 2; margin: 0; font-weight: 700; white-space: nowrap; }
+dl.specs .dist-t { color: var(--dist); }
+dl.specs .disp-t { color: var(--accent); }
+
+.read-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+.read-grid.one { grid-template-columns: 1fr; }
+.field { display: grid; gap: 0.18rem; }
+.field label { font: 700 0.68rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.field label.dist-t { color: var(--dist); }
+.field label.disp-t { color: var(--accent); }
+.field-row { display: flex; align-items: center; gap: 0.3rem; }
+.field input {
+  width: 100%; height: 2.3rem; border: 1.5px solid var(--ink);
+  border-radius: 3px; background: var(--paper); color: var(--ink);
+  font: 700 1.05rem var(--mono); text-align: center;
+}
+.field span { font: 700 0.85rem var(--mono); }
+.dir-picks { display: flex; gap: 0.3rem; grid-column: 1 / -1; align-items: center; }
+.dir-picks button {
+  flex: 1; min-height: 2rem; border: 1.5px solid var(--ink); border-radius: 3px;
+  background: var(--paper); color: var(--ink);
+  font: 700 0.72rem var(--mono); text-transform: uppercase; cursor: pointer;
+}
+.dir-picks button[aria-pressed="true"] { background: var(--accent); color: #1f221e; }
+
+#act { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
+#hints { display: grid; gap: 0.25rem; }
+#hints:empty { display: none; }
+.hint {
+  background: var(--paper); border-left: 4px solid var(--accent);
+  padding: 0.32rem 0.55rem; font-size: 0.82rem; font-weight: 600;
+}
+#fb, .pfb {
+  font-size: 0.84rem; font-weight: 700;
+  padding: 0.38rem 0.6rem; border-radius: 3px;
+  background: var(--accent-bg); border: 1.5px solid var(--accent);
+}
+#fb:empty { display: none; }
+#fb.good, .pfb.good { background: var(--start-bg); border-color: var(--start); }
+
+/* Data table & bars */
+#tabs { flex-shrink: 0; }
+table {
+  border-collapse: collapse; width: 100%; font-size: 0.75rem;
+  background: var(--paper-lit); border: 1.5px solid var(--ink);
+}
+th, td { border: 1px solid var(--rule); padding: 0.24rem 0.3rem; text-align: center; }
+th {
+  background: var(--ink); color: var(--paper-lit);
+  font: 700 0.64rem var(--mono); text-transform: uppercase; letter-spacing: 0.05em;
+}
+td.dist-c { color: var(--dist); font-weight: 700; font-family: var(--mono); }
+td.disp-c { color: var(--accent); font-weight: 700; font-family: var(--mono); }
+
+#viz {
+  background: var(--paper-lit); border: 1.5px solid var(--ink); border-radius: 3px;
+  padding: 0.32rem 0.5rem; flex-shrink: 0;
+}
+#viz svg { display: block; width: 100%; height: auto; }
+
+/* Mastery check */
+.pick { display: grid; gap: 0.35rem; width: 100%; }
+.pick button {
+  min-height: 2.3rem; border: 1.5px solid var(--ink); border-radius: 3px;
+  background: var(--paper); color: var(--ink);
+  font: 800 0.9rem var(--head); cursor: pointer;
+}
+.pick button:hover { background: var(--accent); color: #1f221e; }
+.qval { font: 700 1.45rem/1 var(--mono); color: var(--accent); }
+.rows { display: grid; gap: 0.3rem; font-size: 0.8rem; max-height: 15rem; overflow-y: auto; }
+.rows div { border: 1.5px solid var(--accent); background: var(--accent-bg); padding: 0.32rem 0.5rem; border-radius: 3px; }
+.rows .yes { border-color: var(--start); background: var(--start-bg); }
+.rows b { display: block; }
+
+/* Footer + hazard stamp */
+#foot {
+  margin-top: auto;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.28rem;
+}
+.stamp {
+  display: flex; align-items: center; gap: 0.55rem; color: var(--ink-soft);
+  font: 700 0.62rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+  padding-top: 0.1rem;
+}
+.stamp::before {
+  content: ""; width: 2.8rem; height: 0.55rem;
+  background: repeating-linear-gradient(-55deg, var(--ink) 0 2.5px, #0000 2.5px 5px);
+}
+
+@media (max-width: 900px) {
+  body { overflow: auto; height: auto; }
+  .sheet { display: block; height: auto; }
+  #arena { height: 52vh; min-height: 330px; border-right: 0; border-bottom: 1.5px solid var(--ink); position: sticky; top: 0; z-index: 20; }
+  aside { height: auto; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<style>
+#loginGate {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center; padding: 1rem;
+  background: rgba(31, 34, 30, 0.88); overflow: auto;
+}
+.mudry-device-note { color: #f3f2ec; opacity: 1 !important; }
+.gate-card {
+  width: min(29rem, 100%); background: #f3f2ec; color: #1f221e;
+  border: 2px solid #1f221e; border-radius: 3px;
+  padding: 1.5rem 1.65rem; display: grid; gap: 0.8rem;
+}
+.gate-card h2 { font: italic 900 2.3rem/0.9 var(--display); text-transform: uppercase; margin: 0; }
+.gate-card p { margin: 0; font-size: 0.94rem; }
+.gate-card ul { margin: 0; padding: 0.6rem 1rem 0.6rem 2rem; background: #e9e6db; border: 1px solid #b5b4ac; border-radius: 3px; font-size: 0.88rem; }
+#btnGateSignIn { justify-self: stretch; min-height: 3rem; }
+#btnGateGuest { background: none; border: 0; text-decoration: underline; min-height: 2.2rem; cursor: pointer; font: 700 0.82rem var(--mono); color: #55584f; }
+#gateError { background: #fce2db; border: 1.5px solid #ee4b2a; padding: 0.45rem 0.7rem; font-weight: 700; }
+#gateStatus { font: 700 0.8rem var(--mono); color: #145da0; }
+#gateStatus:empty { display: none; }
+</style>
+<!-- Firebase compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<!-- Shared device check -->
+  <script>
+// === assets/device-id.js ===
+// Shared device check for student studios.
+// Gives each browser a random device ID (stored only in that browser) and adds it, with the device type,
+// screen size and time zone, to every save a student makes in student_results, practice_results or physics_labs.
+// Nothing here can identify the device outside this site, and it reads nothing private from the device.
+// Load it right after the Firebase Firestore script.
+(function () {
+  if (typeof window === 'undefined' || window.MudryDevice) return;
+  const KEY = 'mudry_device_id';
+  const FIRST_KEY = 'mudry_device_first';
+
+  const randomId = () => {
+    try {
+      const b = new Uint8Array(8);
+      crypto.getRandomValues(b);
+      return 'd' + Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    } catch (e) {
+      return 'd' + Math.random().toString(16).slice(2, 18).padEnd(16, '0');
+    }
+  };
+
+  let id = null, firstSeen = null, stored = true;
+  try {
+    id = localStorage.getItem(KEY);
+    firstSeen = Number(localStorage.getItem(FIRST_KEY)) || null;
+    if (!id || !/^d[0-9a-f]{16}$/.test(id)) {
+      id = randomId();
+      firstSeen = Date.now();
+      localStorage.setItem(KEY, id);
+      localStorage.setItem(FIRST_KEY, String(firstSeen));
+    }
+  } catch (e) {
+    stored = false;
+    id = randomId();
+    firstSeen = Date.now();
+  }
+
+  const ua = (navigator && navigator.userAgent) || '';
+  const os = /CrOS/.test(ua) ? 'ChromeOS'
+    : /iPhone|iPad|iPod/.test(ua) ? 'iOS'
+      : /Android/.test(ua) ? 'Android'
+        : /Windows/.test(ua) ? 'Windows'
+          : /Mac OS X|Macintosh/.test(ua) ? 'macOS'
+            : /Linux/.test(ua) ? 'Linux' : 'Other';
+  const browser = /Edg\//.test(ua) ? 'Edge'
+    : /OPR\//.test(ua) ? 'Opera'
+      : /Firefox\//.test(ua) ? 'Firefox'
+        : /Chrome\//.test(ua) ? 'Chrome'
+          : /Safari\//.test(ua) ? 'Safari' : 'Other';
+  let tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
+  const scr = (typeof screen !== 'undefined' && screen.width) ? `${screen.width}x${screen.height}` : '';
+
+  const info = {
+    id,
+    os,
+    browser,
+    mobile: /Mobi|iPhone|iPad|Android/.test(ua),
+    screen: scr,
+    tz,
+    stored,
+    firstSeen
+  };
+
+  window.MudryDevice = { id, info, get: () => Object.assign({}, info) };
+
+  // ---------- Attach the device to every student save ----------
+  const STUDENT_DOC = /^(student_results|practice_results)\/[^/]+\/students\/[^/]+$|^physics_labs\/[^/]+$/;
+  const isStudentDoc = ref => !!(ref && typeof ref.path === 'string' && STUDENT_DOC.test(ref.path));
+  const plain = d => d && typeof d === 'object' && !Array.isArray(d) && Object.getPrototypeOf(d) === Object.prototype;
+
+  function deviceFields(FV) {
+    return {
+      device: Object.assign({}, info, { lastSeen: Date.now() }),
+      deviceSeen: { [id]: { os, browser, mobile: info.mobile, screen: scr, tz, last: FV ? FV.serverTimestamp() : Date.now() } }
+    };
+  }
+
+  function patch() {
+    const fb = window.firebase;
+    if (!fb || !fb.firestore || !fb.firestore.DocumentReference) return false;
+    const FV = fb.firestore.FieldValue;
+    const DR = fb.firestore.DocumentReference.prototype;
+    if (DR.__mudryDevice) return true;
+    DR.__mudryDevice = true;
+
+    const origSet = DR.set;
+    DR.set = function (data, opts) {
+      try {
+        if (isStudentDoc(this) && plain(data) && !(opts && opts.mergeFields)) {
+          const extra = deviceFields(FV);
+          // A full overwrite (no merge) keeps only the current device; merged saves also keep the history map.
+          data = (opts && opts.merge) ? Object.assign({}, data, extra) : Object.assign({}, data, { device: extra.device });
+        }
+      } catch (e) { /* never block a save */ }
+      return origSet.call(this, data, opts);
+    };
+
+    const origUpdate = DR.update;
+    DR.update = function (data) {
+      try {
+        if (arguments.length === 1 && isStudentDoc(this) && plain(data)) {
+          const extra = deviceFields(FV);
+          data = Object.assign({}, data, { device: extra.device, [`deviceSeen.${id}`]: extra.deviceSeen[id] });
+          return origUpdate.call(this, data);
+        }
+      } catch (e) { /* never block a save */ }
+      return origUpdate.apply(this, arguments);
+    };
+
+    const WB = fb.firestore.WriteBatch && fb.firestore.WriteBatch.prototype;
+    if (WB && !WB.__mudryDevice) {
+      WB.__mudryDevice = true;
+      const bSet = WB.set;
+      WB.set = function (ref, data, opts) {
+        try {
+          if (isStudentDoc(ref) && plain(data) && !(opts && opts.mergeFields)) {
+            const extra = deviceFields(FV);
+            data = (opts && opts.merge) ? Object.assign({}, data, extra) : Object.assign({}, data, { device: extra.device });
+          }
+        } catch (e) { /* never block a save */ }
+        return bSet.call(this, ref, data, opts);
+      };
+    }
+    return true;
+  }
+
+  if (!patch()) {
+    // Firebase loaded after this file: keep trying briefly.
+    let tries = 0;
+    const t = setInterval(() => { if (patch() || ++tries > 100) clearInterval(t); }, 100);
+  }
+
+  // ---------- One-line notice on the sign-in screen ----------
+  function addNotice() {
+    try {
+      if (document.querySelector('.mudry-device-note')) return;
+      const host = document.querySelector('#loginGate .gate-card, .gate-card, #loginGate, #gate');
+      if (!host) return;
+      const p = document.createElement('p');
+      p.className = 'mudry-device-note';
+      p.textContent = '🔒 This page records which device you use to keep your work secure.';
+      p.style.cssText = 'margin:0.6rem 0 0;font-size:0.78rem;line-height:1.3;opacity:0.75;text-align:center;';
+      host.appendChild(p);
+    } catch (e) { /* ignore */ }
+  }
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addNotice);
+    else addNotice();
+  }
+})();
+
+</script>
+<script>
+const firebaseConfig = {
+  projectId: "site-6e500",
+  appId: "1:591530758858:web:1996cdca7316ffc3781a33",
+  storageBucket: "site-6e500.firebasestorage.app",
+  apiKey: "AIzaSyAji2nTjD2dbmzgk8gySWCy-aiQyKvR1i4",
+  authDomain: "site-6e500.firebaseapp.com",
+  messagingSenderId: "591530758858"
+};
+if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+</script>
+<script src="../assets/ngss-helper.js" defer></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <h2 id="gateTitle">Filamech Lab</h2>
+    <p>Sign in with your <b>@orangeusd.org</b> account. Learn <b>distance</b> vs. <b>displacement</b> in 1D and 2D.</p>
+    <ul>
+      <li>Guided steps: 6 pts</li>
+      <li>Mastery Check: 4 pts (best counts)</li>
+    </ul>
+    <button class="go" id="btnGateSignIn">Sign in with Google</button>
+    <p id="gateStatus" aria-live="polite"></p>
+    <p id="gateError" role="alert" hidden></p>
+    <button id="btnGateGuest">Guest mode (not graded)</button>
+    <div data-ngss="HS-PS2-1"></div>
+  </div>
+</div>
+
+<div class="sheet">
+  <main id="arena">
+    <div id="arena-top">
+      <div class="lockup">
+        <h1>Filamech Lab</h1>
+        <div class="lockup-sub"><span>Distance · Displacement</span><i></i></div>
+      </div>
+      <div class="bot-switch" aria-label="Choose robot model">
+        <div class="bot-name-box">
+          <span class="mono" id="botTag">Kit 1/5</span>
+          <span id="botName" aria-live="polite">Maintenance</span>
+        </div>
+        <button class="sq" id="botPrev" type="button" aria-label="Previous robot">
+          <svg viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></svg>
+        </button>
+        <button class="sq" id="botNext" type="button" aria-label="Next robot">
+          <svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="stage">
+      <div id="load" role="status">Loading Maintenance…</div>
+      <div id="legend">
+        <span class="lg-tag"><i class="lg-sw blue"></i>Distance path</span>
+        <span class="lg-tag" id="lgDisp" hidden><i class="lg-sw orange"></i>Displacement arrow</span>
+        <span class="lg-tag"><i class="lg-sw green"></i>0m Start</span>
+        <span class="lg-tag" id="lgTape" hidden><i class="lg-sw orange"></i>Drag crosshair to robot</span>
+      </div>
+      <div id="quizLayer"></div>
+      <button id="replay" hidden>↻ Replay</button>
+    </div>
+
+    <div id="panel"></div>
+  </main>
+
+  <aside>
+    <div id="who">
+      <span id="whoName"></span>
+      <select id="viewAs" aria-label="View as class" hidden>
+        <option value="standard">Standard</option>
+        <option value="honors">Honors</option>
+      </select>
+      <select id="jump" aria-label="Jump to a step" hidden></select>
+      <span id="saved" role="status"></span>
+      <span id="pts"></span>
+      <button id="btnOut"></button>
+    </div>
+
+    <div id="nav">
+      <button class="lite" id="back" type="button">← Back</button>
+      <div id="dots" aria-hidden="true"></div>
+      <button class="lite" id="fwd" type="button" hidden>Fwd →</button>
+      <label class="voice-wrap" for="voiceSel">Voice
+        <select id="voiceSel">
+          <option value="andrew">Andrew</option>
+          <option value="ava">Ava</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
+      <div class="font-group" role="group" aria-label="Text size">
+        <button type="button" data-font="normal" aria-pressed="true" title="Normal">A</button>
+        <button type="button" data-font="large" aria-pressed="false" title="Large">A+</button>
+        <button type="button" data-font="huge" aria-pressed="false" title="Projector">🖥</button>
+      </div>
+      <button class="lite" id="btn-theme-toggle" type="button" title="Light/Dark mode" aria-label="Toggle light or dark mode">🌙</button>
+    </div>
+
+    <section id="past" aria-live="polite"></section>
+    <section id="card">
+      <div class="tagrow" id="cardTags"></div>
+      <h2 id="q"></h2>
+      <div id="body"></div>
+      <div id="hints"></div>
+      <div id="fb" role="status"></div>
+      <div id="act"></div>
+    </section>
+
+    <div id="tabs"></div>
+    <div id="viz"></div>
+
+    <div id="foot">
+      <button class="lite" id="read" type="button">🔊 Replay</button>
+      <button class="lite" id="hint" type="button">Hint</button>
+      <button class="lite" id="model" type="button">Model</button>
+      <button class="lite" id="reset" type="button">Reset</button>
+    </div>
+    <div class="stamp">FM–01 / Distance &amp; Displacement · CC BY 4.0</div>
+  </aside>
+</div>
+
+  <script>
+// === filamech-distance-lab/physics.js ===
+/* Robot Walk Lab: Distance & Displacement physics and rules.
+   No DOM code here, so Jest can test it directly.
+   1D convention: +x = East, -x = West (meters).
+   2D convention: +x = East, -x = West, +y = North, -y = South (meters).
+   scene.js maps math (x, y) to Three.js (x, 0, -y). */
+(function (root) {
+  const BOTS = ['maintenance', 'prism', 'breakwater', 'hero', 'sleek'];
+  const BOT_LABELS = {
+    maintenance: 'Maintenance',
+    prism: 'Prism',
+    breakwater: 'Breakwater',
+    hero: 'Hero',
+    sleek: 'Sleek'
+  };
+  const XMIN = -8, XMAX = 8, GMIN = -6, GMAX = 6;
+  const TOL = 0.15, TOL2D = 0.2;
+
+  const pick = (a, not) => {
+    const b = not === undefined ? a : a.filter(x => x !== not);
+    return b[Math.floor(Math.random() * b.length)];
+  };
+  const r2 = n => Math.round(n * 100) / 100;
+  const r1 = n => Math.round(n * 10) / 10;
+
+  function dir1D(dx) {
+    if (Math.abs(dx) < 1e-9) return 'None';
+    return dx > 0 ? 'East' : 'West';
+  }
+
+  function compass(dx, dy) {
+    const ex = Math.abs(dx) > 1e-9, ey = Math.abs(dy) > 1e-9;
+    if (!ex && !ey) return 'None';
+    if (ex && !ey) return dx > 0 ? 'East' : 'West';
+    if (!ex && ey) return dy > 0 ? 'North' : 'South';
+    return (dy > 0 ? 'N' : 'S') + (dx > 0 ? 'E' : 'W');
+  }
+
+  function walk1D(legs) {
+    let x = 0, distance = 0;
+    const waypoints = [{ x: 0, y: 0 }];
+    for (const raw of legs) {
+      const leg = Number(raw) || 0;
+      distance += Math.abs(leg);
+      x += leg;
+      waypoints.push({ x: r2(x), y: 0 });
+    }
+    const endX = r2(x);
+    return {
+      startX: 0,
+      endX,
+      legs: legs.map(Number),
+      distance: r2(distance),
+      displacement: endX,
+      dispMag: r2(Math.abs(endX)),
+      dir: dir1D(endX),
+      waypoints
+    };
+  }
+
+  function walk2D(legs) {
+    let x = 0, y = 0, distance = 0;
+    const waypoints = [{ x: 0, y: 0 }];
+    for (const leg of legs) {
+      const dx = Number(leg.dx) || 0;
+      const dy = Number(leg.dy) || 0;
+      distance += Math.hypot(dx, dy);
+      x += dx;
+      y += dy;
+      waypoints.push({ x: r2(x), y: r2(y) });
+    }
+    const dx = r2(x), dy = r2(y);
+    const displacement = r2(Math.hypot(dx, dy));
+    return {
+      legs: legs.map(l => ({ dx: Number(l.dx) || 0, dy: Number(l.dy) || 0 })),
+      distance: r2(distance),
+      dx,
+      dy,
+      displacement,
+      endX: dx,
+      endY: dy,
+      compass: compass(dx, dy),
+      waypoints
+    };
+  }
+
+  function formatLeg1D(leg) {
+    if (leg === 0) return '0 m';
+    return `${Math.abs(leg)}\u00a0m ${leg > 0 ? 'E' : 'W'}`;
+  }
+
+  function formatLegs1D(legs) {
+    return legs.map(formatLeg1D).join(', then ');
+  }
+
+  function formatLeg2D(l) {
+    const parts = [];
+    if (l.dx) parts.push(`${Math.abs(l.dx)}\u00a0m ${l.dx > 0 ? 'E' : 'W'}`);
+    if (l.dy) parts.push(`${Math.abs(l.dy)}\u00a0m ${l.dy > 0 ? 'N' : 'S'}`);
+    return parts.join(', ') || '0 m';
+  }
+
+  function formatLegs2D(legs) {
+    return legs.map(formatLeg2D).join(' → ');
+  }
+
+  function formatDisp1D(disp) {
+    const mag = r2(Math.abs(disp));
+    if (mag < 1e-9) return '0\u00a0m';
+    return `${mag}\u00a0m ${disp > 0 ? 'East' : 'West'}`;
+  }
+
+  /* Diagnostic checker for 1D readings.
+     typedDir should be 'East', 'West', or 'None' (ignored if actual displacement is 0). */
+  function check1D(typedDist, typedDisp, typedDir, actual) {
+    if (!Number.isFinite(typedDist) || !Number.isFinite(typedDisp)) {
+      return { ok: false, distOk: false, dispOk: false, dirOk: false, hint: 'Type a number in both boxes first.' };
+    }
+    const dist = Math.abs(typedDist);
+    const dispMag = Math.abs(typedDisp);
+    const distOk = Math.abs(dist - actual.distance) <= TOL;
+    const dispOk = Math.abs(dispMag - actual.dispMag) <= TOL;
+    const isZero = actual.dispMag < 1e-9;
+    const dirOk = isZero || typedDir === actual.dir;
+
+    if (distOk && dispOk && dirOk) {
+      return { ok: true, distOk: true, dispOk: true, dirOk: true, hint: '' };
+    }
+
+    // Catch classic misconception: swapped distance and displacement
+    if (!distOk && !dispOk &&
+        Math.abs(dist - actual.dispMag) <= TOL &&
+        Math.abs(dispMag - actual.distance) <= TOL) {
+      return {
+        ok: false, distOk: false, dispOk: false, dirOk,
+        hint: 'Those two are swapped. Distance is the full blue path walked. Displacement is the straight orange arrow from 0 m to the finish.'
+      };
+    }
+
+    // Catch entering total distance for displacement on a turn-around
+    if (distOk && !dispOk && Math.abs(dispMag - actual.distance) <= TOL && actual.distance !== actual.dispMag) {
+      return {
+        ok: false, distOk: true, dispOk: false, dirOk,
+        hint: 'That is the total distance, not displacement. For displacement, look only at where the robot stopped relative to 0 m.'
+      };
+    }
+
+    // Catch right displacement size, wrong direction
+    if (distOk && dispOk && !dirOk) {
+      return {
+        ok: false, distOk: true, dispOk: true, dirOk: false,
+        hint: 'Both numbers match, but check the direction of the orange arrow from 0 m (East + or West −).'
+      };
+    }
+
+    if (!distOk && dispOk && dirOk) {
+      const how = typedDist < actual.distance ? 'too low' : 'too high';
+      return {
+        ok: false, distOk: false, dispOk: true, dirOk: true,
+        hint: `Your displacement is right, but your distance is ${how}. Add the length of every leg the robot walked (no minus signs).`
+      };
+    }
+
+    if (distOk && !dispOk) {
+      return {
+        ok: false, distOk: true, dispOk: false, dirOk,
+        hint: isZero
+          ? 'Your distance is right! Now look at where the robot finished: it returned right back to 0 m.'
+          : 'Your distance is right! Now read the meter mark under the robot’s feet relative to 0 m for displacement.'
+      };
+    }
+
+    return {
+      ok: false, distOk, dispOk, dirOk,
+      hint: 'Distance adds the length of every blue leg. Displacement is just Start (0 m) straight to Finish.'
+    };
+  }
+
+  /* Diagnostic checker for 2D readings. */
+  function check2D(typedDist, typedDisp, actual, tier = 'standard') {
+    if (!Number.isFinite(typedDist) || !Number.isFinite(typedDisp)) {
+      return { ok: false, distOk: false, dispOk: false, hint: 'Type a number in both boxes first.' };
+    }
+    const distOk = Math.abs(typedDist - actual.distance) <= TOL;
+    const dispOk = Math.abs(typedDisp - actual.displacement) <= TOL2D;
+    if (distOk && dispOk) return { ok: true, distOk: true, dispOk: true, hint: '' };
+
+    if (!distOk && !dispOk &&
+        Math.abs(typedDist - actual.displacement) <= TOL2D &&
+        Math.abs(typedDisp - actual.distance) <= TOL) {
+      return {
+        ok: false, distOk: false, dispOk: false,
+        hint: 'Those two are swapped. Distance adds every blue leg walked. Displacement is the straight orange arrow from START to FINISH.'
+      };
+    }
+    if (distOk && !dispOk && actual.displacement === 0) {
+      return {
+        ok: false, distOk: true, dispOk: false,
+        hint: 'Your distance is right! Because the robot finished back at START (0, 0), the displacement is 0 m.'
+      };
+    }
+    if (distOk && !dispOk) {
+      const hint = actual.dx !== 0 && actual.dy !== 0
+        ? (tier === 'honors'
+            ? 'Your distance is right! For the straight orange diagonal, use a² + b² = c² with the East/West and North/South gaps from START.'
+            : 'Your distance is right! Drag the orange measuring crosshair from START onto the robot and read the CAD dimension.')
+        : 'Your distance is right! Look at the straight orange arrow from (0, 0) to the robot and count grid squares.';
+      return { ok: false, distOk: true, dispOk: false, hint };
+    }
+    if (!distOk && dispOk) {
+      return {
+        ok: false, distOk: false, dispOk: true,
+        hint: 'Your displacement is right! For distance, add the length of every single leg along the blue path.'
+      };
+    }
+    return {
+      ok: false, distOk: false, dispOk: false,
+      hint: tier === 'honors'
+        ? 'Count every grid square along the blue path for distance, then find the straight orange shortcut from START to FINISH.'
+        : 'Count every blue square for distance, then drag the orange measuring crosshair onto the robot to read the CAD dimension.'
+    };
+  }
+
+  /* Step 0 distance-only check (teaches distance before displacement) */
+  function checkDistOnly(typedDist, actual) {
+    if (!Number.isFinite(typedDist)) {
+      return { ok: false, hint: 'Type a number in meters.' };
+    }
+    if (typedDist < 0) {
+      return { ok: false, hint: 'Distance is never negative. Count total meters walked.' };
+    }
+    if (Math.abs(typedDist - actual.distance) <= TOL) {
+      return { ok: true, hint: '' };
+    }
+    if (actual.legs.length > 1 && Math.abs(typedDist - actual.dispMag) <= TOL) {
+      return { ok: false, hint: 'You subtracted the turn-around! Distance ADDS every leg, even when turning back.' };
+    }
+    const how = typedDist < actual.distance ? 'too low' : 'too high';
+    return { ok: false, hint: `Slightly ${how}. Add every blue segment from START to the robot.` };
+  }
+
+  /* Curated pools for concise introductory flow */
+  const STEP0_A_TARGET = 5;            // 5 m East (student sets slider)
+  const STEP0_B_WALK = [4, -2];        // distance 6 m (turns add to distance!)
+  const PRED_WALK = [6, -2];           // distance 8 m, displacement +4 m East
+
+  const TURNAROUND_POOLS = {
+    zero: [[4, -4], [5, -5], [6, -6], [7, -7]],
+    overshoot: [[3, -7], [2, -6], [3, -8], [4, -7]]
+  };
+
+  function dealTurnarounds() {
+    return [
+      pick(TURNAROUND_POOLS.zero),
+      pick(TURNAROUND_POOLS.overshoot)
+    ];
+  }
+
+  const GRID_2D_POOLS = {
+    tri: [
+      [{ dx: 3, dy: 0 }, { dx: 0, dy: 4 }],
+      [{ dx: 4, dy: 0 }, { dx: 0, dy: 3 }],
+      [{ dx: -3, dy: 0 }, { dx: 0, dy: 4 }],
+      [{ dx: 0, dy: 3 }, { dx: 4, dy: 0 }]
+    ],
+    uPath: [
+      [{ dx: 4, dy: 0 }, { dx: 0, dy: 3 }, { dx: -4, dy: 0 }],
+      [{ dx: 3, dy: 0 }, { dx: 0, dy: 4 }, { dx: -3, dy: 0 }],
+      [{ dx: -5, dy: 0 }, { dx: 0, dy: 4 }, { dx: 5, dy: 0 }],
+      [{ dx: 0, dy: 4 }, { dx: 3, dy: 0 }, { dx: 0, dy: -4 }]
+    ],
+    rect: [
+      [{ dx: 3, dy: 0 }, { dx: 0, dy: 3 }, { dx: -3, dy: 0 }, { dx: 0, dy: -3 }],
+      [{ dx: 4, dy: 0 }, { dx: 0, dy: 2 }, { dx: -4, dy: 0 }, { dx: 0, dy: -2 }],
+      [{ dx: -3, dy: 0 }, { dx: 0, dy: 4 }, { dx: 3, dy: 0 }, { dx: 0, dy: -4 }]
+    ]
+  };
+
+  function deal2DTrials() {
+    return [
+      pick(GRID_2D_POOLS.tri),
+      pick(GRID_2D_POOLS.uPath),
+      pick(GRID_2D_POOLS.rect)
+    ];
+  }
+
+  /* Step 4 Missions: 2-leg 1D walks where both legs are non-zero integers in [-7, 7].
+     Every mission satisfies |disp| < dist, (dist + disp) even, and stays inside [-8, 8]. */
+  const MISSION_POOL = [
+    { targetDisp: 2, targetDist: 8 },
+    { targetDisp: -2, targetDist: 8 },
+    { targetDisp: 0, targetDist: 10 },
+    { targetDisp: 0, targetDist: 8 },
+    { targetDisp: 4, targetDist: 8 },
+    { targetDisp: -4, targetDist: 8 },
+    { targetDisp: 3, targetDist: 9 },
+    { targetDisp: -3, targetDist: 9 },
+    { targetDisp: 2, targetDist: 10 },
+    { targetDisp: -2, targetDist: 10 },
+    { targetDisp: 4, targetDist: 10 },
+    { targetDisp: -4, targetDist: 10 },
+    { targetDisp: 1, targetDist: 9 },
+    { targetDisp: -1, targetDist: 9 },
+    { targetDisp: 0, targetDist: 12 },
+    { targetDisp: 2, targetDist: 12 }
+  ];
+
+  function dealMission(exclude) {
+    const ok = MISSION_POOL.filter(m => !exclude || m.targetDisp !== exclude.targetDisp || m.targetDist !== exclude.targetDist);
+    return { ...pick(ok) };
+  }
+
+  function checkMission(mission, leg1, leg2) {
+    const l1 = Number(leg1) || 0, l2 = Number(leg2) || 0;
+    const w = walk1D([l1, l2]);
+    if (l1 === 0 || l2 === 0) {
+      return { ok: false, walk: w, hint: 'Both legs must be non-zero so the robot takes two steps.' };
+    }
+    if (Math.abs(l1) > 7 || Math.abs(l2) > 7 || Math.abs(w.endX) > XMAX) {
+      return { ok: false, walk: w, hint: 'Keep the robot on the −8 m to +8 m track.' };
+    }
+    const distOk = w.distance === mission.targetDist;
+    const dispOk = w.displacement === mission.targetDisp;
+    if (distOk && dispOk) return { ok: true, walk: w, hint: '' };
+    if (dispOk && !distOk) {
+      const need = w.distance < mission.targetDist ? 'farther' : 'less far';
+      return {
+        ok: false, walk: w,
+        hint: `You finished at the right spot (${formatDisp1D(w.displacement)}), but your distance was ${w.distance} m instead of ${mission.targetDist} m. Walk ${need} out and back.`
+      };
+    }
+    if (distOk && !dispOk) {
+      return {
+        ok: false, walk: w,
+        hint: `Your distance is right (${w.distance} m), but you finished at ${formatDisp1D(w.displacement)} instead of ${formatDisp1D(mission.targetDisp)}.`
+      };
+    }
+    return {
+      ok: false, walk: w,
+      hint: `You walked ${w.distance} m and finished at ${formatDisp1D(w.displacement)}. Aim for distance ${mission.targetDist} m and finish at ${formatDisp1D(mission.targetDisp)}.`
+    };
+  }
+
+  /* Validate Step 2 Build-a-Walk challenges */
+  function checkBuild(kind, leg1, leg2) {
+    const l1 = Number(leg1) || 0, l2 = Number(leg2) || 0;
+    const w = walk1D([l1, l2]);
+    if (l1 === 0 || l2 === 0) {
+      return { ok: false, walk: w, hint: 'Use two non-zero legs so the robot actually makes two moves.' };
+    }
+    if (Math.abs(l1) > 7 || Math.abs(l2) > 7 || Math.abs(w.endX) > XMAX) {
+      return { ok: false, walk: w, hint: 'Keep the robot on the −8 m to +8 m track.' };
+    }
+    if (kind === 'zero') {
+      if (w.displacement === 0 && w.distance >= 6) return { ok: true, walk: w, hint: '' };
+      if (w.displacement !== 0) {
+        return { ok: false, walk: w, hint: 'The robot did not finish back at 0 m. Leg 2 needs to undo Leg 1.' };
+      }
+      return { ok: false, walk: w, hint: `Good return to 0 m, but walk at least 6 m total (you walked ${w.distance} m).` };
+    }
+    // kind === 'equal'
+    if (w.distance === w.dispMag && w.distance >= 6) return { ok: true, walk: w, hint: '' };
+    if (w.distance !== w.dispMag) {
+      return { ok: false, walk: w, hint: 'When the robot turns around, distance becomes bigger than displacement. Try sending both legs the same direction.' };
+    }
+    return { ok: false, walk: w, hint: `Great match, but walk at least 6 m total (you walked ${w.distance} m).` };
+  }
+
+  root.DD = {
+    BOTS, BOT_LABELS, XMIN, XMAX, GMIN, GMAX, TOL, TOL2D,
+    STEP0_A_TARGET, STEP0_B_WALK,
+    PRED_WALK, TURNAROUND_POOLS, GRID_2D_POOLS, MISSION_POOL,
+    pick, r1, r2, dir1D, compass,
+    walk1D, walk2D,
+    formatLeg1D, formatLegs1D, formatLeg2D, formatLegs2D, formatDisp1D,
+    checkDistOnly, check1D, check2D, checkBuild, checkMission,
+    dealTurnarounds, deal2DTrials, dealMission
+  };
+  if (typeof module !== 'undefined') module.exports = root.DD;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// === filamech-distance-lab/check.js ===
+/* Robot Walk Lab: points and the 5-question Mastery Check.
+   No DOM code here, so Jest can test it directly.
+   10 points total: 6.0 for the guided steps (growing step by step) + 4.0 for the best Mastery Check. */
+(function (root) {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const r1 = n => Math.round(n * 10) / 10;
+
+  /* ---------- points ---------- */
+  function guided(s) {
+    if (!s) return 0;
+    if (s.step >= 5) return 6;
+    const t0 = [0, 0.5, 1.0][Math.min(2, (s.t0 || []).length)];
+    const t1 = Math.min(1.5, ((s.t1Pred ? 0.5 : 0) + ((s.t1Done || []).length) * 0.5));
+    const t2 = Math.min(1.0, ((s.bDone || 0)) * 0.5);
+    const t3 = Math.min(1.5, ((s.t3Done || []).length) * 0.5);
+    const t4 = [0, 0.3, 0.6, 1.0][Math.min(3, (s.mRun || 0))];
+    return Math.min(6, r1(t0 + t1 + t2 + t3 + t4));
+  }
+
+  const newRec = () => ({ guided: 0, best: 0, attempts: [], last: null, lock: 0, tries: {}, time: {} });
+
+  function mergeRec(a, b) {
+    if (!a || !b) return { ...newRec(), ...(a || b || {}) };
+    const more = (a.attempts || []).length >= (b.attempts || []).length ? a : b;
+    return {
+      ...newRec(),
+      ...more,
+      guided: Math.max(a.guided || 0, b.guided || 0),
+      best: Math.max(a.best || 0, b.best || 0)
+    };
+  }
+
+  function score(rec, s) {
+    const t = Object.values(rec.tries || {});
+    const g = r1(rec.guided || 0);
+    const pts = Math.min(10, r1((rec.guided || 0) + (rec.best || 0) / 100 * 4));
+    const sec = {};
+    Object.entries(rec.time || {}).forEach(([k, v]) => { sec['step' + k] = Math.round(v); });
+    return {
+      points: pts,
+      percentage: Math.round(pts * 10),
+      guided: g,
+      quizBest: rec.best || 0,
+      attempts: rec.attempts || [],
+      seconds: sec,
+      tries: rec.tries || {},
+      minutes: r1(Object.values(rec.time || {}).reduce((a, b) => a + b, 0) / 60),
+      firstTry: t.length ? Math.round(t.filter(x => x.first).length / t.length * 100) : 0,
+      done: {
+        straight: (s.step || 0) > 0,
+        turnaround: (s.step || 0) > 1,
+        patterns: (s.step || 0) > 2,
+        grid2d: (s.step || 0) > 3,
+        missions: (s.step || 0) > 4,
+        quiz: (rec.best || 0) >= 75
+      }
+    };
+  }
+
+  /* ---------- Mastery Check questions ---------- */
+  // Guaranteed distinct displacements AND displacement order !== distance order
+  const RANK_SETS = [
+    // [legs for A], [legs for B], [legs for C]
+    [[[4, -4]], [[3, 0]], [[5, -3]]],           // d: 8,3,8  |disp|: 0,3,2 -> disp order A,C,B
+    [[[5, -4]], [[6, -1]], [[4, -4]]],          // d: 9,7,8  |disp|: 1,5,0 -> disp order C,A,B
+    [[[6, -3]], [[4, -4]], [[2, 0]]],           // d: 9,8,2  |disp|: 3,0,2 -> disp order B,C,A
+    [[[7, -4]], [[5, -5]], [[4, 1]]],           // d: 11,10,5 |disp|: 3,0,5 -> disp order B,A,C
+    [[[5, -5]], [[6, -1]], [[5, -3]]],          // d: 10,7,8 |disp|: 0,5,2 -> disp order A,C,B; dist order B,C,A
+    [[[6, -4]], [[4, -3]], [[5, -5]]]           // d: 10,7,10 |disp|: 2,1,0 -> disp order C,B,A
+  ];
+
+  function build(tier = 'standard') {
+    const isHonors = tier === 'honors';
+    // 1. Odometer: total distance on an out-and-back walk
+    const [o1, o2] = pick([[6, -4], [7, -3], [5, -6], [8, -3], [6, -5], [7, -5]]);
+    const oDist = Math.abs(o1) + Math.abs(o2);
+    const oEnd = o1 + o2;
+    const q1 = {
+      id: 'odometer',
+      title: 'Odometer Reading',
+      ask: 'Slide to the total distance the robot walked along the blue path.',
+      min: 0, max: 18, unit: 'm',
+      d: [o1, o2],
+      ans: oDist, tol: 0,
+      why: 'Distance counts every meter walked, forward and back.',
+      right: [`Distance = ${Math.abs(o1)} m + ${Math.abs(o2)} m = ${oDist} m`, `(Displacement is only ${Math.abs(oEnd)} m ${oEnd >= 0 ? 'East' : 'West'}.)`]
+    };
+
+    // 2. Net arrow: displacement on a different out-and-back walk (-8 to +8 m)
+    const [n1, n2] = pick([[6, -2], [3, -7], [5, -8], [2, -6], [7, -4], [-5, 8], [-6, 2]]);
+    const nDisp = n1 + n2;
+    const q2 = {
+      id: 'net_arrow',
+      title: 'Net Displacement Arrow',
+      ask: 'Slide the orange arrow tip to the robot’s net displacement from 0 m.',
+      min: -8, max: 8, unit: 'm', signed: true,
+      d: [n1, n2],
+      ans: nDisp, tol: 0,
+      why: 'Displacement is where you finish relative to where you started (East +, West −).',
+      right: [`Δx = ${n1 >= 0 ? '+' : '−'}${Math.abs(n1)} m ${n2 >= 0 ? '+' : '−'} ${Math.abs(n2)} m = ${nDisp === 0 ? '0 m' : (nDisp > 0 ? '+' : '−') + Math.abs(nDisp) + ' m (' + (nDisp > 0 ? 'East' : 'West') + ')'}`]
+    };
+
+    // 3. Closed loop: rectangle returning to START
+    const [la, lb] = pick([[3, 5], [4, 2], [4, 6], [5, 2], [3, 4], [6, 3]]);
+    const q3 = {
+      id: 'loop_zero',
+      title: 'Delivery Loop',
+      ask: 'The robot drove around the whole block and came back to START. Set its net displacement.',
+      min: 0, max: 20, unit: 'm',
+      d: [la, lb],
+      ans: 0, tol: 0,
+      why: 'Distance is the whole loop, but starting and ending at the same spot makes displacement 0 m.',
+      right: [`Distance = ${2 * (la + lb)} m`, 'Net displacement = 0 m']
+    };
+
+    // 4. 2D right triangle (3-4-5 or 6-8-10): ruler for Standard, Pythagorean theorem for Honors
+    const [a, b, c, sx, sy] = pick([
+      [3, 4, 5, 1, 1],
+      [4, 3, 5, 1, 1],
+      [3, 4, 5, -1, 1],
+      [6, 8, 10, 1, 1],
+      [8, 6, 10, -1, 1],
+      [6, 8, 10, 1, -1]
+    ]);
+    const q4 = {
+      id: 'diag_2d',
+      title: 'Across the Yard',
+      ruler: !isHonors,
+      ask: isHonors
+        ? 'Stretch the orange diagonal arrow to match the straight-line displacement from START.'
+        : 'Read the CAD meter scale between the extension lines, then set the slider.',
+      min: 0, max: 16, unit: 'm',
+      d: [a, b, c, sx, sy],
+      ans: c, tol: 0,
+      why: isHonors
+        ? 'Use the Pythagorean theorem on the two perpendicular legs: a² + b² = c².'
+        : 'Read the meter marks along the CAD dimension line between START and FINISH.',
+      right: isHonors
+        ? [`${a}² + ${b}² = ${a * a} + ${b * b} = ${c * c}`, `c = √${c * c} = ${c} m`]
+        : [`Straight-line displacement = ${c} m`]
+    };
+
+    // 5. Rank 3 robots from smallest to largest displacement magnitude
+    const raw = pick(RANK_SETS).map(x => x[0]);
+    const bots = raw.map(legs => ({ legs, disp: Math.abs(legs[0] + legs[1]), dist: Math.abs(legs[0]) + Math.abs(legs[1]) }));
+    // Shuffle deterministically-safe until order is valid
+    for (let i = bots.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [bots[i], bots[j]] = [bots[j], bots[i]];
+    }
+    const order = [0, 1, 2].sort((i, j) => bots[i].disp - bots[j].disp);
+    const q5 = {
+      id: 'rank_disp',
+      title: 'Smallest to Largest Displacement',
+      ask: 'Tap the robots in order from smallest displacement size to largest.',
+      order: 1,
+      d: bots.map(b => b.legs),
+      ans: order.join(''),
+      why: 'Compare how far each robot ends from 0 m — not how far it walked in total.',
+      right: order.map(i => `Bot ${'ABC'[i]}: finished ${bots[i].disp} m from 0 m (walked ${bots[i].dist} m)`)
+    };
+
+    return [q1, q2, q3, q4, q5];
+  }
+
+  const ok = (q, a) => {
+    if (a === null || a === undefined) return false;
+    return q.order ? String(a) === q.ans : Math.abs(Number(a) - q.ans) <= q.tol;
+  };
+
+  const fmtVal = (q, a) => {
+    if (a === null || a === undefined) return 'nothing';
+    if (q.order) return [...String(a)].map(i => 'ABC'[i]).join(', ');
+    if (q.signed) {
+      if (a === 0) return '0 m';
+      return `${a > 0 ? '+' : '−'}${Math.abs(a)} m (${a > 0 ? 'East' : 'West'})`;
+    }
+    return `${a} ${q.unit}`;
+  };
+
+  function grade(items, ans) {
+    const rows = items.map((q, i) => ({
+      id: q.id,
+      title: q.title,
+      ok: ok(q, ans[i]),
+      said: fmtVal(q, ans[i]),
+      right: q.right,
+      why: q.why
+    }));
+    const n = rows.filter(r => r.ok).length;
+    return { score: n, total: rows.length, pct: Math.round(n / rows.length * 100), rows };
+  }
+
+  /* ---------- SVG question diagrams (Kit Manual palette) ---------- */
+  function palette(dark) {
+    return dark
+      ? { bg: '#161816', card: '#1f221f', ink: '#f3f2ec', muted: '#b5b4ac', grid: '#343831', blue: '#4eb3ff', orange: '#ff6442', green: '#34d399', axis: '#d6d4cb' }
+      : { bg: '#f3f2ec', card: '#e9e6db', ink: '#1f221e', muted: '#55584f', grid: '#c8c6bd', blue: '#145da0', orange: '#ee4b2a', green: '#1c7c54', axis: '#1f221e' };
+  }
+
+  const tx = (x, y, s, t, o = '') => `<text x="${x}" y="${y}" font-size="${s}" font-weight="700" font-family="Manrope,system-ui,sans-serif" ${o}>${t}</text>`;
+
+  function arrowLine(x1, y1, x2, y2, col, w = 8, dash = '') {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 4) return '';
+    const ux = dx / len, uy = dy / len;
+    const head = Math.min(20, len * 0.45);
+    const bx = x2 - ux * head, by = y2 - uy * head;
+    const px = -uy * (head * 0.55), py = ux * (head * 0.55);
+    return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>` +
+      `<polygon points="${x2},${y2} ${bx + px},${by + py} ${bx - px},${by - py}" fill="${col}"/>`;
+  }
+
+  function numberLine(y, c, min = -8, max = 8) {
+    const X = m => 70 + (m - min) / (max - min) * 660;
+    let h = `<line x1="56" y1="${y}" x2="744" y2="${y}" stroke="${c.axis}" stroke-width="3.5"/>`;
+    for (let m = min; m <= max; m++) {
+      const major = m === 0 || m % 2 === 0;
+      const x = X(m);
+      h += `<line x1="${x}" y1="${y - (major ? 12 : 6)}" x2="${x}" y2="${y + (major ? 12 : 6)}" stroke="${m === 0 ? c.green : c.axis}" stroke-width="${m === 0 ? 4 : 2}"/>`;
+      if (major) h += tx(x, y + 36, 20, m > 0 ? '+' + m : String(m).replace('-', '−'), `text-anchor="middle" fill="${m === 0 ? c.green : c.ink}"`);
+    }
+    h += tx(54, y + 62, 18, 'WEST (−)', `fill="${c.muted}"`);
+    h += tx(746, y + 62, 18, 'EAST (+)', `text-anchor="end" fill="${c.muted}"`);
+    return { h, X };
+  }
+
+  function draw(q, v, dark = false) {
+    const c = palette(dark);
+    let h = `<rect width="800" height="540" fill="${c.bg}"/>`;
+
+    if (q.id === 'odometer') {
+      const [l1, l2] = q.d;
+      const { h: nl, X } = numberLine(360, c);
+      h += nl;
+      h += tx(400, 62, 28, 'Robot Walk Path (Blue)', `text-anchor="middle" fill="${c.blue}"`);
+      const x0 = X(0), x1 = X(l1), x2 = X(l1 + l2);
+      h += arrowLine(x0, 225, x1, 225, c.blue, 10);
+      h += tx((x0 + x1) / 2, 198, 26, `Leg 1: ${Math.abs(l1)} m ${l1 > 0 ? 'E' : 'W'}`, `text-anchor="middle" fill="${c.blue}"`);
+      h += `<path d="M${x1} 225 Q${x1 + (l1 > 0 ? 22 : -22)} 255 ${x1} 285" fill="none" stroke="${c.blue}" stroke-width="5" stroke-dasharray="6 5"/>`;
+      h += arrowLine(x1, 285, x2, 285, c.blue, 10);
+      h += tx((x1 + x2) / 2, 322, 26, `Leg 2: ${Math.abs(l2)} m ${l2 > 0 ? 'E' : 'W'}`, `text-anchor="middle" fill="${c.blue}"`);
+      h += `<circle cx="${x0}" cy="360" r="10" fill="${c.green}" stroke="${c.bg}" stroke-width="3"/>`;
+      h += tx(x0, 444, 20, 'START', `text-anchor="middle" fill="${c.green}"`);
+      h += `<circle cx="${x2}" cy="360" r="10" fill="${c.orange}" stroke="${c.bg}" stroke-width="3"/>`;
+      h += tx(x2, 474, 20, 'FINISH', `text-anchor="middle" fill="${c.orange}"`);
+      h += tx(400, 514, 26, v === null ? 'Move the slider to enter total distance' : `Your distance: ${v} m`, `text-anchor="middle" fill="${c.ink}"`);
+    }
+
+    if (q.id === 'net_arrow') {
+      const [l1, l2] = q.d;
+      const { h: nl, X } = numberLine(330, c);
+      h += nl;
+      h += tx(400, 58, 28, 'Set the Orange Displacement Arrow', `text-anchor="middle" fill="${c.orange}"`);
+      const x0 = X(0), x1 = X(l1), x2 = X(l1 + l2);
+      h += arrowLine(x0, 175, x1, 175, c.blue, 9);
+      h += tx((x0 + x1) / 2, 150, 24, `Leg 1: ${Math.abs(l1)} m ${l1 > 0 ? 'E' : 'W'}`, `text-anchor="middle" fill="${c.blue}"`);
+      h += `<path d="M${x1} 175 Q${x1 + (l1 > 0 ? 18 : -18)} 203 ${x1} 230" fill="none" stroke="${c.blue}" stroke-width="4.5" stroke-dasharray="6 5"/>`;
+      h += arrowLine(x1, 230, x2, 230, c.blue, 9);
+      h += tx((x1 + x2) / 2, 264, 24, `Leg 2: ${Math.abs(l2)} m ${l2 > 0 ? 'E' : 'W'}`, `text-anchor="middle" fill="${c.blue}"`);
+      h += `<circle cx="${x0}" cy="330" r="11" fill="${c.green}" stroke="${c.bg}" stroke-width="3"/>`;
+      h += `<circle cx="${x2}" cy="330" r="11" fill="${c.blue}" stroke="${c.bg}" stroke-width="3"/>`;
+      h += tx(x2, 418, 20, 'ROBOT', `text-anchor="middle" fill="${c.blue}"`);
+      const pickX = X(v ?? 0);
+      if (v !== null) {
+        if (v === 0) {
+          h += `<circle cx="${x0}" cy="462" r="16" fill="none" stroke="${c.orange}" stroke-width="6"/>`;
+        } else {
+          h += arrowLine(x0, 462, pickX, 462, c.orange, 12);
+        }
+        const label = v === 0 ? '0 m' : `${v > 0 ? '+' : '−'}${Math.abs(v)} m (${v > 0 ? 'East' : 'West'})`;
+        h += tx(400, 514, 28, `Your displacement: ${label}`, `text-anchor="middle" fill="${c.orange}"`);
+      } else {
+        h += tx(400, 485, 26, 'Move the slider to draw the orange arrow', `text-anchor="middle" fill="${c.muted}"`);
+      }
+    }
+
+    if (q.id === 'loop_zero') {
+      const [a, b] = q.d;
+      h += tx(400, 62, 28, 'Closed Delivery Loop', `text-anchor="middle" fill="${c.ink}"`);
+      const xL = 210, xR = 590, yT = 135, yB = 375;
+      h += arrowLine(xL, yB, xR, yB, c.blue, 10);
+      h += arrowLine(xR, yB, xR, yT, c.blue, 10);
+      h += arrowLine(xR, yT, xL, yT, c.blue, 10);
+      h += arrowLine(xL, yT, xL, yB, c.blue, 10);
+      h += tx((xL + xR) / 2, yB + 36, 26, `${a} m East`, `text-anchor="middle" fill="${c.blue}"`);
+      h += tx(xR + 24, (yT + yB) / 2 + 8, 26, `${b} m N`, `fill="${c.blue}"`);
+      h += tx((xL + xR) / 2, yT - 20, 26, `${a} m West`, `text-anchor="middle" fill="${c.blue}"`);
+      h += tx(xL - 24, (yT + yB) / 2 + 8, 26, `${b} m S`, `text-anchor="end" fill="${c.blue}"`);
+      h += `<circle cx="${xL}" cy="${yB}" r="18" fill="${c.green}" stroke="${c.bg}" stroke-width="4"/>`;
+      h += tx(xL, yB + 62, 24, 'START & FINISH', `text-anchor="middle" fill="${c.green}"`);
+      h += tx(400, 502, 28, v === null ? 'Move the slider to enter net displacement' : `Your net displacement: ${v} m`, `text-anchor="middle" fill="${c.orange}"`);
+    }
+
+    if (q.id === 'diag_2d') {
+      const [a, b, cVal, sx, sy] = q.d;
+      const ox = sx > 0 ? 220 : 580;
+      const oy = sy > 0 ? 395 : 145;
+      const scale = Math.max(a, b) > 5 ? 36 : 58;
+      const ex = ox + sx * a * scale;
+      const ey = oy - sy * b * scale;
+      h += tx(400, 56, 28, q.ruler ? '2D Compass Walk — Read the CAD Scale' : '2D Compass Walk (a² + b² = c²)', `text-anchor="middle" fill="${c.ink}"`);
+      // Grid lines
+      for (let gx = 100; gx <= 700; gx += 40) h += `<line x1="${gx}" y1="86" x2="${gx}" y2="440" stroke="${c.grid}" stroke-width="1"/>`;
+      for (let gy = 100; gy <= 420; gy += 40) h += `<line x1="100" y1="${gy}" x2="700" y2="${gy}" stroke="${c.grid}" stroke-width="1"/>`;
+      // Legs
+      h += arrowLine(ox, oy, ex, oy, c.blue, 10);
+      h += arrowLine(ex, oy, ex, ey, c.blue, 10);
+      // Right angle box
+      const ra = 18;
+      h += `<path d="M${ex - sx * ra} ${oy}v${-sy * ra}h${sx * ra}" fill="none" stroke="${c.ink}" stroke-width="3"/>`;
+      // Labels
+      h += tx((ox + ex) / 2, oy + (sy > 0 ? 36 : -18), 26, `${a} m ${sx > 0 ? 'E' : 'W'}`, `text-anchor="middle" fill="${c.blue}"`);
+      h += tx(ex + (sx > 0 ? 20 : -20), (oy + ey) / 2 + 8, 26, `${b} m ${sy > 0 ? 'N' : 'S'}`, `${sx > 0 ? '' : 'text-anchor="end" '}fill="${c.blue}"`);
+
+      if (q.ruler) {
+        // Kit Manual CAD extension lines + offset graduated meter scale (clear of triangle & robot!)
+        const dx = ex - ox, dy = ey - oy;
+        const lenPx = cVal * scale;
+        const ux = dx / lenPx, uy = dy / lenPx;
+        // Normal pointing AWAY from the right-angle corner (ex, oy) so the scale sits in clear open space
+        let nx = -uy, ny = ux;
+        const midX = (ox + ex) / 2, midY = (oy + ey) / 2;
+        if ((midX + nx * 10 - ex) ** 2 + (midY + ny * 10 - oy) ** 2 < (midX - nx * 10 - ex) ** 2 + (midY - ny * 10 - oy) ** 2) {
+          nx = -nx; ny = -ny;
+        }
+        const off = 48, gap = 10, over = 14;
+        const ax = ox + nx * off, ay = oy + ny * off;
+        const bx = ex + nx * off, by = ey + ny * off;
+        const deg = Math.atan2(dy, dx) * 180 / Math.PI;
+        const flip = Math.abs(deg) > 90;
+        const stepLbl = cVal > 6 ? 2 : 1;
+
+        h += arrowLine(ox, oy, ex, ey, c.orange, 5, '9 6');
+        // Hairline CAD extension (witness) lines
+        h += `<line data-cad="1" x1="${ox + nx * gap}" y1="${oy + ny * gap}" x2="${ox + nx * (off + over)}" y2="${oy + ny * (off + over)}" stroke="${c.ink}" stroke-width="2"/>`;
+        h += `<line x1="${ex + nx * gap}" y1="${ey + ny * gap}" x2="${ex + nx * (off + over)}" y2="${ey + ny * (off + over)}" stroke="${c.ink}" stroke-width="2"/>`;
+        // Double-headed CAD dimension line
+        h += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${c.ink}" stroke-width="2.5"/>`;
+        h += `<polygon points="${ax},${ay} ${ax + ux * 14 - nx * 5},${ay + uy * 14 - ny * 5} ${ax + ux * 14 + nx * 5},${ay + uy * 14 + ny * 5}" fill="${c.ink}"/>`;
+        h += `<polygon points="${bx},${by} ${bx - ux * 14 - nx * 5},${by - uy * 14 - ny * 5} ${bx - ux * 14 + nx * 5},${by - uy * 14 + ny * 5}" fill="${c.ink}"/>`;
+        // Graduated 1 m & 0.5 m CAD ticks + upright labels along the offset scale
+        h += `<g transform="translate(${ax.toFixed(1)},${ay.toFixed(1)}) rotate(${deg.toFixed(2)})">`;
+        const tickDir = (nx * -Math.sin(deg * Math.PI / 180) + ny * Math.cos(deg * Math.PI / 180)) >= 0 ? 1 : -1;
+        for (let m = 0; m <= cVal * 2; m++) {
+          const val = m / 2;
+          const x = val * scale;
+          const major = m % 2 === 0;
+          const tLen = major ? 12 : 6;
+          h += `<line x1="${x}" y1="0" x2="${x}" y2="${tickDir * tLen}" stroke="${c.ink}" stroke-width="${major ? 2.2 : 1.3}"/>`;
+          if (major && (val % stepLbl === 0 || val === cVal)) {
+            const ly = tickDir * 28;
+            if (flip) {
+              h += `<text x="${x}" y="${ly}" font-size="16" font-weight="700" font-family="JetBrains Mono,monospace" text-anchor="middle" dominant-baseline="middle" fill="${c.ink}" transform="rotate(180 ${x} ${ly})">${val}</text>`;
+            } else {
+              h += `<text x="${x}" y="${ly}" font-size="16" font-weight="700" font-family="JetBrains Mono,monospace" text-anchor="middle" dominant-baseline="middle" fill="${c.ink}">${val}</text>`;
+            }
+          }
+        }
+        h += `</g>`;
+      } else {
+        // Honors: orange diagonal preview scaled by student's slider
+        const diagLen = Math.hypot(ex - ox, ey - oy);
+        if (v !== null && v > 0) {
+          const ux = (ex - ox) / diagLen, uy = (ey - oy) / diagLen;
+          const px = ox + ux * v * scale, py = oy + uy * v * scale;
+          h += arrowLine(ox, oy, px, py, c.orange, 10, '');
+          h += `<circle cx="${px}" cy="${py}" r="8" fill="${c.orange}" stroke="${c.bg}" stroke-width="2"/>`;
+        } else {
+          h += arrowLine(ox, oy, ex, ey, c.orange, 5, '10 8');
+        }
+      }
+      h += `<circle cx="${ox}" cy="${oy}" r="11" fill="${c.green}" stroke="${c.bg}" stroke-width="3"/>`;
+      h += `<circle cx="${ex}" cy="${ey}" r="11" fill="${c.blue}" stroke="${c.bg}" stroke-width="3"/>`;
+      h += tx(ox, oy + (sy > 0 ? 36 : -22), 18, 'START', `text-anchor="middle" fill="${c.green}"`);
+      h += tx(400, 502, 28, v === null ? (q.ruler ? 'Read the CAD meter scale and slide' : 'Slide to match the orange diagonal') : (q.ruler ? `Your reading: ${v} m` : `Your diagonal: ${v} m`), `text-anchor="middle" fill="${c.orange}"`);
+    }
+
+    if (q.id === 'rank_disp') {
+      const miniBot = (cx, footY, scale = 1) => {
+        const s = scale;
+        return `<g transform="translate(${cx},${footY}) scale(${s})">` +
+          `<rect x="-9" y="-12" width="6" height="11" rx="1" fill="${c.ink}"/>` +
+          `<rect x="3" y="-12" width="6" height="11" rx="1" fill="${c.ink}"/>` +
+          `<rect x="-11" y="-29" width="22" height="18" rx="2" fill="${c.bg}" stroke="${c.ink}" stroke-width="2.2"/>` +
+          `<rect x="-16" y="-27" width="5" height="14" rx="1" fill="${c.bg}" stroke="${c.ink}" stroke-width="2"/>` +
+          `<rect x="11" y="-27" width="5" height="14" rx="1" fill="${c.bg}" stroke="${c.ink}" stroke-width="2"/>` +
+          `<rect x="-9" y="-44" width="18" height="13" rx="2" fill="${c.bg}" stroke="${c.ink}" stroke-width="2.2"/>` +
+          `<rect x="-6" y="-40" width="12" height="5" rx="1" fill="${c.orange}"/>` +
+          `</g>`;
+      };
+      h += tx(400, 48, 26, 'Tap the Robots: Smallest → Largest Displacement', `text-anchor="middle" fill="${c.ink}"`);
+      q.d.forEach((legs, i) => {
+        const y = 132 + i * 145;
+        const [l1, l2] = legs;
+        const X = m => 148 + m * 68;
+        const finX = X(l1 + l2);
+        const badge = v && String(v).includes(String(i)) ? String(v).indexOf(String(i)) + 1 : '';
+        h += `<g data-pick-row="${i}" style="cursor:pointer">`;
+        h += `<rect x="24" y="${y - 56}" width="752" height="126" rx="3" fill="${c.card}" stroke="${badge ? c.orange : c.ink}" stroke-width="${badge ? 4 : 2}"/>`;
+        // Left Filamech bot badge
+        h += miniBot(72, y + 6, 0.96);
+        h += tx(72, y + 32, 18, `BOT ${'ABC'[i]}`, `text-anchor="middle" fill="${c.ink}"`);
+        // Track & meter ticks
+        h += `<line x1="126" y1="${y + 38}" x2="674" y2="${y + 38}" stroke="${c.axis}" stroke-width="2.5"/>`;
+        for (let m = 0; m <= 7; m++) {
+          const x = X(m);
+          h += `<line x1="${x}" y1="${y + 32}" x2="${x}" y2="${y + 44}" stroke="${c.axis}" stroke-width="2"/>`;
+          h += tx(x, y + 61, 15, m, `text-anchor="middle" fill="${c.muted}"`);
+        }
+        // Leg 1 & Leg 2 blueprint arrows (clean spacing so short 1 m labels never touch arrowheads)
+        h += arrowLine(X(0), y - 24, X(l1), y - 24, c.blue, 7);
+        h += tx((X(0) + X(l1)) / 2, y - 36, 17, `${Math.abs(l1)} m ${l1 > 0 ? 'E' : 'W'}`, `text-anchor="middle" fill="${c.blue}"`);
+        if (l2 !== 0) {
+          h += arrowLine(X(l1), y - 2, X(l1 + l2), y - 2, c.blue, 7);
+          h += tx((X(l1) + X(l1 + l2)) / 2, y + 22, 16, `${Math.abs(l2)} m ${l2 > 0 ? 'E' : 'W'}`, `text-anchor="middle" fill="${c.blue}"`);
+        }
+        // Start marker + Finish robot marker
+        h += `<circle cx="${X(0)}" cy="${y + 38}" r="7" fill="${c.green}"/>`;
+        h += `<circle cx="${finX}" cy="${y + 38}" r="7" fill="${c.orange}"/>`;
+        h += miniBot(finX, y + 32, 0.56);
+        if (badge) {
+          h += `<circle cx="728" cy="${y + 7}" r="26" fill="${c.orange}" stroke="${c.ink}" stroke-width="2.5"/>`;
+          h += tx(728, y + 17, 30, badge, `text-anchor="middle" fill="#1f221e"`);
+        }
+        h += `</g>`;
+      });
+    }
+
+    return h;
+  }
+
+  root.DDCheck = { guided, newRec, mergeRec, score, build, ok, grade, draw, RANK_SETS };
+  if (typeof module !== 'undefined') module.exports = root.DDCheck;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// === filamech-distance-lab/voice.js ===
+// Pre-recorded neural-voice instructor playback. Lazy-loads audio/voice/<voice>/<id>.mp3 on demand.
+(function () {
+  const KEY = 'lab_voice';
+  const VALID = ['andrew', 'ava', 'off'];
+  let mode = 'andrew';
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (VALID.includes(saved)) mode = saved;
+  } catch (e) { /* storage blocked */ }
+
+  let audio = null;
+  let unlocked = false;
+  let lastKey = '';
+  let lastId = '';
+  let pending = null;
+
+  function stop() {
+    pending = null;
+    if (audio) {
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+    }
+  }
+
+  function startPlayback(id, voiceOverride) {
+    const v = voiceOverride || (mode === 'off' ? 'andrew' : mode);
+    if (!id) return false;
+    stop();
+    const src = `audio/voice/${v}/${id}.mp3`;
+    audio = new Audio(src);
+    audio.preload = 'auto';
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        pending = { id, voice: v };
+      });
+    }
+    return true;
+  }
+
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    if (pending && mode !== 'off') {
+      const { id, voice } = pending;
+      pending = null;
+      startPlayback(id, voice);
+    }
+  }
+  addEventListener('pointerdown', unlock, { once: true, capture: true });
+  addEventListener('keydown', unlock, { once: true, capture: true });
+
+  function play(id, stepKey, force) {
+    if (!id) return false;
+    lastId = id;
+    if (!force && stepKey && stepKey === lastKey) return false;
+    lastKey = stepKey || id;
+    if (mode === 'off' && !force) return false;
+    if (!unlocked && !force) {
+      pending = { id, voice: mode };
+      return false;
+    }
+    return startPlayback(id, mode === 'off' ? 'andrew' : mode);
+  }
+
+  function replay() {
+    if (!lastId) return false;
+    return startPlayback(lastId, mode === 'off' ? 'andrew' : mode);
+  }
+
+  function set(next) {
+    if (!VALID.includes(next)) return mode;
+    mode = next;
+    try { localStorage.setItem(KEY, mode); } catch (e) {}
+    if (mode === 'off') stop();
+    else if (lastId) startPlayback(lastId, mode);
+    return mode;
+  }
+
+  window.Voice = {
+    get: () => mode,
+    set,
+    play,
+    stop,
+    replay,
+    currentId: () => lastId
+  };
+})();
+
+// === filamech-distance-lab/auth.js ===
+// Robot Walk Lab: Google sign-in, roster lookup and Firestore saving.
+// Writes ONLY student_results/unit2_distance_displacement_lab/students/{studentId}, never the parent doc.
+// The page waits on DDAuth.ready, which gives { key, cloud, profile }.
+(function () {
+  const ASSIGNMENT_ID = 'unit2_distance_displacement_lab', MAX_POINTS = 10;
+  const TEACHER_EMAILS = ['rmudry@orangeusd.org', 'ryan.mudry@gmail.com', 'ryanmudry@gmail.com'];
+  const $ = i => document.getElementById(i);
+  let db = null, user = null, id = null, profile = null, go, timer = 0, saving = false, next = null, started = false;
+  const ready = new Promise(r => { go = r; });
+  const params = new URLSearchParams(location.search);
+  const error = t => { if ($('gateError')) { $('gateError').textContent = t; $('gateError').hidden = !t; } };
+  const busy = t => { if ($('gateStatus')) $('gateStatus').textContent = t || ''; if ($('btnGateSignIn')) $('btnGateSignIn').hidden = !!t; };
+  const mark = (cls, t) => { if ($('saved')) { $('saved').className = cls; $('saved').textContent = t; } };
+  const docRef = () => db.collection('student_results').doc(ASSIGNMENT_ID).collection('students').doc(id);
+  const clean = (v, fallback = null) => (v !== undefined && v !== null ? v : fallback);
+
+  function start(key, cloud, p) {
+    if (started) return;
+    started = true; profile = p;
+    if ($('loginGate')) $('loginGate').hidden = true;
+    if ($('whoName')) $('whoName').textContent = p.name;
+    if ($('btnOut')) {
+      $('btnOut').textContent = p.guest ? 'Sign in' : 'Sign out';
+      $('btnOut').hidden = !!p.preview;
+    }
+    mark(p.guest ? '' : 'ok', p.preview ? 'Preview (not saved)' : p.guest ? 'Guest (not graded)' : '✓ Saved');
+    go({ key, cloud, profile: p });
+  }
+
+  function signIn() {
+    if (!db) return;
+    error('');
+    if (user) return handle(user);
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ hd: 'orangeusd.org', prompt: 'select_account' });
+    $('btnGateSignIn').disabled = true;
+    firebase.auth().signInWithPopup(provider).catch(e => {
+      if (e.code === 'auth/popup-blocked') firebase.auth().signInWithRedirect(provider);
+      else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
+        error(`Google sign-in error: ${e.message || e.code}`);
+      }
+    }).finally(() => { if ($('btnGateSignIn')) $('btnGateSignIn').disabled = false; });
+  }
+
+  async function handle(u) {
+    if (!u || started) return;
+    const email = (u.email || '').toLowerCase(), teacher = TEACHER_EMAILS.includes(email);
+    if (!teacher && !email.endsWith('@orangeusd.org')) {
+      error(`Please sign in with your @orangeusd.org school account (signed in as ${email}).`);
+      return firebase.auth().signOut();
+    }
+    busy('Loading your saved work…');
+    user = u; id = email.split('@')[0];
+    let period = null, name = u.displayName || id, cloud = null;
+    if (!teacher) {
+      try {
+        const r = await db.collection('roster').doc(id).get();
+        const d = (r.exists && r.data()) || {};
+        if (d.class_period !== undefined && d.class_period !== null) period = Number(d.class_period);
+        if (d.first_name || d.last_name) name = `${d.first_name || ''} ${d.last_name || ''}`.trim();
+      } catch (e) { /* no roster entry */ }
+    }
+    try {
+      const doc = await docRef().get();
+      if (doc.exists) cloud = doc.data();
+    } catch (e) {
+      busy('');
+      return error('Your saved work did not load. Check the internet, then press Sign in again.');
+    }
+    start(`ddl-${id}`, cloud, { guest: false, teacher, period: teacher ? 'T' : period, name, email });
+  }
+
+  function queue(o, now) {
+    if (!profile || profile.guest) return;
+    next = o; mark('busy', 'Saving…'); clearTimeout(timer);
+    timer = setTimeout(flush, now ? 0 : 900);
+  }
+
+  async function flush() {
+    clearTimeout(timer); timer = 0;
+    if (saving || !next) return;
+    const o = next; next = null; saving = true;
+    try {
+      const s = o.score || {};
+      const stamp = firebase.firestore.FieldValue.serverTimestamp();
+      const payload = {
+        studentId: clean(id, ''),
+        studentName: clean(profile.name, id),
+        email: clean(profile.email, ''),
+        period: clean(profile.period, null),
+        class_period: clean(profile.period, null),
+        score: clean(s.points, 0),
+        points: clean(s.points, 0),
+        maxScore: MAX_POINTS,
+        maxPoints: MAX_POINTS,
+        percentage: clean(s.percentage, 0),
+        guidedPoints: clean(s.guided, 0),
+        quizBest: clean(s.quizBest, 0),
+        quiz_history: Array.isArray(s.attempts) ? s.attempts : [],
+        done: clean(s.done, {}),
+        firstTry: clean(s.firstTry, 0),
+        tries: clean(s.tries, {}),
+        minutes: clean(s.minutes, 0),
+        stepSeconds: clean(s.seconds, {}),
+        isCompleted: Number(s.points || 0) >= MAX_POINTS,
+        stateJson: JSON.stringify(clean(o.state, {})),
+        backJson: JSON.stringify(Array.isArray(o.back) ? o.back : []),
+        recJson: JSON.stringify(clean(o.rec, {})),
+        savedAt: clean(o.savedAt, Date.now()),
+        updatedAt: stamp,
+        timestamp: stamp
+      };
+      await docRef().set(payload, { merge: true });
+      if (!next) mark('ok', '✓ Saved');
+    } catch (e) {
+      console.error('Save error:', e);
+      mark('err', 'Not saved yet. Trying again.');
+      next = next || o;
+      timer = setTimeout(flush, 8000);
+      saving = false;
+      return;
+    }
+    saving = false;
+    if (next) flush();
+  }
+
+  if ($('btnGateSignIn')) $('btnGateSignIn').onclick = signIn;
+  if ($('btnGateGuest')) $('btnGateGuest').onclick = () => start('filamech-distance-lab-guest', null, { guest: true, name: 'Guest' });
+  if ($('btnOut')) {
+    $('btnOut').onclick = async () => {
+      if (profile.guest) return location.reload();
+      if (!confirm('Sign out? Your work is saved to your school account.')) return;
+      await flush();
+      await firebase.auth().signOut();
+      location.reload();
+    };
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && next) flush(); });
+  addEventListener('pagehide', () => { if (next) flush(); });
+
+  window.DDAuth = { ready, queue, ASSIGNMENT_ID, isPublic: false };
+  if (params.has('preview')) start('ddl-preview', null, { guest: true, preview: true, name: 'Preview' });
+  else if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) {
+    error('Google sign-in did not load. Check the internet and refresh, or continue as a guest.');
+    if ($('btnGateSignIn')) $('btnGateSignIn').disabled = true;
+  } else {
+    db = firebase.firestore();
+    firebase.auth().getRedirectResult().catch(e => error(`Sign-in error: ${e.message || e.code}`));
+    firebase.auth().onAuthStateChanged(handle);
+  }
+})();
+
+</script>
+<script type="module">
+const P = DD, C = DDCheck;
+const Voice = window.Voice || { get: () => 'off', set: () => 'off', play: () => false, stop: () => {}, replay: () => false };
+const boot = await DDAuth.ready;
+const IS_PUBLIC = !!DDAuth.isPublic;
+const KEY = boot.key, PREVIEW = !!boot.profile.preview;
+let tier = boot.profile.period === 0 ? 'honors' : 'standard';
+const $ = i => document.getElementById(i);
+const speedUp = location.hostname === 'localhost' && new URLSearchParams(location.search).has('fast') ? 8 : 1;
+
+/* ---------- Theme & Font Scaling ---------- */
+const colorMeta = document.querySelector('meta[name="color-scheme"]');
+let isDark = false;
+function applyTheme(dark, persist = true) {
+  isDark = !!dark;
+  document.documentElement.classList.toggle('theme-dark', isDark);
+  document.documentElement.classList.toggle('theme-light', !isDark);
+  if (colorMeta) colorMeta.setAttribute('content', isDark ? 'dark' : 'light');
+  $('btn-theme-toggle').textContent = isDark ? '☀️' : '🌙';
+  if (persist) try { localStorage.setItem('dd_theme', isDark ? 'dark' : 'light'); } catch {}
+  if (scene) scene.setTheme(isDark);
+  if (s.qz) renderQuestionSVG();
+  renderViz();
+}
+try { if (localStorage.getItem('dd_theme') === 'dark') applyTheme(true, false); } catch {}
+$('btn-theme-toggle').onclick = () => applyTheme(!isDark, true);
+
+function applyFont(size) {
+  const valid = ['normal', 'large', 'huge'].includes(size) ? size : 'normal';
+  document.documentElement.classList.remove('font-normal', 'font-large', 'font-huge');
+  document.documentElement.classList.add('font-' + valid);
+  document.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.font === valid)));
+  try { localStorage.setItem('dd_font', valid); } catch {}
+}
+document.querySelectorAll('[data-font]').forEach(b => b.onclick = () => applyFont(b.dataset.font));
+try { applyFont(localStorage.getItem('dd_font') || 'normal'); } catch {}
+
+/* ---------- State & Persistence ---------- */
+const NEW = () => ({
+  bot: 'maintenance',
+  step: 0,           // 0: Distance only, 1: Displacement intro, 2: Build patterns, 3: 2D grid, 4: Missions, 5: Quiz
+  t0: [],            // 0..2 distance-only trials
+  t1Pred: false,     // ungraded prediction done
+  t1Pool: P.dealTurnarounds(), // [zero, overshoot]
+  t1Done: [],        // 0..2 contrast reads
+  bDone: 0,          // 0..2 builds
+  t3Pool: P.deal2DTrials(),
+  t3Done: [],        // 0..3 2D walks
+  mCur: P.dealMission(),
+  mRun: 0,           // 0..3 missions
+  qz: null
+});
+const parse = t => { try { return JSON.parse(t); } catch { return null; } };
+const store = (k, v) => { if (!PREVIEW) try { localStorage.setItem(KEY + k, typeof v === 'string' ? v : JSON.stringify(v)); } catch {} };
+const fetchLocal = k => { try { return PREVIEW ? null : JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } };
+const validState = o => o && typeof o.step === 'number' && Array.isArray(o.t0) && Array.isArray(o.t1Pool) && Array.isArray(o.t3Pool) && o.mCur;
+
+const cloudOld = boot.cloud;
+let rec = C.mergeRec(fetchLocal('-rec'), parse(cloudOld?.recJson));
+if (cloudOld?.stateJson && (cloudOld.savedAt || 0) >= (fetchLocal('-at') || 0)) {
+  store('', cloudOld.stateJson);
+  store('-back', cloudOld.backJson || '[]');
+}
+let s = NEW();
+const localS = fetchLocal('');
+if (validState(localS)) s = { ...NEW(), ...localS };
+if (s.step > 5) s.step = 5;
+
+let hist = fetchLocal('-back') || [];
+let live = null, past = -1, scene = null;
+let phase = 'set', activeWalk = null, selectedDir = null;
+let hintN = 0, cooldownOn = false, timer = 0, voiceEvent = null;
+
+// Control values
+let p0Dir = 1, p0Dist = 2;
+let predX = 0;
+let bLeg1 = 4, bLeg2 = -4;
+let mLeg1 = 4, mLeg2 = -2;
+
+const save = now => {
+  if (live) return;
+  rec.guided = Math.max(rec.guided || 0, C.guided(s));
+  updatePts();
+  if (PREVIEW) return;
+  const at = Date.now();
+  store('', s); store('-rec', rec); store('-at', at);
+  DDAuth.queue({ state: s, back: hist, rec, score: C.score(rec, s), savedAt: at }, now);
+};
+const updatePts = () => { if ($('pts')) $('pts').textContent = `${C.score(rec, s).points} / 10`; };
+const tryIt = (id, ok) => { const t = rec.tries[id] ??= { n: 0, first: ok, ok: false }; if (!t.ok) { t.n++; t.ok = ok; } };
+const dots = k => {
+  $('dots').dataset.k = k;
+  $('dots').innerHTML = Array.from({ length: 6 }, (_, i) => `<i class="${i < k ? 'ok' : i === k ? 'on' : ''}"></i>`).join('');
+};
+const fb = (t = '', good = false) => { $('fb').textContent = t; $('fb').className = good ? 'good' : ''; };
+const setTags = (left, cls = '', right = '') => {
+  $('cardTags').innerHTML = `<span class="tag ${cls}">${left}</span><hr>${right ? `<span class="mono">${right}</span>` : ''}`;
+};
+function currentWalkMode() { return s.step === 3 ? '2d' : '1d'; }
+function startCooldown(ms, onDone) {
+  cooldownOn = true; clearTimeout(timer); nav();
+  timer = setTimeout(() => { cooldownOn = false; nav(); if (onDone) onDone(); }, ms / speedUp);
+}
+
+/* ---------- Voice Helper ---------- */
+function clipForStep() {
+  if (live || phase === 'walk') return null;
+  if (voiceEvent) return voiceEvent;
+  const k = s.step;
+  if (k === 0) {
+    if (s.t0.length === 0) return phase === 'read' ? { id: 's0_a_read', key: 's0ar' } : { id: 's0_a_set', key: 's0as' };
+    return phase === 'read' ? { id: 's0_b_read', key: 's0br' } : { id: 's0_b_set', key: 's0bs' };
+  }
+  if (k === 1) {
+    if (!s.t1Pred) return phase === 'show' ? { id: 's1_pred_show', key: 's1ps' } : { id: 's1_pred', key: 's1p' };
+    if (phase === 'read') return { id: 's1_read', key: `s1r${s.t1Done.length}` };
+    return s.t1Done.length === 0 ? { id: 's1_boom_set', key: 's1bs' } : { id: 's1_over_set', key: 's1os' };
+  }
+  if (k === 2) return phase === 'show' ? null : { id: s.bDone === 0 ? 's2_zero' : 's2_equal', key: `s2:${s.bDone}` };
+  if (k === 3) return phase === 'read'
+    ? { id: tier === 'honors' ? 's3_read_h' : 's3_read', key: `s3r${s.t3Done.length}:${tier}` }
+    : { id: 's3_set', key: `s3s${s.t3Done.length}` };
+  if (k === 4) return phase === 'show' ? null : { id: 's4_set', key: `s4:${s.mRun}` };
+  if (k === 5) {
+    if (s.qz) {
+      const q = s.qz.items[s.qz.i];
+      const clipId = q.id === 'diag_2d' && tier === 'honors' ? 'q_diag_2d_h' : 'q_' + q.id;
+      return { id: clipId, key: `q:${s.qz.i}:${clipId}` };
+    }
+    if (!rec.last) return { id: 'quiz_intro', key: 'qi' };
+  }
+  return null;
+}
+function playVoice() { const c = clipForStep(); if (c) Voice.play(c.id, c.key); }
+$('voiceSel').value = Voice.get();
+$('voiceSel').onchange = e => {
+  const next = Voice.set(e.target.value);
+  if (next !== 'off') { const c = clipForStep(); if (c) Voice.play(c.id, c.key, true); }
+};
+
+/* ---------- History & Replay ---------- */
+const copy = o => JSON.parse(JSON.stringify(o));
+const keep = () => { if (hist.length > 60) hist = hist.slice(-60); store('-back', hist); };
+function snap(label, bodyHtml, fbText, fbGood, walkObj, mode = '1d', showDisp = true) {
+  hist.push({ k: s.step, q: label, body: bodyHtml, fb: fbText || '', good: fbGood ? 'good' : '', mode, showDisp, waypoints: walkObj ? copy(walkObj.waypoints) : null });
+  keep();
+}
+function look(i) {
+  Voice.stop();
+  if (!live) live = { phase, activeWalk: activeWalk ? copy(activeWalk) : null, k: s.step, mode: currentWalkMode() };
+  if (i < 0 || i >= hist.length) {
+    const o = live; live = null; past = -1;
+    document.body.classList.remove('looking');
+    dots(o.k);
+    if (scene) {
+      scene.setMode(o.mode);
+      const showD = o.k >= 1 && (phase === 'read' || phase === 'show');
+      if (o.activeWalk) scene.setStatic(o.activeWalk.waypoints, showD);
+      else scene.setStatic([{ x: 0, y: 0 }], false);
+    }
+    nav();
+    return;
+  }
+  past = i; const o = hist[i];
+  document.body.classList.add('looking');
+  dots(o.k);
+  if (scene) { scene.setMode(o.mode || '1d'); if (o.waypoints) scene.setStatic(o.waypoints, !!o.showDisp); }
+  $('past').innerHTML = `<span class="tag">Past ${i + 1}/${hist.length}</span><h2>${o.q}</h2><div>${o.body}</div>${o.fb ? `<div class="pfb ${o.good}">${o.fb}</div>` : ''}<button class="go" id="ret">Return</button>`;
+  $('ret').onclick = () => look(-1);
+  nav();
+}
+$('back').onclick = () => s.qz && !live ? (s.qz.i--, save(), render()) : look((live ? past : hist.length) - 1);
+$('fwd').onclick = () => look(past + 1);
+$('replay').onclick = () => {
+  if (!scene) return;
+  const wps = live ? hist[past]?.waypoints : activeWalk?.waypoints;
+  if (!wps || wps.length < 2) return;
+  const showD = live ? !!hist[past]?.showDisp : s.step >= 1 && (phase === 'read' || phase === 'show');
+  scene.startWalk(wps, { showDisp: showD });
+};
+function nav() {
+  const busy = phase === 'walk' || cooldownOn;
+  $('back').disabled = busy || (live ? past === 0 : s.qz ? s.qz.i === 0 : hist.length === 0);
+  $('back').hidden = !live && cooldownOn;
+  $('fwd').hidden = !live;
+  const hasWalk = live ? !!hist[past]?.waypoints : !!activeWalk && phase !== 'walk' && s.step < 5;
+  $('replay').hidden = !hasWalk || s.step === 5;
+}
+
+/* ---------- Hints ---------- */
+function hintList() {
+  if (s.step === 0) return ['Count every blue meter step.', 'Distance ignores direction and never subtracts.'];
+  if (s.step === 1) return ['Add BOTH legs for Distance.', 'Displacement is just 0 m straight to the robot, plus East or West.'];
+  if (s.step === 2) return s.bDone === 0 ? ['Leg 2 must undo Leg 1 (like +4 and −4).'] : ['Both legs must go the SAME direction (both + or both −).'];
+  if (s.step === 3) return tier === 'honors'
+    ? ['Add every blue square for Distance.', 'For a diagonal, use a² + b² = c².']
+    : ['Count every blue grid step for Distance.', 'Drag the orange crosshair onto the robot and read the CAD dimension line.'];
+  if (s.step === 4) return ['Longer leg = (distance + displacement) ÷ 2.', `Aim for total ${s.mCur.targetDist} m, end at ${P.formatDisp1D(s.mCur.targetDisp)}.`];
+  return [];
+}
+function renderHints() {
+  const list = hintList();
+  $('hints').innerHTML = list.slice(0, hintN).map(t => `<div class="hint">${t}</div>`).join('');
+  $('hint').disabled = !list.length || hintN >= list.length || s.step >= 5;
+  $('hint').textContent = hintN > 0 && hintN < list.length ? 'More' : 'Hint';
+}
+
+/* ---------- Compact Table & Bars ---------- */
+function renderTables() {
+  let html = '';
+  if (s.step <= 2) {
+    const rows = [
+      ...s.t0.map((r, i) => `<tr><td>D${i + 1}</td><td>${P.formatLegs1D(r.legs)}</td><td class="dist-c">${r.dist}\u00a0m</td><td class="disp-c">—</td></tr>`),
+      ...s.t1Done.map((r, i) => `<tr><td>T${i + 1}</td><td>${P.formatLegs1D(r.legs)}</td><td class="dist-c">${r.dist}\u00a0m</td><td class="disp-c">${P.formatDisp1D(r.disp)}</td></tr>`)
+    ];
+    if (rows.length) html = `<table><tr><th>#</th><th>Walk</th><th>Dist</th><th>Disp</th></tr>${rows.join('')}</table>`;
+  } else if (s.step === 3 && s.t3Done.length) {
+    html = `<table><tr><th>#</th><th>Path</th><th>Dist</th><th>Δr</th></tr>${
+      s.t3Done.map((r, i) => `<tr><td>${i + 1}</td><td>${P.formatLegs2D(r.legs)}</td><td class="dist-c">${r.dist}\u00a0m</td><td class="disp-c">${r.disp}\u00a0m</td></tr>`).join('')
+    }</table>`;
+  } else if (s.step === 4) {
+    html = `<table><tr><th>Mission</th><th>Target Dist</th><th>Target Finish</th><th>Done</th></tr><tr><td>${s.mRun + 1}/3</td><td class="dist-c">${s.mCur.targetDist} m</td><td class="disp-c">${P.formatDisp1D(s.mCur.targetDisp)}</td><td>${s.mRun}/3</td></tr></table>`;
+  }
+  $('tabs').innerHTML = html;
+}
+
+function renderViz() {
+  const box = $('viz');
+  if (s.step === 5 || s.step === 0) { box.hidden = true; return; }
+  box.hidden = false;
+  const col = isDark
+    ? { ink: '#f3f2ec', track: '#2b2f2a', blue: '#4eb3ff', orange: '#ff6442' }
+    : { ink: '#1f221e', track: '#e0ddd1', blue: '#145da0', orange: '#ee4b2a' };
+
+  const src = activeWalk || (s.step === 3 ? s.t3Done.at(-1) && P.walk2D(s.t3Done.at(-1).legs) : s.t1Done.at(-1) && P.walk1D(s.t1Done.at(-1).legs));
+  if (!src) { box.hidden = true; return; }
+  const hide = phase === 'read' || phase === 'walk';
+  const maxV = Math.max(10, src.distance || 10);
+  const dW = hide ? 0 : (src.distance / maxV) * 240;
+  const xW = hide ? 0 : (Math.abs(src.displacement) / maxV) * 240;
+  box.innerHTML = `<svg viewBox="0 0 360 46" aria-label="Distance vs displacement bars">
+    <text x="2" y="16" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace" fill="${col.blue}">DIST</text>
+    <rect x="64" y="6" width="240" height="12" fill="${col.track}"/>
+    <rect x="64" y="6" width="${dW}" height="12" fill="${col.blue}"/>
+    <text x="356" y="16" font-size="11" font-weight="700" text-anchor="end" font-family="JetBrains Mono,monospace" fill="${col.ink}">${hide ? '?' : src.distance + ' m'}</text>
+    <text x="2" y="38" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace" fill="${col.orange}">|DISP|</text>
+    <rect x="64" y="28" width="240" height="12" fill="${col.track}"/>
+    <rect x="64" y="28" width="${xW}" height="12" fill="${col.orange}"/>
+    <text x="356" y="38" font-size="11" font-weight="700" text-anchor="end" font-family="JetBrains Mono,monospace" fill="${col.ink}">${hide ? '?' : Math.abs(src.displacement) + ' m'}</text>
+  </svg>`;
+}
+
+/* ---------- Bottom Control Panel ---------- */
+function renderPanel() {
+  const p = $('panel');
+  if (s.step === 5) { p.innerHTML = ''; return; }
+  const busy = phase === 'walk';
+
+  if (s.step === 0) {
+    if (s.t0.length === 0) {
+      p.innerHTML = `
+        <div class="dir-toggle" role="group" aria-label="Direction">
+          <button type="button" id="pDirW" aria-pressed="${p0Dir < 0}">← W</button>
+          <button type="button" id="pDirE" aria-pressed="${p0Dir > 0}">E →</button>
+        </div>
+        <div class="ctl-group">
+          <div class="ctl-head"><span class="mono">Set slider to 5 m East</span><span class="ctl-val" id="p0v">${p0Dist} m ${p0Dir > 0 ? 'East' : 'West'}</span></div>
+          <input id="p0s" type="range" min="1" max="7" step="1" value="${p0Dist}" ${phase !== 'set' ? 'disabled' : ''}>
+        </div>
+        <button class="go" id="goWalk" ${phase !== 'set' ? 'disabled' : ''}>Walk</button>`;
+      $('pDirW').disabled = $('pDirE').disabled = phase !== 'set';
+      $('pDirW').onclick = () => { p0Dir = -1; renderPanel(); };
+      $('pDirE').onclick = () => { p0Dir = 1; renderPanel(); };
+      $('p0s').oninput = () => { p0Dist = +$('p0s').value; $('p0v').textContent = `${p0Dist} m ${p0Dir > 0 ? 'East' : 'West'}`; };
+      $('goWalk').onclick = () => {
+        if (p0Dir * p0Dist !== P.STEP0_A_TARGET) return fb('Slide to 5 m East first!');
+        runWalk(P.walk1D([P.STEP0_A_TARGET]), '1d', false);
+      };
+    } else {
+      p.innerHTML = `<div id="panel-note">Walk: <b>${P.formatLegs1D(P.STEP0_B_WALK)}</b></div>
+        <button class="go" id="goWalk" ${phase !== 'set' ? 'disabled' : ''}>Walk</button>`;
+      $('goWalk').onclick = () => runWalk(P.walk1D(P.STEP0_B_WALK), '1d', false);
+    }
+    return;
+  }
+
+  if (s.step === 1) {
+    if (!s.t1Pred) {
+      p.innerHTML = `<div id="panel-note">Walk: <b>${P.formatLegs1D(P.PRED_WALK)}</b></div>
+        <div class="ctl-group"><div class="ctl-head"><span class="mono">Your guess: where does it end?</span><span class="ctl-val" id="pv">${predX === 0 ? '0 m' : (predX > 0 ? '+' : '−') + Math.abs(predX) + ' m'}</span></div>
+        <input id="ps" type="range" min="-8" max="8" step="1" value="${predX}" ${phase !== 'set' ? 'disabled' : ''}></div>
+        <button class="go" id="goWalk" ${phase !== 'set' ? 'disabled' : ''}>Test it</button>`;
+      $('ps').oninput = () => { predX = +$('ps').value; $('pv').textContent = predX === 0 ? '0 m' : `${predX > 0 ? '+' : '−'}${Math.abs(predX)} m`; };
+      $('goWalk').onclick = () => runWalk(P.walk1D(P.PRED_WALK), '1d', true, () => {
+        phase = 'show';
+        fb(`Distance = 8 m (blue). Displacement = 4 m East (orange).`, true);
+        render();
+        $('act').innerHTML = '<button class="go" id="nxPred">Next →</button>';
+        $('nxPred').onclick = () => { s.t1Pred = true; phase = 'set'; activeWalk = null; fb(); save(); render(); };
+      });
+    } else {
+      const legs = s.t1Pool[Math.min(s.t1Done.length, s.t1Pool.length - 1)];
+      p.innerHTML = `<div id="panel-note">Walk: <b>${P.formatLegs1D(legs)}</b></div>
+        <button class="go" id="goWalk" ${phase !== 'set' ? 'disabled' : ''}>Walk</button>`;
+      $('goWalk').onclick = () => runWalk(P.walk1D(legs), '1d', true);
+    }
+    return;
+  }
+
+  if (s.step === 2 || s.step === 4) {
+    const l1 = s.step === 2 ? bLeg1 : mLeg1, l2 = s.step === 2 ? bLeg2 : mLeg2;
+    const fmt = v => v === 0 ? '0\u00a0m' : `${v > 0 ? '+' : '−'}${Math.abs(v)}\u00a0m ${v > 0 ? 'E' : 'W'}`;
+    p.innerHTML = `
+      <div class="ctl-group"><div class="ctl-head"><span class="mono">Leg 1</span><span class="ctl-val" id="lv1">${fmt(l1)}</span></div>
+        <input id="ls1" type="range" min="-7" max="7" step="1" value="${l1}" ${busy || phase === 'show' ? 'disabled' : ''}></div>
+      <div class="ctl-group"><div class="ctl-head"><span class="mono">Leg 2</span><span class="ctl-val" id="lv2">${fmt(l2)}</span></div>
+        <input id="ls2" type="range" min="-7" max="7" step="1" value="${l2}" ${busy || phase === 'show' ? 'disabled' : ''}></div>
+      <button class="go" id="goWalk" ${busy || phase === 'show' ? 'disabled' : ''}>Test Walk</button>`;
+    const upd = () => {
+      const a = +$('ls1').value, b = +$('ls2').value;
+      if (s.step === 2) { bLeg1 = a; bLeg2 = b; } else { mLeg1 = a; mLeg2 = b; }
+      $('lv1').textContent = fmt(a); $('lv2').textContent = fmt(b);
+    };
+    $('ls1').oninput = upd; $('ls2').oninput = upd;
+    $('goWalk').onclick = () => {
+      const a = +$('ls1').value, b = +$('ls2').value;
+      if (a === 0 || b === 0) return fb('Both legs must be non-zero.');
+      if (Math.abs(a + b) > P.XMAX) return fb('Stay on the −8 m to +8 m track.');
+      const res = s.step === 2 ? P.checkBuild(s.bDone === 0 ? 'zero' : 'equal', a, b) : P.checkMission(s.mCur, a, b);
+      runWalk(res.walk, '1d', true, () => s.step === 2 ? afterBuild(res) : afterMission(res));
+    };
+    return;
+  }
+
+  if (s.step === 3) {
+    const legs = s.t3Pool[Math.min(s.t3Done.length, s.t3Pool.length - 1)];
+    const showReset = phase === 'read' && tier === 'standard';
+    p.innerHTML = `<div id="panel-note">2D Walk #${s.t3Done.length + 1}: <b>${P.formatLegs2D(legs)}</b></div>
+      ${showReset ? '<button class="lite" id="btnResetTape" type="button">Reset measure</button>' : ''}
+      <button class="go" id="goWalk" ${phase !== 'set' ? 'disabled' : ''}>Walk 2D</button>`;
+    if ($('btnResetTape')) $('btnResetTape').onclick = () => scene?.resetTape?.();
+    $('goWalk').onclick = () => runWalk(P.walk2D(legs), '2d', false);
+  }
+}
+
+function runWalk(walkObj, mode, showDispAfter, customDone) {
+  Voice.stop(); voiceEvent = null; fb();
+  activeWalk = walkObj; phase = 'walk'; selectedDir = null;
+  if (scene) {
+    scene.setMode(mode);
+    scene.startWalk(walkObj.waypoints, { showDisp: showDispAfter }, () => {
+      if (customDone) return customDone();
+      phase = 'read';
+      if (scene) scene.setDispVisible(s.step >= 1);
+      render();
+    });
+  } else {
+    if (customDone) return customDone();
+    phase = 'read'; render();
+  }
+  render();
+}
+
+function afterBuild(res) {
+  tryIt(`build_${s.bDone === 0 ? 'zero' : 'equal'}`, res.ok);
+  phase = 'show';
+  if (res.ok) {
+    if (scene) scene.playPose('Cheer');
+    voiceEvent = { id: 's2_ok', key: `s2ok:${s.bDone}` };
+    snap(s.bDone === 0 ? 'Zero displacement' : 'Distance = |Disp|', `<p>${P.formatLegs1D(res.walk.legs)} · d = ${res.walk.distance} m · Δx = ${P.formatDisp1D(res.walk.displacement)}</p>`, 'Done!', true, res.walk, '1d', true);
+    fb(`Distance ${res.walk.distance} m · Displacement ${P.formatDisp1D(res.walk.displacement)}`, true);
+    s.bDone++; save(); render();
+    $('act').innerHTML = `<button class="go" id="nx">${s.bDone >= 2 ? 'Next: 2D Grid →' : 'Next Build →'}</button>`;
+    $('nx').onclick = () => { fb(); voiceEvent = null; hintN = 0; activeWalk = null; if (s.bDone >= 2) step(3); else { bLeg1 = 3; bLeg2 = 4; phase = 'set'; render(); } };
+  } else {
+    if (hintN < 1) hintN = 1;
+    fb(res.hint, false); render();
+    $('act').innerHTML = '<button class="go" id="retryBtn" disabled>Try again</button>';
+    startCooldown(3000, () => { if ($('retryBtn')) $('retryBtn').disabled = false; });
+    $('retryBtn').onclick = () => { phase = 'set'; render(); };
+  }
+}
+
+function afterMission(res) {
+  tryIt(`mission_${s.mRun + 1}`, res.ok);
+  phase = 'show';
+  if (res.ok) {
+    if (scene) scene.playPose('Cheer');
+    voiceEvent = { id: 's4_ok', key: `s4ok:${s.mRun}` };
+    snap(`Mission ${s.mRun + 1}`, `<p>${P.formatLegs1D(res.walk.legs)} · d = ${res.walk.distance} m · Δx = ${P.formatDisp1D(res.walk.displacement)}</p>`, 'Hit!', true, res.walk, '1d', true);
+    s.mRun++; fb(`Direct hit! d = ${res.walk.distance} m, Δx = ${P.formatDisp1D(res.walk.displacement)}.`, true);
+    save(); render();
+    $('act').innerHTML = `<button class="go" id="nx">${s.mRun >= 3 ? 'Mastery Check →' : 'Next Mission →'}</button>`;
+    $('nx').onclick = () => { fb(); voiceEvent = null; hintN = 0; activeWalk = null; if (s.mRun >= 3) step(5); else { s.mCur = P.dealMission(s.mCur); phase = 'set'; save(); render(); } };
+  } else {
+    if (hintN < 1) hintN = 1;
+    fb(res.hint, false); render();
+    $('act').innerHTML = '<button class="go" id="retryBtn" disabled>Adjust legs</button>';
+    startCooldown(3000, () => { if ($('retryBtn')) $('retryBtn').disabled = false; });
+    $('retryBtn').onclick = () => { phase = 'set'; render(); };
+  }
+}
+
+/* ---------- Card Rendering (Short, Explicit, Introductory) ---------- */
+function card(title, body = '', act = '') {
+  $('q').textContent = title;
+  $('body').innerHTML = body;
+  $('act').innerHTML = act;
+  renderHints();
+}
+function read1DForm() {
+  return `<div class="read-grid">
+    <div class="field"><label for="inDist" class="dist-t">Distance (blue)</label><div class="field-row"><input id="inDist" inputmode="decimal" autocomplete="off"><span>m</span></div></div>
+    <div class="field"><label for="inDisp" class="disp-t">Displacement (orange)</label><div class="field-row"><input id="inDisp" inputmode="decimal" autocomplete="off"><span>m</span></div></div>
+    <div class="dir-picks">
+      <button type="button" data-dir="West" aria-pressed="${selectedDir === 'West'}">← West</button>
+      <button type="button" data-dir="None" aria-pressed="${selectedDir === 'None'}">0 m</button>
+      <button type="button" data-dir="East" aria-pressed="${selectedDir === 'East'}">East →</button>
+    </div>
+  </div>`;
+}
+function wireRead(fn) {
+  document.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => {
+    selectedDir = b.dataset.dir;
+    document.querySelectorAll('[data-dir]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.dir === selectedDir)));
+  });
+  $('btnCheck').onclick = fn;
+  ['inDist', 'inDisp'].forEach(id => { if ($(id)) $(id).onkeydown = e => { if (e.key === 'Enter') fn(); }; });
+}
+
+function render() {
+  const k = s.step;
+  dots(k);
+  updatePts();
+  document.body.classList.toggle('quiz-on', k === 5 && !!s.qz);
+  // Hide displacement legend pill while teaching distance only; show tape cue for Standard 2D reads
+  $('lgDisp').hidden = k === 0;
+  const tapeOn = k === 3 && phase === 'read' && tier === 'standard';
+  if ($('lgTape')) $('lgTape').hidden = !tapeOn;
+  if (scene) {
+    scene.setMode(k === 3 ? '2d' : '1d');
+    scene.setTarget(k === 4 ? s.mCur.targetDisp : null);
+    scene.setTapeEnabled?.(tapeOn);
+  }
+
+  if (k === 0) {
+    const idx = s.t0.length;
+    setTags('Part 1 · Distance', 'blue', `${idx + 1}/2`);
+    if (phase === 'walk') card('Watch the blue path.', '<p>Count every meter walked.</p>');
+    else if (phase === 'read') {
+      card(idx === 0 ? 'How far did it walk?' : 'Add both blue legs.',
+        `<div class="read-grid one"><div class="field"><label for="inDist" class="dist-t">Total distance (blue)</label><div class="field-row"><input id="inDist" inputmode="decimal" autocomplete="off"><span>m</span></div></div></div>`,
+        '<button class="go" id="btnCheck">Check</button>');
+      wireRead(() => {
+        const d = parseFloat($('inDist').value);
+        const res = P.checkDistOnly(d, activeWalk);
+        tryIt(`s0_${idx}`, res.ok);
+        if (!res.ok) {
+          if (hintN < 1) hintN = 1;
+          voiceEvent = { id: idx === 0 ? 's0_a_miss' : 's0_b_miss', key: `s0m:${Date.now()}` };
+          playVoice(); renderHints(); return fb(res.hint, false);
+        }
+        s.t0.push({ legs: activeWalk.legs, dist: activeWalk.distance });
+        snap(`Distance ${idx + 1}`, `<p>${P.formatLegs1D(activeWalk.legs)} → Distance = <b>${activeWalk.distance} m</b></p>`, 'Correct!', true, activeWalk, '1d', false);
+        fb(idx === 0 ? 'Yes! 5 m total.' : '4 m + 2 m = 6 m. Turns still add up!', true);
+        voiceEvent = null; hintN = 0; phase = 'set'; activeWalk = null;
+        if (s.t0.length >= 2) step(1); else { save(); render(); }
+      });
+    } else if (idx === 0) {
+      card('Distance = total path walked',
+        '<p>Every step counts. Direction does not matter.</p><dl class="specs"><div><dt class="dist-t">Blue line</dt><dd>Every meter walked</dd></div></dl>');
+    } else {
+      card('Turns still add to distance',
+        `<p>Walk: <b>${P.formatLegs1D(P.STEP0_B_WALK)}</b>. Press Walk.</p>`);
+    }
+  } else if (k === 1) {
+    if (!s.t1Pred) {
+      setTags('Part 2 · Displacement', 'orange', 'Predict');
+      if (phase === 'walk') card('Watch both lines.', '<p>Blue = total path. Orange = START → FINISH.</p>');
+      else if (phase === 'show') card('Displacement = +4 m East', '<dl class="specs"><div><dt class="dist-t">Distance</dt><dd>8 m (6 + 2)</dd></div><div><dt class="disp-t">Displacement</dt><dd>4 m East (orange)</dd></div></dl>');
+      else card('Displacement = START to FINISH', '<p>Ignores detours. Always includes a direction.</p><p>Guess below where <b>6 m E, 2 m W</b> finishes, then hit <b>Test it</b>.</p>');
+    } else {
+      const n = s.t1Done.length;
+      setTags('Part 2 · Displacement', 'orange', `${n + 1}/2`);
+      if (phase === 'walk') card('Watch blue vs. orange.', '<p>Compare path length with the orange arrow.</p>');
+      else if (phase === 'read') {
+        card(n === 0 ? 'Boomerang! Measure both.' : 'Past zero! Measure both.', read1DForm(), '<button class="go" id="btnCheck">Record</button>');
+        wireRead(() => {
+          const d = parseFloat($('inDist').value), x = parseFloat($('inDisp').value);
+          const dir = selectedDir || (activeWalk.dispMag === 0 ? 'None' : '');
+          const res = P.check1D(d, x, dir, activeWalk);
+          tryIt(`s1_${n}`, res.ok);
+          if (!res.ok) {
+            if (hintN < 1) hintN = 1;
+            const swap = res.hint.toLowerCase().includes('swapped');
+            const dirErr = res.hint.toLowerCase().includes('direction');
+            if (swap || dirErr) { voiceEvent = { id: swap ? 's1_miss_swap' : 's1_miss_dir', key: `s1m:${Date.now()}` }; playVoice(); }
+            renderHints(); return fb(res.hint, false);
+          }
+          s.t1Done.push({ legs: activeWalk.legs, dist: activeWalk.distance, disp: activeWalk.displacement, dir: activeWalk.dir });
+          snap(n === 0 ? 'Boomerang (Δx = 0)' : 'Overshoot (West)', `<p>${P.formatLegs1D(activeWalk.legs)} · d = ${activeWalk.distance} m · Δx = ${P.formatDisp1D(activeWalk.displacement)}</p>`, 'Recorded!', true, activeWalk, '1d', true);
+          fb(activeWalk.dispMag === 0 ? 'Back at START → displacement is 0 m!' : 'Past START → displacement points West (−).', true);
+          voiceEvent = null; hintN = 0; phase = 'set'; activeWalk = null;
+          if (s.t1Done.length >= 2) step(2); else { save(); render(); }
+        });
+      } else {
+        card(n === 0 ? 'Back to START' : 'Overshoot past START', `<p>Walk: <b>${P.formatLegs1D(s.t1Pool[n])}</b>. Press Walk.</p>`);
+      }
+    }
+  } else if (k === 2) {
+    setTags('Part 3 · Compare', '', `${s.bDone + 1}/2`);
+    const spec = '<dl class="specs"><div><dt class="dist-t">Distance</dt><dd>Blue path (always +)</dd></div><div><dt class="disp-t">Displacement</dt><dd>Orange START → FINISH</dd></div></dl>';
+    if (phase === 'set') {
+      card(s.bDone === 0 ? 'Make Displacement = 0 m' : 'Make Distance = |Displacement|',
+        spec + (s.bDone === 0 ? '<p>Walk at least <b>6 m</b>, finish at <b>0 m</b>.</p>' : '<p>Walk at least <b>6 m</b> with no turn-around.</p>'));
+    } else if (phase === 'walk') card('Testing…', '<p>Watch the blue path and orange arrow.</p>');
+    else card('Result', spec);
+  } else if (k === 3) {
+    const n = s.t3Done.length;
+    const isH = tier === 'honors';
+    setTags('Part 4 · 2D Grid', 'blue', `${n + 1}/3`);
+    if (phase === 'walk') card('Walking 2D grid…', '<p>Blue = steps walked. Orange = straight shortcut.</p>');
+    else if (phase === 'read') {
+      card(isH ? 'Read Distance & shortcut Δr' : 'Measure Distance & shortcut',
+        `<p><b>${P.formatLegs2D(activeWalk.legs)}</b> · ${isH ? 'Use a² + b² = c² for diagonals.' : 'Drag the orange crosshair onto the robot to measure.'}</p>
+        <div class="read-grid">
+          <div class="field"><label for="inDist" class="dist-t">Distance (blue)</label><div class="field-row"><input id="inDist" inputmode="decimal" autocomplete="off"><span>m</span></div></div>
+          <div class="field"><label for="inDisp" class="disp-t">${isH ? 'Shortcut Δr' : 'Measured Δr'}</label><div class="field-row"><input id="inDisp" inputmode="decimal" autocomplete="off"><span>m</span></div></div>
+        </div>`, '<button class="go" id="btnCheck">Record</button>');
+      wireRead(() => {
+        const res = P.check2D(parseFloat($('inDist').value), parseFloat($('inDisp').value), activeWalk, tier);
+        tryIt(`s3_${n}`, res.ok);
+        if (!res.ok) { if (hintN < 1) hintN = 1; renderHints(); return fb(res.hint, false); }
+        s.t3Done.push({ legs: activeWalk.legs, dist: activeWalk.distance, disp: activeWalk.displacement });
+        snap(`2D #${n + 1}`, `<p>${P.formatLegs2D(activeWalk.legs)} · d = ${activeWalk.distance} m · Δr = ${activeWalk.displacement} m</p>`, 'Spot on!', true, activeWalk, '2d', true);
+        fb(`d = ${activeWalk.distance} m · Δr = ${activeWalk.displacement} m`, true);
+        hintN = 0; phase = 'set'; activeWalk = null;
+        if (s.t3Done.length >= 3) step(4); else { save(); render(); }
+      });
+    } else card('In 2D, displacement cuts across.', `<p>Walk #${n + 1}: <b>${P.formatLegs2D(s.t3Pool[n])}</b>. 1 grid square = 1 m.</p>`);
+  } else if (k === 4) {
+    setTags('Part 5 · Mission', 'orange', `${s.mRun + 1}/3`);
+    const spec = `<dl class="specs"><div><dt class="dist-t">Target Distance</dt><dd>${s.mCur.targetDist} m</dd></div><div><dt class="disp-t">Target Beacon</dt><dd>${P.formatDisp1D(s.mCur.targetDisp)}</dd></div></dl>`;
+    card(phase === 'walk' ? 'Running mission…' : 'Hit both targets', spec);
+  } else if (k === 5) {
+    renderEnd();
+  }
+
+  renderPanel();
+  renderTables();
+  renderViz();
+  nav();
+  playVoice();
+}
+
+function step(k) {
+  s.step = k; phase = 'set'; activeWalk = null; selectedDir = null; hintN = 0; voiceEvent = null;
+  if (scene) scene.setStatic([{ x: 0, y: 0 }], false);
+  fb(); save(); render();
+}
+
+/* ---------- Mastery Check ---------- */
+function renderQuestionSVG() {
+  if (!s.qz) return;
+  const z = s.qz, q = z.items[z.i];
+  $('quizLayer').innerHTML = `<svg viewBox="0 0 800 540" role="img" aria-label="${q.title}">${C.draw(q, z.ans[z.i], isDark)}</svg>`;
+  if (q.order) {
+    $('quizLayer').querySelectorAll('[data-pick-row]').forEach(g => {
+      g.onclick = () => {
+        const idx = g.dataset.pickRow;
+        const a = z.ans[z.i] || '';
+        if (!a.includes(idx)) { z.ans[z.i] = a + idx; save(); render(); }
+      };
+    });
+  }
+}
+function renderEnd() {
+  dots(!s.qz && rec.best >= 75 ? 6 : 5);
+  phase = 'set';
+  if (s.qz) {
+    const z = s.qz, q = z.items[z.i], last = z.i === z.items.length - 1, val = z.ans[z.i];
+    const fmt = v => v === null ? '' : q.signed ? (v === 0 ? '0 m' : `${v > 0 ? '+' : '−'}${Math.abs(v)} m (${v > 0 ? 'E' : 'W'})`) : `${v} ${q.unit}`;
+    setTags('Mastery Check', 'orange', `${z.i + 1}/${z.items.length}`);
+    card(q.title, `<p>${q.ask}</p>` +
+      (q.order
+        ? `<div class="pick">${[0, 1, 2].map(i => `<button type="button" data-r="${i}">Bot ${'ABC'[i]}</button>`).join('')}</div>`
+        : `<div class="qval" id="qv">${fmt(val)}</div><input id="qs" type="range" min="${q.min}" max="${q.max}" step="1" value="${val ?? (q.signed ? 0 : q.min)}" style="width:100%;accent-color:var(--accent)">`),
+      (q.order ? '<button class="lite" id="qclear">Clear</button>' : '') +
+      `<button class="go" id="qnext" ${(q.order ? (val || '').length < 3 : val === null) ? 'disabled' : ''}>${last ? 'Submit' : 'Next'}</button>`);
+    if (q.order) {
+      document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+        const a = z.ans[z.i] || '';
+        if (!a.includes(b.dataset.r)) { z.ans[z.i] = a + b.dataset.r; save(); render(); }
+      });
+      $('qclear').onclick = () => { z.ans[z.i] = null; save(); render(); };
+    } else {
+      $('qs').oninput = () => { z.ans[z.i] = +$('qs').value; $('qv').textContent = fmt(z.ans[z.i]); $('qnext').disabled = false; renderQuestionSVG(); save(); };
+    }
+    $('qnext').onclick = () => {
+      if (!last) { z.i++; save(); return render(); }
+      const g = C.grade(z.items, z.ans);
+      rec.last = g; rec.best = Math.max(rec.best || 0, g.pct);
+      rec.attempts.push({ n: rec.attempts.length + 1, score: g.score, total: g.total, pct: g.pct, at: Date.now(), missed: g.rows.filter(r => !r.ok).map(r => r.id) });
+      rec.lock = g.pct < 100 ? Date.now() + 8000 / speedUp : 0;
+      s.qz = null; save(true); render();
+    };
+    renderQuestionSVG();
+    return;
+  }
+  $('quizLayer').innerHTML = '';
+  const L = rec.last;
+  setTags('Mastery Check', 'green', '4 pts');
+  card(L ? `Score: ${L.score} / ${L.total} (${L.pct}%)` : 'Mastery Check',
+    L ? `<p>Best: <b>${rec.best}%</b></p><div class="rows">${L.rows.map(r => `<div class="${r.ok ? 'yes' : ''}"><b>${r.ok ? '✓' : '✗'} ${r.title}</b>${r.ok ? '' : `${r.said} · ${r.why}<br>${r.right.join(' · ')}`}</div>`).join('')}</div>`
+      : '<p>5 short visual problems. Best score counts.</p>',
+    `<button class="go" id="qgo">${L ? 'Try again' : 'Start'}</button>` + (IS_PUBLIC && L ? '<a class="lite" href="../">More labs on PhysicsHero</a>' : ''));
+  const wait = (rec.lock || 0) - Date.now(), b = $('qgo');
+  if (wait > 0) { b.disabled = true; clearTimeout(timer); timer = setTimeout(() => { if ($('qgo')) $('qgo').disabled = false; }, wait); }
+  b.onclick = () => { const items = C.build(tier); s.qz = { i: 0, items, ans: items.map(() => null) }; save(); render(); };
+}
+
+/* ---------- Footer Controls ---------- */
+$('hint').onclick = () => { const l = hintList(); if (hintN < l.length) { hintN++; renderHints(); } };
+$('model').onclick = () => fb('1 square = 1 m. Flat floor, constant stride. Filamech 3D models © 2026 Danilo Campos (CC BY 4.0).', true);
+$('read').onclick = () => {
+  if (!live) { const c = clipForStep(); if (c && Voice.play(c.id, c.key, true)) return; }
+  const S = window.speechSynthesis;
+  if (!S) return fb('Read-aloud unavailable.');
+  if (S.speaking) return S.cancel();
+  S.speak(Object.assign(new SpeechSynthesisUtterance([$('q'), $('body'), $('hints'), $('fb')].map(e => e.innerText).join('. ')), { rate: 0.94 }));
+};
+let sure = 0;
+$('reset').onclick = () => {
+  if (live) look(-1);
+  if (Date.now() - sure > 4000) {
+    sure = Date.now(); $('reset').textContent = IS_PUBLIC ? 'Sure?' : 'Sure? Pts stay';
+    setTimeout(() => $('reset').textContent = 'Reset', 4000); return;
+  }
+  sure = 0; $('reset').textContent = 'Reset'; Voice.stop(); hist = []; keep();
+  s = NEW(); s.bot = P.BOTS[botIdx]; phase = 'set'; activeWalk = null; hintN = 0; voiceEvent = null;
+  if (scene) scene.setStatic([{ x: 0, y: 0 }], false);
+  fb(); save(); render();
+};
+
+/* ---------- Kit Manual Robot Switcher (Fixed!) ---------- */
+let botIdx = Math.max(0, P.BOTS.indexOf(s.bot || 'maintenance'));
+let botBusy = false;
+function paintBotTag(loading = false) {
+  const name = P.BOTS[botIdx];
+  $('botName').textContent = P.BOT_LABELS[name];
+  $('botTag').textContent = loading ? 'Loading…' : `Kit ${botIdx + 1}/${P.BOTS.length}`;
+  $('botPrev').disabled = $('botNext').disabled = loading;
+}
+async function switchBot(delta) {
+  if (botBusy) return;
+  botBusy = true;
+  botIdx = (botIdx + delta + P.BOTS.length) % P.BOTS.length;
+  const next = P.BOTS[botIdx];
+  s.bot = next;
+  paintBotTag(true);
+  save();
+  try {
+    if (scene) {
+      await scene.setBot(next);
+      scene.playPose('Wave');
+    }
+  } catch (err) {
+    console.warn('Robot switch failed:', err);
+    fb(`Could not load ${P.BOT_LABELS[next]}.`, false);
+  } finally {
+    botBusy = false;
+    paintBotTag(false);
+  }
+}
+$('botPrev').onclick = () => switchBot(-1);
+$('botNext').onclick = () => switchBot(1);
+paintBotTag(false);
+
+/* ---------- Teacher Preview Jump & View-As Tier Switch ---------- */
+if (PREVIEW || boot.profile.teacher) {
+  const V = $('viewAs');
+  if (V) {
+    V.hidden = false;
+    V.value = tier;
+    V.onchange = () => {
+      tier = V.value;
+      hintN = 0;
+      voiceEvent = null;
+      if (s.qz) { const items = C.build(tier); s.qz = { i: s.qz.i, items, ans: items.map(() => null) }; }
+      render();
+    };
+  }
+}
+if (PREVIEW || IS_PUBLIC) {
+  const J = $('jump'); J.hidden = false;
+  J.innerHTML = ['Jump…', '1. Distance', '2. Displacement', '3. Build', '4. 2D Grid', '5. Missions', '6. Quiz']
+    .map((t, i) => `<option value="${i - 1}">${t}</option>`).join('');
+  J.onchange = () => {
+    const k = +J.value; if (k < 0) return;
+    if (live) look(-1); Voice.stop(); clearTimeout(timer); cooldownOn = false;
+    activeWalk = null; hintN = 0; voiceEvent = null; phase = 'set'; fb();
+    s.step = k;
+    if (k >= 1 && s.t0.length < 2) s.t0 = [P.walk1D([5]), P.walk1D([4, -2])].map(w => ({ legs: w.legs, dist: w.distance }));
+    if (k >= 2 && s.t1Done.length < 2) { s.t1Pred = true; s.t1Done = s.t1Pool.map(l => { const w = P.walk1D(l); return { legs: w.legs, dist: w.distance, disp: w.displacement, dir: w.dir }; }); }
+    if (k >= 3) s.bDone = 2;
+    if (k >= 4 && s.t3Done.length < 3) s.t3Done = s.t3Pool.map(l => { const w = P.walk2D(l); return { legs: w.legs, dist: w.distance, disp: w.displacement }; });
+    s.qz = null;
+    if (scene) scene.setStatic([{ x: 0, y: 0 }], false);
+    render(); J.value = -1;
+  };
+}
+
+/* ---------- Boot 3D Scene (with 2D fallback) ---------- */
+render();
+let view;
+try {
+  if (new URLSearchParams(location.search).has('flat')) throw new Error('flat requested');
+  view = await (await import('./scene.js')).make3D($('stage'), f => {
+    const el = $('load');
+    if (el) el.textContent = `Loading Filamech… ${Math.min(99, Math.round(f * 100))}%`;
+  });
+} catch (err) {
+  console.warn('3D view off, using 2D fallback:', err.message);
+  view = await (await import('./scene.js')).make2D();
+}
+scene = view;
+scene.setTheme(isDark);
+scene.setMode(currentWalkMode());
+scene.setTarget(s.step === 4 ? s.mCur.targetDisp : null);
+if (P.BOTS[botIdx] !== 'maintenance') {
+  try { await scene.setBot(P.BOTS[botIdx]); } catch {}
+}
+$('stage').append(scene.el);
+if ($('load')) $('load').remove();
+
+let fw = 0, fh = 0, fDpr = 0;
+const fit = () => {
+  const w = $('stage').clientWidth, h = $('stage').clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  if (w > 0 && h > 0 && (w !== fw || h !== fh || dpr !== fDpr)) {
+    fw = w; fh = h; fDpr = dpr;
+    scene.size(w, h);
+  }
+};
+new ResizeObserver(fit).observe($('stage'));
+window.addEventListener('resize', fit);
+fit();
+
+let lastT = performance.now();
+let lastRender = 0;
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (document.hidden) { lastT = now; return; }
+  const rawDt = Math.min(0.1, (now - lastT) / 1000);
+  lastT = now;
+  if ((window.devicePixelRatio || 1) !== fDpr) fit();
+  if (!live) rec.time[s.step] = (rec.time[s.step] || 0) + rawDt;
+  // Skip 3D rendering completely while the Mastery Check SVG covers the stage
+  if (document.body.classList.contains('quiz-on')) return;
+  // Throttle idle scenes to ~20 fps to save Chromebook GPU & battery while keeping motion smooth
+  const active = typeof scene.isActive !== 'function' || scene.isActive();
+  if (!active && now - lastRender < 50) return;
+  lastRender = now;
+  scene.update(rawDt * speedUp);
+}
+requestAnimationFrame(tick);
+
+window.lab = {
+  get s() { return s; }, get rec() { return rec; }, get phase() { return phase; },
+  get activeWalk() { return activeWalk; }, get bot() { return scene.getBot(); },
+  kind: scene.kind, ready: true
+};
+</script>
+</body>
+</html>
