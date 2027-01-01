@@ -437,13 +437,53 @@ td.disp-c { color: var(--accent); font-weight: 700; font-family: var(--mono); }
   gap: 0.28rem;
 }
 .stamp {
-  display: flex; align-items: center; gap: 0.55rem; color: var(--ink-soft);
-  font: 700 0.62rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+  display: flex; align-items: flex-start; gap: 0.55rem; color: var(--ink-soft);
+  font: 700 0.62rem/1.35 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
   padding-top: 0.1rem;
 }
 .stamp::before {
-  content: ""; width: 2.8rem; height: 0.55rem;
+  content: ""; flex: none; width: 2.8rem; height: 0.55rem; margin-top: 0.12rem;
   background: repeating-linear-gradient(-55deg, var(--ink) 0 2.5px, #0000 2.5px 5px);
+}
+.stamp a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.stamp a:hover { color: var(--accent); }
+
+dialog.info-dlg {
+  max-width: min(31rem, calc(100vw - 2rem));
+  padding: 1.2rem 1.35rem;
+  background: var(--paper-lit);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+  font: 500 0.88rem/1.45 var(--body);
+}
+dialog.info-dlg:modal { overscroll-behavior: contain; }
+dialog.info-dlg::backdrop {
+  background: rgba(20, 22, 19, 0.62);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.info-dlg h1 {
+  font: 800 1.15rem/1.15 var(--head);
+  margin: 0 0 0.55rem;
+  letter-spacing: -0.015em;
+}
+.info-dlg h3 {
+  font: 700 0.72rem/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0.85rem 0 0.3rem;
+}
+.info-dlg p, .info-dlg ul { margin: 0 0 0.45rem; }
+.info-dlg ul { padding-left: 1.15rem; }
+.info-dlg li { margin-bottom: 0.3rem; }
+.info-dlg a { color: var(--dist); font-weight: 700; text-underline-offset: 2px; }
+.info-dlg a:hover { color: var(--accent); }
+.info-dlg-foot {
+  display: flex; justify-content: flex-end; margin-top: 0.9rem;
+  padding-top: 0.65rem; border-top: 1.5px solid var(--rule);
 }
 
 @media (max-width: 900px) {
@@ -749,12 +789,29 @@ if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializ
     <div id="foot">
       <button class="lite" id="read" type="button">🔊 Replay</button>
       <button class="lite" id="hint" type="button">Hint</button>
-      <button class="lite" id="model" type="button">Model</button>
+      <button class="lite" id="model" type="button" title="Physics model &amp; open-source credits">Credits</button>
       <button class="lite" id="reset" type="button">Reset</button>
     </div>
-    <div class="stamp">FM–01 / Distance &amp; Displacement · CC BY 4.0</div>
+    <div class="stamp">
+      <span>FM–01 · Robots &amp; rig: <a href="https://github.com/daniloc/filamech" target="_blank" rel="noopener">Filamech</a> by <a href="https://printmytoy.app" target="_blank" rel="noopener">Danilo Campos</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a>)</span>
+    </div>
   </aside>
 </div>
+
+<dialog id="modelDlg" class="info-dlg" closedby="any" aria-labelledby="modelDlgTitle">
+  <h1 id="modelDlgTitle">Model &amp; Open-Source Credits</h1>
+  <h3>Physics Model</h3>
+  <p>1 grid square = 1 m. Flat floor, constant robot stride speed, instant turnarounds. Distance adds every meter walked; displacement measures the straight arrow from start to finish.</p>
+  <h3>Open-Source Attribution</h3>
+  <ul>
+    <li><strong>Filamech 3D Robots &amp; Designs</strong> (<code>maintenance</code>, <code>prism</code>, <code>breakwater</code>, <code>hero</code>, <code>sleek</code> — exported unmodified <code>.glb</code> kits): Based on <a href="https://printmytoy.app" target="_blank" rel="noopener">Filamech</a> © 2026 <a href="https://pandora.associates" target="_blank" rel="noopener">Danilo Campos</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Source: <a href="https://github.com/daniloc/filamech" target="_blank" rel="noopener">github.com/daniloc/filamech</a>.</li>
+    <li><strong>Humanoid Motion Controller (<code>motion.js</code>)</strong>: From <a href="https://github.com/daniloc/filamech" target="_blank" rel="noopener">daniloc/filamech</a>, licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> (<a href="LICENSE-APACHE-2.0.txt" target="_blank" rel="noopener">license text</a> · <a href="ATTRIBUTION.md" target="_blank" rel="noopener">full attribution</a>).</li>
+    <li><strong>Three.js &amp; GLTFLoader</strong> (<code>vendor/</code>): Licensed under the MIT License (<a href="vendor/LICENSE" target="_blank" rel="noopener">vendor/LICENSE</a>).</li>
+  </ul>
+  <form method="dialog" class="info-dlg-foot">
+    <button class="alt" value="close" autofocus>Close</button>
+  </form>
+</dialog>
 
   <script>
 // === filamech-distance-lab/physics.js ===
@@ -2441,7 +2498,20 @@ function renderEnd() {
 
 /* ---------- Footer Controls ---------- */
 $('hint').onclick = () => { const l = hintList(); if (hintN < l.length) { hintN++; renderHints(); } };
-$('model').onclick = () => fb('1 square = 1 m. Flat floor, constant stride. Filamech 3D models © 2026 Danilo Campos (CC BY 4.0).', true);
+const modelDlg = $('modelDlg');
+$('model').onclick = () => {
+  if (modelDlg && typeof modelDlg.showModal === 'function') modelDlg.showModal();
+  else fb('1 square = 1 m. Robots & rig: Filamech by Danilo Campos (github.com/daniloc/filamech) — CC BY 4.0 / Apache 2.0.', true);
+};
+if (modelDlg && !('closedBy' in HTMLDialogElement.prototype)) {
+  const outside = (e, d) => {
+    const r = d.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressedOutside = false;
+  modelDlg.addEventListener('pointerdown', e => { pressedOutside = outside(e, modelDlg); });
+  modelDlg.addEventListener('pointerup', e => { if (pressedOutside && outside(e, modelDlg)) modelDlg.close(); });
+}
 $('read').onclick = () => {
   if (!live) { const c = clipForStep(); if (c && Voice.play(c.id, c.key, true)) return; }
   const S = window.speechSynthesis;
